@@ -4,7 +4,7 @@ import { Platform } from 'react-native'
 
 import { renderApp } from '@/test/render'
 
-import { commandScript, FALLBACK_TIMEOUT_MS, type EmbedCommand } from './embed-bridge'
+import { commandScript, FALLBACK_TIMEOUT_MS, LOAD_TIMEOUT_MS, OPENING_ID, type EmbedCommand } from './embed-bridge'
 import { Warehouse3D } from './Warehouse3D'
 
 type Handler = (event?: unknown) => void
@@ -34,6 +34,13 @@ const command: EmbedCommand = {
   currentId: '12',
   leftOutIds: [],
   selectedId: null,
+}
+
+/** Chữ của dòng "đang mở" trong trang, đã giải mã các mã `&#x…;`. */
+function openingText(): string {
+  const html = (mockWebView.props.source as { html: string }).html
+  const match = new RegExp(`<div id="${OPENING_ID}">([^<]*)</div>`).exec(html)
+  return (match?.[1] ?? '').replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
 }
 
 async function fire(name: string, event?: unknown) {
@@ -113,18 +120,71 @@ test('falls back after the timeout even after ready', async () => {
   expect(onUnavailable.mock.calls).toEqual([['timeout']])
 })
 
-test('stops waiting once the first frame is shown', async () => {
+test('gives a slow page time to load the bundle, then the usual wait for the first frame', async () => {
   jest.useFakeTimers()
   const onUnavailable = jest.fn()
-  const view = await renderApp(<Warehouse3D command={command} onUnavailable={onUnavailable} />)
+  await renderApp(<Warehouse3D command={command} onUnavailable={onUnavailable} />)
 
-  expect(view.getByText('Đang mở khung 3D…')).toBeOnTheScreen()
+  // Máy yếu đọc bản nhúng vài MB lâu hơn thời gian chờ khung hình đầu
+  await act(() => jest.advanceTimersByTimeAsync(FALLBACK_TIMEOUT_MS + 5_000))
+  expect(onUnavailable).not.toHaveBeenCalled()
+  await send({ kind: 'ready' })
+  await act(() => jest.advanceTimersByTimeAsync(FALLBACK_TIMEOUT_MS - 1))
+  expect(onUnavailable).not.toHaveBeenCalled()
+  await act(() => jest.advanceTimersByTimeAsync(1))
+  expect(onUnavailable.mock.calls).toEqual([['timeout']])
+})
+
+test('falls back when the page never reports ready', async () => {
+  jest.useFakeTimers()
+  const onUnavailable = jest.fn()
+  await renderApp(<Warehouse3D command={command} onUnavailable={onUnavailable} />)
+
+  await act(() => jest.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS - 1))
+  expect(onUnavailable).not.toHaveBeenCalled()
+  await act(() => jest.advanceTimersByTimeAsync(1))
+  expect(onUnavailable.mock.calls).toEqual([['timeout']])
+})
+
+test('stops waiting once the first frame is shown and removes the opening line from the page', async () => {
+  jest.useFakeTimers()
+  const onUnavailable = jest.fn()
+  await renderApp(<Warehouse3D command={command} onUnavailable={onUnavailable} />)
+
+  // Chữ "đang mở" nằm trong trang, trên khung vẽ của chính trang — không phải lớp native đè lên WebView
+  expect(openingText()).toBe('Đang mở khung 3D…')
   await send({ kind: 'ready' })
   await send({ kind: 'shown' })
-  await act(() => jest.advanceTimersByTimeAsync(FALLBACK_TIMEOUT_MS * 2))
+  await act(() => jest.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS * 2))
 
-  expect(view.queryByText('Đang mở khung 3D…')).toBeNull()
+  expect(mockWebView.inject).toHaveBeenLastCalledWith(expect.stringContaining(`getElementById('${OPENING_ID}')`))
   expect(onUnavailable).not.toHaveBeenCalled()
+})
+
+test('writes the opening line in the chosen language, as plain ASCII', async () => {
+  await renderApp(<Warehouse3D command={command} onUnavailable={jest.fn()} />, { locale: 'en' })
+
+  expect(openingText()).toBe('Opening the 3D view…')
+  // Cả trang thuần ASCII như bản nhúng: không phụ thuộc cách WebView đọc mã hoá của chuỗi HTML
+  const html = (mockWebView.props.source as { html: string }).html
+  expect(/[^\x09\x0a\x0d\x20-\x7e]/.test(html)).toBe(false)
+})
+
+test('keeps the page where it is: no navigation away from the embedded page', async () => {
+  await renderApp(<Warehouse3D command={command} onUnavailable={jest.fn()} />)
+
+  const allow = mockWebView.props.onShouldStartLoadWithRequest as (request: { url: string }) => boolean
+  expect(allow({ url: 'https://localhost/' })).toBe(true)
+  expect(allow({ url: 'about:blank' })).toBe(true)
+  expect(allow({ url: 'https://example.com/' })).toBe(false)
+  expect(allow({ url: 'intent://scan#Intent;end' })).toBe(false)
+  expect(allow({ url: 'tel:0900000000' })).toBe(false)
+})
+
+test('names the frame for screen readers', async () => {
+  await renderApp(<Warehouse3D command={command} onUnavailable={jest.fn()} />)
+
+  expect(mockWebView.props.accessibilityLabel).toBe('Khung 3D vị trí kiện trong thùng xe')
 })
 
 test('stops the wait when the frame leaves the screen', async () => {
@@ -133,7 +193,7 @@ test('stops the wait when the frame leaves the screen', async () => {
   const view = await renderApp(<Warehouse3D command={command} onUnavailable={onUnavailable} />)
 
   await view.unmount()
-  await act(() => jest.advanceTimersByTimeAsync(FALLBACK_TIMEOUT_MS * 2))
+  await act(() => jest.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS * 2))
 
   expect(onUnavailable).not.toHaveBeenCalled()
 })

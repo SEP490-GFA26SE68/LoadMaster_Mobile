@@ -6,6 +6,8 @@ export const warehouse3d = {
   viewMode: 'Cách xem vị trí kiện',
   /** Hiện trên khung tối tới khi khung 3D vẽ xong khung hình đầu. */
   opening: 'Đang mở khung 3D…',
+  /** Tên đọc của khung 3D (WebView). */
+  frameLabel: 'Khung 3D vị trí kiện trong thùng xe',
   /** Một câu dưới sơ đồ 2D nói vì sao khung 3D không dùng được; lựa chọn này giữ tới hết phiên xếp. */
   fallback: {
     webgl: 'Máy này không vẽ được khung 3D nên đang dùng sơ đồ 2D.',
