@@ -11,9 +11,9 @@ export type WorkTab = (typeof WORK_TABS)[number]
 
 /**
  * Quyền mở từng tab — cổng của route, như `RequirePermission` của bản web.
- * Lưu ý: `permissions.ts` được đồng bộ nguyên văn từ web (`web-mirror.json`); phiếu lương tài xế
- * (`/api/driver/payroll`) dùng cổng `driver.operate`, phiếu lương kho (`/api/warehouse/payroll`, tab `warehouse-payroll`) dùng cổng
- * `warehouse.operate`; tới Feat 4 sẽ đổi sang quyền chung `payroll.viewOwn` khi web bổ sung.
+ * `permissions.ts` được đồng bộ nguyên văn từ web (`web-mirror.json`): phiếu lương kho (`/api/warehouse/payroll`, tab `warehouse-payroll`)
+ * theo `payroll.viewOwn` như màn `/phieu-luong` của web; tài xế không có quyền đó nên phiếu lương tài xế (`/api/driver/payroll`) theo
+ * `driver.operate`.
  */
 const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
   overview: 'dashboard.view',
@@ -24,7 +24,7 @@ const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
   payroll: 'driver.operate',
   warehouse: 'warehouse.operate',
   lookup: 'packages.lookup',
-  'warehouse-payroll': 'warehouse.operate',
+  'warehouse-payroll': 'payroll.viewOwn',
 }
 
 /**
