@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { AppState, type AppStateStatus } from 'react-native'
 
 import { connectAppFocus } from '@/data/app-focus'
+import { ApiError } from '@/data/http'
 
 import { fetchServerPlan } from '../warehouse-server-api'
 import type { ServerLoadingSession } from '../warehouse-server-model'
@@ -88,6 +89,29 @@ describe('useServerPlan', () => {
     const hook = await mountPlan()
     expect(hook.result.current.isError).toBe(true)
     await advance(60_000)
+    expect(fetchPlan).toHaveBeenCalledTimes(1)
+    await hook.unmount()
+  })
+
+  test('một lần đọc lại gặp lỗi mạng thì thử lại, màn giữ phương án và đọc tiếp', async () => {
+    // Wi-Fi trong kho chập chờn: một lượt trong 120 lượt của 20 phút hỏng không được làm trắng màn và dừng đọc lại
+    const hook = await mountPlan()
+    fetchPlan.mockRejectedValueOnce(new ApiError('NETWORK_ERROR'))
+    await advance(10_000)
+    await advance(2_000)
+    expect(hook.result.current.isError).toBe(false)
+    expect(hook.result.current.data).toBe(PLAN)
+    expect(fetchPlan).toHaveBeenCalledTimes(3)
+    await advance(10_000)
+    expect(fetchPlan).toHaveBeenCalledTimes(4)
+    await hook.unmount()
+  })
+
+  test('phương án lỗi thời thì không thử lại', async () => {
+    fetchPlan.mockRejectedValue(new ApiError('PLAN_STALE', { status: 409 }))
+    const hook = await mountPlan()
+    await advance(5_000)
+    expect(hook.result.current.isError).toBe(true)
     expect(fetchPlan).toHaveBeenCalledTimes(1)
     await hook.unmount()
   })

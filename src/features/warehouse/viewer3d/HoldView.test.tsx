@@ -2,10 +2,11 @@ import { act, fireEvent, screen } from '@testing-library/react-native'
 import { useState } from 'react'
 
 import { AppText } from '@/components/AppText'
+import { setScreenFocused } from '@/test/native-mocks'
 import { renderApp } from '@/test/render'
 import { TOUCH } from '@/theme/tokens'
 
-import type { EmbedCommand } from './embed-bridge'
+import { FALLBACK_TIMEOUT_MS, type EmbedCommand } from './embed-bridge'
 import { HoldView } from './HoldView'
 
 /*
@@ -104,5 +105,28 @@ test('names every fallback reason', async () => {
     await pageSays({ kind: 'unavailable', reason })
     expect(screen.getByText(sentence)).toBeOnTheScreen()
     await view.unmount()
+  }
+})
+
+test('drops the 3D frame while another screen covers the step, without counting it as a failure', async () => {
+  // Màn khác (màn xem phương án 3D) chồng lên bước xếp: hai WebView phần cứng cùng lúc trên Android dính lớp phủ (AGENTS.md mục 3)
+  jest.useFakeTimers()
+  try {
+    await renderApp(<HoldView tripId="TRIP-HV-5" command={commandFor('1')} sketch={sketch} />)
+    expect(screen.getByTestId('warehouse-3d')).toBeOnTheScreen()
+
+    await act(async () => setScreenFocused(false))
+    expect(screen.queryByTestId('warehouse-3d')).toBeNull()
+    expect(screen.queryByText(SKETCH)).toBeNull()
+
+    // Màn kia mở lâu hơn thời gian chờ của khung: không phải lỗi của khung
+    await act(async () => jest.advanceTimersByTime(FALLBACK_TIMEOUT_MS + 1_000))
+    await act(async () => setScreenFocused(true))
+    expect(screen.getByTestId('warehouse-3d')).toBeOnTheScreen()
+    expect(option('Khung 3D')).toBeSelected()
+    expect(option('Khung 3D')).toBeEnabled()
+    expect(screen.queryByText(/nên đang dùng sơ đồ 2D/)).toBeNull()
+  } finally {
+    jest.useRealTimers()
   }
 })

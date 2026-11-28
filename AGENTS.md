@@ -251,6 +251,8 @@ hai lần. Bản web là nguồn chuẩn.
   `features/warehouse/viewer3d/position-embed.generated.ts` (khoảng 3 MB, có commit, nằm trong danh sách nên `sync:web:verify` chặn sửa
   tay). App gửi lệnh `render` qua `window.__lmEmbed`, trang báo `ready` / `shown` / `select` / `unavailable` — hợp đồng nằm ở
   `src/embed/position` của web; đổi hợp đồng thì sửa web trước rồi chép lại.
+  Mỗi lúc chỉ một WebView khung 3D: bước xếp gỡ khung khi màn khác chồng lên (`useIsFocused`), như luật một WebView phần cứng của
+  bản đồ tài xế.
 - Hàm chép từ web mà dựng đường dẫn của web thì không dùng: `loadingSessionPath` (`warehouse-trips.ts`) ra `/kho?chuyen=`; app mở
   phiên bằng `loadingPath` của `features/warehouse/session-routes.ts`.
 - **Không sửa các file đó ở mobile.** Cần đổi thì sửa ở bản web (qua quy trình của web), rồi chạy `pnpm sync:web`.

@@ -10,7 +10,7 @@ import { commandScript, FALLBACK_TIMEOUT_MS, parseEmbedEvent, type EmbedCommand,
 import { embedHtml } from './embed-html'
 
 /** Cao mặc định của khung, đủ thấy cả thùng trên điện thoại dọc. */
-const DEFAULT_HEIGHT = 300
+export const DEFAULT_HEIGHT = 300
 
 type Props = {
   command: EmbedCommand

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { shouldRetryQuery } from '@/data/query-client'
 import { lookupKeys } from '@/features/lookup/useLookupQueries'
 import { pollInterval } from '@/lib/polling'
 
@@ -43,7 +44,9 @@ export const PLAN_REFRESH_LIMIT_MS = 20 * 60_000
 
 /**
  * Phương án đã duyệt của chuyến cho màn xem 3D: đọc lại mỗi 10 giây (điều phối viên duyệt lại thì màn thấy), chỉ khi app ở tiền cảnh
- * (`focusManager` theo `AppState`), không lượt nào sau 20 phút kể từ lúc mở màn; đọc lỗi thì thôi — người xếp bấm làm mới.
+ * (`focusManager` theo `AppState`), không lượt nào sau 20 phút kể từ lúc mở màn. Lỗi tạm thời (mất mạng, hết giờ, máy chủ lỗi) thử lại như mọi
+ * truy vấn đọc (`shouldRetryQuery`) để một lượt hỏng không làm trắng màn; vẫn lỗi, hoặc lỗi nghiệp vụ (phương án lỗi thời), thì thôi — người
+ * xếp bấm làm mới.
  */
 export function useServerPlan(tripId: string) {
   // Mốc mở màn chụp một lần (khởi tạo lười của state), không đọc đồng hồ trong lúc vẽ
@@ -52,7 +55,7 @@ export function useServerPlan(tripId: string) {
     queryKey: serverWarehouseKeys.plan(tripId),
     queryFn: () => fetchServerPlan(tripId),
     staleTime: 0,
-    retry: false,
+    retry: shouldRetryQuery,
     refetchInterval: (query) =>
       query.state.status === 'error' || Date.now() + PLAN_REFRESH_MS - openedAt > PLAN_REFRESH_LIMIT_MS
         ? false
