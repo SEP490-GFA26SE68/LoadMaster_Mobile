@@ -1,6 +1,6 @@
 {
-  "syncedOn": "2026-11-24",
-  "digest": "cdfd8b7d8255df524c43277281f1807254325c331b6483eea31781ca56b34d8b",
+  "syncedOn": "2026-11-28",
+  "digest": "fcbe265989f47296427245212cec6e6a3f7cf4b97ae5a240d59f2af825528538",
   "files": [
     "components/map/coordinates.ts",
     "components/map/place-search.ts",
@@ -43,6 +43,9 @@
     "domain/geometry/orientation.ts",
     "domain/geometry/rect.ts",
     "domain/geometry/spatial-grid.ts",
+    "domain/handling/handling-pass.ts",
+    "domain/handling/handling-time.ts",
+    "domain/handling/index.ts",
     "domain/metrics/axle-balance.ts",
     "domain/metrics/axle-load.ts",
     "domain/metrics/center-of-gravity.ts",
@@ -83,6 +86,8 @@
     "features/marketing/assistant/assistant-text.ts",
     "features/monitoring/monitoring-view.ts",
     "features/notifications/notifications.ts",
+    "features/optimization/load-plans-backend-api.ts",
+    "features/optimization/plan-score-dto.ts",
     "features/trips/trip-dates.ts",
     "features/trips/trip-detail.ts",
     "features/trips/trip-list.ts",
@@ -96,6 +101,7 @@
     "features/warehouse/describe-step.ts",
     "features/warehouse/loading-session.ts",
     "features/warehouse/server-loading.ts",
+    "features/warehouse/viewer3d/position-embed.generated.ts",
     "features/warehouse/warehouse-trips.ts",
     "lib/calendar-date.ts",
     "lib/i18n/en/assistant.ts",
@@ -235,6 +241,7 @@
     "test/mock-db-samples.ts",
     "test/trip-flow.ts",
     "types/trip.ts",
-    "types/user.ts"
+    "types/user.ts",
+    "types/vehicle-body-style.ts"
   ]
 }
