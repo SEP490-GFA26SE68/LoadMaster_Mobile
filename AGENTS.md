@@ -252,7 +252,10 @@ hai lần. Bản web là nguồn chuẩn.
   tay). App gửi lệnh `render` qua `window.__lmEmbed`, trang báo `ready` / `shown` / `select` / `unavailable` — hợp đồng nằm ở
   `src/embed/position` của web; đổi hợp đồng thì sửa web trước rồi chép lại.
   Mỗi lúc chỉ một WebView khung 3D: bước xếp gỡ khung khi màn khác chồng lên (`useIsFocused`), như luật một WebView phần cứng của
-  bản đồ tài xế.
+  bản đồ tài xế. `Warehouse3D` chờ hai chặng (`LOAD_TIMEOUT_MS` 45 giây tới `ready`, rồi `FALLBACK_TIMEOUT_MS` 15 giây tới `shown`),
+  hết giờ thì về sơ đồ 2D. Dòng "Đang mở khung 3D…" nằm **trong trang** (`embedHtml(câu)`, mã `&#x…;`), không là lớp native đè lên
+  WebView (Android vẽ WebView phần cứng đè lên nó); app gỡ dòng đó khi trang báo `shown`. Trang không điều hướng đi đâu
+  (`allowsEmbedNavigation`: chỉ trang nhúng và `about:`); mã kiện của tin `select` chỉ được nhận khi thuộc phương án đang xem.
 - Hàm chép từ web mà dựng đường dẫn của web thì không dùng: `loadingSessionPath` (`warehouse-trips.ts`) ra `/kho?chuyen=`; app mở
   phiên bằng `loadingPath` của `features/warehouse/session-routes.ts`.
 - **Không sửa các file đó ở mobile.** Cần đổi thì sửa ở bản web (qua quy trình của web), rồi chạy `pnpm sync:web`.

@@ -21,7 +21,7 @@ const PAGE_HEAD = [
 const PAGE_TAIL = `</div><script>${EMBED_JS}</script></body></html>`
 
 /** Ký tự đặc biệt của HTML và mọi ký tự ngoài ASCII in được: viết bằng mã `&#x…;` để trang thuần ASCII như bản nhúng. */
-const NEEDS_ENTITY = /[^\x20-\x7e]|[&<>"']/gu
+const NEEDS_ENTITY = /[^\x20-\x7e]|[&<>\x22\x27]/gu
 
 const entityOf = (char: string) => `&#x${(char.codePointAt(0) ?? 0).toString(16)};`
 
