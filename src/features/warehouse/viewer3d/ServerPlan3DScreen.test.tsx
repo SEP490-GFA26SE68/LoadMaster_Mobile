@@ -145,6 +145,17 @@ test('select from the 3D view updates the info card', async () => {
   expect(screen.queryByText('Mã kiện')).toBeNull()
 })
 
+test('ignores a select from the 3D view for a package the plan does not have', async () => {
+  await openScreen()
+  await fireEvent.press(row('DMX-02'))
+
+  await pageSays({ kind: 'select', id: '999' })
+
+  expect(screen.getByLabelText('Mã kiện: DMX-02')).toBeOnTheScreen()
+  expect(row('DMX-02')).toBeSelected()
+  expect(lastCommand()).toContain('"selectedId":"902"')
+})
+
 test('the all-packages button clears the selection', async () => {
   await openScreen()
   expect(screen.queryByRole('button', { name: 'Xem toàn bộ kiện' })).toBeNull()
