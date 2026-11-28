@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { badgeTones, colors, radius, space, TOUCH } from '@/theme/tokens'
 
 import type { PayrollTripLine } from './payroll-model'
 import { PayrollTripCard } from './PayrollTripCard'
@@ -118,6 +118,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space[1],
+    minHeight: TOUCH,
     paddingVertical: space[3],
     borderRadius: radius.md,
     backgroundColor: badgeTones.cyan.bg,

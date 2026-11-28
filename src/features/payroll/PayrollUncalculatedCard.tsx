@@ -25,7 +25,9 @@ export function PayrollUncalculatedCard({ periodLabel, description, onPrevious, 
       <View style={styles.icon}>
         <CalendarOff color={colors.text3} size={28} strokeWidth={1.5} />
       </View>
-      <Chip tone="neutral" label={t('payroll.status.UNCALCULATED')} />
+      <View>
+        <Chip tone="neutral" label={t('payroll.status.UNCALCULATED')} />
+      </View>
       <AppText variant="heading" accessibilityRole="header" style={styles.centered}>
         {t('payroll.uncalculated.title', { period: periodLabel })}
       </AppText>

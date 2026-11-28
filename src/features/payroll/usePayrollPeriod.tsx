@@ -1,9 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet } from 'react-native'
 
-import { AppText } from '@/components/AppText'
+import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
 
 import { currentPayrollPeriod, payrollPeriodParts, shiftPayrollPeriod, type PayrollPeriodKey } from './payroll-period'
 import { PeriodStepper } from './PeriodStepper'
@@ -38,14 +36,9 @@ export function usePayrollPeriod(): PayrollPeriodControls {
 
   const actions =
     period === maxPeriod ? undefined : (
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setPeriod(maxPeriod)}
-        style={({ pressed }) => [styles.currentPill, pressed && styles.currentPillPressed]}>
-        <AppText variant="meta" color={colors.skyText}>
-          {t('payroll.period.currentButton')}
-        </AppText>
-      </Pressable>
+      <Button variant="skySolid" onPress={() => setPeriod(maxPeriod)}>
+        {t('payroll.period.currentButton')}
+      </Button>
     )
 
   return {
@@ -56,17 +49,3 @@ export function usePayrollPeriod(): PayrollPeriodControls {
     below: <PeriodStepper period={period} maxPeriod={maxPeriod} onPrevious={handlePrevious} onNext={handleNext} />,
   }
 }
-
-const styles = StyleSheet.create({
-  currentPill: {
-    paddingHorizontal: space[3],
-    paddingVertical: space[2],
-    borderRadius: radius.pill,
-    backgroundColor: colors.skySolid,
-    borderWidth: 1,
-    borderColor: colors.skySolidBorder,
-  },
-  currentPillPressed: {
-    backgroundColor: colors.skySolidPressed,
-  },
-})
