@@ -31,12 +31,16 @@ xác nhận tay, sự cố, nhận kiện ở điểm nhận, hoàn tất điể
 `ServerLoadingSession` của web: danh sách `GET /api/warehouse/tasks`, bắt đầu kèm bước soạn, soạn — đối chiếu, xác nhận tay, báo
 thiếu —, xếp — đối chiếu, xác nhận tay, sai lệch vị trí, kiện hỏng —, hoàn tất; máy chủ giữ phiên nên mọi lệnh ghi đọc lại phiên; đối chiếu
 gửi cách và đúng mã đã quét / gõ `{ method, code }` — gõ mã chỉ khớp Package Code, quét khớp mã QR hoặc mã vạch, như máy chủ —, lệnh của
-một chỗ xếp gửi kèm mã số chuyến; chuông ở danh sách chuyến đọc `GET /api/notifications`; bước xếp có sơ đồ lòng thùng 2D
-`ServerHoldSketch`; phiên và màn Xếp xong hỏi xe của chuyến có ở kho xuất phát không và cho xác nhận khi máy chủ chưa biết; màn **Xe ở
+một chỗ xếp gửi kèm mã số chuyến; chuông ở danh sách chuyến đọc `GET /api/notifications`; bước xếp có khung 3D vị trí kiện
+(`Warehouse3D`: WebView chạy bản nhúng `PositionViewer` của web, mục 4) kèm công tắc sang sơ đồ lòng thùng 2D `ServerHoldSketch` —
+khung không vẽ được (không WebGL, mất ngữ cảnh đồ hoạ, phiên thiếu số đo, quá giờ) thì tự về 2D kèm một câu, giữ tới hết phiên; nút
+phụ "Xem 3D" ở thẻ chuyến (trừ chuyến chờ tối ưu lại) và ở bước xếp (khi phiên có kích thước thùng) mở màn chỉ đọc
+`/plan-3d/[tripId]` — `GET /api/warehouse/tasks/{tripId}/plan`, đọc lại mỗi 10 giây trong 20 phút, chọn kiện trên khung hay ở danh
+sách, không ghi gì lên máy chủ; kho mẫu không có màn đó; phiên và màn Xếp xong hỏi xe của chuyến có ở kho xuất phát không và cho xác nhận khi máy chủ chưa biết; màn **Xe ở
 kho** `/vehicle-presence` — `/api/warehouse/vehicle-presence`: xe của kho được phân công, ghi nhận có ở kho, lịch sử; tab **Lương** —
 `GET /api/warehouse/payroll`, cùng bố cục với phiếu lương tài xế);
 chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Việc backend chưa có thì màn ẩn theo bảng
-`capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: chuông của hai vai trò văn phòng, khung 3D vị trí kiện của phiên kho (bước xếp dùng sơ đồ 2D), yêu cầu giao và
+`capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: chuông của hai vai trò văn phòng, yêu cầu giao và
 dòng phụ phương án của chuyến; của tài xế: thông báo, số liệu tổng kết — màn ẩn phần đó.
 **Trợ lý AI Lumo** (`features/assistant`, tài xế và nhân viên kho, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
 "Chuyến của tôi", danh sách chuyến của kho và hai bước soạn / xếp của phiên kho máy chủ (màn điểm giao không có: thanh đã đủ bốn điều
@@ -75,7 +79,8 @@ expo-speech                 — TTS đọc bước chỉ đường trên HUD (gi
                               chỉ `require` khi `requireOptionalNativeModule('ExpoSpeech')` có (tránh LogBox dù try/catch).
                               bản dev-client cũ: HUD chạy, nút loa ẩn; `pnpm android` lại thì có giọng.
 @react-native-community/netinfo — máy có mạng hay không: `onlineManager` của Query và dải "Mất kết nối" (module native — cần dựng lại development build)
-react-native-webview        — bản đồ tuyến của tài xế: MapLibre GL JS trong WebView, nền Goong
+react-native-webview        — bản đồ tuyến của tài xế: MapLibre GL JS trong WebView, nền Goong; khung 3D của màn kho: bản nhúng
+                              `PositionViewer` của web (mục 4), chèn thẳng vào trang HTML, không gọi CDN
 maplibre-gl (devDependency) — khoá đúng một version; `scripts/vendor-maplibre.mjs` (postinstall, đầu `check` / `start`…) chép JS + CSS thành chuỗi trong
                               `features/driver/maplibre-dist.generated.ts` (không commit) và trang HTML của bản đồ chèn thẳng chuỗi đó:
                               không gọi CDN — mạng yếu chỉ mất nền Goong, tuyến và mốc vẫn vẽ. Bundle tăng khoảng 0,85 MB
@@ -242,6 +247,10 @@ hai lần. Bản web là nguồn chuẩn.
   phần thuần của trợ lý (`features/marketing/assistant/app-starters.ts`, `assistant-text.ts`, `assistant-pace.ts`),
   các nhánh từ điển `assistant`, `dataErrors`, `issues`, `language`, `lookup`, `manager`, `monitoring`, `roles`, `serverWarehouse`,
   `status`, `trips`, `warehouse`, và hai file test dùng chung `test/trip-flow.ts`, `test/mock-db-samples.ts`.
+- Khung 3D của màn kho là **bản nhúng** của web: `sync:web` chạy `pnpm build:embed` ở repo web rồi viết JS + CSS thành chuỗi trong
+  `features/warehouse/viewer3d/position-embed.generated.ts` (khoảng 3 MB, có commit, nằm trong danh sách nên `sync:web:verify` chặn sửa
+  tay). App gửi lệnh `render` qua `window.__lmEmbed`, trang báo `ready` / `shown` / `select` / `unavailable` — hợp đồng nằm ở
+  `src/embed/position` của web; đổi hợp đồng thì sửa web trước rồi chép lại.
 - Hàm chép từ web mà dựng đường dẫn của web thì không dùng: `loadingSessionPath` (`warehouse-trips.ts`) ra `/kho?chuyen=`; app mở
   phiên bằng `loadingPath` của `features/warehouse/session-routes.ts`.
 - **Không sửa các file đó ở mobile.** Cần đổi thì sửa ở bản web (qua quy trình của web), rồi chạy `pnpm sync:web`.

@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router'
+import { Box } from 'lucide-react-native'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
@@ -10,7 +11,7 @@ import { TripStatusChip } from '@/components/TripStatus'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { space } from '@/theme/tokens'
 
-import { loadingPath } from '../session-routes'
+import { loadingPath, planPath } from '../session-routes'
 import { Fact, Warning } from '../trips/WarehouseTripCard'
 import type { ServerWarehouseTrip } from '../warehouse-server-model'
 import { useStartServerLoading } from './useServerWarehouseQueries'
@@ -19,7 +20,8 @@ import { useStartServerLoading } from './useServerWarehouseQueries'
  * Một chuyến ở tab Kho khi nguồn là máy chủ (như `ServerWarehouseTripCard` của web), cỡ điện thoại: mã chuyến cùng chip trạng thái, giờ
  * xuất phát · số kiện, xe ở dòng riêng, và một nút 56 rộng hết thẻ theo nhóm — "Bắt đầu soạn hàng" (máy chủ mở phiên kèm bước soạn rồi màn
  * mở phiên đó), "Tiếp tục soạn / xếp" (mở lại phiên của máy chủ, ở máy nào cũng được), "Xem chuyến đã xếp". Chuyến chờ điều phối tối ưu lại
- * chỉ có một khung lý do, không nút. Máy chủ không trả tên tuyến, tiến độ của danh sách: thẻ không vẽ các phần đó.
+ * chỉ có một khung lý do, không nút. Mọi chuyến khác có thêm nút phụ "Xem 3D" mở phương án đã duyệt ở dạng 3D, chỉ đọc. Máy chủ không trả
+ * tên tuyến, tiến độ của danh sách: thẻ không vẽ các phần đó.
  */
 export function ServerTripCard({ row, primary }: { row: ServerWarehouseTrip; primary: boolean }) {
   const t = useT()
@@ -52,6 +54,7 @@ export function ServerTripCard({ row, primary }: { row: ServerWarehouseTrip; pri
       ) : (
         <OpenButton row={row} primary={primary} label={t(row.stage === 'loading' ? 'serverWarehouse.resume' : 'serverWarehouse.openLoaded')} />
       )}
+      {row.stage === 'stale' ? null : <PlanButton row={row} />}
     </Card>
   )
 }
@@ -64,6 +67,22 @@ function OpenButton({ row, primary, label }: { row: ServerWarehouseTrip; primary
       variant={primary ? 'primary' : 'secondary'}
       accessibilityLabel={t('warehouseTrips.openLabel', { action: label, tripId: row.code })}
       onPress={() => router.push(loadingPath(row.id))}>
+      {label}
+    </Button>
+  )
+}
+
+/** Xem phương án đã duyệt của chuyến ở dạng 3D (chỉ đọc): không mở phiên, không ghi gì lên máy chủ. */
+function PlanButton({ row }: { row: ServerWarehouseTrip }) {
+  const t = useT()
+  const router = useRouter()
+  const label = t('warehouse3d.plan.open')
+  return (
+    <Button
+      variant="secondary"
+      icon={Box}
+      accessibilityLabel={t('warehouseTrips.openLabel', { action: label, tripId: row.code })}
+      onPress={() => router.push(planPath(row.id))}>
       {label}
     </Button>
   )

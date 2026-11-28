@@ -9,7 +9,7 @@ import { clearStored } from '@/test/render'
 import { renderWarehouseScreen } from '@/test/warehouse-flow'
 import { fail, loadingDto, ok, sessionDto, step, TASKS, type Call, type Routes } from '@/test/warehouse-backend'
 
-import { loadingPath } from '../session-routes'
+import { loadingPath, planPath } from '../session-routes'
 import { ServerLoadingSessionScreen } from './ServerLoadingSessionScreen'
 import { ServerWarehouseTripsScreen } from './ServerWarehouseTripsScreen'
 
@@ -110,6 +110,22 @@ describe('Danh sách chuyến của kho trên máy chủ', () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(loadingPath('52')))
     expect(posts()).toEqual([expect.objectContaining({ path: '/api/warehouse/tasks/52/start', body: { staging: true } })])
   })
+  test('thẻ chuyến có nút phụ "Xem 3D" (trừ chuyến chờ tối ưu lại): mở màn phương án 3D của chuyến, không ghi gì', async () => {
+    serve(() => sessionDto(), { 'GET /api/warehouse/tasks': () => ok(TASKS) })
+    await renderWarehouseScreen(<ServerWarehouseTripsScreen />)
+    expect(await screen.findByRole('header', { name: 'Đang xếp hàng (1)' })).toBeOnTheScreen()
+    await layOutList()
+    expect(await screen.findByText(/^Kho báo kiện hỏng có kiện tựa lên./)).toBeOnTheScreen()
+
+    for (const code of ['TRIP-0051', 'TRIP-0052', 'TRIP-0053']) {
+      expect(screen.getByRole('button', { name: `Xem 3D ${code}` })).toBeOnTheScreen()
+    }
+    expect(screen.queryByRole('button', { name: 'Xem 3D TRIP-0054' })).toBeNull()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem 3D TRIP-0053' }))
+    expect(router.push).toHaveBeenCalledWith(planPath('53'))
+    expect(posts()).toHaveLength(0)
+  })
 })
 
 describe('Phiên soạn → xếp trên máy chủ', () => {
@@ -178,6 +194,16 @@ describe('Phiên soạn → xếp trên máy chủ', () => {
     expect(posts()).toEqual([
       expect.objectContaining({ path: '/api/warehouse/placements/901/confirm', body: { tripId: 51, method: 'CODE', code: 'dmx-01' } }),
     ])
+  })
+
+  test('bước xếp có nút phụ "Xem 3D": mở màn phương án 3D của chuyến, không ghi gì', async () => {
+    serve(() => loadingDto(['PENDING', 'PENDING']))
+    await renderSession()
+    expect(await screen.findByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem 3D' }))
+    expect(router.push).toHaveBeenCalledWith(planPath('51'))
+    expect(posts()).toHaveLength(0)
   })
 
   test('khung 3D không vẽ được: màn về sơ đồ 2D kèm lý do, nút của bước vẫn còn và đối chiếu vẫn ghi lên máy chủ', async () => {

@@ -1,4 +1,5 @@
-import { Redirect, useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useEffect } from 'react'
 
 import { OfflineGate } from '@/components/OfflineGate'
 import { WAREHOUSE_LIST } from '@/features/warehouse/session-routes'
@@ -12,10 +13,22 @@ import { ServerPlan3DScreen } from '@/features/warehouse/viewer3d/ServerPlan3DSc
 export default function Plan3DRoute() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>()
   const { backend } = useWarehouseCapabilities()
-  if (!backend) return <Redirect href={WAREHOUSE_LIST} />
+  if (!backend) return <LeaveToWarehouseList />
   return (
     <OfflineGate feature="warehouse">
       <ServerPlan3DScreen key={tripId} tripId={tripId} />
     </OfflineGate>
   )
+}
+
+/**
+ * Về tab Kho bằng `dismissTo` (như `useLeaveSession`), không bằng `<Redirect>`: màn này mở chồng lên thanh tab, `Redirect` thay nó bằng
+ * một thanh tab thứ hai — lùi trên Android là về một tab Kho nữa.
+ */
+function LeaveToWarehouseList() {
+  const router = useRouter()
+  useEffect(() => {
+    router.dismissTo(WAREHOUSE_LIST)
+  }, [router])
+  return null
 }
