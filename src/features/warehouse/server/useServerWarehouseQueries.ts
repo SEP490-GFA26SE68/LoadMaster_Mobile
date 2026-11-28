@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { useRef } from 'react'
+import { useState } from 'react'
 
 import { lookupKeys } from '@/features/lookup/useLookupQueries'
 import { pollInterval } from '@/lib/polling'
@@ -46,14 +46,15 @@ export const PLAN_REFRESH_LIMIT_MS = 20 * 60_000
  * (`focusManager` theo `AppState`), không lượt nào sau 20 phút kể từ lúc mở màn; đọc lỗi thì thôi — người xếp bấm làm mới.
  */
 export function useServerPlan(tripId: string) {
-  const openedAt = useRef(Date.now())
+  // Mốc mở màn chụp một lần (khởi tạo lười của state), không đọc đồng hồ trong lúc vẽ
+  const [openedAt] = useState(() => Date.now())
   return useQuery({
     queryKey: serverWarehouseKeys.plan(tripId),
     queryFn: () => fetchServerPlan(tripId),
     staleTime: 0,
     retry: false,
     refetchInterval: (query) =>
-      query.state.status === 'error' || Date.now() + PLAN_REFRESH_MS - openedAt.current > PLAN_REFRESH_LIMIT_MS
+      query.state.status === 'error' || Date.now() + PLAN_REFRESH_MS - openedAt > PLAN_REFRESH_LIMIT_MS
         ? false
         : pollInterval(query, PLAN_REFRESH_MS),
   })
