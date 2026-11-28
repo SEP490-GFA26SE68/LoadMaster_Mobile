@@ -30,6 +30,7 @@ import { tripException } from './vi/tripException'
 import { trips } from './vi/trips'
 import { verify } from './vi/verify'
 import { warehouse } from './vi/warehouse'
+import { warehouse3d } from './vi/warehouse3d'
 import { warehouseFinished } from './vi/warehouseFinished'
 import { warehouseLoading } from './vi/warehouseLoading'
 import { warehouseSession } from './vi/warehouseSession'
@@ -83,6 +84,7 @@ export const vi = {
   trips,
   verify,
   warehouse,
+  warehouse3d,
   warehouseFinished,
   warehouseLoading,
   warehouseSession,

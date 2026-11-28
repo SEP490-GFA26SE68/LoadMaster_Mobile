@@ -89,6 +89,9 @@ export const colors = {
 
   /** Lớp phủ dưới tờ trượt từ đáy */
   scrim: 'rgba(2, 34, 45, 0.5)',
+
+  /** Nền khung 3D kho, luôn tối (web: `--canvas-1`): WebView chưa vẽ khung hình đầu vẫn cùng màu với khung. */
+  canvas: '#031f29',
 } as const
 
 /**
