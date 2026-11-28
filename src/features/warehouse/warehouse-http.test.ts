@@ -265,3 +265,46 @@ describe('httpWarehouseApi: phiên của máy chủ', () => {
     expect(await failure(() => warehouse.fetchSession('51'))).toMatchObject({ code: 'SERVER_ERROR' })
   })
 })
+
+describe('httpWarehouseApi: phương án đã duyệt cho khung 3D', () => {
+  const PLAN = `${SESSION}/plan`
+  const planDto = (extra: Record<string, unknown> = {}) => loadingDto(['PENDING', 'PENDING'], { loadPlanId: 77, executionId: 5, approved: true, stale: false, ...extra })
+
+  test('phiên giữ nguyên dữ liệu thô của máy chủ cho khung 3D, kèm mã phương án và mã phiên', async () => {
+    const dto = planDto()
+    const { warehouse } = warehouseBackend(onSession(dto))
+    const session = await warehouse.fetchSession('51')
+    expect(session.source).toEqual(dto)
+    expect(session).toMatchObject({ loadPlanId: '77', executionId: '5' })
+  })
+
+  test('đọc GET /api/warehouse/tasks/{tripId}/plan, không đọc phiên', async () => {
+    const { warehouse, calls } = warehouseBackend({ [`GET ${PLAN}`]: () => ok(planDto()) })
+    const plan = await warehouse.fetchPlan('51')
+    expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual([`GET ${PLAN}`])
+    expect(plan).toMatchObject({ tripId: '51', loadPlanId: '77', executionId: '5' })
+    expect(plan.placements).toHaveLength(2)
+  })
+
+  test('chuyến chưa bắt đầu phiên: không có mã phiên', async () => {
+    const { warehouse } = warehouseBackend({ [`GET ${PLAN}`]: () => ok(planDto({ status: 'NOT_STARTED', executionId: null })) })
+    await expect(warehouse.fetchPlan('51')).resolves.toMatchObject({ executionId: null })
+  })
+
+  test.each([{ stale: true }, { approved: false }])('phương án lỗi thời hay chưa duyệt (%o): PLAN_STALE', async (extra) => {
+    const { warehouse } = warehouseBackend({ [`GET ${PLAN}`]: () => ok(planDto(extra)) })
+    expect(await failure(() => warehouse.fetchPlan('51'))).toMatchObject({ code: 'PLAN_STALE' })
+  })
+
+  test.each([
+    { tripId: 52 },
+    { loadPlanId: null },
+    { loadPlanId: 0 },
+    { status: 'CANCELLED' },
+    { status: 'NOT_STARTED', executionId: 5 },
+    { status: 'IN_PROGRESS', executionId: null },
+  ])('phương án không khớp chuyến hay thiếu mã (%o): SERVER_ERROR', async (extra) => {
+    const { warehouse } = warehouseBackend({ [`GET ${PLAN}`]: () => ok(planDto(extra)) })
+    expect(await failure(() => warehouse.fetchPlan('51'))).toMatchObject({ code: 'SERVER_ERROR' })
+  })
+})

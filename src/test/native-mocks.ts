@@ -1,4 +1,4 @@
-import { createElement } from 'react'
+import { createElement, useSyncExternalStore } from 'react'
 import { View, type ViewProps } from 'react-native'
 
 /**
@@ -17,6 +17,8 @@ const state = {
   locationServices: true,
   locationGranted: true,
   watchers: new Set<Watcher>(),
+  focused: true,
+  focusListeners: new Set<() => void>(),
 }
 
 export function resetNativeMocks(): void {
@@ -24,6 +26,7 @@ export function resetNativeMocks(): void {
   state.locationServices = true
   state.locationGranted = true
   state.watchers.clear()
+  state.focused = true
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
   ;(globalThis as { resetGpsForTest?: () => void }).resetGpsForTest?.()
@@ -79,6 +82,22 @@ export const expoLocation = {
   getLastKnownPositionAsync: async () => null,
 }
 
+/** Đặt màn đang mở có đang hiện hay không (`useIsFocused` của router giả): `false` như khi một màn khác chồng lên trên. */
+export function setScreenFocused(focused: boolean): void {
+  state.focused = focused
+  for (const listener of state.focusListeners) listener()
+}
+
+function useIsFocused(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      state.focusListeners.add(listener)
+      return () => void state.focusListeners.delete(listener)
+    },
+    () => state.focused,
+  )
+}
+
 /** Bộ điều hướng giả: test kiểm màn đã đi đâu bằng `expect(router.push).toHaveBeenCalledWith(…)`. */
 export const router = {
   push: jest.fn(),
@@ -95,5 +114,6 @@ export const expoRouter = {
   router,
   useRouter: () => router,
   useLocalSearchParams: () => ({}),
+  useIsFocused,
   Redirect: () => null,
 }

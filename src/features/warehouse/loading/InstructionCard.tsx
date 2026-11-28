@@ -10,24 +10,29 @@ import { useFormat, useT } from '@/lib/i18n'
 import { badgeTones, colors, radius, space } from '@/theme/tokens'
 
 import { measureStep, nearestObstacle, stepNote, zonePlace, type StepMeasurements } from '../describe-step'
+import type { EmbedCommand } from '../viewer3d/embed-bridge'
+import { HoldView } from '../viewer3d/HoldView'
 import { HoldSketch } from './HoldSketch'
 import { OrientationBlock } from './OrientationBlock'
 
 type InstructionCardProps = {
+  readonly tripId: string
   /** Kiện của bước đang hỏi. */
   readonly placement: ScenePlacement
   readonly model: Pick<ViewerSceneModel, 'vehicle' | 'placements' | 'stops' | 'zones'>
   /** Kiện kho đã ghi "đã xếp" — sơ đồ thùng vẽ chúng nhạt. */
   readonly loadedIds: ReadonlySet<string>
+  /** Lệnh vẽ khung 3D của bước (`mockLoadingCommand`). */
+  readonly command: EmbedCommand
 }
 
 /**
  * Thẻ hướng dẫn xếp một kiện (như `PackageInstructionCard` của web, bố cục điện thoại một cột): mã kiện thật lớn, tên, vùng của kiện
  * trong thùng ("Vùng <điểm giao> — sát cửa"; phương án không chia vùng thì không có dòng này), điểm giao (số trên màu điểm kèm tên);
- * sơ đồ thùng nhìn từ trên thay khung 3D; vị trí và khối lượng; hướng đặt kèm hình; ghi chú; khoảng cách tới vách, sàn, kiện phía dưới
+ * khung 3D của cả xe (mặc định) hoặc sơ đồ thùng nhìn từ trên (`HoldView`); vị trí và khối lượng; hướng đặt kèm hình; ghi chú; khoảng cách tới vách, sàn, kiện phía dưới
  * và vật cản gần nhất (trong `ADJACENT_OBSTACLE_CM`). Mọi số cm, kg theo ngôn ngữ đang chọn.
  */
-export function InstructionCard({ placement, model, loadedIds }: InstructionCardProps) {
+export function InstructionCard({ tripId, placement, model, loadedIds, command }: InstructionCardProps) {
   const t = useT()
   const format = useFormat()
   const stopName = model.stops.find((stop) => stop.number === placement.stop)?.name ?? ''
@@ -56,7 +61,11 @@ export function InstructionCard({ placement, model, loadedIds }: InstructionCard
         </View>
       </View>
 
-      <HoldSketch vehicle={model.vehicle} placements={model.placements} loadedIds={loadedIds} currentId={placement.id} />
+      <HoldView
+        tripId={tripId}
+        command={command}
+        sketch={<HoldSketch vehicle={model.vehicle} placements={model.placements} loadedIds={loadedIds} currentId={placement.id} />}
+      />
 
       <View style={styles.tiles}>
         <Tile label={t('warehouse.tiles.position')} value={position} grow={1.7} />

@@ -13,3 +13,8 @@ export function loadingPath(tripId: string) {
 
 /** Màn "Xe ở kho" (`src/app/(app)/vehicle-presence.tsx`, chỉ khi nguồn `warehouse` là máy chủ), mở chồng lên thanh tab. */
 export const VEHICLE_PRESENCE = '/vehicle-presence'
+
+/** Xem phương án đã duyệt của một chuyến trong khung 3D, chỉ đọc (`src/app/(app)/plan-3d/[tripId].tsx`), mở chồng lên thanh tab. */
+export function planPath(tripId: string): string {
+  return `/plan-3d/${encodeURIComponent(tripId)}`
+}
