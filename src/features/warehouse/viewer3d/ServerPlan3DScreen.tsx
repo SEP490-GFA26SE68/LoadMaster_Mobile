@@ -111,11 +111,13 @@ function PlanView({ session, selectedId, onSelect, changed, onDismissChanged, st
   const handleRowPress = useCallback((id: string) => onSelect(id), [onSelect])
   const handleSceneSelect = useCallback(
     (id: string | null) => {
+      // Tin của trang là dữ liệu từ ngoài app: mã không thuộc phương án (trang còn giữ phương án cũ) thì bỏ, giữ kiện đang chọn
+      if (id !== null && !session.placements.some((placement) => placement.id === id)) return
       onSelect(id)
       // Thẻ của kiện vừa chạm nằm đầu danh sách: đưa nó vào tầm mắt
       if (id !== null) listRef.current?.scrollToOffset({ offset: 0, animated: true })
     },
-    [onSelect],
+    [onSelect, session],
   )
 
   const header = (

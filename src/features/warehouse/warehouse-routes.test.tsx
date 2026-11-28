@@ -176,6 +176,15 @@ describe('nhân viên kho trên app', () => {
     expect(screen.queryByRole('button', { name: /^Xem 3D/ })).toBeNull()
   })
 
+  test('kho mẫu không có màn Xe ở kho: liên kết tới màn đó mở tab Kho, không để thanh tab thứ hai chồng lên', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const { pathname, appRoutes } = await openApp('/vehicle-presence')
+
+    expect(await screen.findByRole('header', { name: 'Chuyến cần xếp' })).toBeOnTheScreen()
+    expect(pathname()).toBe('/warehouse')
+    expect(appRoutes()).toEqual(['(tabs)'])
+  })
+
   test('liên kết tới tab của tài xế: app mở tab Kho', async () => {
     await signInAs(WAREHOUSE_EMAIL)
     const { pathname, tabScreens } = await openApp('/trips')

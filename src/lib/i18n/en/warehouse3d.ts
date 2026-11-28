@@ -7,6 +7,7 @@ export const warehouse3d = {
   view2d: '2D plan',
   viewMode: 'How to view the package position',
   opening: 'Opening the 3D view…',
+  frameLabel: '3D view of package positions in the truck',
   fallback: {
     webgl: 'This device cannot draw the 3D view, so the 2D plan is shown.',
     contextLost: 'The 3D view stopped because the device ran out of graphics memory, so the 2D plan is shown.',

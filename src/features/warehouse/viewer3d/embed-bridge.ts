@@ -32,8 +32,31 @@ export type EmbedEvent =
 /** Lý do khung 3D nhường chỗ cho sơ đồ 2D: bốn lý do của trang, cộng quá giờ chờ khung hình đầu và WebView không tải / chết. */
 export type Warehouse3DFailure = EmbedUnavailableReason | 'timeout' | 'load'
 
-/** Chờ khung hình đầu (`shown`) tối đa chừng này kể từ lúc gắn WebView, quá thì về 2D. */
+/**
+ * Chờ trang đọc xong bản nhúng (`ready`) tối đa chừng này kể từ lúc gắn WebView. Bản nhúng dài vài MB: máy yếu đọc nó lâu hơn
+ * `FALLBACK_TIMEOUT_MS` mà vẫn vẽ được, nên hai lần chờ tách riêng.
+ */
+export const LOAD_TIMEOUT_MS = 45_000
+
+/** Chờ khung hình đầu (`shown`) tối đa chừng này kể từ lúc trang báo `ready`, quá thì về 2D. */
 export const FALLBACK_TIMEOUT_MS = 15_000
+
+/** `id` của dòng "Đang mở khung 3D…" trong trang; app gỡ nó khi trang báo `shown`. */
+export const OPENING_ID = 'lm-opening'
+
+/** Câu lệnh gỡ dòng "Đang mở khung 3D…" khỏi trang. */
+export const REMOVE_OPENING_SCRIPT = `document.getElementById('${OPENING_ID}')?.remove();true;`
+
+/** Địa chỉ gốc của trang (`baseUrl` của WebView). */
+export const EMBED_BASE_URL = 'https://localhost/'
+
+/**
+ * Trang chỉ được ở chính nó: lần tải đầu (`about:`, địa chỉ gốc) đi qua, mọi điều hướng khác — liên kết, `intent:`, `tel:`, trang
+ * ngoài — bị chặn, không mở ứng dụng khác.
+ */
+export function allowsEmbedNavigation(url: string): boolean {
+  return url.startsWith('about:') || url.startsWith(EMBED_BASE_URL)
+}
 
 const REASONS: readonly unknown[] = ['webgl', 'context-lost', 'scene', 'error'] satisfies readonly EmbedUnavailableReason[]
 
