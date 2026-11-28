@@ -35,6 +35,10 @@ const tripNumber = (tripId: string) => Number(tripId)
 /** Phiên đọc lại sau khi ghi không cho thấy điều vừa ghi: máy chủ đã ghi điều khác. */
 const conflict = () => new ApiError('CONFLICT', { status: 409 })
 
+/** Trạng thái phiên mà `GET …/plan` trả: chưa bắt đầu (bản xem trước), đang xếp, đã xếp xong. */
+const STATUSES: readonly string[] = ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']
+const positiveId = (value: number | null | undefined) => typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+
 const byDeparture = (a: ServerWarehouseTrip, b: ServerWarehouseTrip) =>
   (a.departureAt ?? '').localeCompare(b.departureAt ?? '') || a.code.localeCompare(b.code)
 
@@ -52,6 +56,19 @@ async function translated<T>(request: Promise<T>): Promise<T> {
 export function httpWarehouseApi({ client = api }: { readonly client?: () => ApiClient } = {}): ServerWarehouseApi {
   async function fetchSession(tripId: string): Promise<ServerLoadingSession> {
     return sessionOf(await client().get<StartLoadingDto>(tripPath(tripId)))
+  }
+
+  /**
+   * Phương án đã duyệt của chuyến cho khung 3D, như màn kho của web: lỗi thời hay chưa duyệt là `PLAN_STALE`; phương án không khớp chuyến,
+   * thiếu mã phương án hay mã phiên sai với trạng thái là lỗi của máy chủ — không vẽ phương án của chuyến khác.
+   */
+  async function fetchPlan(tripId: string): Promise<ServerLoadingSession> {
+    const dto = await client().get<StartLoadingDto | null>(`${tripPath(tripId)}/plan`)
+    if (!dto || typeof dto !== 'object') throw new ApiError('SERVER_ERROR')
+    if (dto.stale === true || dto.approved === false) throw new ApiError('PLAN_STALE', { status: 409 })
+    if (String(dto.tripId) !== tripId || !positiveId(dto.loadPlanId) || !STATUSES.includes(dto.status ?? '')) throw new ApiError('SERVER_ERROR')
+    if (dto.status === 'NOT_STARTED' ? dto.executionId != null : !positiveId(dto.executionId)) throw new ApiError('SERVER_ERROR')
+    return sessionOf(dto)
   }
 
   /**
@@ -82,6 +99,8 @@ export function httpWarehouseApi({ client = api }: { readonly client?: () => Api
     },
 
     fetchSession,
+
+    fetchPlan,
 
     async start(tripId) {
       try {

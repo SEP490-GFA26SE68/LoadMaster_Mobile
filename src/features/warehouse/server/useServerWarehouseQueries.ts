@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
 
 import { lookupKeys } from '@/features/lookup/useLookupQueries'
+import { pollInterval } from '@/lib/polling'
 
 import {
   completeServerLoading,
   confirmServerPlacement,
   confirmServerPlacementManually,
+  fetchServerPlan,
   fetchServerSession,
   fetchServerTasks,
   recordServerDeviation,
@@ -21,6 +24,7 @@ import type { DeviationInput, LabelInput, ServerLoadingSession, ServerManualInpu
 export const serverWarehouseKeys = {
   trips: ['warehouse', 'server', 'trips'] as const,
   session: (tripId: string) => ['warehouse', 'server', 'session', tripId] as const,
+  plan: (tripId: string) => ['warehouse', 'server', 'plan', tripId] as const,
 }
 
 /** Danh sách chuyến của kho; `staleTime: 0` — điều phối viên vừa duyệt ở máy khác thì mở lại màn là thấy. */
@@ -31,6 +35,28 @@ export function useServerWarehouseTrips() {
 /** Phiên xếp của chuyến, đọc lại từ máy chủ ở thiết bị nào cũng được; `retry: false` — chuyến không còn đang xếp thì đọc lại vẫn vậy. */
 export function useServerSession(tripId: string) {
   return useQuery({ queryKey: serverWarehouseKeys.session(tripId), queryFn: () => fetchServerSession(tripId), staleTime: 0, retry: false })
+}
+
+/** Nhịp đọc lại phương án của khung 3D và trần thời gian mỗi lần mở màn, như màn kho của web. */
+export const PLAN_REFRESH_MS = 10_000
+export const PLAN_REFRESH_LIMIT_MS = 20 * 60_000
+
+/**
+ * Phương án đã duyệt của chuyến cho màn xem 3D: đọc lại mỗi 10 giây (điều phối viên duyệt lại thì màn thấy), chỉ khi app ở tiền cảnh
+ * (`focusManager` theo `AppState`), không lượt nào sau 20 phút kể từ lúc mở màn; đọc lỗi thì thôi — người xếp bấm làm mới.
+ */
+export function useServerPlan(tripId: string) {
+  const openedAt = useRef(Date.now())
+  return useQuery({
+    queryKey: serverWarehouseKeys.plan(tripId),
+    queryFn: () => fetchServerPlan(tripId),
+    staleTime: 0,
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.status === 'error' || Date.now() + PLAN_REFRESH_MS - openedAt.current > PLAN_REFRESH_LIMIT_MS
+        ? false
+        : pollInterval(query, PLAN_REFRESH_MS),
+  })
 }
 
 /**

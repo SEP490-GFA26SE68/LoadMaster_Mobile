@@ -77,6 +77,11 @@ export type StartLoadingDto = TripVehicleDto & {
   readonly stagingRequired?: boolean | null
   readonly stagingComplete?: boolean | null
   readonly pendingManualCount?: number | null
+  /** Phương án đã duyệt và phiên xếp của nó; `GET …/tasks/{tripId}/plan` trả cùng dạng kèm `approved`, `stale`. Vắng ở máy chủ cũ. */
+  readonly loadPlanId?: number | null
+  readonly executionId?: number | null
+  readonly approved?: boolean | null
+  readonly stale?: boolean | null
 }
 
 /** `POST …/staging/packages/{packageId}/confirm`. */
