@@ -91,9 +91,16 @@ describe('bước Xếp của phiên kho', () => {
     ]) {
       expect(screen.getByLabelText(row)).toBeOnTheScreen()
     }
-    // Sơ đồ thùng nhìn từ trên: có trên màn, trình đọc màn hình bỏ qua (thẻ đã nói đủ bằng chữ)
+    // Vị trí kiện mặc định là khung 3D của cả xe; chuyển được sang sơ đồ thùng nhìn từ trên — có trên màn, trình đọc màn hình bỏ qua
+    // (thẻ đã nói đủ bằng chữ). Lựa chọn nhớ theo chuyến trong lần chạy app: trả lại 3D để các test sau của cùng chuyến mở như mặc định
+    expect(screen.getByTestId('warehouse-3d')).toBeOnTheScreen()
+    expect(screen.queryByText('Kiện đang xếp', { includeHiddenElements: true })).toBeNull()
+    await fireEvent.press(screen.getByRole('radio', { name: 'Sơ đồ 2D' }))
     expect(screen.getByText('Kiện đang xếp', { includeHiddenElements: true })).toBeOnTheScreen()
     expect(screen.queryByText('Kiện đang xếp')).toBeNull()
+    expect(screen.queryByTestId('warehouse-3d')).toBeNull()
+    await fireEvent.press(screen.getByRole('radio', { name: 'Khung 3D' }))
+    expect(screen.getByTestId('warehouse-3d')).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: VERIFY })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Kiện hỏng' })).toBeEnabled()
     expect(screen.queryByRole('button', { name: COMPLETE })).toBeNull()

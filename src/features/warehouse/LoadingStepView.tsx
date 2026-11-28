@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { Banner } from '@/components/Banner'
 import { Screen } from '@/components/Screen'
 import { restingOnIds } from '@/domain/constraints'
+import { useLocale } from '@/lib/i18n'
 import { pendingManualConfirms, type Revision, type Trip } from '@/lib/mock-db'
 
 import { ConfirmNotices } from './ConfirmNotices'
@@ -17,6 +18,7 @@ import { PlanNotices } from './PlanNotices'
 import { SessionExitButton } from './SessionExitButton'
 import { StepHeader } from './StepHeader'
 import { useSessionScene } from './useSessionScene'
+import { mockLoadingCommand } from './viewer3d/hold-commands'
 import { useWarehouseCapabilities } from './useWarehouseQueries'
 
 export type LoadingStepViewProps = {
@@ -29,7 +31,7 @@ export type LoadingStepViewProps = {
 /**
  * Bước Xếp của phiên kho (như `LoadingSessionView` của web), một thao tác mỗi màn: đối chiếu kiện của bước hiện tại. Bước đi theo
  * `loadingOrder` của bản duyệt chốt lúc bắt đầu, tiến độ ghi vào kho — mở lại là tiếp tục ở kiện chưa ghi đầu tiên.
- * - Còn kiện: thẻ hướng dẫn (mã, điểm giao, vùng, sơ đồ thùng nhìn từ trên thay khung 3D, vị trí, hướng đặt, khoảng cách) và chân màn
+ * - Còn kiện: thẻ hướng dẫn (mã, điểm giao, vùng, khung 3D hoặc sơ đồ thùng nhìn từ trên, vị trí, hướng đặt, khoảng cách) và chân màn
  *   "Kiện hỏng" (phụ) · "Đối chiếu kiện" (chính). Mỗi kiện **phải đối chiếu**: quét / gõ đúng mã là "đã xếp", sai kiện thì tờ nói rõ cả
  *   hai kiện và không ghi gì, nhãn không đọc được thì xác nhận tay chờ điều phối viên duyệt. Ghi xong: thẻ "Đã xếp" tối thiểu 1,2 giây.
  * - Kiện cuối có kết quả: nguồn tự hoàn tất xếp, phiên sang màn Xếp xong. Còn xác nhận tay chờ duyệt (hoặc lần hoàn tất không thành) thì
@@ -42,6 +44,7 @@ export function LoadingStepView({ trip, plan }: LoadingStepViewProps) {
   const session = useLoadingSession(trip.id, model.placements, trip.loading)
   const verify = useLoadVerify({ tripId: trip.id, model, pending: session.pending, onConfirmed: session.celebrate })
   const { current, damaged } = session
+  const { locale } = useLocale()
   const pendingConfirms = pendingManualConfirms(trip, 'STAGING').length + pendingManualConfirms(trip, 'LOADING').length
   const loadedIds = useMemo(
     () => new Set(trip.loading?.steps.filter((step) => step.outcome === 'loaded').map((step) => step.packageInstanceId)),
@@ -54,6 +57,12 @@ export function LoadingStepView({ trip, plan }: LoadingStepViewProps) {
     const leftOut = new Set(damaged.map((placement) => placement.id))
     return restingOnIds(plan.result.placements, current.id).filter((id) => !leftOut.has(id)).length
   }, [current, damaged, plan.result.placements])
+
+  // Khung 3D: kiện đang hỏi sáng lên, kiện hỏng bị bỏ lại kho vẽ như đã gỡ. Cùng nguồn thì bản nhúng giữ scene, chỉ đổi kiện
+  const command = useMemo(
+    () => (current === undefined ? null : mockLoadingCommand(trip, plan, current.id, damaged.map((placement) => placement.id), locale)),
+    [current, damaged, locale, plan, trip],
+  )
 
   return (
     <Screen
@@ -80,10 +89,10 @@ export function LoadingStepView({ trip, plan }: LoadingStepViewProps) {
       <ConfirmNotices trip={trip} />
       {session.confirmed !== null ? (
         <ConfirmedPanel confirmed={session.confirmed} pendingConfirms={pendingConfirms} />
-      ) : current === undefined ? (
+      ) : current === undefined || command === null ? (
         <AllRecordedCard pendingConfirms={pendingConfirms} />
       ) : (
-        <InstructionCard placement={current} model={model} loadedIds={loadedIds} />
+        <InstructionCard tripId={trip.id} placement={current} model={model} loadedIds={loadedIds} command={command} />
       )}
     </Screen>
   )

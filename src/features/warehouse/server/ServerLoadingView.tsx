@@ -9,7 +9,7 @@ import { Card } from '@/components/Card'
 import { Screen } from '@/components/Screen'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { AssistantButton } from '@/features/assistant/AssistantButton'
-import { dataErrorMessage, useT } from '@/lib/i18n'
+import { dataErrorMessage, useLocale, useT } from '@/lib/i18n'
 import { colors, space } from '@/theme/tokens'
 
 import { DamagedSheet } from '../loading/DamagedSheet'
@@ -17,6 +17,8 @@ import { VehiclePresenceCheck } from '../presence/VehiclePresenceCheck'
 import { placementLabel, restingCount, serverLoadingView } from '../server-loading'
 import { SessionExitButton } from '../SessionExitButton'
 import { StepHeader } from '../StepHeader'
+import { serverLoadingCommand } from '../viewer3d/hold-commands'
+import { HoldView } from '../viewer3d/HoldView'
 import type { ServerLoadingSession } from '../warehouse-server-model'
 import { ServerDeviationSheet } from './ServerDeviationSheet'
 import { ServerHoldSketch } from './ServerHoldSketch'
@@ -40,7 +42,7 @@ type ServerLoadingViewProps = {
 /**
  * Bước Xếp của phiên máy chủ (như `SessionView` của `ServerLoadingSession` web), một thao tác mỗi màn: kiện của bước hiện tại theo thứ tự
  * xếp của phương án đã duyệt. Thân màn: lý do điều phối viên từ chối xác nhận tay (khi có), thẻ kiện cần xếp (vị trí bằng số, nút phụ "Ghi
- * sai lệch vị trí"), sơ đồ 2D lòng thùng (khi phiên có kích thước thùng), xác nhận xe có ở kho (khi máy chủ cần), rồi thứ tự xếp kèm trạng
+ * sai lệch vị trí"), khung 3D của cả xe hoặc sơ đồ 2D lòng thùng (khi phiên có kích thước thùng), xác nhận xe có ở kho (khi máy chủ cần), rồi thứ tự xếp kèm trạng
  * thái từng kiện. Chân màn: kết quả lần ghi vừa rồi (web: toast), "Kiện hỏng" (phụ) và "Đối chiếu kiện" (chính). Mọi kiện đã có kết quả
  * thì chân màn là "Hoàn tất xếp hàng" — mờ kèm lý do khi còn xác nhận tay chờ duyệt. Kéo xuống để đọc lại phiên.
  */
@@ -48,6 +50,9 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
   const t = useT()
   const view = useMemo(() => serverLoadingView(session), [session])
   const { current } = view
+  const { locale } = useLocale()
+  // Khung 3D của bước: DTO phiên thô, kiện đang xếp sáng lên. Đọc lại phiên mà nội dung không đổi thì bản nhúng giữ scene
+  const command = useMemo(() => serverLoadingCommand(session, current, locale), [session, current, locale])
   const [flash, setFlash] = useState<LoadFlash | null>(null)
   const verify = useServerLoadVerify(tripId, current, setFlash)
   const damaged = useReportServerDamaged(tripId)
@@ -160,7 +165,10 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
           </Button>
         </ServerPlacementCard>
       )}
-      <ServerHoldSketch session={session} current={current} />
+      {/* Phiên không có kích thước lòng thùng thì không có hình nào (3D lẫn 2D): vị trí đã có bằng số trên thẻ kiện */}
+      {current === undefined || session.box === null ? null : (
+        <HoldView tripId={tripId} command={command} sketch={<ServerHoldSketch session={session} current={current} />} />
+      )}
       <VehiclePresenceCheck session={session} />
       <ServerPlacementList rows={view.rows} />
       {current === undefined ? null : (
