@@ -23,13 +23,17 @@ type PayrollHeroProps = {
   readonly totalVnd: number
   /** Hàng ô chỉ số dưới tổng tiền (`MetricTile`). */
   readonly metrics: ReactNode
+  /** Nhãn trên tổng tiền; mặc định là "Tổng thu nhập <kỳ>". */
+  readonly totalLabel?: string
+  /** Câu của dải cảnh báo bản nháp; mặc định là câu cho người nhận lương. */
+  readonly draftNotice?: string
 }
 
 /**
  * Khung tổng lương tháng dùng chung của tài xế và nhân viên kho: nền trắng, viền nhấn trái theo trạng thái, khung tổng tiền cyan dịu, hàng ô
  * chỉ số pastel; kỳ Bản nháp có thêm dải cảnh báo số liệu còn đổi.
  */
-export function PayrollHero({ period, status, name, totalVnd, metrics }: PayrollHeroProps) {
+export function PayrollHero({ period, status, name, totalVnd, metrics, totalLabel, draftNotice }: PayrollHeroProps) {
   const t = useT()
   const format = useFormat()
   const periodLabel = t('payroll.period.label', payrollPeriodParts(period))
@@ -45,7 +49,7 @@ export function PayrollHero({ period, status, name, totalVnd, metrics }: Payroll
               <Wallet color={badgeTones.cyan.fg} size={20} strokeWidth={1.75} />
             </View>
             <View style={styles.titleBlock}>
-              <AppText color={colors.text3}>{t('payroll.summary.totalLabel', { period: periodLabel })}</AppText>
+              <AppText color={colors.text3}>{totalLabel ?? t('payroll.summary.totalLabel', { period: periodLabel })}</AppText>
               {name !== '' ? (
                 <AppText variant="label" color={colors.text} numberOfLines={1}>
                   {name}
@@ -69,7 +73,7 @@ export function PayrollHero({ period, status, name, totalVnd, metrics }: Payroll
         </View>
       </Card>
 
-      {status === 'DRAFT' ? <Banner tone="warning">{t('payroll.summary.draftNotice')}</Banner> : null}
+      {status === 'DRAFT' ? <Banner tone="warning">{draftNotice ?? t('payroll.summary.draftNotice')}</Banner> : null}
     </View>
   )
 }

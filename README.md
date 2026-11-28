@@ -34,8 +34,11 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   chuyến về lập kế hoạch), hoàn tất xếp (mờ khi còn xác nhận tay chờ), xác nhận xe có ở kho xuất phát (kể cả xe đang ghi trên đường hay ở kho khác), chuông ở danh sách chuyến. Màn
   **Xe ở kho** (`/api/warehouse/vehicle-presence`: xe của kho được phân công, ghi nhận có ở kho, lịch sử) và tab **Lương** (phiếu lương
   kho `GET /api/warehouse/payroll`; kỳ chưa chốt máy chủ chỉ trả lương cứng). Gõ mã ở phiên máy chủ là Package Code in trên nhãn (máy chủ chỉ
-  khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Chưa có trên máy chủ ở app: khung vị
-  trí kiện 3D (bước xếp dùng sơ đồ 2D).
+  khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Bước xếp có khung 3D vị trí kiện (không vẽ được thì về
+  sơ đồ 2D) và màn chỉ đọc "Xem 3D".
+- Bảng lương nhân viên kho cho **quản lý công ty** (tab **Bảng lương**, `/api/company/warehouse-payroll/*`): đặt mức lương (lương cứng,
+  tiền mỗi kg đã xếp, KPI tuỳ chọn), tính ra bản nháp, tính lại, xoá, chốt, đổi về bản nháp; phiếu từng nhân viên và lương cứng riêng. Bảng
+  lương tài xế và điều phối làm ở web. Chưa chạy trên máy thật.
 - Trợ lý AI **Lumo** cho tài xế và nhân viên kho khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải trời
   của "Chuyến của tôi", danh sách chuyến của kho và hai bước soạn / xếp; màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
   liên kết mở màn tương ứng của app, mã yêu cầu hỗ trợ khi Lumo chuyển cho đội hỗ trợ. Kho mẫu, tài khoản bị khoá hay công ty hết gói
