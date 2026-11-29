@@ -94,14 +94,14 @@ export function WarehousePayrollBreakdownCard({ statement }: CardProps) {
 }
 
 /** Danh sách chuyến nhân viên kho đã xếp trong kỳ; chỉ đọc (nhân viên kho không mở được chi tiết chuyến). */
-export function WarehousePayrollTripList({ trips }: { readonly trips: readonly WarehousePayrollTripLine[] }) {
+export function WarehousePayrollTripList({ trips, empty }: { readonly trips: readonly WarehousePayrollTripLine[]; readonly empty?: string }) {
   const t = useT()
   return (
     <PayrollLineList
       trips={trips}
       keyOf={(line) => line.tripId}
       renderLine={(line) => <WarehousePayrollTripRow line={line} />}
-      empty={t('payroll.warehouse.trips.empty')}
+      empty={empty ?? t('payroll.warehouse.trips.empty')}
     />
   )
 }

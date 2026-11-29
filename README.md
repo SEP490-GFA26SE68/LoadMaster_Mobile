@@ -34,8 +34,11 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   chuyến về lập kế hoạch), hoàn tất xếp (mờ khi còn xác nhận tay chờ), xác nhận xe có ở kho xuất phát (kể cả xe đang ghi trên đường hay ở kho khác), chuông ở danh sách chuyến. Màn
   **Xe ở kho** (`/api/warehouse/vehicle-presence`: xe của kho được phân công, ghi nhận có ở kho, lịch sử) và tab **Lương** (phiếu lương
   kho `GET /api/warehouse/payroll`; kỳ chưa chốt máy chủ chỉ trả lương cứng). Gõ mã ở phiên máy chủ là Package Code in trên nhãn (máy chủ chỉ
-  khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Chưa có trên máy chủ ở app: khung vị
-  trí kiện 3D (bước xếp dùng sơ đồ 2D).
+  khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Bước xếp có khung 3D vị trí kiện (không vẽ được thì về
+  sơ đồ 2D) và màn chỉ đọc "Xem 3D".
+- Bảng lương nhân viên kho cho **quản lý công ty** (tab **Bảng lương**, `/api/company/warehouse-payroll/*`): đặt mức lương (lương cứng,
+  tiền mỗi kg đã xếp, KPI tuỳ chọn), tính ra bản nháp, tính lại, xoá, chốt, đổi về bản nháp; phiếu từng nhân viên và lương cứng riêng. Bảng
+  lương tài xế và điều phối làm ở web. Chưa chạy trên máy thật.
 - Trợ lý AI **Lumo** cho tài xế và nhân viên kho khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải trời
   của "Chuyến của tôi", danh sách chuyến của kho và hai bước soạn / xếp; màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
   liên kết mở màn tương ứng của app, mã yêu cầu hỗ trợ khi Lumo chuyển cho đội hỗ trợ. Kho mẫu, tài khoản bị khoá hay công ty hết gói
@@ -75,7 +78,7 @@ Chép `.env.example` thành `.env` khi cần đổi. Mặc định mọi chức 
 | Biến | Nghĩa |
 |---|---|
 | `EXPO_PUBLIC_DATA_SOURCE` | `mock` (mặc định) hoặc `http` cho mọi chức năng |
-| `EXPO_PUBLIC_HTTP_FEATURES` | Các chức năng dùng backend khi mặc định là `mock`: `auth`, `driver`, `warehouse`, `packages` (Tra cứu kiện), `trips`, `monitoring`, `dashboard`, `assistant` (trợ lý AI). `auth` dùng backend thì `driver`, `payroll`, `warehouse`, `packages`, `assistant` luôn dùng backend |
+| `EXPO_PUBLIC_HTTP_FEATURES` | Các chức năng dùng backend khi mặc định là `mock`: `auth`, `driver`, `warehouse`, `packages` (Tra cứu kiện), `trips`, `monitoring`, `dashboard`, `assistant` (trợ lý AI). `auth` dùng backend thì mọi chức năng còn lại luôn dùng backend |
 | `EXPO_PUBLIC_API_URL` | Địa chỉ backend |
 | `EXPO_PUBLIC_KEYCLOAK_URL`, `_REALM`, `_CLIENT_ID` | Keycloak của backend; bắt buộc khi `auth` dùng backend |
 | `EXPO_PUBLIC_GOONG_MAPTILES_KEY` | Khoá map tiles Goong (cùng loại với web). Trống: bản đồ nền trống, vẫn vẽ tuyến |
@@ -91,7 +94,7 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 2. **`.env`** (chép từ `.env.example`):
 
    ```bash
-   EXPO_PUBLIC_HTTP_FEATURES=auth,driver,warehouse,packages,trips,monitoring,dashboard
+   EXPO_PUBLIC_HTTP_FEATURES=auth   # các chức năng còn lại tự dùng backend
    EXPO_PUBLIC_API_URL=http://localhost:8080
    EXPO_PUBLIC_KEYCLOAK_URL=http://localhost:8180
    EXPO_PUBLIC_KEYCLOAK_REALM=loadmaster
@@ -109,9 +112,9 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 4. **Chạy bản debug:** `pnpm android` (`expo run:android`; JDK 17 + Android SDK, xem AGENTS.md). Bản release chặn `http://`.
 
 Đăng nhập bằng tài khoản của realm. Tài khoản vai trò `DRIVER` vào màn tài xế và thấy các chuyến được gán cho mình: Đang vận chuyển,
-Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Chỉ
-`auth` (bỏ `driver`): đăng nhập bằng backend, dữ liệu vẫn là kho mẫu của tài khoản dùng thử cùng vai trò. Tài khoản `WAREHOUSE_WORKER`
-vào tab Kho của máy chủ (cần nguồn `warehouse` là `http`); tab Tra cứu kiện đọc máy chủ khi nguồn `packages` là `http`.
+Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Tài khoản
+`WAREHOUSE_WORKER` vào tab Kho của máy chủ, có tab Tra cứu kiện và Phiếu lương. Tài khoản `MANAGER` vào Tổng quan, có Chuyến, Giám sát và
+Bảng lương kho. Vai trò khác không đăng nhập được ở app.
 
 ## Logic dùng chung với bản web
 

@@ -16,6 +16,7 @@ const TAB_LOOK: Readonly<Record<WorkTab, { readonly label: TabLabel; readonly ic
   overview: { label: 'nav.overview', icon: LayoutDashboard },
   'trip-list': { label: 'nav.tripList', icon: Truck },
   monitoring: { label: 'nav.monitoring', icon: MapPinned },
+  'company-payroll': { label: 'nav.payroll', icon: Wallet },
   trips: { label: 'nav.trips', icon: Truck },
   'open-trips': { label: 'nav.openTrips', icon: ClipboardList },
   payroll: { label: 'nav.payroll', icon: Wallet },
@@ -27,7 +28,7 @@ const TAB_LOOK: Readonly<Record<WorkTab, { readonly label: TabLabel; readonly ic
 /**
  * Thanh tab đáy của người đã đăng nhập. Mỗi tab làm việc nằm sau `hasTab` (`features/auth/landing.ts`: phạm vi app của vai trò và quyền
  * của màn) qua `Tabs.Protected`: vai trò không có tab thì không thấy và không mở được route. Quản lý công ty: Tổng quan · Chuyến hàng ·
- * Giám sát · Tài khoản; điều phối viên: Chuyến hàng · Giám sát · Tài khoản; tài xế: Chuyến của tôi · Tài khoản; nhân viên kho: Kho · Tra
+ * Giám sát · Lương · Tài khoản; điều phối viên: Chuyến hàng · Giám sát · Tài khoản; tài xế: Chuyến của tôi · Tài khoản; nhân viên kho: Kho · Tra
  * cứu kiện · Lương · Tài khoản. Tab có nguồn dữ liệu chưa làm được việc của nó thì ẩn (Tra cứu kiện theo
  * `useLookupCapabilities().available`). Màn mới thêm tên vào `WORK_TABS` / `ROLE_TABS` và một `Tabs.Screen` ở đây, trong issue của màn đó.
  */
@@ -57,7 +58,8 @@ export default function AppLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.text3,
-        tabBarLabelStyle: { fontSize: scale.meta.fontSize, fontWeight: scale.meta.fontWeight },
+        // Thanh tab của thư viện chừa 5 mỗi bên trong từng tab; năm tab của quản lý công ty ở màn 360 cần cả phần đó để nhãn không bị cắt
+        tabBarLabelStyle: { fontSize: scale.meta.fontSize, fontWeight: scale.meta.fontWeight, marginHorizontal: -5, maxWidth: '120%' },
         // Mỗi tab cao 56 (vùng chạm tối thiểu) cộng vùng an toàn dưới đáy máy; chiều cao mặc định cắt mất nhãn 14
         tabBarStyle: { height: TOUCH + space[2] + insets.bottom, paddingTop: space[1], paddingBottom: insets.bottom + space[1], backgroundColor: colors.bg, borderTopColor: colors.border },
       }}>
@@ -65,6 +67,7 @@ export default function AppLayout() {
       {tab('overview')}
       {tab('trip-list')}
       {tab('monitoring')}
+      {tab('company-payroll')}
       {tab('trips')}
       {tab('open-trips')}
       {tab('payroll')}

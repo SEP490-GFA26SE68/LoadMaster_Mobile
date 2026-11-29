@@ -5,7 +5,18 @@ import type { Role, User } from '@/types/user'
 import { can, type Permission } from './permissions'
 
 /** Tab làm việc của thanh tab đáy (route `src/app/(app)/(tabs)/<tên>.tsx`), theo thứ tự trên thanh; Tài khoản luôn có nên không nằm ở đây. */
-export const WORK_TABS = ['overview', 'trip-list', 'monitoring', 'trips', 'open-trips', 'payroll', 'warehouse', 'lookup', 'warehouse-payroll'] as const
+export const WORK_TABS = [
+  'overview',
+  'trip-list',
+  'monitoring',
+  'company-payroll',
+  'trips',
+  'open-trips',
+  'payroll',
+  'warehouse',
+  'lookup',
+  'warehouse-payroll',
+] as const
 
 export type WorkTab = (typeof WORK_TABS)[number]
 
@@ -13,12 +24,13 @@ export type WorkTab = (typeof WORK_TABS)[number]
  * Quyền mở từng tab — cổng của route, như `RequirePermission` của bản web.
  * `permissions.ts` được đồng bộ nguyên văn từ web (`web-mirror.json`): phiếu lương kho (`/api/warehouse/payroll`, tab `warehouse-payroll`)
  * theo `payroll.viewOwn` như màn `/phieu-luong` của web; tài xế không có quyền đó nên phiếu lương tài xế (`/api/driver/payroll`) theo
- * `driver.operate`.
+ * `driver.operate`. Bảng lương kho của công ty (tab `company-payroll`) theo `payroll.manage` như màn `/bang-luong` của web.
  */
 const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
   overview: 'dashboard.view',
   'trip-list': 'trips.view',
   monitoring: 'monitoring.view',
+  'company-payroll': 'payroll.manage',
   trips: 'driver.operate',
   'open-trips': 'driver.operate',
   payroll: 'driver.operate',
@@ -37,7 +49,7 @@ const ROLE_TABS: Readonly<Record<Role, readonly WorkTab[]>> = {
   systemManager: [],
   systemSupporter: [],
   companyAdmin: [],
-  companyManager: ['overview', 'trip-list', 'monitoring'],
+  companyManager: ['overview', 'trip-list', 'monitoring', 'company-payroll'],
   dispatcher: ['trip-list', 'monitoring'],
   warehouse: ['warehouse', 'lookup', 'warehouse-payroll'],
   driver: ['trips', 'open-trips', 'payroll'],

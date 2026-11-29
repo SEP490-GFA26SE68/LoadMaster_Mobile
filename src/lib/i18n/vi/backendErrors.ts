@@ -82,6 +82,10 @@ export const backendErrors = {
   // Màn phiếu lương nối backend (`payroll-http.ts`)
   PAYROLL_INVALID_PERIOD: 'Kỳ lương không hợp lệ. Chọn lại tháng cần xem.',
   PAYROLL_PERIOD_NOT_FOUND: 'Không tìm thấy kỳ lương này.',
+  PAYROLL_RATE_EFFECTIVE_DATE_TOO_EARLY: 'Mức lương mới chỉ được áp dụng từ tháng sau (hoặc từ tháng này đối với công ty mới).',
+  PAYROLL_KPI_BONUS_REQUIRED: 'Đã nhập chỉ tiêu KPI thì phải nhập tiền thưởng KPI lớn hơn 0.',
+  USER_NOT_FOUND: 'Không tìm thấy người này trong công ty của bạn.',
+  PAYROLL_FUTURE_PERIOD_CANNOT_LOCK: 'Chỉ được chốt bảng lương từ tháng hiện tại trở về trước.',
   PAYROLL_RATE_NOT_CONFIGURED: 'Công ty chưa cấu hình đơn giá lương cho kỳ này.',
   // Phiếu xin chuyến của tài xế
   TRIP_CLAIM_NOT_FOUND: 'Không tìm thấy phiếu xin chuyến.',

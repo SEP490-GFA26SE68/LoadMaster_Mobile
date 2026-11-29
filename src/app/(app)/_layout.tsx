@@ -15,8 +15,8 @@ export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorS
 
 /**
  * Nhóm đã đăng nhập: thanh tab đáy (`(tabs)`) và các màn mở chồng lên nó, có lối quay lại — một chuyến của tài xế, phiên soạn → xếp một
- * chuyến của nhân viên kho, chi tiết một chuyến và giám sát một chuyến đang chạy của điều phối viên và quản lý công ty, thông báo (của cả
- * bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng mới thêm một
+ * chuyến của nhân viên kho, chi tiết một chuyến và giám sát một chuyến đang chạy của điều phối viên và quản lý công ty, mức lương và phiếu
+ * lương một nhân viên kho (quản lý công ty), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng mới thêm một
  * `Stack.Screen` ở đây.
  * Tài khoản bị khoá ở máy chủ (gói cước hết hạn, bị gắn cờ — `account-lock.ts`) thì cả nhóm nhường chỗ cho màn khoá: mọi màn khác chỉ
  * nhận 403.
@@ -47,6 +47,10 @@ export default function AppLayout() {
       <Stack.Protected guard={can('monitoring.view')}>
         <Stack.Screen name="live/[tripId]" />
         <Stack.Screen name="monitoring/[tripId]" />
+      </Stack.Protected>
+      <Stack.Protected guard={can('payroll.manage')}>
+        <Stack.Screen name="company-payroll-rates" />
+        <Stack.Screen name="company-payroll-worker/[workerId]" />
       </Stack.Protected>
       <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('trips.view')}>
         <Stack.Screen name="notifications" />

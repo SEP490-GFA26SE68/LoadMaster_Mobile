@@ -90,6 +90,13 @@ describe('đăng nhập', () => {
     expect(session2.user.role).toBe('warehouse')
   })
 
+  test('vai trò MANAGER (quản lý công ty): được phép đăng nhập vào app', async () => {
+    const { auth, oauth } = setup({ readProfile: async () => ({ ...PROFILE, userRoleType: 'MANAGER' }) })
+    const { user } = await auth.signIn(EMAIL, PASSWORD)
+    expect(user.role).toBe('companyManager')
+    expect(oauth.endSession).not.toHaveBeenCalled()
+  })
+
   test('tài khoản chưa khai họ tên: hiện tên đăng nhập', async () => {
     const { auth } = setup({ readProfile: async () => ({ ...PROFILE, fullName: null, phoneNumber: null, companyId: null }) })
     const { user } = await auth.signIn(EMAIL, PASSWORD)
@@ -137,7 +144,7 @@ describe('đăng nhập', () => {
   const refused: readonly (readonly [string, () => Promise<unknown>, Record<string, unknown>])[] = [
     ['vai trò điều phối viên không được hỗ trợ', async () => ({ ...PROFILE, userRoleType: 'DISPATCHER' }), { code: 'ROLE_NOT_SUPPORTED' }],
     ['vai trò quản trị công ty không được hỗ trợ', async () => ({ ...PROFILE, userRoleType: 'ADMIN' }), { code: 'ROLE_NOT_SUPPORTED' }],
-    ['vai trò quản lý công ty không được hỗ trợ', async () => ({ ...PROFILE, userRoleType: 'MANAGER' }), { code: 'ROLE_NOT_SUPPORTED' }],
+    ['vai trò quản lý nền tảng không được hỗ trợ', async () => ({ ...PROFILE, userRoleType: 'SYSTEM_MANAGER' }), { code: 'ROLE_NOT_SUPPORTED' }],
     ['vai trò quản trị hệ thống không được hỗ trợ', async () => ({ ...PROFILE, userRoleType: 'SYSTEM_ADMIN' }), { code: 'ROLE_NOT_SUPPORTED' }],
     ['vai trò app chưa biết', async () => ({ ...PROFILE, userRoleType: 'ACCOUNTANT' }), { code: 'ROLE_UNKNOWN', params: { role: 'ACCOUNTANT' } }],
     ['tài khoản bị khoá', async () => ({ ...PROFILE, status: 'INACTIVE' }), { code: 'ACCOUNT_SUSPENDED' }],
