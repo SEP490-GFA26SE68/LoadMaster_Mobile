@@ -166,6 +166,25 @@ describe('nhân viên kho trên app', () => {
     expect(screen.queryByRole('header', { name: 'Điểm 1 / 3' })).toBeNull()
   })
 
+  test('kho mẫu không có màn phương án 3D: liên kết tới màn đó mở tab Kho, danh sách không có nút "Xem 3D"', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const { pathname, appRoutes } = await openApp(`/plan-3d/${LOADED_TRIP}`)
+
+    expect(await screen.findByRole('header', { name: 'Chuyến cần xếp' })).toBeOnTheScreen()
+    expect(pathname()).toBe('/warehouse')
+    expect(appRoutes()).toEqual(['(tabs)'])
+    expect(screen.queryByRole('button', { name: /^Xem 3D/ })).toBeNull()
+  })
+
+  test('kho mẫu không có màn Xe ở kho: liên kết tới màn đó mở tab Kho, không để thanh tab thứ hai chồng lên', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const { pathname, appRoutes } = await openApp('/vehicle-presence')
+
+    expect(await screen.findByRole('header', { name: 'Chuyến cần xếp' })).toBeOnTheScreen()
+    expect(pathname()).toBe('/warehouse')
+    expect(appRoutes()).toEqual(['(tabs)'])
+  })
+
   test('liên kết tới tab của tài xế: app mở tab Kho', async () => {
     await signInAs(WAREHOUSE_EMAIL)
     const { pathname, tabScreens } = await openApp('/trips')
@@ -201,6 +220,16 @@ describe('tài xế trên app', () => {
     expect(appScreens()).not.toContain('loading/[tripId]')
     expect(start).not.toHaveBeenCalled()
     expect((await getMockDb().getTrip(READY_TRIP)).phase).toBe('planning')
+  })
+
+  test('liên kết tới màn phương án 3D của kho: tài xế không có màn đó, app mở Chuyến của tôi', async () => {
+    await signInAs(DRIVER_EMAIL)
+    const { pathname, appRoutes, appScreens } = await openApp(`/plan-3d/${READY_TRIP}`)
+
+    expect(await screen.findByRole('header', { name: 'Chuyến của tôi' })).toBeOnTheScreen()
+    expect(pathname()).toBe('/trips')
+    expect(appRoutes()).toEqual(['(tabs)'])
+    expect(appScreens()).not.toContain('plan-3d/[tripId]')
   })
 
   test.each(['/warehouse', '/lookup'])('liên kết tới tab %s của kho: app mở Chuyến của tôi', async (url) => {

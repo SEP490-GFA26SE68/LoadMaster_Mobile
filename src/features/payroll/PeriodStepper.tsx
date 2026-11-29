@@ -14,7 +14,7 @@ type PeriodStepperProps = {
   readonly onNext: () => void
 }
 
-/** Thanh chọn kỳ lương đặt trong dải trời đầu màn: nút lùi/tiến tháng cao 56, chặn tiến vượt quá tháng hiện tại. */
+/** Thanh chọn kỳ lương đặt trong dải trời đầu màn: nút lùi/tiến tháng 56 × 56, chặn tiến vượt quá tháng hiện tại; đổi kỳ thì tên kỳ được đọc lên. */
 export function PeriodStepper({ period, maxPeriod, onPrevious, onNext }: PeriodStepperProps) {
   const t = useT()
   const nextDisabled = comparePayrollPeriod(period, maxPeriod) >= 0
@@ -32,7 +32,7 @@ export function PeriodStepper({ period, maxPeriod, onPrevious, onNext }: PeriodS
 
       <View style={styles.center}>
         <Calendar color={colors.skyText2} size={18} strokeWidth={1.75} />
-        <AppText variant="heading" color={colors.skyText} numberOfLines={1}>
+        <AppText testID="payroll-period" variant="heading" color={colors.skyText} numberOfLines={1} accessibilityLiveRegion="polite">
           {label}
         </AppText>
       </View>
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   navButton: {
     width: TOUCH,
-    height: TOUCH - space[2],
+    height: TOUCH,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,

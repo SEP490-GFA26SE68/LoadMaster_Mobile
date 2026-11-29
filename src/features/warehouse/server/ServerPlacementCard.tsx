@@ -70,7 +70,7 @@ export function ServerPlacementCard({ placement, step, total, children }: { plac
   )
 }
 
-const OUTCOME_TONE = { confirmed: 'success', deviation: 'warning', damaged: 'danger', current: 'azure', pending: 'neutral' } as const satisfies Record<
+export const OUTCOME_TONE = { confirmed: 'success', deviation: 'warning', damaged: 'danger', current: 'azure', pending: 'neutral' } as const satisfies Record<
   ServerPlacementState,
   keyof typeof badgeTones
 >

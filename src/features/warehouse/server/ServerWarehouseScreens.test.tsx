@@ -9,7 +9,7 @@ import { clearStored } from '@/test/render'
 import { renderWarehouseScreen } from '@/test/warehouse-flow'
 import { fail, loadingDto, ok, sessionDto, step, TASKS, type Call, type Routes } from '@/test/warehouse-backend'
 
-import { loadingPath } from '../session-routes'
+import { loadingPath, planPath } from '../session-routes'
 import { ServerLoadingSessionScreen } from './ServerLoadingSessionScreen'
 import { ServerWarehouseTripsScreen } from './ServerWarehouseTripsScreen'
 
@@ -110,6 +110,22 @@ describe('Danh sách chuyến của kho trên máy chủ', () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(loadingPath('52')))
     expect(posts()).toEqual([expect.objectContaining({ path: '/api/warehouse/tasks/52/start', body: { staging: true } })])
   })
+  test('thẻ chuyến có nút phụ "Xem 3D" (trừ chuyến chờ tối ưu lại): mở màn phương án 3D của chuyến, không ghi gì', async () => {
+    serve(() => sessionDto(), { 'GET /api/warehouse/tasks': () => ok(TASKS) })
+    await renderWarehouseScreen(<ServerWarehouseTripsScreen />)
+    expect(await screen.findByRole('header', { name: 'Đang xếp hàng (1)' })).toBeOnTheScreen()
+    await layOutList()
+    expect(await screen.findByText(/^Kho báo kiện hỏng có kiện tựa lên./)).toBeOnTheScreen()
+
+    for (const code of ['TRIP-0051', 'TRIP-0052', 'TRIP-0053']) {
+      expect(screen.getByRole('button', { name: `Xem 3D ${code}` })).toBeOnTheScreen()
+    }
+    expect(screen.queryByRole('button', { name: 'Xem 3D TRIP-0054' })).toBeNull()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem 3D TRIP-0053' }))
+    expect(router.push).toHaveBeenCalledWith(planPath('53'))
+    expect(posts()).toHaveLength(0)
+  })
 })
 
 describe('Phiên soạn → xếp trên máy chủ', () => {
@@ -178,6 +194,46 @@ describe('Phiên soạn → xếp trên máy chủ', () => {
     expect(posts()).toEqual([
       expect.objectContaining({ path: '/api/warehouse/placements/901/confirm', body: { tripId: 51, method: 'CODE', code: 'dmx-01' } }),
     ])
+  })
+
+  test('bước xếp có nút phụ "Xem 3D": mở màn phương án 3D của chuyến, không ghi gì', async () => {
+    serve(() => loadingDto(['PENDING', 'PENDING']))
+    await renderSession()
+    expect(await screen.findByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem 3D' }))
+    expect(router.push).toHaveBeenCalledWith(planPath('51'))
+    expect(posts()).toHaveLength(0)
+  })
+
+  test('khung 3D không vẽ được: màn về sơ đồ 2D kèm lý do, nút của bước vẫn còn và đối chiếu vẫn ghi lên máy chủ', async () => {
+    let statuses = ['PENDING', 'PENDING']
+    serve(() => loadingDto(statuses), {
+      'POST /api/warehouse/placements/901/confirm': () => {
+        statuses = ['CONFIRMED', 'PENDING']
+        return ok(null)
+      },
+    })
+    await renderSession()
+    expect(await screen.findByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()
+    expect(screen.getByTestId('warehouse-3d')).toBeOnTheScreen()
+    expect(screen.queryByText('Chỗ đặt kiện trong thùng', { includeHiddenElements: true })).toBeNull()
+
+    // Trang 3D báo máy không có WebGL: chỉ phần hình đổi, chân màn giữ nguyên
+    await fireEvent(screen.getByTestId('warehouse-3d'), 'message', { nativeEvent: { data: JSON.stringify({ kind: 'unavailable', reason: 'webgl' }) } })
+    expect(screen.queryByTestId('warehouse-3d')).toBeNull()
+    expect(screen.getByText('Máy này không vẽ được khung 3D nên đang dùng sơ đồ 2D.')).toBeOnTheScreen()
+    expect(screen.getByText('Chỗ đặt kiện trong thùng', { includeHiddenElements: true })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Kiện hỏng' })).toBeEnabled()
+
+    await openCodeEntry()
+    await verifyCode('dmx-01')
+    expect(await screen.findByText('Kiện cần xếp — bước 2 / 2')).toBeOnTheScreen()
+    expect(posts()).toEqual([
+      expect.objectContaining({ path: '/api/warehouse/placements/901/confirm', body: { tripId: 51, method: 'CODE', code: 'dmx-01' } }),
+    ])
+    // Sang kiện kế tiếp vẫn ở sơ đồ 2D: chuyến này đã biết máy không vẽ được 3D
+    expect(screen.queryByTestId('warehouse-3d')).toBeNull()
   })
 
   test('kiện hỏng có kiện tựa lên: chuyến về lập kế hoạch, màn nói đúng lý do thay cho lỗi đọc phiên', async () => {

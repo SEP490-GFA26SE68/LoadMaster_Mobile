@@ -7,11 +7,15 @@
 //
 // File mobile phải viết riêng (web dùng `import.meta`, Web Worker, BroadcastChannel) nằm ở scripts/web-overrides/<cùng đường dẫn>
 // và được chép đè sau cùng.
-import { execFileSync } from 'node:child_process'
+//
+// Khung 3D của màn kho là bản nhúng của web: `sync:web` và `sync:web:check` chạy `pnpm build:embed` ở repo web rồi viết hai file đã dựng
+// thành chuỗi trong src/features/warehouse/viewer3d/position-embed.generated.ts (có commit, nằm trong danh sách như mọi file chép).
+import { execFileSync, execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const WEB_SRC = resolve(process.env.WEB_SRC ?? join(ROOT, '..', 'LoadMaster', 'src'))
@@ -32,6 +36,9 @@ const MIRRORED_FILES = [
   ),
   // Phương án đã duyệt → kiện theo điểm giao và thứ tự dỡ (phần thuần của viewer 3D, không có Three.js)
   ...['scene-input', 'scene-types', 'viewer-types', 'operations/unloading'].map((name) => `features/viewer3d/${name}.ts`),
+  // Kiểu lý do đặt của chỗ xếp (`ScenePlacement.why`): `scene-types` của web lấy qua `load-plans-backend-api`, mobile có bản chỉ re-export
+  // kiểu ở web-overrides — không chép lớp gọi máy chủ của web
+  'features/optimization/plan-score-dto.ts',
   // Chuông: sự kiện nào báo cho ai, câu riêng của tài xế
   'features/notifications/notifications.ts',
   // Màn kho: nhóm chuyến của danh sách kho, phiên soạn → xếp theo bản duyệt, số liệu hướng dẫn đặt từng kiện; tiến độ soạn, xếp của phiên
@@ -119,7 +126,53 @@ function plan() {
   }
   for (const path of MIRRORED_FILES) fromWeb(path)
   for (const path of existsSync(OVERRIDES) ? listFiles(OVERRIDES) : []) files.set(path, read(join(OVERRIDES, path)))
+  files.set(EMBED_KEY, embedModule())
   return files
+}
+
+/** Bản nhúng khung 3D kho: mã chạy trong WebView (Chromium), không chạy trên Hermes — `assertRunsOnDevice` không xét. */
+const EMBED_KEY = 'features/warehouse/viewer3d/position-embed.generated.ts'
+
+// Hermes cất chuỗi có ký tự ngoài ASCII thành UTF-16 (gấp đôi số byte): đổi các ký tự đó (chữ tiếng Việt của từ điển) sang `\uXXXX` —
+// cùng nghĩa trong mã JS — như scripts/vendor-maplibre.mjs
+const toAscii = (code) => code.replace(/[^\x00-\x7f]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`)
+
+/** Dựng bản nhúng ở repo web và trả nội dung file sinh; dừng hẳn khi không dựng được hay bản dựng không chèn thẳng vào trang được. */
+function embedModule() {
+  const webRoot = resolve(WEB_SRC, '..')
+  try {
+    execSync('pnpm build:embed', { cwd: webRoot, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 })
+  } catch (error) {
+    console.error(`Không dựng được bản nhúng khung 3D ở ${webRoot} (pnpm build:embed):`)
+    console.error(`${error.stdout ?? ''}${error.stderr ?? ''}`)
+    process.exit(1)
+  }
+  const out = join(webRoot, 'dist-embed')
+  const js = toAscii(readFileSync(join(out, 'position-embed.js'), 'utf8'))
+  const css = readFileSync(join(out, 'position-embed.css'), 'utf8')
+  const problem = embedProblem(js, css)
+  if (problem) {
+    console.error(`Bản nhúng khung 3D không dùng được: ${problem}`)
+    process.exit(1)
+  }
+  return [
+    '// File sinh bởi pnpm sync:web — không sửa tay. Bản nhúng khung 3D kho của web (pnpm build:embed, src/embed/position).',
+    `export const EMBED_JS = ${JSON.stringify(js)}`,
+    `export const EMBED_CSS = ${JSON.stringify(css)}`,
+    '',
+  ].join('\n')
+}
+
+/** Mã đã đổi vẫn phải là JS hợp lệ; CSS phải sẵn là ASCII (`\uXXXX` không phải cách thoát của CSS); hai chuỗi chèn thẳng vào thẻ của trang. */
+function embedProblem(js, css) {
+  try {
+    new vm.Script(js)
+  } catch (error) {
+    return `mã JS không hợp lệ (${error.message})`
+  }
+  if (/[^\x00-\x7f]/.test(css)) return 'CSS có ký tự ngoài ASCII'
+  if ([js, css].some((code) => /<\/(script|style)/i.test(code))) return 'có thẻ đóng </script> hay </style> trong mã, không chèn thẳng được'
+  return null
 }
 
 /**
@@ -130,6 +183,7 @@ const UNSUPPORTED = /Object\.groupBy|Map\.groupBy|Array\.fromAsync|Intl\.(Plural
 
 function assertRunsOnDevice(files) {
   const offenders = [...files].flatMap(([path, text]) => {
+    if (path === EMBED_KEY) return []
     const found = text.match(UNSUPPORTED)
     return found ? [`${path}: ${found[0]}`] : []
   })

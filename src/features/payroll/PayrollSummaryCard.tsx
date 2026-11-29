@@ -12,6 +12,9 @@ import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/token
 import type { CalculatedPayrollStatement, PayrollPeriodStatus } from './payroll-model'
 import { payrollPeriodParts, type PayrollPeriodKey } from './payroll-period'
 
+/** Vừa một khối lượng hàng chục tấn kèm đơn vị ("22.795,5 kg") ở cỡ 16; ba ô không đủ chỗ trên điện thoại thì xuống hàng, không thu nhỏ số. */
+const METRIC_MIN_WIDTH = 112
+
 type PayrollHeroProps = {
   readonly period: PayrollPeriodKey
   readonly status: PayrollPeriodStatus
@@ -42,9 +45,7 @@ export function PayrollHero({ period, status, name, totalVnd, metrics }: Payroll
               <Wallet color={badgeTones.cyan.fg} size={20} strokeWidth={1.75} />
             </View>
             <View style={styles.titleBlock}>
-              <AppText variant="meta" color={colors.text3}>
-                {t('payroll.summary.totalLabel', { period: periodLabel })}
-              </AppText>
+              <AppText color={colors.text3}>{t('payroll.summary.totalLabel', { period: periodLabel })}</AppText>
               {name !== '' ? (
                 <AppText variant="label" color={colors.text} numberOfLines={1}>
                   {name}
@@ -63,7 +64,9 @@ export function PayrollHero({ period, status, name, totalVnd, metrics }: Payroll
           </AppText>
         </View>
 
-        <View style={styles.metricsRow}>{metrics}</View>
+        <View testID="payroll-metrics" style={styles.metricsRow}>
+          {metrics}
+        </View>
       </Card>
 
       {status === 'DRAFT' ? <Banner tone="warning">{t('payroll.summary.draftNotice')}</Banner> : null}
@@ -105,7 +108,7 @@ export function PayrollSummaryCard({ statement }: PayrollSummaryCardProps) {
   )
 }
 
-/** Một ô chỉ số của `PayrollHero`. */
+/** Một ô chỉ số của `PayrollHero`: rộng ít nhất `METRIC_MIN_WIDTH`, hết chỗ thì xuống hàng và giãn hết hàng. */
 export function MetricTile({
   tone,
   icon,
@@ -119,10 +122,10 @@ export function MetricTile({
 }) {
   const paletteTone = badgeTones[tone]
   return (
-    <View style={[styles.metricTile, { backgroundColor: paletteTone.bg, borderColor: paletteTone.border }]}>
+    <View testID="payroll-metric" style={[styles.metricTile, { backgroundColor: paletteTone.bg, borderColor: paletteTone.border }]}>
       <View style={styles.metricHead}>
         {icon}
-        <AppText variant="meta" color={colors.text2} numberOfLines={2} style={styles.metricLabel}>
+        <AppText color={colors.text2} numberOfLines={2} style={styles.metricLabel}>
           {label}
         </AppText>
       </View>
@@ -188,12 +191,13 @@ const styles = StyleSheet.create({
   },
   metricsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'stretch',
     gap: space[2],
   },
   metricTile: {
     flex: 1,
-    minWidth: 0,
+    minWidth: METRIC_MIN_WIDTH,
     justifyContent: 'space-between',
     gap: space[1],
     paddingVertical: space[2],
@@ -203,7 +207,7 @@ const styles = StyleSheet.create({
   },
   metricHead: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: space[1],
   },
   metricLabel: {

@@ -6,6 +6,7 @@ import { createMockAuth } from '@/features/auth/auth-mock'
 import { DEMO_ACCOUNTS, SEED_PASSWORD } from '@/lib/mock-db'
 import { resetNativeMocks, router } from '@/test/native-mocks'
 import { clearStored, renderApp } from '@/test/render'
+import { TOUCH } from '@/theme/tokens'
 
 import * as payrollQueries from './usePayrollQueries'
 import { WarehousePayrollScreen } from './WarehousePayrollScreen'
@@ -72,6 +73,48 @@ describe('màn Phiếu lương của nhân viên kho', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Tháng trước' }))
     expect(await screen.findByText('Quản lý chưa tính lương kho cho kỳ này.')).toBeOnTheScreen()
+  })
+
+  test('nút đổi tháng, "Tháng này" và "Xem thêm" đều cao ít nhất 56', async () => {
+    await open()
+    await screen.findByText('Chưa tính')
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem tháng trước' }))
+    await screen.findByText('Đã chốt')
+
+    for (const name of ['Tháng trước', 'Tháng sau']) {
+      expect(screen.getByRole('button', { name })).toHaveStyle({ width: TOUCH, height: TOUCH })
+    }
+    for (const name of ['Tháng này', 'Xem thêm 1 chuyến']) {
+      expect(screen.getByRole('button', { name })).toHaveStyle({ minHeight: TOUCH })
+    }
+  })
+
+  test('công thức của từng khoản là chữ nội dung, cỡ 16', async () => {
+    await open()
+    await screen.findByText('Chưa tính')
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem tháng trước' }))
+    await screen.findByText('Đã chốt')
+    expect(screen.getByText(/kg × /)).toHaveStyle({ fontSize: 16 })
+  })
+
+  test('ô chỉ số không bóp số trên màn hẹp: hết chỗ thì xuống hàng; nhãn cỡ 16', async () => {
+    await open()
+    await screen.findByText('Chưa tính')
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem tháng trước' }))
+    await screen.findByText('Đã chốt')
+    expect(screen.getByTestId('payroll-metrics')).toHaveStyle({ flexWrap: 'wrap' })
+    // "22.795,5 kg" cỡ 16 rộng khoảng 90: ô hẹp hơn 112 (kể lề 8 mỗi bên) là chữ bị thu nhỏ hay cắt
+    for (const tile of screen.getAllByTestId('payroll-metric')) expect(tile).toHaveStyle({ minWidth: 112 })
+    expect(screen.getAllByTestId('payroll-metric')).toHaveLength(3)
+    expect(screen.getByText('Khối lượng')).toHaveStyle({ fontSize: 16 })
+  })
+
+  test('đổi tháng: tên kỳ mới được đọc lên cho trình đọc màn hình', async () => {
+    await open()
+    await screen.findByText('Chưa tính')
+    await fireEvent.press(screen.getByRole('button', { name: 'Tháng trước' }))
+    await screen.findByText('Đã chốt')
+    expect(screen.getByTestId('payroll-period')).toHaveProp('accessibilityLiveRegion', 'polite')
   })
 
   test('máy chủ lỗi: câu lỗi theo mã kèm nút Thử lại', async () => {

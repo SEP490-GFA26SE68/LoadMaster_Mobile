@@ -157,11 +157,7 @@ export function BreakdownRow({
         <AppText variant="body" color={colors.text}>
           {label}
         </AppText>
-        {hint === undefined ? null : (
-          <AppText variant="meta" color={colors.text3}>
-            {hint}
-          </AppText>
-        )}
+        {hint === undefined ? null : <AppText color={colors.text3}>{hint}</AppText>}
       </View>
       {amount === undefined ? null : (
         <AppText variant="label" color={paletteTone.fg} style={styles.rowAmount}>

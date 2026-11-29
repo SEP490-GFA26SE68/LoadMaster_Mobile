@@ -115,6 +115,12 @@ export type ServerLoadingSession = {
   /** Xác nhận tay của kho còn chờ điều phối viên duyệt: còn thì chưa hoàn tất xếp được. */
   readonly pendingManual: number
   readonly completed: boolean
+  /** Phương án đã duyệt mà phiên xếp theo; `null` khi máy chủ không trả. */
+  readonly loadPlanId: string | null
+  /** Phiên xếp của phương án; `null` khi chuyến chưa bắt đầu phiên (bản xem trước) hoặc máy chủ không trả. */
+  readonly executionId: string | null
+  /** Dữ liệu thô của máy chủ, không đổi: khung 3D (bản nhúng của web) tự dựng cảnh từ nó như màn kho của web. */
+  readonly source: unknown
 }
 
 /** Vị trí kiện thật sự đặt, cm, và lý do lệch khỏi phương án. */

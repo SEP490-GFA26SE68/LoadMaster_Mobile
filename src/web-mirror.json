@@ -1,6 +1,6 @@
 {
   "syncedOn": "2026-11-28",
-  "digest": "bc6c28d8cf8e346ec23b574570c55e83f935ceebeb6a5de4bf8488bee311a5f5",
+  "digest": "446f1cb1a6105a578c4aa1ea8c81c4c67a43dfbed5ce74725268e715ddb7d029",
   "files": [
     "components/map/coordinates.ts",
     "components/map/place-search.ts",
@@ -86,6 +86,8 @@
     "features/marketing/assistant/assistant-text.ts",
     "features/monitoring/monitoring-view.ts",
     "features/notifications/notifications.ts",
+    "features/optimization/load-plans-backend-api.ts",
+    "features/optimization/plan-score-dto.ts",
     "features/trips/trip-dates.ts",
     "features/trips/trip-detail.ts",
     "features/trips/trip-list.ts",
@@ -99,6 +101,7 @@
     "features/warehouse/describe-step.ts",
     "features/warehouse/loading-session.ts",
     "features/warehouse/server-loading.ts",
+    "features/warehouse/viewer3d/position-embed.generated.ts",
     "features/warehouse/warehouse-trips.ts",
     "lib/calendar-date.ts",
     "lib/i18n/en/assistant.ts",

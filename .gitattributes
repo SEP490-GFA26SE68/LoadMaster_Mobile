@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.png binary
 *.ttf binary
+# Bản nhúng khung 3D kho, sinh bởi pnpm sync:web: không tính vào ngôn ngữ của repo, diff thu gọn
+src/features/warehouse/viewer3d/position-embed.generated.ts linguist-generated

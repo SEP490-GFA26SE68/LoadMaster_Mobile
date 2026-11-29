@@ -30,6 +30,7 @@ import { tripException } from './en/tripException'
 import { trips } from './en/trips'
 import { verify } from './en/verify'
 import { warehouse } from './en/warehouse'
+import { warehouse3d } from './en/warehouse3d'
 import { warehouseFinished } from './en/warehouseFinished'
 import { warehouseLoading } from './en/warehouseLoading'
 import { warehouseSession } from './en/warehouseSession'
@@ -73,6 +74,7 @@ export const en = {
   trips,
   verify,
   warehouse,
+  warehouse3d,
   warehouseFinished,
   warehouseLoading,
   warehouseSession,

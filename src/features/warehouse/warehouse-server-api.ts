@@ -3,6 +3,7 @@
  * xếp, kho mẫu dựng phiên từ chuyến và revision (`warehouse-api.ts`) — gọi tới khi nguồn là kho mẫu là `NOT_SUPPORTED`.
  *   fetchServerTasks              GET  /api/warehouse/tasks?includeAwaitingReplan=true
  *   fetchServerSession            GET  /api/warehouse/tasks/{tripId}
+ *   fetchServerPlan               GET  /api/warehouse/tasks/{tripId}/plan
  *   startServerLoading            POST /api/warehouse/tasks/{tripId}/start
  *   stageServerPackage            POST /api/warehouse/tasks/{tripId}/staging/packages/{packageId}/confirm
  *   stageServerPackageManually    POST /api/warehouse/tasks/{tripId}/staging/packages/{packageId}/manual
@@ -45,6 +46,8 @@ export type ServerWarehouseApi = {
   fetchTasks(): Promise<ServerWarehouseTrip[]>
   /** Phiên xếp của chuyến; chuyến không còn ở pha xếp là `TRIP_NOT_LOADING` / `LOADING_EXECUTION_NOT_FOUND`. */
   fetchSession(tripId: string): Promise<ServerLoadingSession>
+  /** Phương án đã duyệt của chuyến (cho khung 3D, kể cả trước khi bắt đầu phiên); lỗi thời hay chưa duyệt là `PLAN_STALE`. */
+  fetchPlan(tripId: string): Promise<ServerLoadingSession>
   /** Bắt đầu phiên kèm bước soạn hàng; phiên đã bắt đầu ở thiết bị khác thì mở lại phiên đó. */
   start(tripId: string): Promise<ServerLoadingSession>
   /** Soạn một kiện vào khu chờ bằng nhãn (máy chủ kiểm lại mã), không cần thứ tự; kiện đã soạn thì không ghi gì (`alreadyStaged`). */
@@ -68,6 +71,7 @@ export type ServerWarehouseApi = {
 const SAMPLE_SOURCE: ServerWarehouseApi = {
   fetchTasks: notSupported,
   fetchSession: notSupported,
+  fetchPlan: notSupported,
   start: notSupported,
   stage: notSupported,
   stageManually: notSupported,
@@ -89,6 +93,11 @@ export function fetchServerTasks(): Promise<ServerWarehouseTrip[]> {
 // GET /api/warehouse/tasks/{tripId}
 export function fetchServerSession(tripId: string): Promise<ServerLoadingSession> {
   return adapter().fetchSession(tripId)
+}
+
+// GET /api/warehouse/tasks/{tripId}/plan
+export function fetchServerPlan(tripId: string): Promise<ServerLoadingSession> {
+  return adapter().fetchPlan(tripId)
 }
 
 // POST /api/warehouse/tasks/{tripId}/start

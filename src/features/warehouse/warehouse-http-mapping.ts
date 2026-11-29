@@ -146,5 +146,8 @@ export function sessionOf(dto: StartLoadingDto): ServerLoadingSession {
     pendingManual:
       typeof dto.pendingManualCount === 'number' ? dto.pendingManualCount : steps.filter((item) => item.staging.manual?.status === 'PENDING').length,
     completed: dto.status === 'COMPLETED',
+    loadPlanId: idOf(dto.loadPlanId),
+    executionId: idOf(dto.executionId),
+    source: dto,
   }
 }

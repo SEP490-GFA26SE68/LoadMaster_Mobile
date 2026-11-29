@@ -6,8 +6,11 @@
  * - `expo-camera`, `expo-location`, `expo-router`: bản giả ở `@/test/native-mocks` — test đặt quyền camera, quyền và tín hiệu vị trí, và
  *   kiểm màn đã điều hướng đi đâu;
  * - `expo-speech`: TTS chỉ đường, bản giả `speak` / `stop`;
- * - `react-native-webview`: một `View` (Jest không có WebGL).
+ * - `react-native-webview`: một `View` (Jest không có WebGL);
+ * - bản nhúng khung 3D kho (`position-embed.generated`, vài MB chép từ web): hai chuỗi ngắn — test chỉ cần biết trang chèn đúng chuỗi.
  */
+jest.mock('@/features/warehouse/viewer3d/position-embed.generated', () => ({ EMBED_JS: '/* embed */', EMBED_CSS: '' }))
+
 jest.mock('expo-secure-store', () => {
   const mockStored = new Map<string, string>()
   const mockFailing = new Set<'read' | 'write'>()
