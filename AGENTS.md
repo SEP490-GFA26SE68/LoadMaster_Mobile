@@ -21,8 +21,9 @@ App không ôm hết việc bàn giấy. Phạm vi theo vai trò (tám vai trò,
 | Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, bảng lương nhân viên kho | Chỉ đọc, trừ bảng lương kho (chủ sản phẩm duyệt 29/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng. Bảng lương tài xế, điều phối ở lại web |
 | Quản trị công ty, ba vai trò nền tảng | Chỉ màn Tài khoản | Việc của họ ở web |
 
-Màn nào đã có, màn nào chưa: xem `docs/progress.md`. Vai trò chưa có màn làm việc vẫn đăng nhập được và thấy màn Tài khoản kèm
-một câu nói rõ (`features/auth/landing.ts`).
+Màn nào đã có, màn nào chưa: xem `docs/progress.md`. **Đăng nhập được ở app: tài xế, nhân viên kho, quản lý công ty** (`MOBILE_ROLES` ở
+`src/types/user.ts`, file chép từ web — sửa ở web rồi `pnpm sync:web`; quản lý công ty mở 29/11/2026). Vai trò khác — kể cả điều phối
+viên, dù màn của họ còn trong code — bị từ chối `ROLE_NOT_SUPPORTED` ở cả kho mẫu lẫn Keycloak.
 
 **Trạng thái dữ liệu:** mặc định app chạy trên **kho dữ liệu mẫu trong máy** (cùng logic và seed với bản web). Kho mẫu không thay
 backend: bản web và máy khác không thấy gì trong đó. Mỗi feature nối backend riêng, khi backend có phần đó (mục 5). Đã nối được:
@@ -293,9 +294,10 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
 3. **Adapter `http` đổi DTO của backend sang kiểu của app** ngay tại chỗ (hàm `fromDto` trong cùng feature). Kiểu DTO không đi ra
    khỏi adapter. Mã vai trò của backend đổi qua `BACKEND_ROLE_CODES`.
 4. **Nguồn theo từng feature** (`src/data/config.ts`): `EXPO_PUBLIC_DATA_SOURCE` là mặc định, `EXPO_PUBLIC_HTTP_FEATURES` liệt kê
-   feature đã nối backend. Đăng nhập bằng Keycloak thì màn của hai vai trò ngoài hiện trường luôn đọc backend dù danh sách không liệt kê
-   (`FIELD_HTTP_FEATURES`: `driver`, `payroll`, `warehouse`, `packages`, `assistant`; `payroll` gồm cả bảng lương kho của quản lý công ty). Backend chưa có đủ mọi phần nên app nối dần; feature chưa có adapter `http` mà bị chọn `http` thì báo lỗi
-   `HTTP_NOT_WIRED`, **không** âm thầm dùng kho mẫu. Feature mới: thêm tên vào `FEATURES`.
+   feature đã nối backend. Đăng nhập bằng Keycloak thì màn của ba vai trò đăng nhập được luôn đọc backend dù danh sách không liệt kê
+   (`KEYCLOAK_HTTP_FEATURES`: `driver`, `payroll`, `warehouse`, `packages`, `trips`, `monitoring`, `dashboard`, `assistant`; `payroll` gồm cả
+   bảng lương kho của quản lý công ty) — hôm nay là mọi feature, nên tài khoản thật không thấy dữ liệu mẫu ở màn nào. Feature chưa có
+   adapter `http` mà bị chọn `http` thì báo lỗi `HTTP_NOT_WIRED`, **không** âm thầm dùng kho mẫu. Feature mới: thêm tên vào `FEATURES`.
 5. **Mọi lỗi mang mã + tham số**: `MockDbError` (kho mẫu) và `ApiError` (backend) hiện bằng cùng một hàm `dataErrorMessage(error, t)`.
    Mã nghiệp vụ trùng tên giữa hai nguồn dùng chung câu ở nhánh `dataErrors`; lỗi mạng / phiên / máy chủ ở nhánh `apiErrors`.
    Không hiện thông điệp thô của máy chủ. Mã backend app chưa có câu hiện câu của mã HTTP như phản hồi không kèm mã (`codeOfStatus` của
@@ -424,7 +426,7 @@ liệu. Backend lệch với hợp đồng của app thì ghi vào issue và h�
   không mời làm lại vòng đó. Nút quay lại của Android lùi về bước email, rồi về form. Không gọi `/request` vào backend thật trong test.
 - Đăng xuất quên phiên **ngay** (trước `await` đầu tiên, để lượt làm mới đang chạy không cất lại phiên), rồi gọi endpoint logout của
   Keycloak bằng refresh token. Không dùng endpoint thu hồi token: thu hồi refresh token cắt phiên của client đó trên mọi máy.
-- `auth` dùng backend mà feature khác còn ở kho mẫu: kho mẫu mở phiên của tài khoản dùng thử **cùng vai trò** — mã và công ty của
+- `auth` dùng backend mà feature khác còn ở kho mẫu (chỉ feature mới chưa vào `KEYCLOAK_HTTP_FEATURES`): kho mẫu mở phiên của tài khoản dùng thử **cùng vai trò** — mã và công ty của
   người dùng là của tài khoản mẫu, tên và email của backend; kho / chi nhánh của tài khoản mẫu không chép sang (backend không có trường
   đó, màn Tài khoản không hiện kho của người khác); `backendUserId()` vẫn là mã backend.
 

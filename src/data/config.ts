@@ -1,8 +1,8 @@
 /**
  * Nguồn dữ liệu của từng feature: kho mẫu trong máy (`mock`) hoặc backend (`http`). Backend dùng chung với bản web và chưa có đủ mọi
  * phần, nên app nối **từng feature một**: feature nào backend đã sẵn thì khai ở `EXPO_PUBLIC_HTTP_FEATURES`, phần còn lại vẫn chạy
- * trên kho mẫu. Màn của hai vai trò ngoài hiện trường — tài xế (kèm phiếu lương) và nhân viên kho (kèm Tra cứu kiện, phiếu lương) — luôn dùng
- * backend khi đăng nhập Keycloak: không để danh sách feature tắt về kho mẫu.
+ * trên kho mẫu. Màn của ba vai trò đăng nhập được ở app — tài xế, nhân viên kho, quản lý công ty — luôn dùng backend khi đăng nhập
+ * Keycloak: không để danh sách feature tắt về kho mẫu.
  * Màn và hook không đọc file này — chỉ lớp `-api.ts` của feature (qua `createAdapter`) và màn Tài khoản.
  */
 
@@ -19,10 +19,20 @@ export const FEATURES = ['auth', 'driver', 'payroll', 'warehouse', 'packages', '
 export type Feature = (typeof FEATURES)[number]
 
 /**
- * Màn tài xế, màn kho (và Tra cứu kiện), phiếu lương và trợ lý AI của hai vai trò đó luôn đọc backend khi đăng nhập bằng Keycloak — không dùng kho mẫu / MOCK RESULT:
- * người ngoài hiện trường đăng nhập tài khoản thật thì phải thấy chuyến thật.
+ * Luôn đọc backend khi đăng nhập bằng Keycloak, dù danh sách của env không khai: màn tài xế, màn kho (và Tra cứu kiện), phiếu lương, trợ lý
+ * AI; chuyến, giám sát, tổng quan và bảng lương kho của quản lý công ty. Đăng nhập tài khoản thật thì phải thấy dữ liệu thật, không dùng kho
+ * mẫu / MOCK RESULT.
  */
-export const FIELD_HTTP_FEATURES: readonly Feature[] = ['driver', 'payroll', 'warehouse', 'packages', 'assistant']
+export const KEYCLOAK_HTTP_FEATURES: readonly Feature[] = [
+  'driver',
+  'payroll',
+  'warehouse',
+  'packages',
+  'trips',
+  'monitoring',
+  'dashboard',
+  'assistant',
+]
 
 export type DataSource = 'mock' | 'http'
 
@@ -85,7 +95,7 @@ export function resolveDataConfig(env: DataEnv): DataConfig {
   // Mỗi feature của `FEATURES` một nguồn: feature mới không phải thêm tay vào đây
   const sources = Object.fromEntries(FEATURES.map((feature) => [feature, sourceOfFeature(feature)])) as Record<Feature, DataSource>
   if (sources.auth === 'http') {
-    for (const feature of FIELD_HTTP_FEATURES) sources[feature] = 'http'
+    for (const feature of KEYCLOAK_HTTP_FEATURES) sources[feature] = 'http'
   }
   const onHttp = FEATURES.filter((feature) => sources[feature] === 'http')
   const onMock = FEATURES.filter((feature) => sources[feature] === 'mock')

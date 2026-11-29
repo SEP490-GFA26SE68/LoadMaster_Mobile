@@ -22,7 +22,7 @@ describe('resolveDataConfig', () => {
     })
   })
 
-  test('nối từng feature: feature khai trong danh sách dùng backend, phần còn lại ở kho mẫu', () => {
+  test('đăng nhập backend thì mọi màn của app đọc API: không màn nào trộn dữ liệu mẫu vào tài khoản thật', () => {
     const config = resolveDataConfig({ httpFeatures: ' auth ', apiUrl: 'http://10.0.2.2:8080/', ...KEYCLOAK })
     expect(config).toEqual({
       sources: {
@@ -31,27 +31,22 @@ describe('resolveDataConfig', () => {
         payroll: 'http',
         warehouse: 'http',
         packages: 'http',
-        trips: 'mock',
-        monitoring: 'mock',
-        dashboard: 'mock',
+        trips: 'http',
+        monitoring: 'http',
+        dashboard: 'http',
         assistant: 'http',
       },
       apiUrl: 'http://10.0.2.2:8080',
       keycloak: { issuer: 'http://localhost:8180/realms/loadmaster', clientId: 'loadmaster-mobile' },
-      mode: 'mixed',
+      mode: 'http',
     })
   })
 
-  test('đăng nhập backend thì màn tài xế và màn kho luôn đọc API, dù không khai trong danh sách', () => {
-    const config = resolveDataConfig({ httpFeatures: 'auth,trips', apiUrl: 'http://10.0.2.2:8080/', ...KEYCLOAK })
-    expect(config.sources.driver).toBe('http')
-    expect(config.sources.payroll).toBe('http')
-    expect(config.sources.warehouse).toBe('http')
-    expect(config.sources.packages).toBe('http')
-    expect(config.sources.assistant).toBe('http')
+  test('khai thiếu vài feature trong danh sách: Tổng quan, Chuyến, Giám sát của quản lý công ty vẫn đọc API', () => {
+    const config = resolveDataConfig({ httpFeatures: 'auth,driver,warehouse', apiUrl: 'http://10.0.2.2:8080/', ...KEYCLOAK })
     expect(config.sources.trips).toBe('http')
-    expect(config.sources.monitoring).toBe('mock')
-    expect(config.sources.dashboard).toBe('mock')
+    expect(config.sources.monitoring).toBe('http')
+    expect(config.sources.dashboard).toBe('http')
   })
 
   test('đăng nhập trên kho mẫu thì màn kho và Tra cứu kiện vẫn ở kho mẫu', () => {

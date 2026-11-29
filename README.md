@@ -78,7 +78,7 @@ Chép `.env.example` thành `.env` khi cần đổi. Mặc định mọi chức 
 | Biến | Nghĩa |
 |---|---|
 | `EXPO_PUBLIC_DATA_SOURCE` | `mock` (mặc định) hoặc `http` cho mọi chức năng |
-| `EXPO_PUBLIC_HTTP_FEATURES` | Các chức năng dùng backend khi mặc định là `mock`: `auth`, `driver`, `warehouse`, `packages` (Tra cứu kiện), `trips`, `monitoring`, `dashboard`, `assistant` (trợ lý AI). `auth` dùng backend thì `driver`, `payroll`, `warehouse`, `packages`, `assistant` luôn dùng backend |
+| `EXPO_PUBLIC_HTTP_FEATURES` | Các chức năng dùng backend khi mặc định là `mock`: `auth`, `driver`, `warehouse`, `packages` (Tra cứu kiện), `trips`, `monitoring`, `dashboard`, `assistant` (trợ lý AI). `auth` dùng backend thì mọi chức năng còn lại luôn dùng backend |
 | `EXPO_PUBLIC_API_URL` | Địa chỉ backend |
 | `EXPO_PUBLIC_KEYCLOAK_URL`, `_REALM`, `_CLIENT_ID` | Keycloak của backend; bắt buộc khi `auth` dùng backend |
 | `EXPO_PUBLIC_GOONG_MAPTILES_KEY` | Khoá map tiles Goong (cùng loại với web). Trống: bản đồ nền trống, vẫn vẽ tuyến |
@@ -94,7 +94,7 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 2. **`.env`** (chép từ `.env.example`):
 
    ```bash
-   EXPO_PUBLIC_HTTP_FEATURES=auth,driver,warehouse,packages,trips,monitoring,dashboard
+   EXPO_PUBLIC_HTTP_FEATURES=auth   # các chức năng còn lại tự dùng backend
    EXPO_PUBLIC_API_URL=http://localhost:8080
    EXPO_PUBLIC_KEYCLOAK_URL=http://localhost:8180
    EXPO_PUBLIC_KEYCLOAK_REALM=loadmaster
@@ -112,9 +112,9 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 4. **Chạy bản debug:** `pnpm android` (`expo run:android`; JDK 17 + Android SDK, xem AGENTS.md). Bản release chặn `http://`.
 
 Đăng nhập bằng tài khoản của realm. Tài khoản vai trò `DRIVER` vào màn tài xế và thấy các chuyến được gán cho mình: Đang vận chuyển,
-Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Chỉ
-`auth` (bỏ `driver`): đăng nhập bằng backend, dữ liệu vẫn là kho mẫu của tài khoản dùng thử cùng vai trò. Tài khoản `WAREHOUSE_WORKER`
-vào tab Kho của máy chủ (cần nguồn `warehouse` là `http`); tab Tra cứu kiện đọc máy chủ khi nguồn `packages` là `http`.
+Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Tài khoản
+`WAREHOUSE_WORKER` vào tab Kho của máy chủ, có tab Tra cứu kiện và Phiếu lương. Tài khoản `MANAGER` vào Tổng quan, có Chuyến, Giám sát và
+Bảng lương kho. Vai trò khác không đăng nhập được ở app.
 
 ## Logic dùng chung với bản web
 
