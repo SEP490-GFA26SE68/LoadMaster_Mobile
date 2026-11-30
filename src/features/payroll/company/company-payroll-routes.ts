@@ -1,11 +1,22 @@
 import type { PayrollPeriodKey } from '../payroll-period'
+import type { PayrollGroup } from './payroll-groups'
 
-/** Tab Bảng lương kho của quản lý công ty. */
+/** Tab Bảng lương của quản lý công ty. */
 export const COMPANY_PAYROLL_HREF = '/company-payroll' as const
 
-export const COMPANY_PAYROLL_RATES_HREF = '/company-payroll-rates' as const
+/** Mức lương của một nhóm. */
+export function companyPayrollRatesHref(group: PayrollGroup) {
+  return { pathname: '/company-payroll-rates', params: { group } } as const
+}
 
-/** Phiếu lương của một nhân viên kho trong một kỳ. */
-export function companyPayrollWorkerHref(workerId: string, period: PayrollPeriodKey) {
-  return { pathname: '/company-payroll-worker/[workerId]', params: { workerId, period } } as const
+/** Phiếu lương của một người trong một kỳ; mỗi nhóm một màn. */
+export function companyPayrollPersonHref(group: PayrollGroup, personId: string, period: PayrollPeriodKey) {
+  switch (group) {
+    case 'driver':
+      return { pathname: '/company-payroll-driver/[driverId]', params: { driverId: personId, period } } as const
+    case 'dispatcher':
+      return { pathname: '/company-payroll-dispatcher/[dispatcherId]', params: { dispatcherId: personId, period } } as const
+    case 'warehouse':
+      return { pathname: '/company-payroll-worker/[workerId]', params: { workerId: personId, period } } as const
+  }
 }

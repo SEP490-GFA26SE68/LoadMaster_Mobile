@@ -1,4 +1,5 @@
-import { baseSalaryOf, warehousePayrollSession } from './company/warehouse-payroll-state'
+import { baseSalaryOf } from './company/payroll-store'
+import { warehousePayrollSession } from './company/warehouse-payroll-state'
 import type { PayrollPeriodKey } from './payroll-period'
 import type { WarehousePayrollStatement } from './warehouse-payroll-model'
 

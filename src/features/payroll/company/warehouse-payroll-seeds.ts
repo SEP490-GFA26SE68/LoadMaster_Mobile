@@ -5,9 +5,6 @@ type LineSeed = { readonly code: string; readonly day: number; readonly packages
 /** Chuyến đã xếp của một nhân viên kho trong tháng cách tháng này `offset` tháng (−1 là tháng trước). */
 export type LoadSeed = { readonly workerId: string; readonly offset: number; readonly lines: readonly LineSeed[] }
 
-/** Công ty mẫu có bảng lương kho (Long Bình); công ty kia chưa có mức lương nào. */
-export const PAYROLL_SEED_COMPANY = 'LOG-001'
-
 /** Phiên bản mức lương mẫu bắt đầu từ sáu tháng trước. */
 export const SEED_RATE_OFFSET = -6
 

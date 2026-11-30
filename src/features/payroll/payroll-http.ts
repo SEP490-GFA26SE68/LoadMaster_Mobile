@@ -43,6 +43,8 @@ export function mapPayrollStatement(dto: PayrollStatementDto, requestedPeriod: P
   const penaltyVnd = toOptionalNumber(dto.penaltyVnd)
   const penaltyNote = dto.penaltyNote?.trim() ? dto.penaltyNote.trim() : undefined
   const kpiBonusVnd = toOptionalNumber(dto.kpiBonusVnd)
+  const handlingFeeVndPerKg = toOptionalNumber(dto.handlingFeeVndPerKg)
+  const handlingDriverPercent = toOptionalNumber(dto.handlingDriverPercent)
   const handlingAmountVnd = toOptionalNumber(dto.handlingAmountVnd)
   const commissionAmountVnd = toOptionalNumber(dto.commissionAmountVnd)
   return {
@@ -62,6 +64,8 @@ export function mapPayrollStatement(dto: PayrollStatementDto, requestedPeriod: P
     ...(kpiBonusVnd === undefined ? {} : { kpiBonusVnd }),
     ...(penaltyVnd === undefined ? {} : { penaltyVnd }),
     ...(penaltyNote === undefined ? {} : { penaltyNote }),
+    ...(handlingFeeVndPerKg === undefined ? {} : { handlingFeeVndPerKg }),
+    ...(handlingDriverPercent === undefined ? {} : { handlingDriverPercent }),
     ...(handlingAmountVnd === undefined ? {} : { handlingAmountVnd }),
     ...(commissionAmountVnd === undefined ? {} : { commissionAmountVnd }),
     totalSalaryVnd: toNumber(dto.totalSalaryVnd),

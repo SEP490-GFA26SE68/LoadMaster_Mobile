@@ -59,6 +59,9 @@ export type CalculatedPayrollStatement = {
   readonly penaltyVnd?: number
   /** Lý do phạt quản lý ghi. */
   readonly penaltyNote?: string
+  /** Phí bốc dỡ thu khách theo kg và % tài xế hưởng; vắng khi máy chủ không gửi. */
+  readonly handlingFeeVndPerKg?: number
+  readonly handlingDriverPercent?: number
   /** Feat 2.2: tổng phụ cấp tự bốc xếp. */
   readonly handlingAmountVnd?: number
   /** Feat 3: tổng hoa hồng doanh thu. */

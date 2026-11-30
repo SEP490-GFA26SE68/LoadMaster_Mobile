@@ -27,7 +27,7 @@ function label(period: typeof current) {
 
 async function open(email = 'quanly@loadmaster.vn') {
   await getMockDb().authenticate(email, SEED_PASSWORD)
-  await renderApp(<CompanyPayrollRatesScreen />, { auth: createMockAuth() })
+  await renderApp(<CompanyPayrollRatesScreen group="warehouse" />, { auth: createMockAuth() })
   expect(await screen.findByRole('header', { name: 'Mức lương nhân viên kho' })).toBeOnTheScreen()
   await screen.findByRole('button', { name: 'Đặt mức lương' })
 }

@@ -63,6 +63,8 @@ export default function AppLayout() {
         </Stack.Protected>
         <Stack.Protected guard={can('payroll.manage')}>
           <Stack.Screen name="company-payroll-rates" />
+          <Stack.Screen name="company-payroll-driver/[driverId]" />
+          <Stack.Screen name="company-payroll-dispatcher/[dispatcherId]" />
           <Stack.Screen name="company-payroll-worker/[workerId]" />
         </Stack.Protected>
         {/* Màn chỉ xem của quản lý công ty: `hasScreen` xét cả vai trò, vì vai trò khác có quyền xem nhưng màn của họ ở bản web */}

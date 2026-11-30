@@ -8,6 +8,7 @@ import { useFormat, useT } from '@/lib/i18n'
 import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
 
 import type { CalculatedPayrollStatement } from './payroll-model'
+import { decimalText, percentText } from './payroll-number'
 
 type PayrollBreakdownCardProps = {
   readonly statement: CalculatedPayrollStatement
@@ -25,7 +26,15 @@ export function PayrollBreakdownCard({ statement }: PayrollBreakdownCardProps) {
       : t('payroll.breakdown.commissionFormula', {
           kg: format.weight(statement.totalKg),
           rate: format.currency(statement.rateVndPerKg),
-          percent: format.lengthValue(statement.commissionPercent),
+          percent: decimalText(format, statement.commissionPercent),
+        })
+  // Tiền bốc dỡ chỉ tính trên chuyến tài xế tự bốc nên không ghi số kg của cả kỳ vào công thức
+  const handlingFormula =
+    statement.handlingFeeVndPerKg === undefined || statement.handlingDriverPercent === undefined
+      ? undefined
+      : t('payroll.breakdown.handlingFormula', {
+          fee: format.currency(statement.handlingFeeVndPerKg),
+          percent: percentText(format, statement.handlingDriverPercent),
         })
 
   return (
@@ -78,6 +87,7 @@ export function PayrollBreakdownCard({ statement }: PayrollBreakdownCardProps) {
           icon={Package}
           tone="warning"
           label={t('payroll.breakdown.handlingAmount')}
+          hint={handlingFormula}
           amount={format.currency(statement.handlingAmountVnd)}
         />
       ) : null}

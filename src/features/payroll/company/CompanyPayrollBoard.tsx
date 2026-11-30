@@ -1,56 +1,90 @@
-import { CalendarOff, Package, Users, Weight } from 'lucide-react-native'
+import { Award, CalendarOff, Clock, HandCoins, Package, Users, Weight, type LucideIcon } from 'lucide-react-native'
 import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
 
 import { MetricTile, PayrollHero } from '../PayrollSummaryCard'
-import { payrollTotals, type WarehousePayrollPeriod } from './company-warehouse-payroll-model'
+import { dispatcherPayrollTotals } from './company-dispatcher-payroll-model'
+import { driverPayrollTotals } from './company-driver-payroll-model'
+import type { CompanyPayrollBoard } from './company-payroll-sources'
+import { payrollTotals } from './company-warehouse-payroll-model'
+import type { PayrollGroup } from './payroll-groups'
 
-/** Tổng của công ty trong kỳ: tiền, số nhân viên kho, số kiện và khối lượng đã xếp. */
-export function CompanyPayrollTotals({ board, periodLabel }: { readonly board: WarehousePayrollPeriod; readonly periodLabel: string }) {
+type Tile = { readonly tone: BadgeTone; readonly icon: LucideIcon; readonly label: string; readonly value: string }
+
+/** Tổng của một nhóm trong kỳ: tiền, số người và hai chỉ số của nhóm. */
+export function CompanyPayrollTotals({ board, periodLabel }: { readonly board: CompanyPayrollBoard; readonly periodLabel: string }) {
   const t = useT()
-  const format = useFormat()
-  const totals = payrollTotals(board.workers)
+  const { totalVnd, tiles } = useBoardTotals(board)
   return (
     <PayrollHero
       period={board.period}
       status={board.status}
       name=""
-      totalLabel={t('payroll.company.totalLabel', { period: periodLabel })}
-      draftNotice={t('payroll.company.draftNotice')}
-      totalVnd={totals.totalSalaryVnd}
-      metrics={
-        <>
-          <MetricTile
-            tone="azure"
-            icon={<Users color={badgeTones.azure.fg} size={15} strokeWidth={1.75} />}
-            label={t('payroll.company.totals.workers')}
-            value={format.integer(totals.workers)}
-          />
-          <MetricTile
-            tone="success"
-            icon={<Package color={badgeTones.success.fg} size={15} strokeWidth={1.75} />}
-            label={t('payroll.company.totals.packages')}
-            value={format.integer(totals.loadedPackages)}
-          />
-          <MetricTile
-            tone="warning"
-            icon={<Weight color={badgeTones.warning.fg} size={15} strokeWidth={1.75} />}
-            label={t('payroll.company.totals.loadedKg')}
-            value={format.weight(totals.loadedKg)}
-          />
-        </>
-      }
+      totalLabel={t(`payroll.company.${board.group}.totalLabel`, { period: periodLabel })}
+      draftNotice={t(`payroll.company.${board.group}.draftNotice`)}
+      totalVnd={totalVnd}
+      metrics={tiles.map(({ tone, icon: Icon, label, value }) => (
+        <MetricTile key={label} tone={tone} icon={<Icon color={badgeTones[tone].fg} size={15} strokeWidth={1.75} />} label={label} value={value} />
+      ))}
     />
   )
 }
 
+function useBoardTotals(board: CompanyPayrollBoard): { readonly totalVnd: number; readonly tiles: readonly Tile[] } {
+  const t = useT()
+  const format = useFormat()
+  const people = (count: number): Tile => ({
+    tone: 'azure',
+    icon: Users,
+    label: t(`payroll.company.${board.group}.totals.people`),
+    value: format.integer(count),
+  })
+  switch (board.group) {
+    case 'driver': {
+      const totals = driverPayrollTotals(board.drivers)
+      return {
+        totalVnd: totals.totalSalaryVnd,
+        tiles: [
+          people(totals.people),
+          { tone: 'warning', icon: Weight, label: t('payroll.company.driver.totals.totalKg'), value: format.weight(totals.totalKg) },
+          { tone: 'success', icon: HandCoins, label: t('payroll.company.driver.totals.kgAmount'), value: format.currency(totals.kgAmountVnd) },
+        ],
+      }
+    }
+    case 'dispatcher': {
+      const totals = dispatcherPayrollTotals(board.dispatchers)
+      return {
+        totalVnd: totals.totalSalaryVnd,
+        tiles: [
+          people(totals.people),
+          { tone: 'warning', icon: Clock, label: t('payroll.company.dispatcher.totals.overtime'), value: format.currency(totals.overtimeAmountVnd) },
+          { tone: 'success', icon: Award, label: t('payroll.company.dispatcher.totals.kpi'), value: format.currency(totals.kpiAmountVnd) },
+        ],
+      }
+    }
+    case 'warehouse': {
+      const totals = payrollTotals(board.workers)
+      return {
+        totalVnd: totals.totalSalaryVnd,
+        tiles: [
+          people(totals.workers),
+          { tone: 'success', icon: Package, label: t('payroll.company.warehouse.totals.packages'), value: format.integer(totals.loadedPackages) },
+          { tone: 'warning', icon: Weight, label: t('payroll.company.warehouse.totals.loadedKg'), value: format.weight(totals.loadedKg) },
+        ],
+      }
+    }
+  }
+}
+
+type NotCalculatedProps = { readonly group: PayrollGroup; readonly periodLabel: string; readonly hasRate: boolean }
+
 /** Kỳ chưa có bảng lương: nói bước kế tiếp — tính bảng lương, hay đặt mức lương trước khi công ty chưa có mức cho kỳ này. */
-export function CompanyPayrollNotCalculated({ periodLabel, hasRate }: { readonly periodLabel: string; readonly hasRate: boolean }) {
+export function CompanyPayrollNotCalculated({ group, periodLabel, hasRate }: NotCalculatedProps) {
   const t = useT()
   return (
     <Card style={styles.card}>
@@ -59,10 +93,10 @@ export function CompanyPayrollNotCalculated({ periodLabel, hasRate }: { readonly
       </View>
       <Chip tone="neutral" label={t('payroll.status.UNCALCULATED')} />
       <AppText variant="heading" accessibilityRole="header" style={styles.centered}>
-        {t('payroll.company.notCalculated.title', { period: periodLabel })}
+        {t('payroll.company.notCalculatedTitle', { period: periodLabel })}
       </AppText>
       <AppText color={colors.text2} style={styles.centered}>
-        {t(hasRate ? 'payroll.company.notCalculated.description' : 'payroll.company.notCalculated.noRates')}
+        {t(hasRate ? `payroll.company.${group}.notCalculated` : `payroll.company.${group}.noRates`)}
       </AppText>
     </Card>
   )
