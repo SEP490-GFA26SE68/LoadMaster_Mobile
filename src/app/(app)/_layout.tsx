@@ -15,10 +15,11 @@ export const unstable_settings = { initialRouteName: '(tabs)' }
 export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorScreen'
 
 /**
- * Nhóm đã đăng nhập: thanh tab đáy (`(tabs)`) và các màn mở chồng lên nó, có lối quay lại — thông tin cá nhân và cài đặt (mọi vai trò), một chuyến của tài xế, phiên soạn → xếp một
- * chuyến của nhân viên kho, chi tiết một chuyến, phiếu xin chuyến, báo cáo chuyến và giám sát một chuyến đang chạy của điều phối viên và quản lý công ty, mức lương và phiếu
- * lương một nhân viên kho (quản lý công ty), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ (mọi vai trò gửi được yêu cầu). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng mới thêm một
- * `Stack.Screen` ở đây.
+ * Nhóm đã đăng nhập: thanh tab đáy (`(tabs)`) và các màn mở chồng lên nó, có lối quay lại — thông tin cá nhân và cài đặt (mọi vai trò), một
+ * chuyến của tài xế, phiên soạn → xếp một chuyến của nhân viên kho, chi tiết, báo cáo, phương án 3D, phiếu xin chuyến và giám sát một chuyến
+ * đang chạy của điều phối viên và quản lý công ty, mức lương và phiếu lương một nhân viên kho (quản lý công ty), thông báo (của cả bốn vai
+ * trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ (mọi vai trò gửi được yêu cầu). Màn làm việc nằm sau quyền
+ * của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng mới thêm một `Stack.Screen` ở đây.
  * Tài khoản bị khoá ở máy chủ (gói cước hết hạn, bị gắn cờ — `account-lock.ts`) thì cả nhóm nhường chỗ cho màn khoá: mọi màn khác chỉ
  * nhận 403. Còn lại thì cả nhóm nằm sau khoá ứng dụng (`AppLockGate`, người dùng tự bật ở Cài đặt).
  */
@@ -50,6 +51,7 @@ export default function AppLayout() {
           <Stack.Screen name="trip-detail/[tripId]" />
           <Stack.Screen name="trip-claims" />
           <Stack.Screen name="trip-report/[tripId]" />
+          <Stack.Screen name="trip-plan/[tripId]" />
         </Stack.Protected>
         <Stack.Protected guard={can('monitoring.view')}>
           <Stack.Screen name="live/[tripId]" />

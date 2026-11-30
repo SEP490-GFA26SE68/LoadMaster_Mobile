@@ -79,7 +79,7 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
   )
 }
 
-/** Các thẻ chỉ kho mẫu có số: tiến trình, sơ đồ tuyến, tóm tắt hàng, yêu cầu giao, phương tiện. */
+/** Phần máy chủ trả: lối sang phương án, báo cáo và điểm giao của chuyến. */
 function ServerCards({ detail }: { readonly detail: ServerTripDetail }) {
   return (
     <>
@@ -89,6 +89,7 @@ function ServerCards({ detail }: { readonly detail: ServerTripDetail }) {
   )
 }
 
+/** Các thẻ chỉ kho mẫu có số: tiến trình, sơ đồ tuyến, tóm tắt hàng, yêu cầu giao, phương tiện. */
 function FullCards({ detail, requirements }: { detail: FullTripDetail; requirements: boolean }) {
   const { phase } = detail.trip
   return (
@@ -109,7 +110,7 @@ function ServerBanners({ detail }: { detail: ServerTripDetail }) {
   return (
     <>
       {detail.cancelReason === undefined ? null : <Banner tone="danger">{t('officeServer.trips.cancelled', { reason: detail.cancelReason })}</Banner>}
-      <Banner tone="info">{t('trips.backend.note')}</Banner>
+      <Banner tone="info">{t('officeServer.trips.note')}</Banner>
     </>
   )
 }

@@ -31,7 +31,7 @@ function statusOf(value: string): TripStatus {
 export const tripCodeOf = (dto: Pick<TripDto, 'id' | 'tripCode'>): string => dto.tripCode?.trim() || String(dto.id)
 
 /** "Tên xe · biển số" như tên xe của kho mẫu. */
-function vehicleLabel(dto: TripDto): string {
+export function vehicleLabel(dto: Pick<TripDto, 'vehicleName' | 'licensePlate'>): string {
   const name = dto.vehicleName?.trim() ?? ''
   const plate = dto.licensePlate?.trim() ?? ''
   return name && plate && name !== plate ? `${name} · ${plate}` : name || plate

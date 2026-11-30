@@ -15,3 +15,8 @@ export function tripDetailPath(tripId: string) {
 export function tripReportPath(tripId: string) {
   return { pathname: '/trip-report/[tripId]', params: { tripId } } as const
 }
+
+/** Phương án 3D đã duyệt của một chuyến (bản web là Planner ở chế độ xem). */
+export function tripPlanPath(tripId: string) {
+  return { pathname: '/trip-plan/[tripId]', params: { tripId } } as const
+}
