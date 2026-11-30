@@ -5,8 +5,9 @@ import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { resetNativeMocks, router } from '@/test/native-mocks'
 import { MANAGER_EMAIL, renderOfficeScreen } from '@/test/office-flow'
 import { clearStored } from '@/test/render'
+import { WAREHOUSE_EMAIL } from '@/test/warehouse-flow'
 
-import { fetchPackage, fetchPackageHistory, packagesCapabilities } from './packages-api'
+import { fetchLabels, fetchPackage, fetchPackageHistory, packagesCapabilities } from './packages-api'
 import { PackageDetailScreen } from './PackageDetailScreen'
 import type { PackageDetail, PackagesCapabilities } from './packages-model'
 
@@ -19,6 +20,7 @@ jest.mock('./packages-api', () => {
     packagesCapabilities: jest.fn(actual.packagesCapabilities),
     fetchPackage: jest.fn(actual.fetchPackage),
     fetchPackageHistory: jest.fn(actual.fetchPackageHistory),
+    fetchLabels: jest.fn(),
   }
 })
 
@@ -28,9 +30,12 @@ beforeEach(() => {
   resetMockDb()
   clearStored()
   resetNativeMocks()
+  // `clearMocks` giữ bản giả của test trước
+  jest.mocked(packagesCapabilities).mockImplementation(jest.requireActual<typeof import('./packages-api')>('./packages-api').packagesCapabilities)
+  jest.mocked(router.canGoBack).mockReturnValue(true)
 })
 
-const open = (id: string) => renderOfficeScreen(<PackageDetailScreen packageId={id} />, { email: MANAGER_EMAIL })
+const open = (id: string, email = MANAGER_EMAIL) => renderOfficeScreen(<PackageDetailScreen packageId={id} />, { email })
 
 const SERVER: PackageDetail = {
   id: '7001',
@@ -151,4 +156,56 @@ test('chưa có việc nào; lịch sử đọc lỗi thì thông tin kiện v�
 test('kiện không có: báo lỗi kèm nút thử lại', async () => {
   await open('PK-9999')
   expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeOnTheScreen()
+})
+
+test('nhân viên kho: In nhãn của đúng kiện đó, Sửa kiện mở form sửa', async () => {
+  fromServer()
+  jest.mocked(fetchLabels).mockResolvedValueOnce(new Uint8Array([37, 80, 68, 70]))
+  await open('7001', WAREHOUSE_EMAIL)
+  await fireEvent.press(await screen.findByRole('button', { name: 'In nhãn' }))
+  expect(await screen.findByText('Tệp nhan-DMX-01.pdf, mỗi kiện một nhãn kèm mã QR.')).toBeOnTheScreen()
+  expect(fetchLabels).toHaveBeenCalledWith(['7001'])
+  await fireEvent.press(screen.getByRole('button', { name: 'Đóng' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Sửa kiện' }))
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/company-packages/edit/[packageId]', params: { packageId: '7001' } })
+})
+
+test('nhân viên kho: kiện đã lên xe không có Sửa, còn In nhãn', async () => {
+  jest.mocked(packagesCapabilities).mockReturnValue({ ...SERVER_CAPABILITIES })
+  jest.mocked(fetchPackage).mockResolvedValueOnce({ ...SERVER, status: 'LOADED' })
+  await open('7001', WAREHOUSE_EMAIL)
+  expect(await screen.findByRole('button', { name: 'In nhãn' })).toBeOnTheScreen()
+  expect(screen.queryByRole('button', { name: 'Sửa kiện' })).toBeNull()
+})
+
+test('nhân viên kho, kho mẫu: sửa được kiện Đã nhập, không in nhãn', async () => {
+  await open('PK-0088', WAREHOUSE_EMAIL)
+  expect(await screen.findByRole('button', { name: 'Sửa kiện' })).toBeOnTheScreen()
+  expect(screen.queryByRole('button', { name: 'In nhãn' })).toBeNull()
+})
+
+test('nhân viên kho không có nút mở yêu cầu giao hay chuyến: màn đó không phải của kho', async () => {
+  const packages = await getMockDb().listPackages()
+  const first = await open(packages.find((pkg) => pkg.requirementId === 'REQ-002')?.id ?? '', WAREHOUSE_EMAIL)
+  expect(await screen.findByText('REQ-002')).toBeOnTheScreen()
+  expect(screen.queryByRole('button', { name: /^Mở /i })).toBeNull()
+  await first.unmount()
+
+  await open(packages.find((pkg) => pkg.tripId === 'TRIP-2026-0914')?.id ?? '', WAREHOUSE_EMAIL)
+  expect(await screen.findByLabelText(/^Chuyến: TRIP-2026-0914, /)).toBeOnTheScreen()
+  expect(screen.queryByRole('button', { name: /^Mở /i })).toBeNull()
+})
+
+test('không có màn trước thì nhân viên kho về tab Kho kiện, quản lý về danh sách kho kiện', async () => {
+  jest.mocked(router.canGoBack).mockReturnValue(false)
+  const first = await open('PK-0088', WAREHOUSE_EMAIL)
+  await screen.findByRole('button', { name: 'Sửa kiện' })
+  await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }))
+  expect(router.replace).toHaveBeenLastCalledWith('/packages')
+  await first.unmount()
+
+  await open('PK-0088')
+  await screen.findByLabelText('Mã của kho kiện: PK-0088')
+  await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }))
+  expect(router.replace).toHaveBeenLastCalledWith('/company-packages')
 })

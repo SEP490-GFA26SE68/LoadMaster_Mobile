@@ -51,8 +51,15 @@ test('kho mẫu không có kho bãi: không mở được màn đó', async () =
   expect(rendered.pathname()).not.toBe('/company-warehouses')
 })
 
-// Hai vai trò này cũng có quyền xem, nhưng màn của họ ở bản web
-test.each(SCREENS.flatMap(([url]) => [[DISPATCHER_EMAIL, url], [WAREHOUSE_EMAIL, url]] as const))('%s không mở được %s', async (email, url) => {
+// Điều phối viên có quyền xem cả bốn màn nhưng màn của họ ở bản web; nhân viên kho chỉ có kho kiện. Thêm, sửa kiện không phải việc của quản lý công ty
+const CLOSED = [
+  ...SCREENS.map(([url]) => [DISPATCHER_EMAIL, url] as const),
+  ...SCREENS.filter(([url]) => !url.startsWith('/company-packages')).map(([url]) => [WAREHOUSE_EMAIL, url] as const),
+  [MANAGER_EMAIL, '/company-packages/new'],
+  [MANAGER_EMAIL, '/company-packages/edit/PK-0088'],
+] as const
+
+test.each(CLOSED)('%s không mở được %s', async (email, url) => {
   const rendered = await open(email, url)
   await screen.findAllByRole('header')
   expect(rendered.pathname()).not.toBe(url)

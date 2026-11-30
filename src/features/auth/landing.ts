@@ -15,6 +15,7 @@ export const WORK_TABS = [
   'payroll',
   'warehouse',
   'lookup',
+  'packages',
   'warehouse-payroll',
 ] as const
 
@@ -36,6 +37,7 @@ const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
   payroll: 'driver.operate',
   warehouse: 'warehouse.operate',
   lookup: 'packages.lookup',
+  packages: 'packages.view',
   'warehouse-payroll': 'payroll.viewOwn',
 }
 
@@ -51,7 +53,7 @@ const ROLE_TABS: Readonly<Record<Role, readonly WorkTab[]>> = {
   companyAdmin: [],
   companyManager: ['overview', 'trip-list', 'monitoring', 'company-payroll'],
   dispatcher: ['trip-list', 'monitoring'],
-  warehouse: ['warehouse', 'lookup', 'warehouse-payroll'],
+  warehouse: ['warehouse', 'lookup', 'packages', 'warehouse-payroll'],
   driver: ['trips', 'open-trips', 'payroll'],
 }
 
@@ -86,8 +88,8 @@ export function scopeNote(role: Role): 'webOnly' | null {
 }
 
 /**
- * Màn chồng chỉ xem mở từ lưới lối tắt của tab Tổng quan (`features/manager/shortcuts.ts`): thanh tab đáy của quản lý công ty đã đủ năm
- * tab. Tên là đoạn đầu của đường dẫn (`/fleet`, `/fleet/[vehicleId]`).
+ * Màn chồng xét theo vai trò. Quản lý công ty mở từ lưới lối tắt của tab Tổng quan (`features/manager/shortcuts.ts`) vì thanh tab đáy đã đủ
+ * năm tab; nhân viên kho mở các màn của một kiện từ tab Kho kiện. Tên là đoạn đầu của đường dẫn (`/fleet`, `/fleet/[vehicleId]`).
  */
 export const WORK_SCREENS = ['company-requirements', 'fleet', 'company-warehouses', 'company-packages'] as const
 
@@ -102,10 +104,13 @@ export const SCREEN_PERMISSION: Readonly<Record<WorkScreen, Permission>> = {
 }
 
 /**
- * Màn chồng của từng vai trò theo phạm vi app. Điều phối viên có `requirements.view`, `fleet.view`, `packages.view` và nhân viên kho có
- * `packages.view`, nhưng các màn đó của họ ở bản web: chỉ xét quyền thì route mở cho cả hai.
+ * Màn chồng của từng vai trò theo phạm vi app. Điều phối viên có `requirements.view`, `fleet.view`, `packages.view` nhưng các màn đó của họ
+ * ở bản web: chỉ xét quyền thì route mở cho cả họ.
  */
-const ROLE_SCREENS: Readonly<Partial<Record<Role, readonly WorkScreen[]>>> = { companyManager: WORK_SCREENS }
+const ROLE_SCREENS: Readonly<Partial<Record<Role, readonly WorkScreen[]>>> = {
+  companyManager: WORK_SCREENS,
+  warehouse: ['company-packages'],
+}
 
 /** Vai trò mở được màn chồng này: màn nằm trong phạm vi app của vai trò và vai trò có quyền của màn. */
 export function hasScreen(role: Role | undefined, screen: WorkScreen): boolean {

@@ -5,6 +5,8 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Fact } from '@/components/Fact'
+import { useAuth, useCan } from '@/features/auth/AuthProvider'
+import { hasScreen } from '@/features/auth/landing'
 import { HandlingClassChip, PackageFlagTag, PackageStatusChip } from '@/features/lookup/package-look'
 import { requirementPath } from '@/features/requirements/requirement-routes'
 import { tripDetailPath } from '@/features/trips/trip-routes'
@@ -16,12 +18,14 @@ import { usePackagesCapabilities } from './usePackagesQueries'
 
 /**
  * Thông tin của kiện, cùng nhãn và chip với thẻ kiện của Tra cứu; mục nguồn không có thì không có dòng. Yêu cầu giao và chuyến mở được khi
- * hai màn đó đọc cùng nguồn.
+ * hai màn đó đọc cùng nguồn và người xem có màn đó (nhân viên kho thì không).
  */
 export function PackageFactsCard({ detail }: { detail: PackageDetail }) {
   const t = useT()
   const format = useFormat()
   const router = useRouter()
+  const can = useCan()
+  const { user } = useAuth()
   const { tripLinks, requirementLinks } = usePackagesCapabilities()
   const { requirementId, trip } = detail
   const status = t(`common.packageStatuses.${detail.status}`)
@@ -77,12 +81,12 @@ export function PackageFactsCard({ detail }: { detail: PackageDetail }) {
         )}
         {trip?.stop ? <Fact label={t('lookup.fields.stop')} value={t('lookup.fields.stopValue', trip.stop)} /> : null}
       </View>
-      {requirementId !== null && requirementLinks ? (
+      {requirementId !== null && requirementLinks && hasScreen(user?.role, 'company-requirements') ? (
         <Button variant="secondary" onPress={() => router.push(requirementPath(requirementId))}>
           {t('companyPackages.detail.openRequirement', { id: requirementId })}
         </Button>
       ) : null}
-      {trip && tripLinks ? (
+      {trip && tripLinks && can('trips.view') ? (
         <Button variant="secondary" onPress={() => router.push(tripDetailPath(trip.id))}>
           {t('companyPackages.detail.openTrip', { trip: trip.id })}
         </Button>

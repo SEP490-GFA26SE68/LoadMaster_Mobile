@@ -20,7 +20,7 @@ export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorS
  * Nhóm đã đăng nhập: thanh tab đáy (`(tabs)`) và các màn mở chồng lên nó, có lối quay lại — thông tin cá nhân và cài đặt (mọi vai trò), một
  * chuyến của tài xế, phiên soạn → xếp một chuyến của nhân viên kho, chi tiết, báo cáo, phương án 3D, phiếu xin chuyến và giám sát một chuyến
  * đang chạy của điều phối viên và quản lý công ty, mức lương và phiếu lương một nhân viên kho (quản lý công ty), yêu cầu giao, đội xe, kho bãi
- * và kho kiện (chỉ quản lý công ty), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ
+ * (chỉ quản lý công ty), kho kiện (quản lý công ty xem; nhân viên kho thêm, sửa), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ
  * (mọi vai trò gửi được yêu cầu). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng
  * mới thêm một `Stack.Screen` ở đây.
  * Tài khoản bị khoá ở máy chủ (gói cước hết hạn, bị gắn cờ — `account-lock.ts`) thì cả nhóm nhường chỗ cho màn khoá: mọi màn khác chỉ
@@ -67,7 +67,7 @@ export default function AppLayout() {
           <Stack.Screen name="company-payroll-dispatcher/[dispatcherId]" />
           <Stack.Screen name="company-payroll-worker/[workerId]" />
         </Stack.Protected>
-        {/* Màn chỉ xem của quản lý công ty: `hasScreen` xét cả vai trò, vì vai trò khác có quyền xem nhưng màn của họ ở bản web */}
+        {/* `hasScreen` xét cả vai trò, vì vai trò khác có quyền xem nhưng màn của họ ở bản web */}
         <Stack.Protected guard={hasScreen(user?.role, 'company-requirements')}>
           <Stack.Screen name="company-requirements/index" />
           <Stack.Screen name="company-requirements/[requirementId]" />
@@ -82,6 +82,11 @@ export default function AppLayout() {
         <Stack.Protected guard={hasScreen(user?.role, 'company-packages')}>
           <Stack.Screen name="company-packages/index" />
           <Stack.Screen name="company-packages/[packageId]" />
+        </Stack.Protected>
+        {/* Quản lý công ty chỉ xem kho kiện */}
+        <Stack.Protected guard={hasScreen(user?.role, 'company-packages') && can('packages.manage')}>
+          <Stack.Screen name="company-packages/new" />
+          <Stack.Screen name="company-packages/edit/[packageId]" />
         </Stack.Protected>
         <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('trips.view')}>
           <Stack.Screen name="notifications" />
