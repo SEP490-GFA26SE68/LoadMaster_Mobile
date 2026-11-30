@@ -312,6 +312,11 @@ export const driver = {
     requesting: 'Đang chờ quyền vị trí và tín hiệu GPS…',
     sent: 'Đã gửi vị trí lúc {time}. Gửi lại mỗi 30 giây.',
     retrying: 'Chưa gửi được vị trí — đang thử lại.',
+    /** Khoá màn hình hay chuyển ứng dụng: máy theo dõi nền được, hoặc không. */
+    inBackground: 'Vẫn gửi khi khoá màn hình hoặc chuyển ứng dụng. Đóng hẳn ứng dụng là dừng.',
+    inForeground: 'Chỉ gửi khi đang mở ứng dụng.',
+    /** Thông báo thường trực của Android khi đang theo dõi nền. */
+    notice: { title: 'Đang gửi vị trí xe', body: 'Mở LoadMaster để xem chuyến hoặc tắt GPS.' },
     /** Vị trí xe sau khi thôi dùng GPS — chỉ nói khi nguồn dữ liệu tự mô phỏng xe. */
     simulated: 'Vị trí xe về mô phỏng.',
     stopped: {

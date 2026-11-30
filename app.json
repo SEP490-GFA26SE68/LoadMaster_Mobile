@@ -20,7 +20,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.loadmaster.mobile"
+      "package": "com.loadmaster.mobile",
+      "permissions": ["android.permission.POST_NOTIFICATIONS"]
     },
     "web": {
       "output": "static",
@@ -54,7 +55,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "LoadMaster gửi vị trí xe khi bạn bật GPS trên chuyến đang giao."
+          "locationWhenInUsePermission": "LoadMaster gửi vị trí xe khi bạn bật GPS trên chuyến đang giao, kể cả khi khoá màn hình. Tắt GPS hoặc đóng ứng dụng là dừng.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ]
     ],

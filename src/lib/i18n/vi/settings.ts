@@ -6,7 +6,7 @@ export const settings = {
     camera: 'Camera',
     cameraUse: 'Quét mã QR trên nhãn kiện',
     location: 'Vị trí',
-    locationUse: 'Gửi vị trí xe khi chuyến đang chạy',
+    locationUse: 'Gửi vị trí xe khi chuyến đang chạy, kể cả khi khoá màn hình',
     granted: 'Đã cho phép',
     denied: 'Chưa cho phép',
     openSettings: 'Mở cài đặt của máy',

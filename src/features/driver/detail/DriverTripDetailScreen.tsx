@@ -427,7 +427,7 @@ function LiveTripRouteMap({ detail }: { readonly detail: DriverTripDetail }) {
         <AppText variant="heading">{t('driver.detail.routeMap')}</AppText>
       </View>
       {capabilities.gps ? (
-        <GpsToggle localOnly={capabilities.gpsLocalOnly} enabled={gps.enabled} state={gps.state} toggle={gps.toggle} />
+        <GpsToggle localOnly={capabilities.gpsLocalOnly} enabled={gps.enabled} state={gps.state} background={gps.background} toggle={gps.toggle} />
       ) : null}
       {stop ? (
         <DriverNavigation screen={stop} vehicle={gps.enabled ? gps.latest ?? undefined : undefined} />

@@ -1,6 +1,6 @@
 import { ApiError } from '@/data/http'
 
-import { GPS_RETRY_MAX_MS, gpsRetryDelayMs, isTransientGpsError } from './useDeviceLocation'
+import { GPS_RETRY_MAX_MS, gpsRetryDelayMs, isTransientGpsError } from './gps-session'
 
 describe('GPS thật: lỗi gửi vị trí', () => {
   test('mất mạng, hết giờ, máy chủ lỗi hoặc quá tải là lỗi tạm thời — giữ GPS bật', () => {

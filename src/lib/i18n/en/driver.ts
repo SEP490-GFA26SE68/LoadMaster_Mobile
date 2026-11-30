@@ -300,6 +300,9 @@ export const driver = {
     requesting: 'Waiting for location permission and a GPS signal…',
     sent: 'Position sent at {time}. Sent again every 30 seconds.',
     retrying: 'Could not send your position — retrying.',
+    inBackground: 'Still sent when the screen is locked or you switch apps. Closing the app stops it.',
+    inForeground: 'Only sent while the app is open.',
+    notice: { title: 'Sending the vehicle position', body: 'Open LoadMaster to see the trip or turn GPS off.' },
     simulated: 'The vehicle position is simulated again.',
     stopped: {
       user: 'Real GPS is off.',

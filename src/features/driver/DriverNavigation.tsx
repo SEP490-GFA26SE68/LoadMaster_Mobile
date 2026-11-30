@@ -10,7 +10,7 @@ import { colors, radius, space } from '@/theme/tokens'
 import type { StopScreen } from './driver-model'
 import { hasGuidanceVoice } from './guidance-voice'
 import { RouteMap } from './RouteMap'
-import type { DeviceGpsPoint } from './useDeviceLocation'
+import type { DeviceGpsPoint } from './gps-session'
 import { useGuidanceVoice } from './useGuidanceVoice'
 
 const MANEUVER_KEYS = {

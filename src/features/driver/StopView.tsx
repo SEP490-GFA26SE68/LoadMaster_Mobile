@@ -86,7 +86,7 @@ export function StopView({ trip, screen }: { trip: TripHead; screen: StopScreen 
         <TripExceptionsBanner exceptions={exceptions} onOpen={() => setHistorySignal((n) => n + 1)} />
       ) : null}
       {delivering && capabilities.gps ? (
-        <GpsToggle localOnly={capabilities.gpsLocalOnly} enabled={gps.enabled} state={gps.state} toggle={gps.toggle} />
+        <GpsToggle localOnly={capabilities.gpsLocalOnly} enabled={gps.enabled} state={gps.state} background={gps.background} toggle={gps.toggle} />
       ) : null}
       <DriverNavigation screen={screen} vehicle={gps.enabled ? gps.latest ?? undefined : undefined} />
       <StopContactCard screen={screen} />
