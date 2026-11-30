@@ -10,3 +10,8 @@ export const TRIP_CLAIMS = '/trip-claims'
 export function tripDetailPath(tripId: string) {
   return { pathname: '/trip-detail/[tripId]', params: { tripId } } as const
 }
+
+/** Báo cáo của một chuyến đã giao hoặc bị huỷ lúc đang vận chuyển (bản web là `/chuyen/:id/bao-cao`). */
+export function tripReportPath(tripId: string) {
+  return { pathname: '/trip-report/[tripId]', params: { tripId } } as const
+}

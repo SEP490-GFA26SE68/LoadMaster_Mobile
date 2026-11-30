@@ -130,6 +130,16 @@ describe('httpTripsApi', () => {
     expect(calls.map((call) => call.path)).toEqual(['/api/trips', '/api/trips', '/api/trips/41/detail'])
   })
 
+  test('chuyến huỷ lúc đang vận chuyển được đánh dấu, huỷ ở bước khác thì không', async () => {
+    const read = async (cancelledFromStatus: string) => {
+      const trip = { ...TRIP, status: 'CANCELLED', cancelReason: 'Xe hỏng', cancelledFromStatus }
+      const { api } = trips({ 'GET /api/trips': () => ok([trip]), 'GET /api/trips/41/detail': () => ok({ trip, stops: [] }) })
+      return api.fetchTripDetail('TRIP-0041')
+    }
+    expect(await read('IN_TRANSIT')).toMatchObject({ cancelledInTransit: true })
+    expect(await read('LOADING')).not.toHaveProperty('cancelledInTransit')
+  })
+
   test('xác nhận tay chờ duyệt: đọc, duyệt, từ chối kèm lý do; không còn là MANUAL_CONFIRM_NOT_FOUND', async () => {
     const approve = { current: ok({}) }
     const { calls, api } = trips({

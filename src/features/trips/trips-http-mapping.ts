@@ -114,6 +114,7 @@ export function serverDetailOf(dto: TripDetailDto): ServerTripDetail {
     depot: depotName === '' && depotAddress === '' && depotAt === undefined ? null : { name: depotName, address: depotAddress, ...depotAt },
     packageCount: trip.packageCount ?? 0,
     ...(cancelReason ? { cancelReason } : {}),
+    ...(trip.cancelledFromStatus === 'IN_TRANSIT' ? { cancelledInTransit: true as const } : {}),
     stops: (dto.stops ?? []).map(stopOf).toSorted((a, b) => a.number - b.number),
   }
 }

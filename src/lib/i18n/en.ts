@@ -31,6 +31,7 @@ import { status } from './en/status'
 import { support } from './en/support'
 import { tripException } from './en/tripException'
 import { tripClaims } from './en/tripClaims'
+import { tripReport } from './en/tripReport'
 import { trips } from './en/trips'
 import { verify } from './en/verify'
 import { warehouse } from './en/warehouse'
@@ -79,6 +80,7 @@ export const en = {
   support,
   tripException,
   tripClaims,
+  tripReport,
   trips,
   verify,
   warehouse,

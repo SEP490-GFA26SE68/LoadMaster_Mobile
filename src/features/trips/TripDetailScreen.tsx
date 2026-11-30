@@ -18,6 +18,7 @@ import { RequirementsCard } from './detail/RequirementsCard'
 import { RouteCard } from './detail/RouteCard'
 import { ServerRouteCard } from './detail/ServerRouteCard'
 import { ServerSummaryBand } from './detail/ServerSummaryBand'
+import { ServerTripLinks } from './detail/ServerTripLinks'
 import { ShortageCard } from './detail/ShortageCard'
 import { TripBanners } from './detail/TripBanners'
 import { TripSummaryBand } from './detail/TripSummaryBand'
@@ -67,7 +68,7 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
           {data.kind === 'full' ? <TripBanners detail={data} /> : <ServerBanners detail={data} />}
           <ShortageCard tripId={tripId} enabled={capabilities.shortages && phase === 'loading'} />
           <ManualConfirmCard tripId={tripId} enabled={capabilities.manualConfirms && (phase === 'loading' || phase === 'delivering')} />
-          {data.kind === 'full' ? <FullCards detail={data} requirements={capabilities.requirements} /> : <ServerRouteCard detail={data} />}
+          {data.kind === 'full' ? <FullCards detail={data} requirements={capabilities.requirements} /> : <ServerCards detail={data} />}
         </>
       ) : detail.isError ? (
         <ErrorState message={dataErrorMessage(detail.error, t)} onRetry={() => void detail.refetch()} />
@@ -79,6 +80,15 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
 }
 
 /** Các thẻ chỉ kho mẫu có số: tiến trình, sơ đồ tuyến, tóm tắt hàng, yêu cầu giao, phương tiện. */
+function ServerCards({ detail }: { readonly detail: ServerTripDetail }) {
+  return (
+    <>
+      <ServerTripLinks detail={detail} />
+      <ServerRouteCard detail={detail} />
+    </>
+  )
+}
+
 function FullCards({ detail, requirements }: { detail: FullTripDetail; requirements: boolean }) {
   const { phase } = detail.trip
   return (

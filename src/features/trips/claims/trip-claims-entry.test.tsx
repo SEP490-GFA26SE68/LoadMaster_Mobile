@@ -64,7 +64,13 @@ test('kho mẫu không có phiếu xin chuyến: không có nút, không đọc 
   expect(fetchClaims).not.toHaveBeenCalled()
 })
 
-test('route mở màn khi nguồn có phiếu, không thì về tab Chuyến hàng', async () => {
+test('route mở màn khi nguồn có phiếu', async () => {
+  await renderOfficeScreen(<TripClaimsRoute />, { email: MANAGER_EMAIL })
+  expect(await screen.findAllByText('TRIP-0041')).toHaveLength(2)
+  expect(router.dismissTo).not.toHaveBeenCalled()
+})
+
+test('route của nguồn không có phiếu về tab Chuyến hàng, không đọc gì', async () => {
   available.mockReturnValue(false)
   await renderOfficeScreen(<TripClaimsRoute />, { email: MANAGER_EMAIL })
   expect(router.dismissTo).toHaveBeenCalledWith('/trip-list')
