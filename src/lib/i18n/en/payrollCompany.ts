@@ -193,14 +193,14 @@ export const payrollCompany = {
   warehouse: {
     ratesTitle: 'Warehouse pay rates',
     totalLabel: 'Warehouse payroll · {period}',
-    draftNotice: 'Draft: figures can change until you lock the period. Warehouse workers only see their payslip once it is locked.',
+    draftNotice: 'Draft: figures can change until you lock the period. Until then warehouse workers only see their base salary.',
     notCalculated: 'Choose "Calculate payroll" to create a draft from trips the warehouse finished loading this month.',
     noRates: 'No warehouse pay rates for this period yet. Set pay rates before calculating payroll.',
     peopleTitle: 'Warehouse workers ({count})',
     peopleEmpty: 'No active warehouse workers this month.',
     confirm: {
-      lock: 'Warehouse workers can then see their payslips for this period. You can return it to draft to recalculate.',
-      unlock: 'Warehouse workers cannot see their payslips for this period until you lock it again.',
+      lock: 'Warehouse workers can then see their full payslips for this period. You can return it to draft to recalculate.',
+      unlock: 'Warehouse workers only see their base salary for this period until you lock it again.',
       deleteDraft: 'After deleting it you can edit the pay rates saved for this month and calculate again.',
     },
     baseSalaryDescription: 'Applies from {month} to this worker only. If lower than the company base salary, the company base salary still applies.',

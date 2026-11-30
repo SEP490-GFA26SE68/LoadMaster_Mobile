@@ -18,7 +18,7 @@ App không ôm hết việc bàn giấy. Phạm vi theo vai trò (tám vai trò,
 | Tài xế (`driver`) | Đầy đủ | Điện thoại ngoài trời: nắng, một tay, mạng yếu |
 | Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn |
 | Điều phối viên (`dispatcher`) | Chuyến, giám sát, duyệt, thông báo, xem 3D | Lập chuyến, nhập file, chỉnh tay phương án ở lại web |
-| Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, yêu cầu giao, đội xe, kho bãi, kho kiện, bảng lương nhân viên kho | Chỉ đọc (cả quyền ghi có ở web như thêm kho, phân công nhân viên kho cũng không có ở app), trừ bảng lương kho (chủ sản phẩm duyệt 29/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng. Bảng lương tài xế, điều phối ở lại web |
+| Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, yêu cầu giao, đội xe, kho bãi, kho kiện, bảng lương (tài xế, điều phối, kho) | Chỉ đọc (cả quyền ghi có ở web như thêm kho, phân công nhân viên kho cũng không có ở app), trừ bảng lương (chủ sản phẩm duyệt kho 29/11/2026, tài xế và điều phối 30/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng; tài xế thêm tiền phạt, điều phối thêm chấm ngày tăng ca và KPI. Chia tài xế cho chuyến ở lại web |
 | Quản trị công ty, ba vai trò nền tảng | Chỉ Tài khoản, Thông tin cá nhân, Cài đặt | Việc của họ ở web |
 
 Màn nào đã có, màn nào chưa: xem `docs/progress.md`. **Đăng nhập được ở app: tài xế, nhân viên kho, quản lý công ty** (`MOBILE_ROLES` ở
@@ -40,7 +40,8 @@ phụ "Xem 3D" ở thẻ chuyến (trừ chuyến chờ tối ưu lại) và ở
 sách, không ghi gì lên máy chủ; kho mẫu không có màn đó; phiên và màn Xếp xong hỏi xe của chuyến có ở kho xuất phát không và cho xác nhận khi máy chủ chưa biết; màn **Xe ở
 kho** `/vehicle-presence` — `/api/warehouse/vehicle-presence`: xe của kho được phân công, ghi nhận có ở kho, lịch sử; tab **Lương** —
 `GET /api/warehouse/payroll`, cùng bố cục với phiếu lương tài xế);
-bảng lương kho của quản lý công ty (`payroll`, `/api/company/warehouse-payroll/*` — mục 3 `payroll/company/`);
+bảng lương của quản lý công ty (`payroll`, tài xế `/api/company/payroll/*`, điều phối `/api/company/dispatcher-payroll/*`, kho
+`/api/company/warehouse-payroll/*` — mục 3 `payroll/company/`);
 chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Ba màn chỉ đọc mở từ chuyến, chỉ có khi
 chuyến của máy chủ (kho mẫu không có lối vào, mở thẳng đường dẫn thì về tab Chuyến hàng): **Phương án 3D** `/trip-plan/[tripId]` (từ lúc đã
 lập kế hoạch; phương án đã duyệt, vẽ trong đúng xe của phương án; lỗi thời thì không vẽ), **Báo cáo chuyến** `/trip-report/[tripId]` (đã giao,
@@ -53,7 +54,7 @@ Các màn **chỉ xem của quản lý công ty**, mở từ lưới lối tắt
 tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
 **Trợ lý AI Lumo** (`features/assistant`, tài xế, nhân viên kho và quản lý công ty, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
 "Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp của phiên kho máy chủ, và các màn của quản lý (Tổng quan, Chuyến hàng, Chi tiết
-chuyến, Giám sát, giám sát một chuyến, Bảng lương kho); màn điểm giao không có — thanh đã đủ bốn điều khiển ở 360 px. Nút mở màn trò chuyện toàn màn hình `/assistant` — `POST /api/assistant/messages` như bản web (mục 5). Câu trả lời hiện sau
+chuyến, Giám sát, giám sát một chuyến, Bảng lương); màn điểm giao không có — thanh đã đủ bốn điều khiển ở 360 px. Nút mở màn trò chuyện toàn màn hình `/assistant` — `POST /api/assistant/messages` như bản web (mục 5). Câu trả lời hiện sau
 2–6 giây tính từ lúc gửi, theo độ dài câu hỏi và câu trả lời (`thinkingDelayMs`, chép từ web; đặt ở `sendQuestion` của
 `assistant-session.ts`), để "Lumo đang trả lời…" chạy đủ; câu về muộn hơn đích thì hiện ngay, lỗi báo ngay; test đặt nhịp 0 ở
 `src/test/setup.ts`. Màn chào của quản lý công ty có thêm nút phụ **"Tóm tắt hôm nay"** (`briefingAvailable`): bấm mới gọi
@@ -169,7 +170,8 @@ src/
     +not-found.tsx     địa chỉ không khớp route nào: màn "Không có màn này", nút về màn chính
     (app)/_layout.tsx  Stack: thanh tab `(tabs)` và các màn mở chồng có lối quay lại (`trip/[tripId]` của tài xế, `loading/[tripId]`
                        — phiên soạn → xếp của kho, `trip-detail/[tripId]` và `live/[tripId]` của điều phối viên, quản lý,
-                       `company-payroll-rates` và `company-payroll-worker/[workerId]`, `company-requirements`, `fleet`, `company-warehouses`,
+                       `company-payroll-rates?group=`, `company-payroll-driver/[driverId]`, `company-payroll-dispatcher/[dispatcherId]`,
+                       `company-payroll-worker/[workerId]`, `company-requirements`, `fleet`, `company-warehouses`,
                        `company-packages` (danh sách và `[id]` chi tiết) của quản lý công ty, `notifications`,
                        `assistant` — trò chuyện với Lumo, `support`, `support/new`, `support/[ticketId]` — yêu cầu hỗ trợ), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
     (app)/(tabs)/      thanh tab đáy; mỗi tab nằm sau `hasTab` (mục 6): tài xế Chuyến của tôi; kho Kho, Tra cứu kiện; quản lý Tổng
@@ -221,13 +223,17 @@ src/
     payroll/           phiếu lương: tài xế (`PayrollScreen`, `/api/driver/payroll`) và nhân viên kho (`WarehousePayrollScreen`,
                        `/api/warehouse/payroll`) dùng chung bộ chọn tháng `usePayrollPeriod`, khung tổng `PayrollHero`, khung chi tiết
                        `PayrollBreakdownShell`, danh sách chuyến `PayrollLineList`, thẻ "Chưa có phiếu lương"; adapter payroll-mock.ts,
-                       payroll-http.ts. `company/`: bảng lương nhân viên kho của quản lý công ty (như tab Kho của `/bang-luong` web) —
-                       tab `CompanyPayrollScreen` (chọn kỳ, tính, tính lại, xoá bản nháp, chốt, đổi về bản nháp; ba việc sau hỏi lại bằng
-                       `ConfirmPeriodSheet`), `CompanyPayrollRatesScreen` (phiên bản mức lương: mới từ tháng sau, chưa có mức nào thì
-                       tháng này, tháng đã chốt không sửa; tờ `RateSheet`), `CompanyWorkerPayrollScreen` (phiếu một người, kể cả kỳ
-                       nháp; lương cứng riêng từ tháng sau, `BaseSalarySheet`); luật số của form `rate-form.ts`, adapter
-                       company-warehouse-payroll-{mock,http}.ts. Phiếu của chính nhân viên kho và phiếu quản lý xem dùng chung
-                       `WarehousePayrollCards`; kho mẫu giữ trạng thái kỳ ở `warehouse-payroll-state.ts`
+                       payroll-http.ts. `company/`: bảng lương của quản lý công ty (như `/bang-luong` web) — tab `CompanyPayrollScreen`
+                       (ba nhóm Tài xế · Điều phối · Kho; chọn kỳ, tính, tính lại, xoá bản nháp, chốt, đổi về bản nháp; ba việc sau hỏi
+                       lại bằng `ConfirmPeriodSheet`), `CompanyPayrollRatesScreen` (`?group=`; phiên bản mức lương: mới từ tháng sau, chưa
+                       có mức nào thì tháng này; phiên bản của tháng đã chốt không sửa — trừ điều phối, máy chủ cho sửa; tờ `RateSheet`),
+                       phiếu một người kể cả kỳ nháp: `CompanyDriverPayrollScreen` (tiền phạt `PenaltySheet`),
+                       `CompanyDispatcherPayrollScreen` (ngày tăng ca và KPI `DispatcherLineSheet`, sửa được cả kỳ đã chốt; công ty giữ
+                       một tháng điều phối đã chốt), `CompanyWorkerPayrollScreen`; lương cứng riêng từ tháng sau, `BaseSalarySheet`. Nút
+                       của tờ ẩn khi kỳ đã chốt nhưng tờ đang mở ở lại: lần lưu bị từ chối giữ nguyên số đã nhập kèm câu lỗi. Hàm của
+                       từng nhóm ghép ở `company-payroll-sources.ts`; luật số của form `rate-form.ts`, `rate-forms.ts`, `person-forms.ts`; adapter company-{driver,dispatcher,warehouse}-payroll-{mock,http}.ts;
+                       chữ ở nhánh `payrollCompany`. Phiếu của chính nhân viên kho và phiếu quản lý xem dùng chung
+                       `WarehousePayrollCards`; kho mẫu giữ trạng thái kỳ ở `{driver,dispatcher,warehouse}-payroll-state.ts`
     lookup/            Tra cứu kiện: quét hoặc gõ mã, thẻ kiện, báo đã tìm thấy kiện; adapter lookup-mock.ts, lookup-http.ts (máy chủ)
     errors/            màn lỗi chung `RouteErrorScreen` (là `ErrorBoundary` của route) và màn không tìm thấy `NotFoundScreen`
     notifications/     ← chép từ web: sự kiện nào báo cho ai
@@ -328,7 +334,7 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
 4. **Nguồn theo từng feature** (`src/data/config.ts`): `EXPO_PUBLIC_DATA_SOURCE` là mặc định, `EXPO_PUBLIC_HTTP_FEATURES` liệt kê
    feature đã nối backend. Đăng nhập bằng Keycloak thì màn của ba vai trò đăng nhập được luôn đọc backend dù danh sách không liệt kê
    (`KEYCLOAK_HTTP_FEATURES`: `driver`, `payroll`, `warehouse`, `packages`, `trips`, `monitoring`, `dashboard`, `assistant`, `support`,
-   `requirements`, `fleet`, `companyWarehouses`; `payroll` gồm cả bảng lương kho của quản lý công ty, `packages` gồm cả kho kiện của họ) — hôm nay là mọi feature, nên tài khoản thật không thấy dữ liệu mẫu ở màn nào. Feature chưa có
+   `requirements`, `fleet`, `companyWarehouses`; `payroll` gồm cả bảng lương của quản lý công ty, `packages` gồm cả kho kiện của họ) — hôm nay là mọi feature, nên tài khoản thật không thấy dữ liệu mẫu ở màn nào. Feature chưa có
    adapter `http` mà bị chọn `http` thì báo lỗi `HTTP_NOT_WIRED`, **không** âm thầm dùng kho mẫu. Feature mới: thêm tên vào `FEATURES`.
 5. **Mọi lỗi mang mã + tham số**: `MockDbError` (kho mẫu) và `ApiError` (backend) hiện bằng cùng một hàm `dataErrorMessage(error, t)`.
    Mã nghiệp vụ trùng tên giữa hai nguồn dùng chung câu ở nhánh `dataErrors`; lỗi mạng / phiên / máy chủ ở nhánh `apiErrors`.

@@ -194,14 +194,14 @@ export const payrollCompany = {
   warehouse: {
     ratesTitle: 'Mức lương nhân viên kho',
     totalLabel: 'Tổng lương kho {period}',
-    draftNotice: 'Bản nháp: số liệu còn thay đổi tới khi bạn chốt kỳ. Nhân viên kho chỉ xem được phiếu lương khi kỳ đã chốt.',
+    draftNotice: 'Bản nháp: số liệu còn thay đổi tới khi bạn chốt kỳ. Trước khi chốt, nhân viên kho chỉ xem được lương cứng.',
     notCalculated: 'Chọn "Tính bảng lương" để tạo bản nháp từ các chuyến kho đã xếp xong trong tháng.',
     noRates: 'Chưa có mức lương nhân viên kho cho kỳ này. Hãy đặt mức lương trước khi tính bảng lương.',
     peopleTitle: 'Nhân viên kho ({count})',
     peopleEmpty: 'Tháng này không có nhân viên kho đang hoạt động.',
     confirm: {
-      lock: 'Nhân viên kho xem được phiếu lương của kỳ này. Bạn có thể đổi về bản nháp để tính lại.',
-      unlock: 'Nhân viên kho không xem được phiếu lương của kỳ này cho tới khi bạn chốt lại.',
+      lock: 'Nhân viên kho xem được đủ phiếu lương của kỳ này. Bạn có thể đổi về bản nháp để tính lại.',
+      unlock: 'Nhân viên kho chỉ còn xem được lương cứng của kỳ này cho tới khi bạn chốt lại.',
       deleteDraft: 'Sau khi xóa, bạn có thể sửa mức lương đã lưu cho tháng này rồi tính lại bảng lương.',
     },
     baseSalaryDescription: 'Áp dụng từ {month} cho riêng nhân viên kho này. Thấp hơn lương cứng chung thì vẫn tính theo lương cứng chung.',

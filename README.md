@@ -37,9 +37,10 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   kho `GET /api/warehouse/payroll`; kỳ chưa chốt máy chủ chỉ trả lương cứng). Gõ mã ở phiên máy chủ là Package Code in trên nhãn (máy chủ chỉ
   khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Bước xếp có khung 3D vị trí kiện (không vẽ được thì về
   sơ đồ 2D) và màn chỉ đọc "Xem 3D".
-- Bảng lương nhân viên kho cho **quản lý công ty** (tab **Bảng lương**, `/api/company/warehouse-payroll/*`): đặt mức lương (lương cứng,
-  tiền mỗi kg đã xếp, KPI tuỳ chọn), tính ra bản nháp, tính lại, xoá, chốt, đổi về bản nháp; phiếu từng nhân viên và lương cứng riêng. Bảng
-  lương tài xế và điều phối làm ở web. Chưa chạy trên máy thật.
+- Bảng lương cho **quản lý công ty** (tab **Bảng lương**, ba nhóm Tài xế · Điều phối · Kho; `/api/company/payroll/*`,
+  `/api/company/dispatcher-payroll/*`, `/api/company/warehouse-payroll/*`): đặt mức lương, tính ra bản nháp, tính lại, xoá, chốt, đổi về bản
+  nháp; phiếu từng người và lương cứng riêng; tiền phạt của tài xế, ngày tăng ca và KPI của điều phối viên. Chia tài xế cho chuyến làm ở web.
+  Chưa chạy trên máy thật.
 - Trợ lý AI **Lumo** cho tài xế, nhân viên kho và quản lý công ty khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải
   trời của "Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp và các màn của quản lý; quản lý công ty có thêm "Tóm tắt hôm nay"
   (`GET /api/assistant/briefing`); màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
@@ -120,7 +121,7 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 Đăng nhập bằng tài khoản của realm. Tài khoản vai trò `DRIVER` vào màn tài xế và thấy các chuyến được gán cho mình: Đang vận chuyển,
 Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Tài khoản
 `WAREHOUSE_WORKER` vào tab Kho của máy chủ, có tab Tra cứu kiện và Phiếu lương. Tài khoản `MANAGER` vào Tổng quan, có Chuyến, Giám sát và
-Bảng lương kho. Vai trò khác không đăng nhập được ở app.
+Bảng lương. Vai trò khác không đăng nhập được ở app.
 
 ## Logic dùng chung với bản web
 
