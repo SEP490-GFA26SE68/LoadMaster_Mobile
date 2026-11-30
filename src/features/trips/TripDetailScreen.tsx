@@ -18,6 +18,7 @@ import { RequirementsCard } from './detail/RequirementsCard'
 import { RouteCard } from './detail/RouteCard'
 import { ServerRouteCard } from './detail/ServerRouteCard'
 import { ServerSummaryBand } from './detail/ServerSummaryBand'
+import { ServerTripLinks } from './detail/ServerTripLinks'
 import { ShortageCard } from './detail/ShortageCard'
 import { TripBanners } from './detail/TripBanners'
 import { TripSummaryBand } from './detail/TripSummaryBand'
@@ -67,7 +68,7 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
           {data.kind === 'full' ? <TripBanners detail={data} /> : <ServerBanners detail={data} />}
           <ShortageCard tripId={tripId} enabled={capabilities.shortages && phase === 'loading'} />
           <ManualConfirmCard tripId={tripId} enabled={capabilities.manualConfirms && (phase === 'loading' || phase === 'delivering')} />
-          {data.kind === 'full' ? <FullCards detail={data} requirements={capabilities.requirements} /> : <ServerRouteCard detail={data} />}
+          {data.kind === 'full' ? <FullCards detail={data} requirements={capabilities.requirements} /> : <ServerCards detail={data} />}
         </>
       ) : detail.isError ? (
         <ErrorState message={dataErrorMessage(detail.error, t)} onRetry={() => void detail.refetch()} />
@@ -75,6 +76,16 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
         <LoadingState label={t('trips.detail.loading')} />
       )}
     </Screen>
+  )
+}
+
+/** Phần máy chủ trả: lối sang phương án, báo cáo và điểm giao của chuyến. */
+function ServerCards({ detail }: { readonly detail: ServerTripDetail }) {
+  return (
+    <>
+      <ServerTripLinks detail={detail} />
+      <ServerRouteCard detail={detail} />
+    </>
   )
 }
 
@@ -99,7 +110,7 @@ function ServerBanners({ detail }: { detail: ServerTripDetail }) {
   return (
     <>
       {detail.cancelReason === undefined ? null : <Banner tone="danger">{t('officeServer.trips.cancelled', { reason: detail.cancelReason })}</Banner>}
-      <Banner tone="info">{t('trips.backend.note')}</Banner>
+      <Banner tone="info">{t('officeServer.trips.note')}</Banner>
     </>
   )
 }

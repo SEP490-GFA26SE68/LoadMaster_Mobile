@@ -25,6 +25,8 @@ export type TripDto = {
   readonly packageCount?: number | null
   readonly hasActiveRoutePlan?: boolean | null
   readonly cancelReason?: string | null
+  /** Trạng thái của chuyến ngay trước khi bị huỷ; máy chủ cũ không trả. */
+  readonly cancelledFromStatus?: string | null
 }
 
 export type TripStopDto = {
