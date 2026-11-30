@@ -9,7 +9,7 @@ import { FilterChips } from '@/components/FilterChips'
 import { Screen } from '@/components/Screen'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { useCan } from '@/features/auth/AuthProvider'
-import { NotificationBell } from '@/features/bell/NotificationBell'
+import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { colors, space } from '@/theme/tokens'
 
@@ -51,10 +51,12 @@ export function MonitoringScreen() {
   const canRenegotiate = caps.escalation && can('deadlines.renegotiate')
   const reload = () => Promise.all([board.refetch(), fleet.refetch()])
 
+  const actions = <WorkActions page="/giam-sat" title={t('monitoring.title')} />
+
   if (board.data === undefined || fleet.data === undefined) {
     const failed = board.data === undefined && board.isError ? board.error : fleet.data === undefined && fleet.isError ? fleet.error : null
     return (
-      <Screen title={t('monitoring.title')} actions={<NotificationBell />}>
+      <Screen title={t('monitoring.title')} actions={actions}>
         {failed === null ? <LoadingState label={t('monitoring.loading')} /> : <ErrorState message={dataErrorMessage(failed, t)} onRetry={() => void reload()} />}
       </Screen>
     )
@@ -96,7 +98,7 @@ export function MonitoringScreen() {
   return (
     <Screen
       title={t('monitoring.title')}
-      actions={<NotificationBell />}
+      actions={actions}
       below={<AppText color={colors.skyText2}>{t('monitoring.count', { count: trips.length })}</AppText>}>
       {shown === 'escalations' ? (
         <EscalationList rows={escalationRows(board.data, live)} userNames={userNames} header={<View style={styles.header}>{common}</View>} refresh={refresh} />

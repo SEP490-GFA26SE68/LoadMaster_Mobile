@@ -19,6 +19,13 @@ export type AssistantLinkDto = { readonly label: string; readonly to: string }
 /** `offered`: trợ lý đang hỏi có chuyển cho đội hỗ trợ không. `ticketCode`: mã yêu cầu hỗ trợ đã tạo. */
 export type HandoffDto = { readonly offered: boolean; readonly ticketCode: string | null }
 
+/** `GET /api/assistant/briefing?locale=` (điều phối viên, quản lý công ty). `generatedAt` là `Instant`. */
+export type AssistantBriefingDto = {
+  readonly generatedAt: string
+  readonly bullets?: readonly string[] | null
+  readonly links?: readonly AssistantLinkDto[] | null
+}
+
 export type AssistantReplyDto = {
   readonly conversationId: string
   readonly reply: string

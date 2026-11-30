@@ -28,6 +28,33 @@ const question = (extra: Partial<AssistantQuestion> = {}): AssistantQuestion => 
   ...extra,
 })
 
+describe('bản tin trong ngày', () => {
+  const BRIEFING = 'GET /api/assistant/briefing'
+
+  test('đọc GET /api/assistant/briefing theo ngôn ngữ đang chọn', async () => {
+    const { assistant, calls } = assistantOn({
+      [BRIEFING]: () => ok({ generatedAt: '2026-11-30T01:15:00Z', bullets: ['Hai chuyến đang chạy.'], links: [{ label: 'Giám sát', to: '/giam-sat' }] }),
+    })
+    await expect(assistant.briefing('en')).resolves.toEqual({
+      generatedAt: '2026-11-30T01:15:00Z',
+      bullets: ['Hai chuyến đang chạy.'],
+      links: [{ label: 'Giám sát', to: '/giam-sat' }],
+    })
+    expect(calls[0]?.query).toEqual({ locale: 'en' })
+  })
+
+  test('máy chủ không trả liên kết hay dòng nào thì là danh sách rỗng', async () => {
+    const { assistant } = assistantOn({ [BRIEFING]: () => ok({ generatedAt: '2026-11-30T01:15:00Z', bullets: null, links: null }) })
+    await expect(assistant.briefing('vi')).resolves.toEqual({ generatedAt: '2026-11-30T01:15:00Z', bullets: [], links: [] })
+  })
+
+  test('máy chủ chưa có bản tin (404) là ASSISTANT_UNAVAILABLE; mã khác giữ nguyên', async () => {
+    expect((await failure(() => assistantOn({}).assistant.briefing('vi'))).code).toBe('ASSISTANT_UNAVAILABLE')
+    const limited = assistantOn({ [BRIEFING]: () => fail(429, 'ASSISTANT_RATE_LIMITED') })
+    expect((await failure(() => limited.assistant.briefing('vi'))).code).toBe('ASSISTANT_RATE_LIMITED')
+  })
+})
+
 describe('httpAssistantApi', () => {
   test('gửi câu hỏi tới POST /api/assistant/messages kèm ngôn ngữ và màn đang mở; câu trả lời bỏ lệnh của khung 3D', async () => {
     const { assistant, calls } = assistantOn({ [PATH]: () => ok(REPLY) })

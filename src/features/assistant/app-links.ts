@@ -1,6 +1,7 @@
 import type { Href } from 'expo-router'
 
 import { hasTab, type WorkTab } from '@/features/auth/landing'
+import { tripDetailPath } from '@/features/trips/trip-routes'
 import type { Role } from '@/types/user'
 
 import type { AssistantLink } from './assistant-model'
@@ -12,24 +13,31 @@ export type AppLink = { readonly label: string; readonly href: Href }
 const MAX_LINKS = 3
 
 /**
- * Route của bản web (đường dẫn máy chủ gợi ý) → tab của app cho vai trò này. Route nào app không có màn tương ứng (bảng giá, chuyến của điều
- * phối viên, kho kiện…) thì không có ở đây: liên kết đó bị bỏ, không bao giờ mở trình duyệt sang bản web.
+ * Route của bản web (đường dẫn máy chủ gợi ý) → tab của app cho vai trò này. Route nào app không có màn tương ứng (bảng giá, yêu cầu giao,
+ * kho kiện…) thì không có ở đây: liên kết đó bị bỏ, không bao giờ mở trình duyệt sang bản web.
  */
 const WEB_TO_TAB: Readonly<Record<string, (role: Role) => WorkTab | null>> = {
   '/tai-xe': () => 'trips',
   '/kho': () => 'warehouse',
   '/tra-cuu-kien': () => 'lookup',
   '/phieu-luong': (role) => (role === 'warehouse' ? 'warehouse-payroll' : role === 'driver' ? 'payroll' : null),
+  '/tong-quan': () => 'overview',
+  '/chuyen': () => 'trip-list',
+  '/giam-sat': () => 'monitoring',
+  '/bang-luong': () => 'company-payroll',
 }
 
-/** Màn Tài khoản: mọi vai trò đều có (hồ sơ cá nhân của bản web). */
-const ACCOUNT_PATHS = new Set(['/ho-so'])
+/** Chi tiết một chuyến; trang con của chuyến (phương án, so sánh, báo cáo) app không có. */
+const TRIP_PATH = /^\/chuyen\/([A-Za-z0-9_-]+)$/
 
 function appHrefOf(to: string, role: Role): Href | null {
   // Bỏ truy vấn và neo của route web; chỉ nhận đường dẫn trong ứng dụng (`/…`, không `//máy-khác`)
   const path = to.split(/[?#]/)[0]?.replace(/\/+$/, '') ?? ''
   if (!/^\/(?!\/)[^\s\\]*$/.test(path)) return null
-  if (ACCOUNT_PATHS.has(path)) return '/account'
+  // Hồ sơ cá nhân của bản web: mọi vai trò đều có
+  if (path === '/ho-so') return '/profile'
+  const tripId = TRIP_PATH.exec(path)?.[1]
+  if (tripId !== undefined) return hasTab(role, 'trip-list') ? tripDetailPath(tripId) : null
   const tab = WEB_TO_TAB[path]?.(role) ?? null
   return tab !== null && hasTab(role, tab) ? `/${tab}` : null
 }
@@ -41,8 +49,9 @@ export function appLinksOf(links: readonly AssistantLink[], role: Role): AppLink
   for (const link of links) {
     const label = link.label.trim()
     const href = appHrefOf(link.to.trim(), role)
-    if (label === '' || href === null || seen.has(String(href))) continue
-    seen.add(String(href))
+    const key = JSON.stringify(href)
+    if (label === '' || href === null || seen.has(key)) continue
+    seen.add(key)
     result.push({ label, href })
     if (result.length === MAX_LINKS) break
   }

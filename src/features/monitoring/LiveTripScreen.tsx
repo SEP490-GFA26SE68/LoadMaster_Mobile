@@ -11,7 +11,7 @@ import { Screen } from '@/components/Screen'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { pathFromEncodedPolylines } from '@/domain/routing/polyline'
 import { useCan } from '@/features/auth/AuthProvider'
-import { NotificationBell } from '@/features/bell/NotificationBell'
+import { WorkActions } from '@/features/assistant/WorkActions'
 import { RouteMap } from '@/features/driver/RouteMap'
 import { TripExceptionSheet } from '@/features/driver/TripExceptionSheet'
 import { tripDetailPath } from '@/features/trips/trip-routes'
@@ -86,9 +86,11 @@ export function LiveTripScreen({ tripId }: { readonly tripId: string }) {
     <IconButton icon={ArrowLeft} tone="sky" label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.dismissTo(MONITORING_LIST))} />
   )
 
+  const actions = <WorkActions page="/giam-sat" title={tripId} />
+
   if (data === undefined) {
     return (
-      <Screen title={tripId} leading={back} actions={<NotificationBell />}>
+      <Screen title={tripId} leading={back} actions={actions}>
         {query.isError ? (
           <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
         ) : (
@@ -106,7 +108,7 @@ export function LiveTripScreen({ tripId }: { readonly tripId: string }) {
     <Screen
       title={tripId}
       leading={back}
-      actions={<NotificationBell />}
+      actions={actions}
       below={
         <View style={styles.below}>
           {trip.name === '' ? null : <AppText color={colors.skyText}>{trip.name}</AppText>}

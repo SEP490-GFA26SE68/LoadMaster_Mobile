@@ -3,9 +3,11 @@ import { configure, fireEvent, screen, waitFor } from '@testing-library/react-na
 import type { ApiClient } from '@/data/http'
 import type { AuthAdapter } from '@/features/auth/auth-adapter'
 import { createMockAuth } from '@/features/auth/auth-mock'
+import { tripDetailPath } from '@/features/trips/trip-routes'
 import { fail, fakeDriverBackend, ok, type Call, type Routes } from '@/test/driver-backend'
 import { DRIVER_EMAIL } from '@/test/driver-flow'
 import { resetNativeMocks, router } from '@/test/native-mocks'
+import { MANAGER_EMAIL } from '@/test/office-flow'
 import { clearStored, renderApp, signInAs } from '@/test/render'
 import type { User } from '@/types/user'
 
@@ -62,6 +64,7 @@ function authWith(flags: Partial<User> = {}): AuthAdapter {
   }
 }
 
+const BRIEFING_PATH = 'GET /api/assistant/briefing'
 const bodies = () => (mockBackend?.calls ?? []).filter((call) => call.path === '/api/assistant/messages').map((call) => call.body)
 
 beforeAll(() => {
@@ -154,5 +157,60 @@ describe('màn trò chuyện', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Gửi câu hỏi' }))
     expect(await screen.findByText('Bạn đã hỏi trợ lý quá nhiều lần trong một giờ. Thử lại sau.')).toBeOnTheScreen()
     expect(screen.getByLabelText('Câu hỏi của bạn')).toBeOnTheScreen()
+  })
+})
+
+describe('quản lý công ty', () => {
+  const OVERVIEW = { path: '/tong-quan', title: 'Tổng quan' }
+
+  test('nút trên dải trời mở trợ lý kèm màn đang mở', async () => {
+    await signInAs(MANAGER_EMAIL)
+    await renderApp(<AssistantButton page="/tong-quan" title="Tổng quan" />, { auth: authWith() })
+    await fireEvent.press(await screen.findByRole('button', { name: 'Trợ lý AI' }))
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/assistant', params: { page: '/tong-quan', title: 'Tổng quan' } })
+  })
+
+  test('"Tóm tắt hôm nay" hiện từng ý, giờ lấy số liệu và nút mở màn của app; không gửi câu hỏi nào cho mô hình', async () => {
+    serve({
+      [BRIEFING_PATH]: () =>
+        ok({
+          generatedAt: '2026-11-30T01:05:00Z',
+          bullets: ['2 chuyến đang vận chuyển.', '1 chuyến có điểm trễ hạn dự kiến.'],
+          links: [
+            { label: 'Giám sát', to: '/giam-sat' },
+            { label: 'Chuyến TRIP-0041', to: '/chuyen/TRIP-0041' },
+            { label: 'Yêu cầu giao', to: '/yeu-cau-giao' },
+          ],
+        }),
+    })
+    await signInAs(MANAGER_EMAIL)
+    await renderApp(<AssistantScreen page={OVERVIEW} />, { auth: authWith() })
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tóm tắt hôm nay' }))
+
+    expect(await screen.findByText('2 chuyến đang vận chuyển.')).toBeOnTheScreen()
+    expect(screen.getByText('1 chuyến có điểm trễ hạn dự kiến.')).toBeOnTheScreen()
+    expect(screen.getByText('Số liệu lúc 08:05.')).toBeOnTheScreen()
+    expect(bodies()).toEqual([])
+    expect(screen.queryByRole('button', { name: 'Yêu cầu giao' })).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: 'Giám sát' }))
+    expect(router.push).toHaveBeenCalledWith('/monitoring')
+    await fireEvent.press(screen.getByRole('button', { name: 'Chuyến TRIP-0041' }))
+    expect(router.push).toHaveBeenLastCalledWith(tripDetailPath('TRIP-0041'))
+  })
+
+  test('máy chủ không lập được bản tin: lỗi thành câu, ô gõ vẫn dùng được', async () => {
+    serve({ [BRIEFING_PATH]: () => fail(429, 'ASSISTANT_RATE_LIMITED') })
+    await signInAs(MANAGER_EMAIL)
+    await renderApp(<AssistantScreen page={OVERVIEW} />, { auth: authWith() })
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tóm tắt hôm nay' }))
+    expect(await screen.findByText('Bạn đã hỏi trợ lý quá nhiều lần trong một giờ. Thử lại sau.')).toBeOnTheScreen()
+    expect(screen.getByLabelText('Câu hỏi của bạn')).toBeOnTheScreen()
+  })
+
+  test('tài xế không có bản tin', async () => {
+    await signInAs(DRIVER_EMAIL)
+    await renderApp(<AssistantScreen page={PAGE} />, { auth: authWith() })
+    expect(await screen.findByText('Chào bạn, mình là Lumo.')).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Tóm tắt hôm nay' })).toBeNull()
   })
 })
