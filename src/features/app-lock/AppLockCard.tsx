@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { AppState, Pressable, StyleSheet, Switch, View } from 'react-native'
+import { AppState } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
+import { SwitchRow } from '@/components/SwitchRow'
 import { isForeground } from '@/data/app-focus'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, palette, space, TOUCH } from '@/theme/tokens'
+import { badgeTones, colors } from '@/theme/tokens'
 
 import { RELOCK_MINUTES } from './app-lock'
 import { setAppLock, useAppLock } from './app-lock-store'
@@ -56,25 +57,7 @@ function AppLock() {
       <AppText variant="heading" accessibilityRole="header">
         {t('appLock.title')}
       </AppText>
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityLabel={t('appLock.toggle')}
-        accessibilityState={{ checked, disabled: !ready }}
-        disabled={!ready}
-        onPress={() => void handleChange()}
-        style={styles.row}>
-        <AppText style={styles.flex}>{t('appLock.toggle')}</AppText>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Switch
-            value={checked}
-            disabled={!ready}
-            onValueChange={() => void handleChange()}
-            trackColor={{ false: palette.neutral[500], true: colors.primary }}
-            thumbColor={colors.bg}
-            ios_backgroundColor={palette.neutral[500]}
-          />
-        </View>
-      </Pressable>
+      <SwitchRow label={t('appLock.toggle')} value={checked} onChange={() => void handleChange()} disabled={!ready} />
       <AppText variant="meta" color={colors.text3}>
         {noDeviceLock ? t('appLock.noDeviceLock') : t('appLock.hint', { minutes: RELOCK_MINUTES })}
       </AppText>
@@ -109,8 +92,3 @@ function useDeviceLock() {
 
   return [available, setAvailable] as const
 }
-
-const styles = StyleSheet.create({
-  row: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  flex: { flex: 1 },
-})
