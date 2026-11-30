@@ -34,7 +34,7 @@ const SCREENS: readonly (readonly [string, ReactElement, string, string])[] = [
   ['Chi tiết chuyến', <TripDetailScreen key="trip" tripId={TRIP} />, `/chuyen/${TRIP}`, TRIP],
   ['Giám sát', <MonitoringScreen key="monitoring" />, '/giam-sat', 'Giám sát'],
   ['Giám sát một chuyến', <LiveTripScreen key="live" tripId={TRIP} />, '/giam-sat', TRIP],
-  ['Bảng lương kho', <CompanyPayrollScreen key="payroll" />, '/bang-luong', 'Bảng lương kho'],
+  ['Bảng lương', <CompanyPayrollScreen key="payroll" />, '/bang-luong', 'Bảng lương'],
 ]
 
 test.each(SCREENS)('%s: quản lý công ty mở trợ lý kèm màn đang xem', async (_name, ui, page, title) => {
