@@ -1,401 +1,131 @@
-import { useCallback, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { useRouter, type Href } from 'expo-router'
+import { ChevronRight, LogOut, Settings, UserRound, type LucideIcon } from 'lucide-react-native'
+import { useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
+import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
-import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Screen } from '@/components/Screen'
-import { TextField } from '@/components/TextField'
-import { dataConfig, FEATURES } from '@/data/config'
-import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
-import { initialsOf } from '@/types/user'
+import { Sheet } from '@/components/Sheet'
+import { useT } from '@/lib/i18n'
+import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { initialsOf, type User } from '@/types/user'
 
-import { changeMyPassword, updateMyProfile } from './account-api'
 import { useAuth } from './AuthProvider'
-import { ForgotPasswordFlow } from './ForgotPasswordFlow'
 import { scopeNote } from './landing'
-import type { PasswordResetApi } from './password-reset-api'
-import { usePasswordReset } from './usePasswordReset'
 
-function Row({ label, value }: { readonly label: string; readonly value: string }) {
-  return (
-    <View style={styles.row}>
-      <AppText color={colors.text2}>{label}</AppText>
-      <AppText variant="label" style={styles.rowValue}>
-        {value}
-      </AppText>
-    </View>
-  )
-}
-
-type PasswordMode = 'idle' | 'changing' | 'changed'
-
-/**
- * Màn hình Tài khoản:
- * - Thông tin định danh: Avatar, họ tên, vai trò, trạng thái, loại tài khoản.
- * - Thông tin cá nhân: Chỉ cho phép chỉnh sửa Họ và tên, Số điện thoại (Email chỉ xem).
- * - Thông tin công ty: Chỉ xem (Read-only), hiển thị tên công ty, mã công ty, MST, email thanh toán, trạng thái.
- * - Đổi mật khẩu: Đổi trực tiếp hoặc qua OTP email khi quên mật khẩu cũ.
- * - Cài đặt hệ thống: Ngôn ngữ, nguồn dữ liệu, đăng xuất.
- */
-export function AccountScreen({ passwordReset }: { readonly passwordReset?: PasswordResetApi } = {}) {
+/** Màn Tài khoản: ai đang dùng máy, lối vào Thông tin cá nhân và Cài đặt, đăng xuất (hỏi lại trước). */
+export function AccountScreen() {
   const t = useT()
-  const format = useFormat()
-  const { user, signOut, updateUser } = useAuth()
-  const reset = usePasswordReset(passwordReset)
-  const [password, setPassword] = useState<PasswordMode>('idle')
-
-  // Trạng thái sửa thông tin cá nhân
-  const [isEditing, setIsEditing] = useState(false)
-  const [fullNameInput, setFullNameInput] = useState(user?.fullName ?? '')
-  const [phoneInput, setPhoneInput] = useState(user?.phone ?? '')
-  const [isSavingProfile, setIsSavingProfile] = useState(false)
-  const [profileFeedback, setProfileFeedback] = useState<{ tone: 'success' | 'danger'; message: string } | null>(null)
-
-  // Trạng thái đổi mật khẩu trực tiếp
-  const [isEditingPassword, setIsEditingPassword] = useState(false)
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [isChangingPassword, setIsChangingPassword] = useState(false)
-  const [passwordFeedback, setPasswordFeedback] = useState<{ tone: 'success' | 'danger'; message: string } | null>(null)
-  const [passwordError, setPasswordError] = useState<string | undefined>()
-
-  const backToAccount = useCallback(() => setPassword('idle'), [])
+  const { user } = useAuth()
+  const [leaving, setLeaving] = useState(false)
 
   if (user === null) return null
 
-  if (password === 'changing' && reset !== null) {
-    return (
-      <Screen title={t('account.changePassword')} scroll>
-        <ForgotPasswordFlow
-          api={reset}
-          initialEmail={user.email}
-          onDone={() => setPassword('changed')}
-          onCancel={backToAccount}
-          cancelLabel={t('account.backToAccount')}
-        />
-      </Screen>
-    )
-  }
-
-  const handleStartEdit = () => {
-    setFullNameInput(user.fullName)
-    setPhoneInput(user.phone)
-    setProfileFeedback(null)
-    setIsEditing(true)
-  }
-
-  const handleCancelEdit = () => {
-    setFullNameInput(user.fullName)
-    setPhoneInput(user.phone)
-    setProfileFeedback(null)
-    setIsEditing(false)
-  }
-
-  const handleSaveProfile = async () => {
-    if (!fullNameInput.trim()) return
-    setIsSavingProfile(true)
-    setProfileFeedback(null)
-    try {
-      await updateMyProfile({
-        fullName: fullNameInput.trim(),
-        phoneNumber: phoneInput.trim(),
-      })
-      updateUser({
-        fullName: fullNameInput.trim(),
-        phone: phoneInput.trim(),
-      })
-      setIsEditing(false)
-      setProfileFeedback({ tone: 'success', message: t('account.profileUpdated') })
-    } catch {
-      setProfileFeedback({ tone: 'danger', message: t('account.updateProfileError') })
-    } finally {
-      setIsSavingProfile(false)
-    }
-  }
-
-  const handleDirectChangePassword = async () => {
-    setPasswordFeedback(null)
-    setPasswordError(undefined)
-
-    if (newPassword.length < 8) {
-      setPasswordError(t('account.passwordLength'))
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordError(t('account.passwordMismatch'))
-      return
-    }
-
-    setIsChangingPassword(true)
-    try {
-      await changeMyPassword({
-        currentPassword,
-        newPassword,
-      })
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
-      setIsEditingPassword(false)
-      setPasswordFeedback({ tone: 'success', message: t('account.passwordChanged') })
-    } catch {
-      setPasswordFeedback({ tone: 'danger', message: t('account.changePasswordError') })
-    } finally {
-      setIsChangingPassword(false)
-    }
-  }
-
   const note = scopeNote(user.role)
-  const onHttp = FEATURES.filter((feature) => dataConfig.sources[feature] === 'http')
-  const url = dataConfig.apiUrl ?? ''
-  const source =
-    dataConfig.mode === 'mock'
-      ? t('account.dataSource.mock')
-      : dataConfig.mode === 'http'
-        ? t('account.dataSource.http', { url })
-        : t('account.dataSource.mixed', { url, features: format.list(onHttp) })
-
-  const statusTone = user.status === 'active' ? 'success' : user.status === 'flagged' ? 'warning' : 'danger'
-
   return (
     <Screen title={t('account.title')} scroll>
-      {/* 1. Hero Identity Card */}
-      <View style={styles.card}>
-        <View style={styles.identity}>
-          <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <AppText variant="heading" color={colors.onPrimary}>
-              {initialsOf(user.fullName)}
-            </AppText>
-          </View>
-          <View style={styles.identityText}>
-            <AppText variant="heading">{user.fullName}</AppText>
-            <View style={styles.badgesRow}>
-              <Chip tone="cyan" label={t(`roles.${user.role}`)} />
-              <Chip tone={statusTone} label={t(`account.statusLabel.${user.status}`)} />
-              {user.userType ? (
-                <Chip tone="azure" label={t(`account.userType.${user.userType === 'TRIAL' ? 'trial' : 'official'}`)} />
-              ) : null}
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* 2. Personal Information Card */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <AppText variant="heading">{t('account.personalInfo')}</AppText>
-          {!isEditing ? (
-            <Button variant="secondary" onPress={handleStartEdit}>
-              {t('account.edit')}
-            </Button>
-          ) : null}
-        </View>
-
-        {profileFeedback ? (
-          <Banner tone={profileFeedback.tone} onDismiss={() => setProfileFeedback(null)}>
-            {profileFeedback.message}
-          </Banner>
-        ) : null}
-
-        {!isEditing ? (
-          <>
-            <Row label={t('account.fullName')} value={user.fullName} />
-            <Row label={t('account.phone')} value={user.phone || '--'} />
-            <View style={styles.row}>
-              <AppText color={colors.text2}>{t('account.email')}</AppText>
-              <View style={styles.readOnlyContainer}>
-                <AppText variant="label" style={styles.rowValue}>
-                  {user.email}
-                </AppText>
-                <Chip tone="neutral" label={t('account.readOnlyNotice')} />
-              </View>
-            </View>
-          </>
-        ) : (
-          <View style={styles.formGap}>
-            <TextField
-              label={t('account.fullName')}
-              value={fullNameInput}
-              onChangeText={setFullNameInput}
-            />
-            <TextField
-              label={t('account.phone')}
-              value={phoneInput}
-              onChangeText={setPhoneInput}
-              keyboardType="phone-pad"
-            />
-            <View style={styles.row}>
-              <AppText color={colors.text2}>{t('account.email')}</AppText>
-              <View style={styles.readOnlyContainer}>
-                <AppText variant="label" style={styles.rowValue}>
-                  {user.email}
-                </AppText>
-                <Chip tone="neutral" label={t('account.readOnlyNotice')} />
-              </View>
-            </View>
-            <View style={styles.formActions}>
-              <Button variant="secondary" onPress={handleCancelEdit} disabled={isSavingProfile}>
-                {t('account.cancel')}
-              </Button>
-              <Button onPress={() => void handleSaveProfile()} disabled={isSavingProfile}>
-                {isSavingProfile ? t('account.saving') : t('account.save')}
-              </Button>
-            </View>
-          </View>
-        )}
-      </View>
-
-      {/* 3. Company Information Card (Read-Only) */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <AppText variant="heading">{t('account.companyInfo')}</AppText>
-          <Chip tone="neutral" label={t('account.readOnlyNotice')} />
-        </View>
-        <AppText color={colors.text3}>{t('account.companyManaged')}</AppText>
-        <Row label={t('account.companyName')} value={user.companyName ?? '--'} />
-        <Row label={t('account.companyCode')} value={user.companyCode ?? '--'} />
-        <Row label={t('account.taxCode')} value={user.companyTaxCode ?? '--'} />
-        <Row label={t('account.billingEmail')} value={user.companyBillingEmail ?? '--'} />
-        <Row label={t('account.companyStatus')} value={user.companyStatus ?? '--'} />
-        {user.depot !== undefined && <Row label={t('account.depot')} value={user.depot} />}
-      </View>
-
-      {/* 4. Password Management Card */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <AppText variant="heading">{t('account.passwordSection')}</AppText>
-          {!isEditingPassword ? (
-            <Button
-              variant="secondary"
-              onPress={() => {
-                setIsEditingPassword(true)
-                setPasswordFeedback(null)
-                setPasswordError(undefined)
-              }}>
-              {t('account.editPassword')}
-            </Button>
-          ) : null}
-        </View>
-
-        {passwordFeedback ? (
-          <Banner tone={passwordFeedback.tone} onDismiss={() => setPasswordFeedback(null)}>
-            {passwordFeedback.message}
-          </Banner>
-        ) : null}
-
-        {password === 'changed' ? (
-          <Banner tone="success" onDismiss={backToAccount}>
-            {t('account.passwordChanged')}
-          </Banner>
-        ) : null}
-
-        {!isEditingPassword ? (
-          <Row label={t('account.passwordSection')} value="••••••••" />
-        ) : (
-          <View style={styles.formGap}>
-            <TextField
-              label={t('account.currentPassword')}
-              secure
-              value={currentPassword}
-              onChangeText={setCurrentPassword}
-            />
-            <TextField
-              label={t('account.newPassword')}
-              secure
-              value={newPassword}
-              onChangeText={setNewPassword}
-              error={passwordError}
-            />
-            <TextField
-              label={t('account.confirmPassword')}
-              secure
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-            />
-            <View style={styles.formActions}>
-              <Button
-                variant="secondary"
-                onPress={() => {
-                  setIsEditingPassword(false)
-                  setCurrentPassword('')
-                  setNewPassword('')
-                  setConfirmPassword('')
-                  setPasswordError(undefined)
-                }}
-                disabled={isChangingPassword}>
-                {t('account.cancel')}
-              </Button>
-              <Button
-                onPress={() => void handleDirectChangePassword()}
-                disabled={isChangingPassword || !currentPassword || !newPassword || !confirmPassword}>
-                {isChangingPassword ? t('account.saving') : t('account.changePasswordDirect')}
-              </Button>
-            </View>
-          </View>
-        )}
-
-        {reset !== null ? (
-          <Button variant="secondary" onPress={() => setPassword('changing')}>
-            {t('account.changePassword')}
-          </Button>
-        ) : null}
-      </View>
-
-      {note !== null && <Banner tone="info">{t(`account.scope.${note}`)}</Banner>}
-
-      {/* 5. System Settings & Actions */}
-      <View style={styles.card}>
-        <AppText variant="label">{t('language.label')}</AppText>
-        <LanguageSwitch />
-      </View>
-
-      <View style={styles.card}>
-        <AppText variant="label">{t('account.dataSource.title')}</AppText>
-        <AppText color={colors.text2}>{source}</AppText>
-      </View>
-
-      <Button variant="secondary" onPress={() => void signOut()}>
+      <IdentityCard user={user} />
+      {note === null ? null : <Banner tone="info">{t(`account.scope.${note}`)}</Banner>}
+      <Card style={styles.entries}>
+        <Entry icon={UserRound} label={t('account.personalInfo')} hint={t('account.profileHint')} href="/profile" />
+        <View style={styles.line} />
+        <Entry icon={Settings} label={t('settings.title')} hint={t('account.settingsHint')} href="/settings" />
+      </Card>
+      <Button variant="secondary" icon={LogOut} onPress={() => setLeaving(true)}>
         {t('account.signOut')}
       </Button>
+      <SignOutSheet open={leaving} onClose={() => setLeaving(false)} />
     </Screen>
   )
 }
 
+function IdentityCard({ user }: { readonly user: User }) {
+  const t = useT()
+  const statusTone = user.status === 'active' ? 'success' : user.status === 'flagged' ? 'warning' : 'danger'
+  return (
+    <Card style={styles.identity}>
+      <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <AppText variant="heading" color={colors.onPrimary}>
+          {initialsOf(user.fullName)}
+        </AppText>
+      </View>
+      <View style={styles.identityText}>
+        <View>
+          <AppText variant="heading">{user.fullName}</AppText>
+          <AppText color={colors.text2}>{user.email}</AppText>
+        </View>
+        <View style={styles.chips}>
+          <Chip tone="cyan" label={t(`roles.${user.role}`)} />
+          <Chip tone={statusTone} label={t(`account.statusLabel.${user.status}`)} />
+          {user.userType === undefined ? null : <Chip tone="azure" label={t(`account.userType.${user.userType === 'TRIAL' ? 'trial' : 'official'}`)} />}
+        </View>
+      </View>
+    </Card>
+  )
+}
+
+/** Một lối vào: tên trang và một dòng nói trang có gì. */
+function Entry({ icon: Icon, label, hint, href }: { readonly icon: LucideIcon; readonly label: string; readonly hint: string; readonly href: Href }) {
+  const router = useRouter()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      onPress={() => router.push(href)}
+      style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
+      <View style={styles.entryIcon}>
+        <Icon color={colors.primary} size={24} strokeWidth={1.5} />
+      </View>
+      <View style={styles.entryText}>
+        <AppText variant="label">{label}</AppText>
+        <AppText variant="meta" color={colors.text3}>
+          {hint}
+        </AppText>
+      </View>
+      <ChevronRight color={colors.text3} size={20} strokeWidth={1.5} />
+    </Pressable>
+  )
+}
+
+/** Hỏi lại trước khi đăng xuất: tài xế, nhân viên kho dễ chạm nhầm, và đăng nhập lại ngoài đường là phải gõ mật khẩu. */
+function SignOutSheet({ open, onClose }: { readonly open: boolean; readonly onClose: () => void }) {
+  const t = useT()
+  const { signOut } = useAuth()
+  const [pending, setPending] = useState(false)
+  const confirm = () => {
+    setPending(true)
+    void signOut().finally(() => setPending(false))
+  }
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      busy={pending}
+      title={t('account.signOutTitle')}
+      description={t('account.signOutBody')}
+      footer={
+        <>
+          <Button variant="secondary" style={styles.flex} disabled={pending} onPress={onClose}>
+            {t('account.stay')}
+          </Button>
+          <Button style={styles.flex} loading={pending} onPress={confirm}>
+            {t('account.signOut')}
+          </Button>
+        </>
+      }
+    />
+  )
+}
+
 const styles = StyleSheet.create({
-  card: {
-    gap: space[3],
-    padding: space[4],
-    borderRadius: radius.lg,
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadow.card,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
-  identity: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-  },
-  identityText: {
-    flex: 1,
-    gap: space[1],
-  },
-  badgesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-    flexWrap: 'wrap',
-  },
+  flex: { flex: 1 },
+  identity: { flexDirection: 'row', alignItems: 'center' },
+  identityText: { flex: 1, gap: space[2] },
   avatar: {
     width: 56,
     height: 56,
@@ -404,31 +134,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.primaryFill,
   },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space[4],
-    paddingTop: space[3],
-    borderTopWidth: 1,
-    borderTopColor: colors.lineSoft,
-  },
-  rowValue: {
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  readOnlyContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-  },
-  formGap: {
-    gap: space[3],
-  },
-  formActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: space[2],
-    marginTop: space[2],
-  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[1] },
+  entries: { gap: 0, padding: 0, overflow: 'hidden' },
+  line: { height: 1, backgroundColor: colors.lineSoft },
+  entry: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: TOUCH, padding: space[4] },
+  pressed: { backgroundColor: colors.surface },
+  entryIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryBg },
+  entryText: { flex: 1, gap: space[1] },
 })

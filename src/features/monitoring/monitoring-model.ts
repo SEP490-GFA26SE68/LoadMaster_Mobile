@@ -90,4 +90,6 @@ export type OfficeNotification = {
   readonly target: { readonly type: string; readonly id: string; readonly label: string | undefined }
   readonly params: Readonly<Record<string, string | number>>
   readonly names: Readonly<Record<string, string>>
+  /** Chỉ nguồn giữ trạng thái đã đọc mới có; vắng thì "đã đọc" là dấu trong bộ nhớ của lần mở app. */
+  readonly read?: boolean
 }

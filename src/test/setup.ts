@@ -43,6 +43,12 @@ jest.mock('expo-crypto', () => ({
   getRandomValues: <T extends ArrayBufferView>(array: T): T => globalThis.crypto.getRandomValues(array as never),
 }))
 
+/** Node không có manifest của bản cài: phiên bản app lấy từ `app.json`. */
+jest.mock('expo-constants', () => ({
+  ...jest.requireActual<typeof import('expo-constants')>('expo-constants'),
+  __esModule: true,
+  default: { expoConfig: jest.requireActual<{ expo: object }>('../../app.json').expo },
+}))
 jest.mock('expo-camera', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoCamera)
 jest.mock('expo-location', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoLocation)
 jest.mock('expo-speech', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoSpeech)

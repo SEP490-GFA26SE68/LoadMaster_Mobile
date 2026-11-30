@@ -148,5 +148,7 @@ export function mockMonitoringApi(): MonitoringApi {
       await db().renegotiateDeadline(tripId, exceptionId, input)
     },
     fetchNotifications,
+    // Kho mẫu không giữ "đã đọc": dấu đã đọc nằm trong bộ nhớ của app
+    markNotificationsRead: () => fetchNotifications(),
   }
 }

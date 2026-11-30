@@ -3,7 +3,7 @@
  * phần, nên app nối **từng feature một**: feature nào backend đã sẵn thì khai ở `EXPO_PUBLIC_HTTP_FEATURES`, phần còn lại vẫn chạy
  * trên kho mẫu. Màn của ba vai trò đăng nhập được ở app — tài xế, nhân viên kho, quản lý công ty — luôn dùng backend khi đăng nhập
  * Keycloak: không để danh sách feature tắt về kho mẫu.
- * Màn và hook không đọc file này — chỉ lớp `-api.ts` của feature (qua `createAdapter`) và màn Tài khoản.
+ * Màn và hook không đọc file này — chỉ lớp `-api.ts` của feature (qua `createAdapter`) và trang Cài đặt (bản phát triển).
  */
 
 /**

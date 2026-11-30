@@ -38,7 +38,7 @@ describe('chuông máy chủ: đọc và đánh dấu đã đọc', () => {
     })
     expect(calls).toMatchObject([{ method: 'GET', path: '/api/notifications' }])
     expect(items).toEqual([
-      { id: '1', at: '2026-10-16T02:30:00.000Z', actionType: 'LOADING_COMPLETED', tripId: '41', tripCode: 'TRIP-0041', before: {}, after: {}, read: true },
+      { id: '1', at: '2026-10-16T02:30:00.000Z', actionType: 'LOADING_COMPLETED', tripId: '41', tripCode: 'TRIP-0041', actorId: '3', actorName: 'Điều phối', before: {}, after: {}, read: true },
     ])
   })
 

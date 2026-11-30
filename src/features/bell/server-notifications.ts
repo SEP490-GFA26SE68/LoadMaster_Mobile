@@ -7,10 +7,11 @@ import { isoFromBackend } from '@/lib/office-backend'
 /*
  * Chuông khi nguồn là máy chủ (như `notifications-api.ts` + `server-notifications.ts` của web): máy chủ chọn dòng nhật ký theo vai trò,
  * công ty và người xem, và giữ trạng thái đã đọc. Đây chỉ đổi dòng nhật ký sang thông báo của tài xế / kho — câu theo mã + tham số;
- * loại việc app chưa có câu thì bỏ, không hiện mã thô. Chỉ adapter `http` của tài xế và kho import file này.
+ * loại việc app chưa có câu thì bỏ, không hiện mã thô. Chỉ adapter `http` của tài xế, kho và giám sát import file này; dòng của văn phòng
+ * dịch ở `office-server-notifications.ts`.
  */
 
-type Scalars = Readonly<Record<string, string | number | boolean>>
+export type Scalars = Readonly<Record<string, string | number | boolean>>
 
 /** Một dòng của `NotificationListResponse` (DTO chỉ ở file này). */
 type NotificationDto = {
@@ -18,6 +19,8 @@ type NotificationDto = {
   readonly actionType: string | null
   readonly tripId: number | null
   readonly tripCode: string | null
+  readonly actorId?: number | null
+  readonly actorName?: string | null
   readonly oldValues: Readonly<Record<string, unknown>> | null
   readonly newValues: Readonly<Record<string, unknown>> | null
   readonly createdAt: string | null
@@ -35,6 +38,9 @@ export type ServerNotification = {
   /** Mã số chuyến của máy chủ — mã trên route của màn tài xế và kho; `null` khi việc không gắn chuyến. */
   readonly tripId: string | null
   readonly tripCode: string | null
+  /** Mã số người làm; `null` là hệ thống. */
+  readonly actorId: string | null
+  readonly actorName: string | null
   readonly before: Scalars
   readonly after: Scalars
   readonly read: boolean
@@ -56,6 +62,8 @@ function notificationOf(dto: NotificationDto): ServerNotification[] {
     actionType: dto.actionType,
     tripId: dto.tripId === null ? null : String(dto.tripId),
     tripCode: dto.tripCode,
+    actorId: dto.actorId === null || dto.actorId === undefined ? null : String(dto.actorId),
+    actorName: dto.actorName ?? null,
     before: scalars(dto.oldValues),
     after: scalars(dto.newValues),
     read: dto.read,
@@ -79,12 +87,12 @@ export async function markServerNotificationsRead(client: ApiClient, ids: readon
 
 const same = (value: string | number | boolean | undefined, id: string | null) => id !== null && value !== undefined && String(value) === id
 
-const numberOf = (value: string | number | boolean | undefined) => (typeof value === 'number' ? value : undefined)
+export const numberOf = (value: string | number | boolean | undefined) => (typeof value === 'number' ? value : undefined)
 
-const textOf = (value: string | number | boolean | undefined) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
+export const textOf = (value: string | number | boolean | undefined) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
 
 /** Bỏ chi tiết vắng: màn chỉ hiện dòng có giá trị. */
-function details(entries: Readonly<Record<string, string | number | undefined>>): Readonly<Record<string, string | number>> {
+export function details(entries: Readonly<Record<string, string | number | undefined>>): Readonly<Record<string, string | number>> {
   return Object.fromEntries(Object.entries(entries).filter((entry): entry is [string, string | number] => entry[1] !== undefined))
 }
 
