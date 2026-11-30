@@ -106,6 +106,22 @@ export const backendErrors = {
   // Yêu cầu hỗ trợ (/api/support-tickets)
   SUPPORT_TICKET_NOT_FOUND: 'Không tìm thấy yêu cầu hỗ trợ này.',
   SUPPORT_TICKET_CLOSED: 'Yêu cầu hỗ trợ đã đóng nên không nhận thêm trả lời. Gửi yêu cầu mới nếu cần hỗ trợ thêm.',
+  // Kho kiện: thêm, sửa kiện và nhãn PDF máy chủ dựng (`packages-http.ts`)
+  PACKAGE_NOT_FOUND: 'Không tìm thấy kiện hàng.',
+  PACKAGE_TYPE_NOT_FOUND: 'Không tìm thấy loại kiện.',
+  PACKAGE_NOT_EDITABLE: 'Kiện đã lên xe, đã giao hoặc hoàn trả nên không sửa được nữa.',
+  INVALID_DELIVERY_REQUIREMENT_TRANSITION: 'Yêu cầu giao không còn chờ xếp chuyến nên không thêm kiện được. Chọn yêu cầu khác.',
+  IMPORT_DUPLICATE_GENERATED_CODE: 'Mã kiện này đã có. Nhập mã khác.',
+  IMPORT_INVALID_QUANTITY: 'Số lượng phải từ 1 tới 1.000 kiện.',
+  IMPORT_BLANK_PACKAGE_CODE: 'Chưa nhập mã kiện.',
+  IMPORT_DECIMAL_SCALE_EXCEEDED: 'Kích thước và khối lượng chỉ lấy tối đa hai chữ số lẻ.',
+  EXPORT_TOO_MANY_PACKAGES: 'Chọn quá nhiều kiện cho một lần in nhãn.',
+  EXPORT_FAILED: 'Không tạo được file xuất. Thử lại sau.',
+  TRIP_HAS_NO_PACKAGES: 'Chuyến chưa có kiện nào nên chưa có nhãn để in.',
+  // Lỗi của máy khi ghi, in, chia sẻ tệp PDF (`lib/pdf-file.ts`)
+  PDF_SAVE_FAILED: 'Không lưu được tệp nhãn vào máy. Kiểm tra dung lượng trống rồi thử lại.',
+  PRINT_FAILED: 'Không in được. Kiểm tra máy in rồi thử lại, hoặc chia sẻ tệp PDF.',
+  SHARE_FAILED: 'Không mở được hộp chia sẻ của máy. Thử lại.',
   // Trợ lý AI Lumo (POST /api/assistant/messages); ba câu đầu cùng chữ với bản web
   ASSISTANT_UNAVAILABLE: 'Trợ lý AI tạm thời không trả lời được. Thử lại sau ít phút.',
   ASSISTANT_RATE_LIMITED: 'Bạn đã hỏi trợ lý quá nhiều lần trong một giờ. Thử lại sau.',
