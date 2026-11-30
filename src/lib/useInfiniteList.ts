@@ -10,6 +10,7 @@ export type InfiniteList<T> = {
   /** Trang kế đọc lỗi (các trang trước vẫn còn): chân danh sách có nút thử lại, không tự đọc lại. */
   readonly moreError: Error | null
   readonly loadingMore: boolean
+  readonly hasMore: boolean
   readonly refetch: () => Promise<unknown>
   /** Đọc trang kế; không còn trang kế hay đang đọc thì không làm gì. */
   readonly loadMore: () => void
@@ -37,6 +38,7 @@ export function useInfiniteList<T extends { readonly id: string }>(
     error: query.isFetchNextPageError ? null : query.error,
     moreError: query.isFetchNextPageError ? query.error : null,
     loadingMore: query.isFetchingNextPage,
+    hasMore: query.hasNextPage,
     refetch: query.refetch,
     loadMore: () => {
       if (query.hasNextPage && !query.isFetching) void query.fetchNextPage()
