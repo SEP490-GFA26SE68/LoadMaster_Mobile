@@ -164,3 +164,18 @@ test('lọc trong lúc chọn giữ các kiện đã chọn; Thôi chọn bỏ h
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn để in nhãn' }))
   expect(screen.getByRole('button', { name: 'In nhãn (0)' })).toBeDisabled()
 })
+
+test('loại kiện: nhân viên kho mở từ kho kiện; đang chọn kiện để in nhãn thì không có', async () => {
+  jest.mocked(packagesCapabilities).mockReturnValue(SERVER)
+  await openTab()
+  await fireEvent.press(await screen.findByRole('button', { name: 'Loại kiện' }))
+  expect(router.push).toHaveBeenCalledWith('/company-packages/types')
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn để in nhãn' }))
+  expect(screen.queryByRole('button', { name: 'Loại kiện' })).toBeNull()
+})
+
+test('quản lý công ty không có lối vào loại kiện', async () => {
+  await open()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  expect(screen.queryByRole('button', { name: 'Loại kiện' })).toBeNull()
+})

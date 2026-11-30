@@ -37,7 +37,8 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   kho `GET /api/warehouse/payroll`; kỳ chưa chốt máy chủ chỉ trả lương cứng). Gõ mã ở phiên máy chủ là Package Code in trên nhãn (máy chủ chỉ
   khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Bước xếp có khung 3D vị trí kiện (không vẽ được thì về
   sơ đồ 2D) và màn chỉ đọc "Xem 3D".
-- Tab **Kho kiện** của nhân viên kho: tìm, lọc, chi tiết và lịch sử kiện; thêm một hay nhiều kiện giống nhau, sửa kiện; in hoặc chia sẻ nhãn
+- Tab **Kho kiện** của nhân viên kho: tìm, lọc, chi tiết và lịch sử kiện; thêm một hay nhiều kiện giống nhau, sửa kiện; danh mục
+  **loại kiện** (tìm, thêm, sửa, xoá); in hoặc chia sẻ nhãn
   QR (tệp PDF của máy chủ) cho một kiện, các kiện đã chọn, các kiện vừa thêm hay cả chuyến. Nhãn chỉ có khi nối backend. Ba thư viện native
   mới (`expo-file-system`, `expo-print`, `expo-sharing`): phải dựng lại development build. Chưa chạy trên máy thật.
 - Bảng lương cho **quản lý công ty** (tab **Bảng lương**, ba nhóm Tài xế · Điều phối · Kho; `/api/company/payroll/*`,

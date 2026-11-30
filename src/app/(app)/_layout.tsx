@@ -87,6 +87,9 @@ export default function AppLayout() {
         <Stack.Protected guard={hasScreen(user?.role, 'company-packages') && can('packages.manage')}>
           <Stack.Screen name="company-packages/new" />
           <Stack.Screen name="company-packages/edit/[packageId]" />
+          <Stack.Screen name="company-packages/types/index" />
+          <Stack.Screen name="company-packages/types/new" />
+          <Stack.Screen name="company-packages/types/[typeId]" />
         </Stack.Protected>
         <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('trips.view')}>
           <Stack.Screen name="notifications" />
