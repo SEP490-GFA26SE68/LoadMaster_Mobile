@@ -15,12 +15,14 @@ type BaseSalaryActionProps = {
   /** Kỳ của phiếu đang xem. */
   readonly period: PayrollPeriodKey
   readonly currentVnd: number | null
+  /** Tắt thì chỉ ẩn nút: tờ đang mở còn nguyên số đang nhập và câu lỗi khi kỳ vừa bị chốt. */
+  readonly available?: boolean
   /** Câu đã lưu; `null` khi mở tờ để sửa tiếp. */
   readonly onSaved: (message: string | null) => void
 }
 
 /** Lương cứng riêng của một người: luôn áp dụng từ một tháng chưa tới — sau tháng này và sau kỳ đang xem. */
-export function BaseSalaryAction({ group, personId, personName, period, currentVnd, onSaved }: BaseSalaryActionProps) {
+export function BaseSalaryAction({ group, personId, personName, period, currentVnd, available = true, onSaved }: BaseSalaryActionProps) {
   const t = useT()
   const format = useFormat()
   const [sheet, setSheet] = useState({ id: 0, open: false })
@@ -34,9 +36,11 @@ export function BaseSalaryAction({ group, personId, personName, period, currentV
 
   return (
     <>
-      <Button variant="secondary" icon={BadgeDollarSign} write onPress={handleOpen}>
-        {t('payroll.company.baseSalary.action')}
-      </Button>
+      {available ? (
+        <Button variant="secondary" icon={BadgeDollarSign} write onPress={handleOpen}>
+          {t('payroll.company.baseSalary.action')}
+        </Button>
+      ) : null}
       <BaseSalarySheet
         key={sheet.id}
         group={group}

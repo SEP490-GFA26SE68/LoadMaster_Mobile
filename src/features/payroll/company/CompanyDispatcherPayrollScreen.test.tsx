@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native'
 
+import { ApiError } from '@/data/http'
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { createMockAuth } from '@/features/auth/auth-mock'
 import { SEED_PASSWORD } from '@/lib/mock-db'
@@ -8,12 +9,19 @@ import { clearStored, renderApp } from '@/test/render'
 import { TOUCH } from '@/theme/tokens'
 
 import { currentPayrollPeriod, payrollPeriodParts, shiftPayrollPeriod } from '../payroll-period'
-import { calculateDispatcherPayroll, fetchDispatcherPayrollStatement, saveDispatcherPayrollRate } from './company-dispatcher-payroll-api'
+import {
+  calculateDispatcherPayroll,
+  fetchDispatcherPayrollStatement,
+  lockDispatcherPayroll,
+  saveDispatcherPayrollRate,
+} from './company-dispatcher-payroll-api'
+import { PAYROLL_SOURCES } from './company-payroll-sources'
 import { CompanyDispatcherPayrollScreen } from './CompanyDispatcherPayrollScreen'
 
 const current = currentPayrollPeriod()
 const previous = shiftPayrollPeriod(current, -1)
 const next = shiftPayrollPeriod(current, 1)
+const first = shiftPayrollPeriod(current, -6)
 
 const DAYS = 'Ngày tăng ca'
 
@@ -96,7 +104,7 @@ describe('phiếu lương một điều phối viên do quản lý mở', () => 
   test('mức lương không có tiền KPI: chọn Đạt bị từ chối kèm lý do', async () => {
     await getMockDb().authenticate('quanly@loadmaster.vn', SEED_PASSWORD)
     await saveDispatcherPayrollRate({
-      period: current,
+      period: first,
       baseSalaryVnd: 9_000_000,
       overtimeVndPerHour: 60_000,
       overtimeHoursPerDay: 2,
@@ -119,6 +127,19 @@ describe('phiếu lương một điều phối viên do quản lý mở', () => 
     await type('Lương cứng mới (đ)', '9500000')
     await press('Lưu mức mới')
     expect(await screen.findByText(new RegExp(`9\\.500\\.000.*${label(next)}`))).toBeOnTheScreen()
+  })
+
+  test('kỳ vừa chốt lúc đang nhập lương cứng: tờ giữ nguyên số kèm câu lỗi', async () => {
+    await open()
+    await fireEvent.press(await screen.findByRole('button', { name: 'Điều chỉnh lương cứng' }))
+    await screen.findByLabelText('Lương cứng mới (đ)')
+    await type('Lương cứng mới (đ)', '9500000')
+    await lockDispatcherPayroll(current)
+    const refused = jest.spyOn(PAYROLL_SOURCES.dispatcher, 'setBaseSalary').mockRejectedValueOnce(new ApiError('PAYROLL_PERIOD_LOCKED', { status: 409 }))
+    await press('Lưu mức mới')
+    expect(await screen.findByText('Bảng lương đã chốt nên không thể thay đổi hoặc tính lại.')).toBeOnTheScreen()
+    expect(screen.getByLabelText('Lương cứng mới (đ)').props.value).toBe('9500000')
+    refused.mockRestore()
   })
 
   test('người chưa có trong bảng lương của kỳ: nói việc cần làm', async () => {

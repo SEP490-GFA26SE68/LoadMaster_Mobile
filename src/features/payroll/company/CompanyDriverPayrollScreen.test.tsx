@@ -14,12 +14,14 @@ import {
   fetchDriverPayrollStatement,
   lockDriverPayroll,
   saveDriverPayrollRate,
+  unlockDriverPayroll,
 } from './company-driver-payroll-api'
 import { CompanyDriverPayrollScreen } from './CompanyDriverPayrollScreen'
 
 const current = currentPayrollPeriod()
 const previous = shiftPayrollPeriod(current, -1)
 const next = shiftPayrollPeriod(current, 1)
+const first = shiftPayrollPeriod(current, -6)
 
 const AMOUNT = 'Tiền phạt (đ)'
 const NOTE = 'Lý do phạt'
@@ -72,7 +74,9 @@ describe('phiếu lương một tài xế do quản lý mở', () => {
   test('tiền bốc dỡ của kỳ kèm phí và phần tài xế hưởng', async () => {
     await getMockDb().authenticate('quanly@loadmaster.vn', SEED_PASSWORD)
     const base = { baseSalaryVnd: 8_000_000, rateVndPerKg: 4_000, commissionPercent: 12.5, kpiTargetKg: 1_000, kpiBonusVnd: 200_000 }
-    await saveDriverPayrollRate({ period: current, ...base, handlingFeeVndPerKg: 100, handlingDriverPercent: 50 })
+    // Phiên bản đang dùng chỉ sửa được khi không kỳ nào tính theo nó còn chốt
+    for (const period of [shiftPayrollPeriod(current, -2), previous]) await unlockDriverPayroll(period)
+    await saveDriverPayrollRate({ period: first, ...base, handlingFeeVndPerKg: 100, handlingDriverPercent: 50 })
     await calculateDriverPayroll(current)
     await open()
     expect(await screen.findByText(/× 12,5%$/)).toBeOnTheScreen()
@@ -126,6 +130,8 @@ describe('phiếu lương một tài xế do quản lý mở', () => {
     await press('Lưu tiền phạt')
     expect((await screen.findAllByText('Bảng lương đã chốt nên không thể thay đổi hoặc tính lại.')).length).toBeGreaterThan(0)
     expect(screen.queryByText('Đã lưu tiền phạt.')).toBeNull()
+    expect(screen.getByLabelText(AMOUNT).props.value).toBe('50000')
+    expect(screen.getByLabelText(NOTE).props.value).toBe('Thiếu chứng từ')
   })
 
   test('đặt lương cứng riêng từ tháng sau', async () => {

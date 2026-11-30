@@ -29,16 +29,15 @@ export function CompanyDispatcherPayrollScreen({ dispatcherId, period }: Company
           <>
             <DispatcherStatement statement={statement} />
             <LineAction statement={statement} onSaved={setSaved} />
-            {statement.status === 'LOCKED' ? null : (
-              <BaseSalaryAction
-                group="dispatcher"
-                personId={dispatcherId}
-                personName={statement.dispatcherName}
-                period={period}
-                currentVnd={statement.baseSalaryVnd}
-                onSaved={setSaved}
-              />
-            )}
+            <BaseSalaryAction
+              group="dispatcher"
+              personId={dispatcherId}
+              personName={statement.dispatcherName}
+              period={period}
+              currentVnd={statement.baseSalaryVnd}
+              available={statement.status === 'DRAFT'}
+              onSaved={setSaved}
+            />
           </>
         ) : (
           <UncalculatedPerson group="dispatcher" name={statement.dispatcherName} period={period} />

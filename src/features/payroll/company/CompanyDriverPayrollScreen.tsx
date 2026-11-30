@@ -29,7 +29,7 @@ export function CompanyDriverPayrollScreen({ driverId, period }: CompanyDriverPa
             <PayrollSummaryCard statement={statement} />
             <PayrollBreakdownCard statement={statement} />
             <CompanyDriverTripList trips={statement.trips} />
-            {statement.status === 'DRAFT' ? <PenaltyAction driverId={driverId} statement={statement} onSaved={setSaved} /> : null}
+            <PenaltyAction driverId={driverId} statement={statement} onSaved={setSaved} />
             <BaseSalaryAction
               group="driver"
               personId={driverId}
@@ -53,6 +53,7 @@ type PenaltyActionProps = {
   readonly onSaved: (message: string | null) => void
 }
 
+/** Kỳ chốt giữa lúc đang nhập thì chỉ ẩn nút: tờ đang mở còn nguyên số và câu lỗi. */
 function PenaltyAction({ driverId, statement, onSaved }: PenaltyActionProps) {
   const t = useT()
   const [sheet, setSheet] = useState({ id: 0, open: false })
@@ -65,9 +66,11 @@ function PenaltyAction({ driverId, statement, onSaved }: PenaltyActionProps) {
 
   return (
     <>
-      <Button variant="secondary" icon={CircleMinus} write onPress={handleOpen}>
-        {t(penaltyVnd > 0 ? 'payroll.company.driver.penalty.edit' : 'payroll.company.driver.penalty.add')}
-      </Button>
+      {statement.status === 'DRAFT' ? (
+        <Button variant="secondary" icon={CircleMinus} write onPress={handleOpen}>
+          {t(penaltyVnd > 0 ? 'payroll.company.driver.penalty.edit' : 'payroll.company.driver.penalty.add')}
+        </Button>
+      ) : null}
       <PenaltySheet
         key={sheet.id}
         open={sheet.open}

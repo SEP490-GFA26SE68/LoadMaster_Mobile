@@ -7,14 +7,15 @@ import { resetNativeMocks } from '@/test/native-mocks'
 import { clearStored, renderApp } from '@/test/render'
 
 import { currentPayrollPeriod, payrollPeriodParts, shiftPayrollPeriod } from '../payroll-period'
-import { listDispatcherPayrollRates, saveDispatcherPayrollRate } from './company-dispatcher-payroll-api'
-import { listDriverPayrollRates, saveDriverPayrollRate } from './company-driver-payroll-api'
+import { calculateDispatcherPayroll, listDispatcherPayrollRates, lockDispatcherPayroll } from './company-dispatcher-payroll-api'
+import { calculateDriverPayroll, listDriverPayrollRates, lockDriverPayroll } from './company-driver-payroll-api'
 import { CompanyPayrollRatesScreen } from './CompanyPayrollRatesScreen'
 
 const current = currentPayrollPeriod()
-const previous = shiftPayrollPeriod(current, -1)
 const next = shiftPayrollPeriod(current, 1)
 const first = shiftPayrollPeriod(current, -6)
+
+const LOCKED_VERSION = 'Bảng lương tháng này đã chốt nên phiên bản không sửa được.'
 
 const DRIVER = {
   base: 'Lương cứng mỗi tài xế (đ)',
@@ -114,12 +115,21 @@ describe('màn mức lương của quản lý công ty — tài xế và điều
 
   test('tài xế: phiên bản của tháng đã chốt không sửa được, kèm lý do', async () => {
     await getMockDb().authenticate('quanly@loadmaster.vn', SEED_PASSWORD)
-    const [rate] = await listDriverPayrollRates()
-    if (rate === undefined) throw new Error('dữ liệu mẫu không có mức lương tài xế')
-    await expect(saveDriverPayrollRate({ ...rate, period: previous })).rejects.toMatchObject({ code: expect.any(String) })
+    await calculateDriverPayroll(first)
+    await lockDriverPayroll(first)
     await open('driver')
-    expect(await screen.findByText(`Từ ${label(first)}`)).toBeOnTheScreen()
-    expect(screen.getByRole('button', { name: `Sửa phiên bản ${label(first)}` })).toBeOnTheScreen()
+    expect(await screen.findByText(LOCKED_VERSION)).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: `Sửa phiên bản ${label(first)}` })).toBeNull()
+  })
+
+  test('tài xế: phiên bản một kỳ đã chốt đang dùng thì lưu bị từ chối, tờ giữ nguyên số', async () => {
+    await open('driver')
+    await openSheet(DRIVER.base, `Sửa phiên bản ${label(first)}`)
+    await type(DRIVER.base, '8100000')
+    await press('Lưu mức lương')
+    expect(await screen.findByText('Bảng lương đã chốt nên không thể thay đổi hoặc tính lại.')).toBeOnTheScreen()
+    expect(valueOf(DRIVER.base)).toBe('8100000')
+    expect(await listDriverPayrollRates()).toMatchObject([{ period: first, baseSalaryVnd: 8_000_000 }])
   })
 
   test('điều phối: phiên bản đọc đủ tăng ca và KPI; lưu phiên bản tháng sau', async () => {
@@ -149,12 +159,16 @@ describe('màn mức lương của quản lý công ty — tài xế và điều
 
   test('điều phối: phiên bản của tháng đã chốt vẫn sửa được như web', async () => {
     await getMockDb().authenticate('quanly@loadmaster.vn', SEED_PASSWORD)
-    const [rate] = await listDispatcherPayrollRates()
-    if (rate === undefined) throw new Error('dữ liệu mẫu không có mức lương điều phối')
-    await saveDispatcherPayrollRate({ ...rate, period: previous })
+    await calculateDispatcherPayroll(first)
+    await lockDispatcherPayroll(first)
     await open('dispatcher')
-    expect(await screen.findByRole('button', { name: `Sửa phiên bản ${label(previous)}` })).toBeOnTheScreen()
-    expect(screen.queryByText('Bảng lương tháng này đã chốt nên phiên bản không sửa được.')).toBeNull()
+    await screen.findByRole('button', { name: `Sửa phiên bản ${label(first)}` })
+    expect(screen.queryByText(LOCKED_VERSION)).toBeNull()
+    await openSheet(DISPATCHER.base, `Sửa phiên bản ${label(first)}`)
+    await type(DISPATCHER.base, '9100000')
+    await press('Lưu mức lương')
+    await expectSaved(first, DISPATCHER.base)
+    expect(await listDispatcherPayrollRates()).toMatchObject([{ period: first, baseSalaryVnd: 9_100_000 }])
   })
 
   test.each([
