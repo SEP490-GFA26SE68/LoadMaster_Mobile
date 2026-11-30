@@ -23,6 +23,13 @@ export const common = {
     noMatchDescription: 'Thử từ khoá khác, hoặc bỏ bớt bộ lọc.',
     clearFilters: 'Xoá lọc',
   },
+  /** Ô chọn mở tờ danh sách (`PickerField`). */
+  picker: {
+    hint: 'Mở danh sách để chọn',
+    search: 'Tìm trong danh sách',
+    more: 'Đang hiện {shown} trong {total}. Gõ để tìm thêm.',
+    noMatch: 'Không có mục nào khớp.',
+  },
   /** Liên từ nối hai phần tử cuối của danh sách khi máy không có `Intl.ListFormat` (Hermes): "A, B và C" (`lib/format.ts`). */
   listAnd: 'và',
   /** Loại sự cố giao của một kiện (`DeliveryIssueKind`). */

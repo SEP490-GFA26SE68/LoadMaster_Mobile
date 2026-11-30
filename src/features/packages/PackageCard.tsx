@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
+import { CheckCard } from '@/components/CheckCard'
 import { LinkCard } from '@/components/LinkCard'
 import { HandlingClassChip, PackageFlagTag, PackageStatusChip } from '@/features/lookup/package-look'
 import { useFormat, useT } from '@/lib/i18n'
@@ -10,11 +11,17 @@ import { colors, space } from '@/theme/tokens'
 import { packagePath } from './package-routes'
 import type { PackageItem } from './packages-model'
 
+type PackageCardProps = {
+  item: PackageItem
+  flat?: boolean
+  selection?: { readonly checked: boolean; readonly onToggle: () => void }
+}
+
 /**
  * Một kiện ở danh sách Kho kiện và trong chi tiết yêu cầu giao (`flat`): mã của bên gửi cùng trạng thái và cờ, tên hàng khi có, loại hàng,
- * kích thước · khối lượng, điểm đến. Cả thẻ là một nút mở chi tiết kiện.
+ * kích thước · khối lượng, điểm đến. Cả thẻ là một nút mở chi tiết kiện; đang chọn kiện để in nhãn (`selection`) thì là một ô chọn.
  */
-export function PackageCard({ item, flat = false }: { item: PackageItem; flat?: boolean }) {
+export function PackageCard({ item, flat = false, selection }: PackageCardProps) {
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -29,8 +36,8 @@ export function PackageCard({ item, flat = false }: { item: PackageItem; flat?: 
     ...(item.destination === '' ? [] : [item.destination]),
   ].join(', ')
 
-  return (
-    <LinkCard label={spoken} hint={t('companyPackages.list.openHint')} flat={flat} onPress={() => router.push(packagePath(item.id))}>
+  const summary = (
+    <>
       <View style={styles.row}>
         <AppText variant="label" style={styles.number}>
           {item.packageCode}
@@ -52,6 +59,18 @@ export function PackageCard({ item, flat = false }: { item: PackageItem; flat?: 
           {item.destination}
         </AppText>
       )}
+    </>
+  )
+
+  if (selection !== undefined)
+    return (
+      <CheckCard label={spoken} hint={t('companyPackages.select.hint')} checked={selection.checked} onPress={selection.onToggle}>
+        {summary}
+      </CheckCard>
+    )
+  return (
+    <LinkCard label={spoken} hint={t('companyPackages.list.openHint')} flat={flat} onPress={() => router.push(packagePath(item.id))}>
+      {summary}
     </LinkCard>
   )
 }

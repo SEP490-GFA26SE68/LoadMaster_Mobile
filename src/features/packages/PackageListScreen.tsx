@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router'
-import { ArrowLeft } from 'lucide-react-native'
+import { ArrowLeft, Plus } from 'lucide-react-native'
 import { useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 
+import { Button } from '@/components/Button'
 import { FilterChips, type FilterChip } from '@/components/FilterChips'
 import { IconButton } from '@/components/IconButton'
 import { PagedList } from '@/components/PagedList'
@@ -9,28 +11,40 @@ import { Screen } from '@/components/Screen'
 import { TextField } from '@/components/TextField'
 import { HANDLING_CLASSES, type HandlingClass } from '@/domain/models'
 import { WorkActions } from '@/features/assistant/WorkActions'
+import { useCan } from '@/features/auth/AuthProvider'
 import { useFormat, useT } from '@/lib/i18n'
 import type { PackageFlag, PackageStatus } from '@/lib/mock-db'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { space } from '@/theme/tokens'
 
+import { toggleSelected } from './labels/label-selection'
+import { SelectionFooter } from './labels/SelectionFooter'
+import { useCanPrintLabels } from './labels/useLabelPdf'
+import { PACKAGE_NEW } from './package-routes'
 import { PackageCard } from './PackageCard'
 import { usePackages, usePackagesCapabilities } from './usePackagesQueries'
 
 const ANY = 'ANY'
 
 /**
- * Kho kiện của công ty (như màn `/kien-hang` của web), chỉ để xem: tìm, lọc theo trạng thái, loại hàng và cờ (cờ chỉ khi nguồn lọc được),
- * mới nhất trước, cuộn tới đâu đọc tới đó. Thêm, nhập file, sửa, gỡ cờ, in nhãn là việc của kho và điều phối viên.
+ * Kho kiện của công ty (như màn `/kien-hang` của web): tìm, lọc theo trạng thái, loại hàng và cờ (cờ chỉ khi nguồn lọc được), mới nhất
+ * trước, cuộn tới đâu đọc tới đó. Nhân viên kho (màn là tab, không có nút quay lại) thêm kiện và chọn kiện để in nhãn; quản lý công ty chỉ
+ * xem. Nhập file và gỡ cờ ở bản web.
  */
-export function PackageListScreen() {
+export function PackageListScreen({ tab = false }: { tab?: boolean }) {
   const t = useT()
   const format = useFormat()
   const router = useRouter()
-  const { statuses, flags } = usePackagesCapabilities()
+  const can = useCan()
+  const canPrint = useCanPrintLabels()
+  const { statuses, flags, editableStatuses } = usePackagesCapabilities()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<PackageStatus | null>(null)
   const [handlingClass, setHandlingClass] = useState<HandlingClass | null>(null)
   const [flag, setFlag] = useState<PackageFlag | null>(null)
+  /** Kiện đã chọn để in nhãn, giữ nguyên khi đổi bộ lọc; `null` là không ở chế độ chọn. */
+  const [selected, setSelected] = useState<readonly string[] | null>(null)
+  const canAdd = can('packages.manage') && editableStatuses.length > 0
   const keyword = useDebouncedValue(search.trim())
   const list = usePackages({ search: keyword, status, handlingClass, flag })
   const back = () => (router.canGoBack() ? router.back() : router.replace('/overview'))
@@ -55,14 +69,43 @@ export function PackageListScreen() {
     ...flags.map((value) => ({ value, label: t(`common.packageFlags.${value}`) })),
   ]
 
+  const listActions =
+    canAdd || canPrint ? (
+      <View style={styles.actions}>
+        {canAdd ? (
+          <Button icon={Plus} write style={styles.action} onPress={() => router.push(PACKAGE_NEW)}>
+            {t('companyPackages.list.add')}
+          </Button>
+        ) : null}
+        {canPrint ? (
+          <Button variant="secondary" style={styles.action} onPress={() => setSelected([])}>
+            {t('companyPackages.select.start')}
+          </Button>
+        ) : null}
+      </View>
+    ) : undefined
+
   return (
     <Screen
       title={t('companyPackages.title')}
-      leading={<IconButton icon={ArrowLeft} tone="sky" label={t('common.back')} onPress={back} />}
-      actions={<WorkActions page="/kien-hang" title={t('companyPackages.title')} />}>
+      leading={tab ? undefined : <IconButton icon={ArrowLeft} tone="sky" label={t('common.back')} onPress={back} />}
+      actions={<WorkActions page="/kien-hang" title={t('companyPackages.title')} />}
+      footer={selected === null ? listActions : <SelectionFooter selected={selected} onStop={() => setSelected(null)} />}>
       <PagedList
         list={list}
-        renderItem={(item) => <PackageCard item={item} />}
+        renderItem={(item) => (
+          <PackageCard
+            item={item}
+            selection={
+              selected === null
+                ? undefined
+                : {
+                    checked: selected.includes(item.id),
+                    onToggle: () => setSelected((current) => (current === null ? null : toggleSelected(current, item.id))),
+                  }
+            }
+          />
+        )}
         filtered={keyword !== '' || status !== null || handlingClass !== null || flag !== null}
         onClearFilters={clearFilters}
         loadingLabel={t('companyPackages.list.loading')}
@@ -107,3 +150,8 @@ export function PackageListScreen() {
     </Screen>
   )
 }
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  action: { flexGrow: 1 },
+})

@@ -23,6 +23,9 @@ const state = {
   backgroundAllowed: true,
   deviceLock: 3,
   authResult: { success: true } as AuthResult,
+  files: new Map<string, readonly number[]>(),
+  saveFails: false,
+  sharing: true,
   focused: true,
   focusListeners: new Set<() => void>(),
 }
@@ -36,7 +39,12 @@ export function resetNativeMocks(): void {
   state.backgroundAllowed = true
   state.deviceLock = 3
   state.authResult = { success: true }
+  state.files.clear()
+  state.saveFails = false
+  state.sharing = true
   state.focused = true
+  expoPrint.printAsync.mockReset()
+  expoSharing.shareAsync.mockReset()
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
   expoLocalAuthentication.authenticateAsync.mockClear()
@@ -135,6 +143,48 @@ export const expoCamera = {
 export const expoSpeech = {
   speak: jest.fn(),
   stop: jest.fn(),
+}
+
+/** Tệp app đã ghi vào bộ nhớ đệm, theo đường dẫn. */
+export function savedFiles(): Readonly<Record<string, readonly number[]>> {
+  return Object.fromEntries(state.files)
+}
+
+/** Lần ghi tệp kế tiếp hỏng (máy hết chỗ). */
+export function failNextSave(): void {
+  state.saveFails = true
+}
+
+/** Máy có mở được hộp chia sẻ không. */
+export function setSharing(available: boolean): void {
+  state.sharing = available
+}
+
+class FakeFile {
+  readonly uri: string
+  constructor(folder: string, name: string) {
+    this.uri = `${folder}/${name}`
+  }
+  create({ overwrite = false }: { overwrite?: boolean } = {}): void {
+    if (!overwrite && state.files.has(this.uri)) throw new Error('tệp đã có')
+    state.files.set(this.uri, [])
+  }
+  write(bytes: Uint8Array): void {
+    if (state.saveFails) {
+      state.saveFails = false
+      throw new Error('hết chỗ')
+    }
+    state.files.set(this.uri, [...bytes])
+  }
+}
+
+export const expoFileSystem = { File: FakeFile, Paths: { cache: 'file:///cache' } }
+
+export const expoPrint = { printAsync: jest.fn(async (_options: object) => {}) }
+
+export const expoSharing = {
+  isAvailableAsync: async () => state.sharing,
+  shareAsync: jest.fn(async (_uri: string, _options?: object) => {}),
 }
 
 export const expoLocation = {

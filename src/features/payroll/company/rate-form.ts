@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { decimalText, parseDecimal } from '@/lib/decimal-input'
+
 import { shiftPayrollPeriod, type PayrollPeriodKey } from '../payroll-period'
 import type { WarehousePayrollRate } from './company-warehouse-payroll-model'
 
@@ -28,11 +30,6 @@ const AMOUNT = /^\d{1,13}(\.\d{1,2})?$/
 const WEIGHT = /^\d{1,12}(\.\d{1,2})?$/
 const SMALL_DECIMAL = /^\d{1,3}(\.\d{1,2})?$/
 const SMALL_INTEGER = /^\d{1,2}$/
-
-function parseDecimal(text: string, pattern: RegExp, max = Infinity): number | null {
-  const plain = text.replace(/\s/g, '').replace(',', '.')
-  return pattern.test(plain) && Number(plain) <= max ? Number(plain) : null
-}
 
 /** Số tiền gõ trên điện thoại: dấu chấm hay dấu phẩy là dấu thập phân, khoảng trắng được bỏ qua. `null`: không phải số tiền hợp lệ. */
 export const parseAmount = (text: string): number | null => parseDecimal(text, AMOUNT)
@@ -91,7 +88,7 @@ export const baseSalarySchema = z.object({ baseSalary: amountField }).transform(
 export type BaseSalaryFormInput = z.input<typeof baseSalarySchema>
 export type BaseSalaryFormValues = z.output<typeof baseSalarySchema>
 
-export const fieldText = (value: number | null | undefined) => (value === null || value === undefined ? '' : String(value))
+export const fieldText = decimalText
 
 /** Form mở với số của phiên bản gần nhất để quản lý chỉ sửa phần thay đổi. */
 export function rateDefaults(rate: WarehousePayrollRate | undefined): z.input<typeof rateSchema> {

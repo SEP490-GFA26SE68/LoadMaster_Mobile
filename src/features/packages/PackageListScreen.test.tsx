@@ -5,15 +5,17 @@ import { resetMockDb } from '@/data/mock-db'
 import { resetNativeMocks, router } from '@/test/native-mocks'
 import { MANAGER_EMAIL, renderOfficeScreen } from '@/test/office-flow'
 import { clearStored } from '@/test/render'
+import { WAREHOUSE_EMAIL } from '@/test/warehouse-flow'
 
-import { fetchPackages, packagesCapabilities } from './packages-api'
+import { fetchLabels, fetchPackages, packagesCapabilities } from './packages-api'
 import { PackageListScreen } from './PackageListScreen'
+import type { PackagesCapabilities } from './packages-model'
 
-/* Danh sách Kho kiện của quản lý công ty trên seed của Long Bình. */
+/* Danh sách Kho kiện của quản lý công ty và của nhân viên kho trên seed của Long Bình. */
 
 jest.mock('./packages-api', () => {
   const actual = jest.requireActual<typeof import('./packages-api')>('./packages-api')
-  return { ...actual, packagesCapabilities: jest.fn(actual.packagesCapabilities), fetchPackages: jest.fn(actual.fetchPackages) }
+  return { ...actual, packagesCapabilities: jest.fn(actual.packagesCapabilities), fetchPackages: jest.fn(actual.fetchPackages), fetchLabels: jest.fn() }
 })
 
 configure({ asyncUtilTimeout: 5000 })
@@ -22,9 +24,24 @@ beforeEach(() => {
   resetMockDb()
   clearStored()
   resetNativeMocks()
+  const actual = jest.requireActual<typeof import('./packages-api')>('./packages-api')
+  jest.mocked(packagesCapabilities).mockImplementation(actual.packagesCapabilities)
 })
 
 const open = () => renderOfficeScreen(<PackageListScreen />, { email: MANAGER_EMAIL })
+const openTab = () => renderOfficeScreen(<PackageListScreen tab />, { email: WAREHOUSE_EMAIL })
+
+/** Nguồn máy chủ: in được nhãn, sửa được kiện. */
+const SERVER: PackagesCapabilities = {
+  statuses: ['IMPORTED', 'LOADED'],
+  flags: [],
+  tripLinks: false,
+  requirementLinks: true,
+  requiresRequirement: true,
+  cargoNotes: true,
+  labels: true,
+  editableStatuses: ['IMPORTED', 'ASSIGNED'],
+}
 const codes = () =>
   screen.queryAllByRole('button', { name: /, (Đã nhập|Đã gán chuyến|Đã soạn|Đã xếp|Đang vận chuyển|Đã giao|Hoàn trả), / })
     .map((card) => String(card.props.accessibilityLabel).split(', ')[0])
@@ -64,7 +81,7 @@ test('tìm bỏ dấu', async () => {
 })
 
 test('nguồn không lọc theo cờ thì không có ô lọc cờ', async () => {
-  jest.mocked(packagesCapabilities).mockReturnValue({ statuses: ['IMPORTED', 'LOADED'], flags: [], tripLinks: false, requirementLinks: false })
+  jest.mocked(packagesCapabilities).mockReturnValue(SERVER)
   await open()
   await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
   expect(screen.queryByRole('tab', { name: 'Hư hỏng' })).toBeNull()
@@ -82,4 +99,68 @@ test('kho trống nói rõ; đọc lỗi có nút thử lại', async () => {
   await open()
   await fireEvent.press(await screen.findByRole('button', { name: 'Thử lại' }))
   expect(await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })).toBeOnTheScreen()
+})
+
+test('quản lý công ty: nguồn máy chủ cũng không có nút thêm hay chọn để in nhãn', async () => {
+  jest.mocked(packagesCapabilities).mockReturnValue(SERVER)
+  await open()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  for (const name of [/thêm kiện/i, /in nhãn/i]) expect(screen.queryByRole('button', { name })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Quay lại' })).toBeOnTheScreen()
+})
+
+test('tab của nhân viên kho: không có nút quay lại; Thêm kiện mở form', async () => {
+  await openTab()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull()
+  await fireEvent.press(screen.getByRole('button', { name: 'Thêm kiện' }))
+  expect(router.push).toHaveBeenCalledWith('/company-packages/new')
+})
+
+test('nguồn không dựng được nhãn thì không có nút chọn để in nhãn', async () => {
+  await openTab()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  expect(screen.queryByRole('button', { name: 'Chọn để in nhãn' })).toBeNull()
+})
+
+test('chọn kiện rồi in nhãn đúng các kiện đã chọn', async () => {
+  jest.mocked(packagesCapabilities).mockReturnValue(SERVER)
+  jest.mocked(fetchLabels).mockResolvedValue(new Uint8Array([37, 80, 68, 70]))
+  await openTab()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn để in nhãn' }))
+
+  const first = screen.getByRole('checkbox', { name: /^PT-QNH-2609-05, / })
+  expect(first).not.toBeChecked()
+  expect(screen.getByText('Chạm vào kiện cần in nhãn.')).toBeOnTheScreen()
+  expect(screen.getByRole('button', { name: 'In nhãn (0)' })).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Thêm kiện' })).toBeNull()
+
+  await fireEvent.press(first)
+  await fireEvent.press(screen.getByRole('checkbox', { name: /^PT-QNH-2609-04, / }))
+  expect(screen.getByRole('checkbox', { name: /^PT-QNH-2609-05, / })).toBeChecked()
+  expect(router.push).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByRole('checkbox', { name: /^PT-QNH-2609-04, / }))
+  expect(screen.getByRole('checkbox', { name: /^PT-QNH-2609-04, / })).not.toBeChecked()
+  await fireEvent.press(screen.getByRole('checkbox', { name: /^PT-QNH-2609-03, / }))
+
+  await fireEvent.press(screen.getByRole('button', { name: 'In nhãn (2)' }))
+  expect(await screen.findByText('Nhãn đã sẵn sàng')).toBeOnTheScreen()
+  expect(fetchLabels).toHaveBeenCalledWith(['PK-0088', 'PK-0086'])
+})
+
+test('lọc trong lúc chọn giữ các kiện đã chọn; Thôi chọn bỏ hết', async () => {
+  jest.mocked(packagesCapabilities).mockReturnValue(SERVER)
+  await openTab()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn để in nhãn' }))
+  await fireEvent.press(screen.getByRole('checkbox', { name: /^PT-QNH-2609-05, / }))
+  await fireEvent.press(screen.getByRole('tab', { name: 'Dễ vỡ' }))
+  await waitFor(() => expect(screen.queryByRole('checkbox', { name: /^PT-QNH-2609-05, / })).toBeNull())
+  expect(screen.getByRole('button', { name: 'In nhãn (1)' })).toBeEnabled()
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Thôi chọn' }))
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn để in nhãn' }))
+  expect(screen.getByRole('button', { name: 'In nhãn (0)' })).toBeDisabled()
 })

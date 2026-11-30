@@ -19,7 +19,7 @@ export type PackageFilters = {
   readonly flag: PackageFlag | null
 }
 
-/** Một kiện của kho kiện như các màn chỉ xem cần: cm, kg, mã là chuỗi. */
+/** Một kiện của kho kiện như các màn cần: cm, kg, mã là chuỗi. */
 export type PackageItem = {
   readonly id: string
   /** Mã của bên gửi; bên gửi không đặt thì là mã của kho. */
@@ -48,13 +48,65 @@ export type PackageTrip = {
   readonly stop: { readonly number: number; readonly name: string } | null
 }
 
+/** Luật xếp của riêng kiện mà app sửa được; các luật khác (số tầng, tỷ lệ đỡ…) sửa ở web. */
+export type PackageRules = {
+  readonly uprightOnly: boolean
+  readonly stackable: boolean
+  readonly mustLoad: boolean
+  /** `null`: chưa khai. Máy chủ không xoá được số đã lưu. */
+  readonly maxTopLoadKg: number | null
+}
+
 export type PackageDetail = PackageItem & {
+  readonly typeId: string | null
+  /** `null`: nguồn không có luật xếp theo kiện. */
+  readonly rules: PackageRules | null
   readonly qrToken: string | null
   readonly barcode: string | null
   readonly note: string | null
   /** `null`: chưa vào chuyến nào; vắng: nguồn không trả chuyến của kiện. */
   readonly trip?: PackageTrip | null
 }
+
+export type PackageSize = { readonly lengthCm: number; readonly widthCm: number; readonly heightCm: number }
+
+/** Loại kiện trong ô chọn của form; kiện có loại thì lấy kích thước của loại. */
+export type PackageTypeOption = PackageSize & { readonly id: string; readonly name: string; readonly weightKg: number }
+
+/** Yêu cầu giao còn chờ và chưa vào chuyến: nơi kiện mới của máy chủ thuộc về. */
+export type PendingRequirement = {
+  readonly id: string
+  readonly customerName: string | null
+  readonly destination: string
+  readonly deadline: string | null
+  /** `null`: bên gửi chưa báo số kiện. */
+  readonly expectedCount: number | null
+  readonly receivedCount: number
+}
+
+/** Trường của kiện form nhập; `size` `null` khi đã chọn loại kiện. */
+export type PackageFields = {
+  readonly packageCode: string
+  readonly name: string | null
+  readonly typeId: string | null
+  readonly size: PackageSize | null
+  readonly weightKg: number
+  readonly handlingClass: HandlingClass
+  readonly destination: string
+  readonly note: string | null
+  readonly rules: PackageRules | null
+}
+
+/** Một lần thêm: nhiều hơn một kiện thì mã là `<mã>-001`, `<mã>-002`… */
+export type NewPackages = PackageFields & {
+  readonly quantity: number
+  /** Máy chủ bắt buộc; kho mẫu không dùng. */
+  readonly requirementId: string | null
+}
+
+/** Giới hạn của một lần thêm và của một tệp nhãn. */
+export const MAX_NEW_PACKAGES = 1000
+export const MAX_LABELS = 200
 
 /** Việc nhật ký máy chủ ghi về một kiện mà app có câu (`companyPackages.history.actions`). */
 export const HISTORY_ACTIONS = [
@@ -104,6 +156,14 @@ export type PackagesCapabilities = {
   /** Màn chuyến, màn yêu cầu giao đọc cùng nguồn: mở được từ chi tiết kiện. */
   readonly tripLinks: boolean
   readonly requirementLinks: boolean
+  /** Kiện mới phải thuộc một yêu cầu giao còn chờ. */
+  readonly requiresRequirement: boolean
+  /** Kiện có tên hàng, ghi chú và luật xếp riêng. */
+  readonly cargoNotes: boolean
+  /** Nguồn dựng được tệp nhãn PDF. */
+  readonly labels: boolean
+  /** Kiện ở trạng thái này sửa được; rỗng thì màn không có nút thêm, sửa. */
+  readonly editableStatuses: readonly PackageStatus[]
 }
 
 /** Kiện của kho mẫu → kiện của màn. */

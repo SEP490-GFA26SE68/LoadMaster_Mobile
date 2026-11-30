@@ -20,6 +20,12 @@ export const common = {
     noMatchDescription: 'Try another keyword, or remove some filters.',
     clearFilters: 'Clear filters',
   },
+  picker: {
+    hint: 'Opens the list to choose from',
+    search: 'Search the list',
+    more: 'Showing {shown} of {total}. Type to find more.',
+    noMatch: 'Nothing matches.',
+  },
   listAnd: 'and',
   deliveryIssueKinds: { damaged: 'Damaged', missing: 'Missing', refused: 'Refused by customer', other: 'Other' },
   tripExceptionTypes: { TRAFFIC: 'Traffic jam', ACCIDENT: 'Accident', ROAD_CONSTRUCTION: 'Road works', VEHICLE_BREAKDOWN: 'Vehicle breakdown', OTHER: 'Other' },

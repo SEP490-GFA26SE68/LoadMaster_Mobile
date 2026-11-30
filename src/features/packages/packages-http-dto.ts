@@ -3,7 +3,7 @@ import { HANDLING_CLASSES, type HandlingClass } from '@/domain/models'
 import { PACKAGE_FLAGS, type PackageStatus } from '@/lib/mock-db'
 import { decimalOf } from '@/lib/office-backend'
 
-import type { PackageDetail, PackageItem } from './packages-model'
+import type { PackageDetail, PackageItem, PackageRules } from './packages-model'
 
 /*
  * `PackageResponse` của máy chủ (`GET /api/packages`, `GET /api/packages/{id}`) và phép đổi sang kiểu của app, như `package-pool-dto.ts` của
@@ -13,6 +13,8 @@ import type { PackageDetail, PackageItem } from './packages-model'
 /** Kích thước cm, khối lượng kg; `BigDecimal` ra JSON là số hoặc chuỗi. */
 export type PackageDto = {
   readonly id: number
+  readonly orderId?: number | null
+  readonly packageTypeId?: number | null
   readonly packageTypeName?: string | null
   readonly packageCode?: string | null
   readonly packageName?: string | null
@@ -29,6 +31,10 @@ export type PackageDto = {
   readonly flag?: string | null
   readonly deliveryRequirementId?: number | null
   readonly customerName?: string | null
+  readonly uprightOnly?: boolean | null
+  readonly stackable?: boolean | null
+  readonly mustLoad?: boolean | null
+  readonly maxTopLoadKg?: number | string | null
 }
 
 /** Trạng thái của máy chủ → của app; kiện đã huỷ (`CANCELLED`) không có ở kho kiện của app. */
@@ -70,8 +76,23 @@ export function packageItemOf(dto: PackageDto): PackageItem | null {
   }
 }
 
+const rulesOf = (dto: PackageDto): PackageRules => ({
+  uprightOnly: dto.uprightOnly ?? false,
+  stackable: dto.stackable ?? false,
+  mustLoad: dto.mustLoad ?? false,
+  maxTopLoadKg: decimalOf(dto.maxTopLoadKg),
+})
+
 /** Chi tiết kiện; máy chủ không trả chuyến của kiện ở lượt đọc này nên không có `trip`. */
 export function packageDetailOf(dto: PackageDto): PackageDetail | null {
   const item = packageItemOf(dto)
-  return item === null ? null : { ...item, qrToken: textOf(dto.qrToken), barcode: textOf(dto.trackingBarcode), note: textOf(dto.note) }
+  if (item === null) return null
+  return {
+    ...item,
+    typeId: dto.packageTypeId === null || dto.packageTypeId === undefined ? null : String(dto.packageTypeId),
+    rules: rulesOf(dto),
+    qrToken: textOf(dto.qrToken),
+    barcode: textOf(dto.trackingBarcode),
+    note: textOf(dto.note),
+  }
 }

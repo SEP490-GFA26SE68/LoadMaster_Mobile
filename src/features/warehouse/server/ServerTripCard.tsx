@@ -8,6 +8,7 @@ import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { TripStatusChip } from '@/components/TripStatus'
+import { LabelButton } from '@/features/packages/labels/LabelButton'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { space } from '@/theme/tokens'
 
@@ -20,8 +21,8 @@ import { useStartServerLoading } from './useServerWarehouseQueries'
  * Một chuyến ở tab Kho khi nguồn là máy chủ (như `ServerWarehouseTripCard` của web), cỡ điện thoại: mã chuyến cùng chip trạng thái, giờ
  * xuất phát · số kiện, xe ở dòng riêng, và một nút 56 rộng hết thẻ theo nhóm — "Bắt đầu soạn hàng" (máy chủ mở phiên kèm bước soạn rồi màn
  * mở phiên đó), "Tiếp tục soạn / xếp" (mở lại phiên của máy chủ, ở máy nào cũng được), "Xem chuyến đã xếp". Chuyến chờ điều phối tối ưu lại
- * chỉ có một khung lý do, không nút. Mọi chuyến khác có thêm nút phụ "Xem 3D" mở phương án đã duyệt ở dạng 3D, chỉ đọc. Máy chủ không trả
- * tên tuyến, tiến độ của danh sách: thẻ không vẽ các phần đó.
+ * chỉ có một khung lý do, không nút. Mọi chuyến khác có thêm hai nút phụ: "Xem 3D" mở phương án đã duyệt ở dạng 3D, chỉ đọc, và "In nhãn
+ * của chuyến" (chỉ khi kho kiện đọc máy chủ). Máy chủ không trả tên tuyến, tiến độ của danh sách: thẻ không vẽ các phần đó.
  */
 export function ServerTripCard({ row, primary }: { row: ServerWarehouseTrip; primary: boolean }) {
   const t = useT()
@@ -54,7 +55,17 @@ export function ServerTripCard({ row, primary }: { row: ServerWarehouseTrip; pri
       ) : (
         <OpenButton row={row} primary={primary} label={t(row.stage === 'loading' ? 'serverWarehouse.resume' : 'serverWarehouse.openLoaded')} />
       )}
-      {row.stage === 'stale' ? null : <PlanButton row={row} />}
+      {row.stage === 'stale' ? null : (
+        <>
+          <PlanButton row={row} />
+          <LabelButton
+            source={{ tripId: row.id }}
+            fileStem={row.code}
+            accessibilityLabel={t('companyPackages.labels.tripLabel', { trip: row.code })}>
+            {t('companyPackages.labels.trip')}
+          </LabelButton>
+        </>
+      )}
     </Card>
   )
 }

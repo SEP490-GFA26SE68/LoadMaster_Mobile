@@ -10,7 +10,7 @@ const EXPECTED: Readonly<Record<Role, readonly WorkTab[]>> = {
   companyAdmin: [],
   companyManager: ['overview', 'trip-list', 'monitoring', 'company-payroll'],
   dispatcher: ['trip-list', 'monitoring'],
-  warehouse: ['warehouse', 'lookup', 'warehouse-payroll'],
+  warehouse: ['warehouse', 'lookup', 'packages', 'warehouse-payroll'],
   driver: ['trips', 'open-trips', 'payroll'],
 }
 
@@ -48,17 +48,20 @@ describe('tab làm việc theo vai trò', () => {
   })
 })
 
-describe('màn mở từ lưới lối tắt theo vai trò', () => {
-  test.each(ROLES)('%s: chỉ quản lý công ty có, đủ bốn màn', (role) => {
-    expect(WORK_SCREENS.filter((screen) => hasScreen(role, screen))).toEqual(
-      role === 'companyManager' ? ['company-requirements', 'fleet', 'company-warehouses', 'company-packages'] : [],
-    )
+describe('màn chồng theo vai trò', () => {
+  test.each(ROLES)('%s: quản lý công ty đủ bốn màn, nhân viên kho chỉ kho kiện, vai trò khác không có', (role) => {
+    const expected: Partial<Record<Role, readonly string[]>> = {
+      companyManager: ['company-requirements', 'fleet', 'company-warehouses', 'company-packages'],
+      warehouse: ['company-packages'],
+    }
+    expect(WORK_SCREENS.filter((screen) => hasScreen(role, screen))).toEqual(expected[role] ?? [])
   })
 
-  test('điều phối viên và nhân viên kho có quyền xem yêu cầu giao, đội xe, kho kiện nhưng màn đó của họ ở bản web', () => {
+  test('điều phối viên có quyền xem yêu cầu giao, đội xe, kho kiện nhưng màn đó của họ ở bản web', () => {
     expect(hasScreen('dispatcher', 'company-requirements')).toBe(false)
     expect(hasScreen('dispatcher', 'fleet')).toBe(false)
-    expect(hasScreen('warehouse', 'company-packages')).toBe(false)
+    expect(hasScreen('dispatcher', 'company-packages')).toBe(false)
+    expect(hasTab('dispatcher', 'packages')).toBe(false)
   })
 
   test('chưa đăng nhập thì không có màn nào', () => {

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import type { RefreshControlProps } from 'react-native'
 
 import type { ApiClient } from '@/data/http'
+import { fetchTripLabels, packagesCapabilities } from '@/features/packages/packages-api'
 import { fakeDriverBackend } from '@/test/driver-backend'
 import { resetNativeMocks, router } from '@/test/native-mocks'
 import { clearStored } from '@/test/render'
@@ -37,6 +38,11 @@ jest.mock('../warehouse-http', () => {
         },
       }),
   }
+})
+
+jest.mock('@/features/packages/packages-api', () => {
+  const actual = jest.requireActual<typeof import('@/features/packages/packages-api')>('@/features/packages/packages-api')
+  return { ...actual, packagesCapabilities: jest.fn(actual.packagesCapabilities), fetchTripLabels: jest.fn() }
 })
 
 configure({ asyncUtilTimeout: 5000 })
@@ -110,6 +116,35 @@ describe('Danh sách chuyến của kho trên máy chủ', () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(loadingPath('52')))
     expect(posts()).toEqual([expect.objectContaining({ path: '/api/warehouse/tasks/52/start', body: { staging: true } })])
   })
+
+  test('in nhãn mọi kiện của một chuyến (trừ chuyến chờ tối ưu lại); nguồn không dựng được nhãn thì không có nút', async () => {
+    serve(() => sessionDto(), { 'GET /api/warehouse/tasks': () => ok(TASKS) })
+    jest.mocked(fetchTripLabels).mockResolvedValue(new Uint8Array([37, 80, 68, 70]))
+    const shown = jest.mocked(packagesCapabilities).getMockImplementation()
+    const mockSource = await renderWarehouseScreen(<ServerWarehouseTripsScreen />)
+    expect(await screen.findByRole('button', { name: 'Bắt đầu soạn hàng TRIP-0052' })).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: /^In nhãn/ })).toBeNull()
+    await mockSource.unmount()
+
+    jest.mocked(packagesCapabilities).mockReturnValue({ ...packagesCapabilities(), labels: true })
+    try {
+      await renderWarehouseScreen(<ServerWarehouseTripsScreen />)
+      await screen.findByRole('button', { name: 'Bắt đầu soạn hàng TRIP-0052' })
+      await layOutList()
+      expect(await screen.findByText(/^Kho báo kiện hỏng có kiện tựa lên\./)).toBeOnTheScreen()
+      for (const code of ['TRIP-0051', 'TRIP-0053']) {
+        expect(screen.getByRole('button', { name: `In nhãn các kiện của chuyến ${code}` })).toBeOnTheScreen()
+      }
+      expect(screen.queryByRole('button', { name: 'In nhãn các kiện của chuyến TRIP-0054' })).toBeNull()
+      await fireEvent.press(screen.getByRole('button', { name: 'In nhãn các kiện của chuyến TRIP-0052' }))
+      expect(await screen.findByText('Nhãn đã sẵn sàng')).toBeOnTheScreen()
+      expect(fetchTripLabels).toHaveBeenCalledWith('52')
+      expect(posts()).toEqual([])
+    } finally {
+      jest.mocked(packagesCapabilities).mockImplementation(shown)
+    }
+  })
+
   test('thẻ chuyến có nút phụ "Xem 3D" (trừ chuyến chờ tối ưu lại): mở màn phương án 3D của chuyến, không ghi gì', async () => {
     serve(() => sessionDto(), { 'GET /api/warehouse/tasks': () => ok(TASKS) })
     await renderWarehouseScreen(<ServerWarehouseTripsScreen />)
