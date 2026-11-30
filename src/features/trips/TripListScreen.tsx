@@ -13,6 +13,7 @@ import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
+import { TripClaimsEntry } from './claims/TripClaimsEntry'
 import { TripCard } from './list/TripCard'
 import { TripSectionHeader } from './list/TripSectionHeader'
 import { tripDateSections, tripListView, type TripDateSection } from './list/trip-sections'
@@ -25,7 +26,7 @@ import { useTripRows, useTripsCapabilities } from './useTripsQueries'
  * kho — tổng chuyến · đang vận chuyển, và "cần bạn xử lý" (phương án chờ duyệt hoặc lỗi thời) chỉ với người duyệt được phương án; quản lý
  * công ty chỉ thấy các số thường. Đầu danh sách là ô tìm (bỏ dấu, như web) và hàng tab trạng thái (Tất cả + sáu trạng thái, số theo ô
  * tìm; tab Đã lập kế hoạch có số hổ phách "cần bạn xử lý" cho người duyệt). Chuyến nhóm theo ngày chạy, mới nhất trước; bấm một chuyến mở
- * chi tiết. Không lọc theo ngày, xe, tài xế và không tạo / sửa chuyến — việc của bản web. Kéo xuống để đọc lại; đã có danh sách mà lần
+ * chi tiết. Nguồn có phiếu xin chuyến thì đầu danh sách có nút mở màn đó. Không lọc theo ngày, xe, tài xế và không tạo / sửa chuyến — việc của bản web. Kéo xuống để đọc lại; đã có danh sách mà lần
  * đọc lại lỗi thì giữ danh sách, nói lỗi ở đầu danh sách. Chưa có chuyến nào khác với không chuyến nào khớp bộ lọc (kèm nút Xoá lọc).
  */
 export function TripListScreen() {
@@ -89,6 +90,7 @@ export function TripListScreen() {
           ListHeaderComponent={
             <View style={styles.header}>
               {query.isError ? <Banner tone="danger">{dataErrorMessage(query.error, t)}</Banner> : null}
+              <TripClaimsEntry />
               {hasTrips ? (
                 <>
                   <TextField
