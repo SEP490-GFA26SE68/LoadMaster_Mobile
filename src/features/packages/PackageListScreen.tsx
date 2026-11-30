@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router'
-import { ArrowLeft, Plus } from 'lucide-react-native'
+import { ArrowLeft, Boxes, Plus } from 'lucide-react-native'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
@@ -20,7 +20,7 @@ import { space } from '@/theme/tokens'
 import { toggleSelected } from './labels/label-selection'
 import { SelectionFooter } from './labels/SelectionFooter'
 import { useCanPrintLabels } from './labels/useLabelPdf'
-import { PACKAGE_NEW } from './package-routes'
+import { PACKAGE_NEW, PACKAGE_TYPES } from './package-routes'
 import { PackageCard } from './PackageCard'
 import { usePackages, usePackagesCapabilities } from './usePackagesQueries'
 
@@ -28,8 +28,8 @@ const ANY = 'ANY'
 
 /**
  * Kho kiện của công ty (như màn `/kien-hang` của web): tìm, lọc theo trạng thái, loại hàng và cờ (cờ chỉ khi nguồn lọc được), mới nhất
- * trước, cuộn tới đâu đọc tới đó. Nhân viên kho (màn là tab, không có nút quay lại) thêm kiện và chọn kiện để in nhãn; quản lý công ty chỉ
- * xem. Nhập file và gỡ cờ ở bản web.
+ * trước, cuộn tới đâu đọc tới đó. Nhân viên kho (màn là tab, không có nút quay lại) thêm kiện, chọn kiện để in nhãn và mở danh mục loại kiện;
+ * quản lý công ty chỉ xem. Nhập file và gỡ cờ ở bản web.
  */
 export function PackageListScreen({ tab = false }: { tab?: boolean }) {
   const t = useT()
@@ -112,6 +112,11 @@ export function PackageListScreen({ tab = false }: { tab?: boolean }) {
         empty={{ title: t('companyPackages.list.emptyTitle'), description: t('companyPackages.list.emptyDescription') }}
         filters={
           <>
+            {canAdd && selected === null ? (
+              <Button variant="secondary" icon={Boxes} onPress={() => router.push(PACKAGE_TYPES)}>
+                {t('companyPackages.types.title')}
+              </Button>
+            ) : null}
             <TextField
               label={t('companyPackages.list.search')}
               placeholder={t('companyPackages.list.searchPlaceholder')}

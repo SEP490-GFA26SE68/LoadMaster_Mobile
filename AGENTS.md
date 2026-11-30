@@ -16,7 +16,7 @@ App không ôm hết việc bàn giấy. Phạm vi theo vai trò (tám vai trò,
 | Vai trò | Trên app | Ghi chú |
 |---|---|---|
 | Tài xế (`driver`) | Đầy đủ | Điện thoại ngoài trời: nắng, một tay, mạng yếu |
-| Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn. Kho kiện: thêm, sửa, in nhãn; nhập file và gỡ cờ ở lại web |
+| Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn. Kho kiện: thêm, sửa, in nhãn, loại kiện; nhập file và gỡ cờ ở lại web |
 | Điều phối viên (`dispatcher`) | Chuyến, giám sát, duyệt, thông báo, xem 3D | Lập chuyến, nhập file, chỉnh tay phương án ở lại web |
 | Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, yêu cầu giao, đội xe, kho bãi, kho kiện, bảng lương (tài xế, điều phối, kho) | Chỉ đọc (cả quyền ghi có ở web như thêm kho, phân công nhân viên kho cũng không có ở app), trừ bảng lương (chủ sản phẩm duyệt kho 29/11/2026, tài xế và điều phối 30/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng; tài xế thêm tiền phạt, điều phối thêm chấm ngày tăng ca và KPI. Chia tài xế cho chuyến ở lại web |
 | Quản trị công ty, ba vai trò nền tảng | Chỉ Tài khoản, Thông tin cá nhân, Cài đặt | Việc của họ ở web |
@@ -54,7 +54,13 @@ Các màn **chỉ xem của quản lý công ty**, mở từ lưới lối tắt
 (`/company-packages/new`, một hay nhiều kiện giống nhau: `POST /api/packages/batch`), sửa kiện
 (`/company-packages/edit/[packageId]`, `PUT /api/packages/{id}`) và in nhãn (mục 7 "In nhãn"). Nút ghi cần `packages.manage` **và**
 nguồn sửa được trạng thái của kiện (`capabilities.editableStatuses`), nên quản lý công ty vẫn chỉ xem. App không xoá kiện (như web: việc
-của điều phối viên), không nhập file, không gỡ cờ. Việc backend chưa có thì màn ẩn theo bảng
+của điều phối viên), không nhập file, không gỡ cờ.
+**Loại kiện** (`features/packages/types`, `/company-packages/types`, quyền `packages.manage` nên chỉ nhân viên kho) mở bằng nút "Loại kiện" ở
+đầu Kho kiện (đang chọn kiện để in nhãn thì không có nút): danh mục có ô tìm, thêm (`…/types/new`), sửa và xoá (`…/types/[typeId]`) —
+`/api/package-types`. Trường nguồn không có thì ẩn (`packageTypesCapabilities`): mã loại, từng trục xoay và sức chịu nén mặt trên là của máy
+chủ. Máy chủ chỉ nhận số cm nguyên và không xoá được sức chịu nén đã lưu (form chặn, `topLoadKept`). Form sửa đọc lại loại trước khi dựng.
+Mọi lần ghi làm mới `['packages']`. Không có phần ước tính McKee của web.
+Việc backend chưa có thì màn ẩn theo bảng
 `capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: yêu cầu giao và dòng phụ phương án của chuyến; của tài xế: số liệu
 tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
 **Trợ lý AI Lumo** (`features/assistant`, tài xế, nhân viên kho và quản lý công ty, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
@@ -181,7 +187,7 @@ src/
                        `company-payroll-rates?group=`, `company-payroll-driver/[driverId]`, `company-payroll-dispatcher/[dispatcherId]`,
                        `company-payroll-worker/[workerId]`, `company-requirements`, `fleet`, `company-warehouses`,
                        `company-packages` (danh sách và `[id]` chi tiết) của quản lý công ty và nhân viên kho, `company-packages/new` và
-                       `company-packages/edit/[packageId]` của nhân viên kho, `notifications`,
+                       `company-packages/edit/[packageId]`, `company-packages/types` (`index`, `new`, `[typeId]`) của nhân viên kho, `notifications`,
                        `assistant` — trò chuyện với Lumo, `support`, `support/new`, `support/[ticketId]` — yêu cầu hỗ trợ), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
     (app)/(tabs)/      thanh tab đáy; mỗi tab nằm sau `hasTab` (mục 6): tài xế Chuyến của tôi; kho Kho, Tra cứu kiện, Kho kiện, Lương; quản lý Tổng
                        quan, Chuyến hàng, Giám sát, Bảng lương; điều phối viên Chuyến hàng, Giám sát; ai cũng có Tài khoản
@@ -219,7 +225,8 @@ src/
     fleet/             Đội xe (danh sách, thông số và trạng thái một xe), chỉ xem; adapter fleet-mock.ts, fleet-http.ts
     company-warehouses/ Kho bãi và nhân viên kho được phân công, chỉ xem; chỉ nguồn máy chủ
     packages/          Kho kiện (danh sách cuộn, chi tiết, lịch sử): quản lý chỉ xem; nhân viên kho thêm, sửa (`form/`: luật form thuần,
-                       ô chọn yêu cầu giao, loại kiện) và in nhãn (`labels/`: nút in, tờ in và chia sẻ PDF, chọn kiện); khác
+                       ô chọn yêu cầu giao, loại kiện), in nhãn (`labels/`: nút in, tờ in và chia sẻ PDF, chọn kiện) và danh mục loại
+                       kiện (`types/`: adapter, luật form thuần, màn danh sách, thêm, sửa kèm xoá); khác
                        `lookup/` (Tra cứu kiện của kho)
     monitoring/        Giám sát (danh sách chuyến đang chạy, tab sự cố cần xử lý của quản lý) và Giám sát chuyến (vị trí bằng chữ,
                        điểm giao, sự cố: báo, chuyển quản lý, tìm tuyến khác, xử lý, gia hạn); adapter monitoring-mock.ts. Chưa có

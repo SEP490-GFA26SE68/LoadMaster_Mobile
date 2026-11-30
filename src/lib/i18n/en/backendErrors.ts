@@ -90,6 +90,8 @@ export const backendErrors = {
   SUPPORT_TICKET_CLOSED: 'The support request is closed and takes no more replies. Send a new request if you need further help.',
   PACKAGE_NOT_FOUND: 'The package was not found.',
   PACKAGE_TYPE_NOT_FOUND: 'The package type was not found.',
+  PACKAGE_TYPE_CODE_ALREADY_EXISTS: 'That package type code already exists. Enter another one.',
+  PACKAGE_TYPE_STILL_USED: 'Packages still use this type, so it cannot be deleted.',
   PACKAGE_NOT_EDITABLE: 'This package is already on a truck, delivered or returned, so it can no longer be edited.',
   INVALID_DELIVERY_REQUIREMENT_TRANSITION: 'The delivery request is no longer waiting for a trip, so packages cannot be added. Choose another one.',
   IMPORT_DUPLICATE_GENERATED_CODE: 'This package code already exists. Enter another one.',

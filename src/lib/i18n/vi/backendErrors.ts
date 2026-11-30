@@ -109,6 +109,8 @@ export const backendErrors = {
   // Kho kiện: thêm, sửa kiện và nhãn PDF máy chủ dựng (`packages-http.ts`)
   PACKAGE_NOT_FOUND: 'Không tìm thấy kiện hàng.',
   PACKAGE_TYPE_NOT_FOUND: 'Không tìm thấy loại kiện.',
+  PACKAGE_TYPE_CODE_ALREADY_EXISTS: 'Mã loại kiện này đã có. Nhập mã khác.',
+  PACKAGE_TYPE_STILL_USED: 'Loại kiện này còn kiện dùng nên không xoá được.',
   PACKAGE_NOT_EDITABLE: 'Kiện đã lên xe, đã giao hoặc hoàn trả nên không sửa được nữa.',
   INVALID_DELIVERY_REQUIREMENT_TRANSITION: 'Yêu cầu giao không còn chờ xếp chuyến nên không thêm kiện được. Chọn yêu cầu khác.',
   IMPORT_DUPLICATE_GENERATED_CODE: 'Mã kiện này đã có. Nhập mã khác.',
