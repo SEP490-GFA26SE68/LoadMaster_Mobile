@@ -3,7 +3,7 @@ import { HANDLING_CLASSES, type HandlingClass } from '@/domain/models'
 import { PACKAGE_FLAGS, type PackageStatus } from '@/lib/mock-db'
 import { decimalOf } from '@/lib/office-backend'
 
-import type { PackageItem } from './packages-model'
+import type { PackageDetail, PackageItem } from './packages-model'
 
 /*
  * `PackageResponse` của máy chủ (`GET /api/packages`, `GET /api/packages/{id}`) và phép đổi sang kiểu của app, như `package-pool-dto.ts` của
@@ -68,4 +68,10 @@ export function packageItemOf(dto: PackageDto): PackageItem | null {
     customerName: textOf(dto.customerName),
     requirementId: dto.deliveryRequirementId === null || dto.deliveryRequirementId === undefined ? null : String(dto.deliveryRequirementId),
   }
+}
+
+/** Chi tiết kiện; máy chủ không trả chuyến của kiện ở lượt đọc này nên không có `trip`. */
+export function packageDetailOf(dto: PackageDto): PackageDetail | null {
+  const item = packageItemOf(dto)
+  return item === null ? null : { ...item, qrToken: textOf(dto.qrToken), barcode: textOf(dto.trackingBarcode), note: textOf(dto.note) }
 }

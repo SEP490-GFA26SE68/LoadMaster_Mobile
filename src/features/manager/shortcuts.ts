@@ -1,10 +1,11 @@
 import type { Href } from 'expo-router'
-import { ClipboardList, Truck, Warehouse, type LucideIcon } from 'lucide-react-native'
+import { ClipboardList, Package, Truck, Warehouse, type LucideIcon } from 'lucide-react-native'
 
 import type { Permission } from '@/features/auth/permissions'
 import { WAREHOUSE_LIST } from '@/features/company-warehouses/company-warehouse-routes'
 import { companyWarehousesCapabilities } from '@/features/company-warehouses/company-warehouses-api'
 import { FLEET_LIST } from '@/features/fleet/fleet-routes'
+import { PACKAGE_LIST } from '@/features/packages/package-routes'
 import { REQUIREMENT_LIST } from '@/features/requirements/requirement-routes'
 import type { overview } from '@/lib/i18n/vi/overview'
 
@@ -33,6 +34,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
     permission: 'companyWarehouses.manage',
     available: () => companyWarehousesCapabilities().warehouses,
   },
+  { label: 'packages', href: PACKAGE_LIST, icon: Package, permission: 'packages.view' },
 ]
 
 /** Ô vẽ được: người xem có quyền và nguồn có màn đó. Nguồn chưa nối (`HTTP_NOT_WIRED`) là không có. */

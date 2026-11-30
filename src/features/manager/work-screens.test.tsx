@@ -35,6 +35,8 @@ const SCREENS = [
   ['/company-requirements/REQ-001', 'Yêu cầu REQ-001'],
   ['/fleet', 'Đội xe'],
   ['/fleet/VEHICLE-002', 'Hyundai HD210 · 60C-446.32'],
+  ['/company-packages', 'Kho kiện'],
+  ['/company-packages/PK-0088', 'Kiện PT-QNH-2609-05'],
 ] as const
 
 test.each(SCREENS)('quản lý công ty mở được %s', async (url, title) => {
