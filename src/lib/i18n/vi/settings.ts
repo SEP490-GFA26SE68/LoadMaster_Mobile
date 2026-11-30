@@ -1,4 +1,4 @@
-/** Trang Cài đặt: ngôn ngữ, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản; nguồn dữ liệu chỉ ở bản phát triển. */
+/** Trang Cài đặt: ngôn ngữ, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản (khoá ứng dụng ở nhánh `appLock`); nguồn dữ liệu chỉ ở bản phát triển. */
 export const settings = {
   title: 'Cài đặt',
   permissions: {

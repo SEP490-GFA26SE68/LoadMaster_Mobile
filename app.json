@@ -59,6 +59,12 @@
           "isIosBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "LoadMaster dùng Face ID để mở khoá ứng dụng khi bạn bật khoá ứng dụng trong Cài đặt."
+        }
       ]
     ],
     "experiments": {

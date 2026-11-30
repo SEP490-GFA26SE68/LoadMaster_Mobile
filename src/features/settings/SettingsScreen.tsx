@@ -9,6 +9,7 @@ import { IconButton } from '@/components/IconButton'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Screen } from '@/components/Screen'
 import { dataConfig, FEATURES } from '@/data/config'
+import { AppLockCard } from '@/features/app-lock/AppLockCard'
 import { useFormat, useT } from '@/lib/i18n'
 import { webUrl as configuredWebUrl } from '@/lib/web-url'
 import { colors, space } from '@/theme/tokens'
@@ -17,7 +18,7 @@ import { HelpCard } from './HelpCard'
 import { PermissionsCard } from './PermissionsCard'
 
 /**
- * Trang Cài đặt (mở từ Tài khoản): ngôn ngữ, quyền của máy theo vai trò, trang pháp lý và Hỏi đáp ở bản web (có khi khai
+ * Trang Cài đặt (mở từ Tài khoản): ngôn ngữ, quyền của máy theo vai trò, khoá ứng dụng, trang pháp lý và Hỏi đáp ở bản web (có khi khai
  * `EXPO_PUBLIC_WEB_URL`), phiên bản app; bản phát triển thêm nguồn dữ liệu. `webUrl` chỉ truyền trong test.
  */
 export function SettingsScreen({ webUrl = configuredWebUrl }: { readonly webUrl?: string | null } = {}) {
@@ -35,6 +36,7 @@ export function SettingsScreen({ webUrl = configuredWebUrl }: { readonly webUrl?
         <LanguageSwitch />
       </Card>
       <PermissionsCard />
+      <AppLockCard />
       {webUrl === null ? null : <HelpCard webUrl={webUrl} />}
       <Card>
         <View style={styles.row}>

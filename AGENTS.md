@@ -79,10 +79,11 @@ expo-camera                 — quét mã QR trên nhãn kiện
 expo-image-picker, expo-image-manipulator — ảnh đính kèm yêu cầu hỗ trợ: chọn từ thư viện (bộ chọn của máy, không xin quyền), thu về cạnh
                               dài 1.280 px, JPEG (module native — cần dựng lại development build)
 react-native-svg            — hình 2D của màn kho (sơ đồ thùng nhìn từ trên, hình hướng đặt)
-expo-location               — vị trí xe khi chuyến đang giao (tự bật GPS lúc xuất phát, tài xế tắt được; đọc ~1 s cho camera bám xe; gửi máy chủ vẫn 30 s). HUD chỉ đường nằm trên/dưới WebView. Phóng lớn: gỡ WebView thu nhỏ, chỉ Modal; Đóng thì gỡ Modal (Android hai WebView phần cứng kẹt overlay, che nút chân màn).
+expo-location, expo-task-manager — vị trí xe khi chuyến đang giao (tự bật GPS lúc xuất phát, tài xế tắt được; đọc ~1 s cho camera bám xe; gửi máy chủ vẫn 30 s; gửi cả khi khoá màn hình hay chuyển ứng dụng — mục 5 luật 15, module native). HUD chỉ đường nằm trên/dưới WebView. Phóng lớn: gỡ WebView thu nhỏ, chỉ Modal; Đóng thì gỡ Modal (Android hai WebView phần cứng kẹt overlay, che nút chân màn).
 expo-speech                 — TTS đọc bước chỉ đường trên HUD (giọng máy, không bằng Google Maps). Module native:
                               chỉ `require` khi `requireOptionalNativeModule('ExpoSpeech')` có (tránh LogBox dù try/catch).
                               bản dev-client cũ: HUD chạy, nút loa ẩn; `pnpm android` lại thì có giọng.
+expo-local-authentication   — khoá ứng dụng: hỏi vân tay, khuôn mặt hoặc mã của máy (mục 6; module native — cần dựng lại development build)
 @react-native-community/netinfo — máy có mạng hay không: `onlineManager` của Query và dải "Mất kết nối" (module native — cần dựng lại development build)
 react-native-webview        — bản đồ tuyến của tài xế: MapLibre GL JS trong WebView, nền Goong; khung 3D của màn kho: bản nhúng
                               `PositionViewer` của web (mục 4), chèn thẳng vào trang HTML, không gọi CDN
@@ -169,7 +170,9 @@ src/
     auth/              đăng nhập (kho mẫu, Keycloak), phiên, quyền; màn Tài khoản `AccountScreen` (ai đang dùng máy, lối vào hai
                        trang dưới, đăng xuất có hỏi lại), Thông tin cá nhân `ProfileScreen` (liên hệ, công ty, mật khẩu; luật form ở
                        `account-forms.ts`, gọi máy chủ ở `account-api.ts`)
-    settings/          trang Cài đặt: ngôn ngữ, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), trang pháp lý và
+    app-lock/          khoá ứng dụng (mục 6): thẻ ở Cài đặt `AppLockCard`, lớp phủ `AppLockGate` + màn khoá `AppLockScreen`, hỏi máy
+                       `device-lock.ts`, lựa chọn theo từng người `app-lock-store.ts`
+    settings/          trang Cài đặt: ngôn ngữ, khoá ứng dụng, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), trang pháp lý và
                        Hỏi đáp mở ở bản web (`EXPO_PUBLIC_WEB_URL`, `src/lib/web-url.ts`; trống thì không có thẻ), phiên bản; nguồn
                        dữ liệu chỉ ở bản phát triển
     assistant/         trợ lý AI Lumo của tài xế, kho, quản lý công ty: nút `AssistantButton` (dải trời; cùng chuông ở `WorkActions`), màn
@@ -234,8 +237,8 @@ src/
   providers/           Providers.tsx: mọi provider của app
   polyfills.ts         nạp đầu tiên ở src/app/_layout.tsx
   test/                global-setup.js (cố định múi giờ test `Asia/Ho_Chi_Minh`, như bản web: máy CI chạy UTC), setup.ts (giả module
-                       native), render.tsx (vẽ màn trong đủ provider), native-mocks.ts (camera, vị trí,
-                       router giả), driver-flow.tsx (chuyến mẫu của tài xế), warehouse-flow.tsx (chuyến mẫu và phiên của kho),
+                       native), render.tsx (vẽ màn trong đủ provider), native-mocks.ts (camera, vị trí và
+                       việc nền, khoá màn hình của máy, router giả), driver-flow.tsx (chuyến mẫu của tài xế), warehouse-flow.tsx (chuyến mẫu và phiên của kho),
                        office-flow.tsx (tài khoản mẫu của điều phối viên, quản lý; vẽ màn sau khi đăng nhập);
                        ← chép từ web: trip-flow.ts (đưa chuyến qua các bước bằng hàm của kho), mock-db-samples.ts (chuyến nhỏ dựng tay)
   web-mirror.json      danh sách file chép từ web và dấu nội dung của chúng
@@ -352,6 +355,11 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
     hoặc giao) tự đọc lại mỗi 30 giây (`SERVER_REFRESH_MS`) để thấy việc ghi từ nơi khác.
 15. GPS thật: gửi vị trí lỗi vì mất mạng, hết giờ hay máy chủ lỗi (`isTransientGpsError`) thì giữ bật, báo "đang thử lại" và gửi lại
     giãn dần 30 → 60 → 120 giây; lỗi khác (chuyến không còn chạy, nguồn từ chối) mới tắt kèm lý do.
+    **Gửi ở nền** (`driver/background-location.ts`, việc `DRIVER_GPS_TASK`): khoá màn hình hay chuyển ứng dụng vẫn gửi — Android chạy
+    dịch vụ tiền cảnh kèm thông báo thường trực, iOS chế độ nền `location`. App chỉ xin quyền vị trí "khi dùng ứng dụng", **không** xin
+    quyền nền; đóng hẳn app là dừng, và lượt theo dõi còn lại từ lần mở trước bị dừng ngay lúc mở app. Thẻ GPS nói đúng máy có gửi ở nền
+    hay không. Phiên GPS (`gps-session.ts`) sống theo màn chuyến: rời chuyến, tắt GPS hay chuyến không còn chạy thì cũng dừng phần nền.
+    Bản cài thiếu `expo-task-manager` thì chỉ gửi khi mở app.
 16. **Mất mạng** (`src/data/network.ts`, `src/data/query-client.ts`): NetInfo báo cho `onlineManager` của Query — chỉ tin `isConnected`
     (máy chủ có thể nằm trong mạng nội bộ không ra Internet). Truy vấn đọc gặp lỗi tạm thời (`isTransientError`: mất mạng, hết giờ, 5xx,
     408, 429) thử lại tối đa 2 lần; lỗi nghiệp vụ, phiên, quyền thì không. Khoá của feature đọc backend chạy `networkMode: 'online'` —
@@ -388,6 +396,12 @@ liệu. Backend lệch với hợp đồng của app thì ghi vào issue và h�
 - Phiên cất trong kho khoá của máy (`expo-secure-store`) dưới dạng một chuỗi do adapter quyết định. Token không bao giờ nằm trong
   state của màn, log hay cache Query. Đọc / ghi phiên chỉ qua `features/auth/session-store.ts`; kho khoá từ chối thì ghi log và báo
   người dùng: không đọc được lúc mở app → câu trên màn đăng nhập; không cất được → hộp báo "mở lại app sẽ phải đăng nhập lại".
+- **Khoá ứng dụng** (`features/app-lock`): người dùng tự bật ở Cài đặt, mặc định tắt, lưu **theo từng người trên máy này** (kho khoá của
+  máy). `AppLockGate` phủ cả nhóm `(app)`: mở app bằng phiên đã cất (`useAuth().restored`) và quay lại sau `RELOCK_MINUTES` (5) phút ở
+  nền thì hỏi vân tay, khuôn mặt hoặc mã của máy; vừa nhập mật khẩu thì không hỏi, kéo thanh thông báo hay hộp hỏi của máy thì không khoá.
+  Màn bên dưới vẫn sống (không mất việc đang nhập) nhưng không đọc được. Bật **và** tắt đều hỏi máy. Lối ra duy nhất khi không mở được
+  là đăng xuất. Máy chưa có khoá màn hình thì công tắc mờ kèm lý do; bản cài thiếu phần native thì không có thẻ và không khoá ai. Khoá
+  này chỉ chắn người cầm máy — nó không thay phiên hay quyền, máy chủ không biết tới nó.
 - Ma trận quyền chép từ web (`features/auth/permissions.ts`): hỏi quyền bằng `useCan()`. Tab và route làm việc nằm sau quyền
   (`Tabs.Protected` / `Stack.Protected`); backend vẫn kiểm lại ở máy chủ.
 - **Tab theo vai trò** (`features/auth/landing.ts`, như `NAV_ITEMS` của web): `ROLE_TABS` là phạm vi app của từng vai trò, theo thứ tự

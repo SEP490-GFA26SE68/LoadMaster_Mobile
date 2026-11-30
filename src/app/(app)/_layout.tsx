@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router'
 
+import { AppLockGate } from '@/features/app-lock/AppLockGate'
 import { accountLockOf } from '@/features/auth/account-lock'
 import { AccountLockedScreen } from '@/features/auth/AccountLockedScreen'
 import { useAuth, useCan } from '@/features/auth/AuthProvider'
@@ -19,7 +20,7 @@ export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorS
  * lương một nhân viên kho (quản lý công ty), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ (mọi vai trò gửi được yêu cầu). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng mới thêm một
  * `Stack.Screen` ở đây.
  * Tài khoản bị khoá ở máy chủ (gói cước hết hạn, bị gắn cờ — `account-lock.ts`) thì cả nhóm nhường chỗ cho màn khoá: mọi màn khác chỉ
- * nhận 403.
+ * nhận 403. Còn lại thì cả nhóm nằm sau khoá ứng dụng (`AppLockGate`, người dùng tự bật ở Cài đặt).
  */
 export default function AppLayout() {
   const can = useCan()
@@ -29,44 +30,46 @@ export default function AppLayout() {
   if (status === 'restoring') return null
   if (lock !== null) return <AccountLockedScreen reason={lock} />
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="profile" />
-      <Stack.Screen name="settings" />
-      <Stack.Protected guard={can('driver.operate')}>
-        <Stack.Screen name="trip/[tripId]" />
-        <Stack.Screen name="driver-trip/[tripId]" />
-        <Stack.Screen name="driver-payroll" />
-        <Stack.Screen name="driver-history" />
-      </Stack.Protected>
-      <Stack.Protected guard={can('warehouse.operate')}>
-        <Stack.Screen name="loading/[tripId]" />
-        <Stack.Screen name="vehicle-presence" />
-        <Stack.Screen name="plan-3d/[tripId]" />
-      </Stack.Protected>
-      <Stack.Protected guard={can('trips.view')}>
-        <Stack.Screen name="trip-detail/[tripId]" />
-      </Stack.Protected>
-      <Stack.Protected guard={can('monitoring.view')}>
-        <Stack.Screen name="live/[tripId]" />
-        <Stack.Screen name="monitoring/[tripId]" />
-      </Stack.Protected>
-      <Stack.Protected guard={can('payroll.manage')}>
-        <Stack.Screen name="company-payroll-rates" />
-        <Stack.Screen name="company-payroll-worker/[workerId]" />
-      </Stack.Protected>
-      <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('trips.view')}>
-        <Stack.Screen name="notifications" />
-      </Stack.Protected>
-      {/* `payroll.manage` là quyền riêng của quản lý công ty: điều phối viên chưa có trợ lý trên app */}
-      <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('payroll.manage')}>
-        <Stack.Screen name="assistant" />
-      </Stack.Protected>
-      <Stack.Protected guard={can('support.create')}>
-        <Stack.Screen name="support/index" />
-        <Stack.Screen name="support/new" />
-        <Stack.Screen name="support/[ticketId]" />
-      </Stack.Protected>
-    </Stack>
+    <AppLockGate>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="settings" />
+        <Stack.Protected guard={can('driver.operate')}>
+          <Stack.Screen name="trip/[tripId]" />
+          <Stack.Screen name="driver-trip/[tripId]" />
+          <Stack.Screen name="driver-payroll" />
+          <Stack.Screen name="driver-history" />
+        </Stack.Protected>
+        <Stack.Protected guard={can('warehouse.operate')}>
+          <Stack.Screen name="loading/[tripId]" />
+          <Stack.Screen name="vehicle-presence" />
+          <Stack.Screen name="plan-3d/[tripId]" />
+        </Stack.Protected>
+        <Stack.Protected guard={can('trips.view')}>
+          <Stack.Screen name="trip-detail/[tripId]" />
+        </Stack.Protected>
+        <Stack.Protected guard={can('monitoring.view')}>
+          <Stack.Screen name="live/[tripId]" />
+          <Stack.Screen name="monitoring/[tripId]" />
+        </Stack.Protected>
+        <Stack.Protected guard={can('payroll.manage')}>
+          <Stack.Screen name="company-payroll-rates" />
+          <Stack.Screen name="company-payroll-worker/[workerId]" />
+        </Stack.Protected>
+        <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('trips.view')}>
+          <Stack.Screen name="notifications" />
+        </Stack.Protected>
+        {/* `payroll.manage` là quyền riêng của quản lý công ty: điều phối viên chưa có trợ lý trên app */}
+        <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('payroll.manage')}>
+          <Stack.Screen name="assistant" />
+        </Stack.Protected>
+        <Stack.Protected guard={can('support.create')}>
+          <Stack.Screen name="support/index" />
+          <Stack.Screen name="support/new" />
+          <Stack.Screen name="support/[ticketId]" />
+        </Stack.Protected>
+      </Stack>
+    </AppLockGate>
   )
 }

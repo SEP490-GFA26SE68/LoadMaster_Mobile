@@ -12,7 +12,7 @@ export const account = {
   stay: 'Stay signed in',
   profileHint: 'Name, phone, company, password',
   supportHint: 'Send a problem to the support team, read replies',
-  settingsHint: 'Language, device permissions, app version',
+  settingsHint: 'Language, device permissions, app lock, version',
   changePassword: 'Change password',
   changeByCode: 'Change with an email code',
   backToProfile: 'Back to personal information',

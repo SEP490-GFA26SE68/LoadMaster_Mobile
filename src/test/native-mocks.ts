@@ -9,6 +9,7 @@ import { View, type ViewProps } from 'react-native'
 type Permission = { readonly granted: boolean; readonly canAskAgain: boolean; readonly status: 'granted' | 'denied'; readonly expires: 'never' }
 type Coords = { readonly latitude: number; readonly longitude: number; readonly speed: number | null; readonly heading: number | null }
 type Watcher = { readonly callback: (location: { coords: Coords; timestamp: number }) => void; readonly onError: ((reason: string) => void) | undefined }
+type AuthResult = { readonly success: true } | { readonly success: false; readonly error: string }
 type TaskExecutor = (body: { readonly data: unknown; readonly error: { readonly message: string } | null }) => Promise<unknown>
 
 const permission = (granted: boolean, canAskAgain = true): Permission => ({ granted, canAskAgain, status: granted ? 'granted' : 'denied', expires: 'never' })
@@ -20,6 +21,8 @@ const state = {
   watchers: new Set<Watcher>(),
   background: null as { readonly task: string; readonly options: object } | null,
   backgroundAllowed: true,
+  deviceLock: 3,
+  authResult: { success: true } as AuthResult,
   focused: true,
   focusListeners: new Set<() => void>(),
 }
@@ -31,10 +34,15 @@ export function resetNativeMocks(): void {
   state.watchers.clear()
   state.background = null
   state.backgroundAllowed = true
+  state.deviceLock = 3
+  state.authResult = { success: true }
   state.focused = true
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
-  ;(globalThis as { resetGpsForTest?: () => void }).resetGpsForTest?.()
+  expoLocalAuthentication.authenticateAsync.mockClear()
+  const reset = globalThis as { resetGpsForTest?: () => void; resetAppLockForTest?: () => void }
+  reset.resetGpsForTest?.()
+  reset.resetAppLockForTest?.()
 }
 
 /** Quyền camera lúc màn mở; `null` là máy chưa trả lời. */
@@ -95,6 +103,27 @@ export async function failBackgroundPosition(message = 'lost'): Promise<void> {
 
 export const expoTaskManager = {
   defineTask: (name: string, executor: TaskExecutor) => void tasks.set(name, executor),
+}
+
+/** Khoá màn hình của máy: 0 chưa đặt, 1 mã PIN, 3 vân tay hay khuôn mặt. */
+export function setDeviceLock(level: 0 | 1 | 3): void {
+  state.deviceLock = level
+}
+
+/** Máy trả lời thế nào khi app hỏi vân tay, khuôn mặt hoặc mã PIN: xác nhận được, hay lỗi (`user_cancel`, `lockout`, `not_enrolled`…). */
+export function setDeviceAuth(result: 'ok' | string): void {
+  state.authResult = result === 'ok' ? { success: true } : { success: false, error: result }
+}
+
+/** App đã hỏi máy xác nhận bao nhiêu lần. */
+export function deviceAuthPrompts(): number {
+  return expoLocalAuthentication.authenticateAsync.mock.calls.length
+}
+
+export const expoLocalAuthentication = {
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
+  getEnrolledLevelAsync: async () => state.deviceLock,
+  authenticateAsync: jest.fn(async (_options?: object) => state.authResult),
 }
 
 export const expoCamera = {
