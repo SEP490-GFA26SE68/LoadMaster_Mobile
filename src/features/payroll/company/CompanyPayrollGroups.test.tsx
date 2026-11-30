@@ -125,7 +125,7 @@ describe('màn Bảng lương của quản lý công ty — chọn nhóm', () =>
     await pickGroup('Điều phối')
     expect(await screen.findByText('Nguyễn Thanh Tùng')).toBeOnTheScreen()
     // Kỳ chỉ có một điều phối viên: tổng của kỳ và lương của người đó cùng một số
-    for (const figure of [/^9.480.000/, /^4 ngày tăng ca · 480\.000/]) expect(screen.getAllByText(figure)).toHaveLength(2)
+    for (const figure of [/^9\.480\.000/, /^4 ngày tăng ca · 480\.000/]) expect(screen.getAllByText(figure)).toHaveLength(2)
     expect(screen.getAllByText('Chưa đạt chỉ tiêu').length).toBeGreaterThan(0)
 
     await press(/Nguyễn Thanh Tùng/)
