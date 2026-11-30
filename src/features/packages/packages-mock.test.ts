@@ -1,6 +1,7 @@
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { MANAGER_EMAIL, PHUONG_NAM_MANAGER_EMAIL } from '@/test/office-flow'
 import { clearStored, signInAs } from '@/test/render'
+import { WAREHOUSE_EMAIL } from '@/test/warehouse-flow'
 
 import { mockPackagesApi } from './packages-mock'
 
@@ -68,7 +69,62 @@ test('chưa đăng nhập thì không đọc được gì', async () => {
   await expect(api.fetchPackages(ALL, 0)).rejects.toMatchObject({ code: 'NOT_SIGNED_IN' })
 })
 
-test('kho mẫu lọc được mọi trạng thái và cả hai cờ', () => {
+test('kho mẫu lọc được mọi trạng thái và cả hai cờ; không có nhãn, tên hàng, luật xếp và không bắt buộc yêu cầu giao', () => {
   expect(api.capabilities.statuses).toContain('STAGED')
   expect(api.capabilities.flags).toEqual(['NOT_FOUND', 'DAMAGED'])
+  expect(api.capabilities).toMatchObject({ requiresRequirement: false, cargoNotes: false, labels: false, editableStatuses: ['IMPORTED'] })
+})
+
+describe('thêm, sửa kiện', () => {
+  const FIELDS = {
+    packageCode: 'KHO-01',
+    name: null,
+    typeId: null,
+    size: { lengthCm: 60, widthCm: 40, heightCm: 40 },
+    weightKg: 18,
+    handlingClass: 'STANDARD',
+    destination: 'KCN Amata, Biên Hoà',
+    note: null,
+    rules: null,
+  } as const
+
+  test('thêm nhiều kiện đánh số theo mã, thêm một kiện giữ nguyên mã', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const created = await api.createPackages({ ...FIELDS, quantity: 2, requirementId: null })
+    expect(created.map((item) => item.packageCode)).toEqual(['KHO-01-001', 'KHO-01-002'])
+    const [single] = await api.createPackages({ ...FIELDS, packageCode: 'KHO-02', quantity: 1, requirementId: null })
+    expect(single).toMatchObject({ packageCode: 'KHO-02', status: 'IMPORTED', lengthCm: 60 })
+    expect((await api.fetchPackages(ALL, 0)).items[0]?.id).toBe(single?.id)
+  })
+
+  test('chọn loại kiện thì lấy kích thước của loại', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const [type] = await api.fetchTypeOptions()
+    const [created] = await api.createPackages({ ...FIELDS, typeId: type?.id ?? '', size: null, quantity: 1, requirementId: null })
+    expect(created).toMatchObject({ typeName: type?.name, lengthCm: type?.lengthCm, widthCm: type?.widthCm, heightCm: type?.heightCm })
+  })
+
+  test('sửa kiện đã nhập; bỏ loại kiện được', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const [type] = await api.fetchTypeOptions()
+    const [created] = await api.createPackages({ ...FIELDS, typeId: type?.id ?? '', size: null, quantity: 1, requirementId: null })
+    const id = created?.id ?? ''
+    expect(await api.fetchPackage(id)).toMatchObject({ typeId: type?.id, rules: null })
+    const updated = await api.updatePackage(id, { ...FIELDS, packageCode: 'KHO-09', weightKg: 20 })
+    expect(updated).toMatchObject({ packageCode: 'KHO-09', weightKg: 20, typeName: null, lengthCm: 60 })
+    expect(await api.fetchPackage(id)).toMatchObject({ typeId: null })
+  })
+
+  test('kiện đã vào chuyến thì không sửa; nhãn PDF chỉ có ở máy chủ', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const assigned = (await getMockDb().listPackages()).find((pkg) => pkg.status === 'ASSIGNED')
+    await expect(api.updatePackage(assigned?.id ?? '', FIELDS)).rejects.toMatchObject({ code: 'PACKAGE_UNAVAILABLE' })
+    await expect(api.fetchLabels(['PK-0088'])).rejects.toMatchObject({ code: 'NOT_SUPPORTED' })
+    await expect(api.fetchTripLabels('TRIP-2026-0914')).rejects.toMatchObject({ code: 'NOT_SUPPORTED' })
+  })
+
+  test('kho mẫu thêm kiện không qua yêu cầu giao', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    expect(await api.fetchPendingRequirements()).toEqual([])
+  })
 })

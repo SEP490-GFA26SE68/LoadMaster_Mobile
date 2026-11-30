@@ -83,6 +83,10 @@ describe('danh sách', () => {
       flags: [],
       tripLinks: false,
       requirementLinks: true,
+      requiresRequirement: true,
+      cargoNotes: true,
+      labels: true,
+      editableStatuses: ['IMPORTED', 'ASSIGNED'],
     })
   })
 })

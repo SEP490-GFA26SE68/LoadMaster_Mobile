@@ -8,7 +8,7 @@ import { clearStored } from '@/test/render'
 
 import { fetchPackage, fetchPackageHistory, packagesCapabilities } from './packages-api'
 import { PackageDetailScreen } from './PackageDetailScreen'
-import type { PackageDetail } from './packages-model'
+import type { PackageDetail, PackagesCapabilities } from './packages-model'
 
 /* Chi tiết một kiện: kho mẫu đi thật; phần riêng của máy chủ thay bằng bản giả. */
 
@@ -47,13 +47,26 @@ const SERVER: PackageDetail = {
   typeName: 'Thùng lớn',
   customerName: 'Điện máy Xanh',
   requirementId: '31',
+  typeId: '5',
+  rules: { uprightOnly: true, stackable: false, mustLoad: false, maxTopLoadKg: null },
   qrToken: '0f8fad5b-d9cb-469f-a165-70867728950e',
   barcode: '8938505970017',
   note: 'Để đứng',
 }
 
+const SERVER_CAPABILITIES: PackagesCapabilities = {
+  statuses: ['IMPORTED'],
+  flags: [],
+  tripLinks: false,
+  requirementLinks: true,
+  requiresRequirement: true,
+  cargoNotes: true,
+  labels: true,
+  editableStatuses: ['IMPORTED', 'ASSIGNED'],
+}
+
 function fromServer() {
-  jest.mocked(packagesCapabilities).mockReturnValue({ statuses: ['IMPORTED'], flags: [], tripLinks: false, requirementLinks: true })
+  jest.mocked(packagesCapabilities).mockReturnValue({ ...SERVER_CAPABILITIES })
   jest.mocked(fetchPackage).mockResolvedValueOnce(SERVER)
 }
 

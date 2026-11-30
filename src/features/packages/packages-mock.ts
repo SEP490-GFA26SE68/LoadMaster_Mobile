@@ -1,10 +1,11 @@
 import { getMockDb } from '@/data/mock-db'
 import { matchesQuery } from '@/lib/list-filter'
-import { MockDbError, PACKAGE_FLAGS, PACKAGE_STATUSES, type MockDb, type Package } from '@/lib/mock-db'
+import { MockDbError, PACKAGE_FLAGS, PACKAGE_STATUSES, type MockDb, type Package, type PackageInput, type PackageType } from '@/lib/mock-db'
+import { notSupported } from '@/lib/office-backend'
 import { slicePage } from '@/lib/paged'
 
 import type { PackagesApi } from './packages-api'
-import { packageItemFromStore, type PackageTrip } from './packages-model'
+import { packageItemFromStore, type PackageFields, type PackageTrip, type PackageTypeOption } from './packages-model'
 
 /*
  * Nguồn kho mẫu của Kho kiện: kho biết người đang đăng nhập và chỉ trả kiện của công ty người đó. Không có phiên thì kho không lọc gì,
@@ -31,9 +32,32 @@ async function tripOf(db: MockDb, pkg: Package): Promise<PackageTrip | null> {
   return { id: trip.id, name: trip.name, stop: stop === undefined ? null : { number: index + 1, name: stop.name } }
 }
 
+const typeOptionOf = ({ id, name, lengthCm, widthCm, heightCm, weightKg }: PackageType): PackageTypeOption => ({
+  id,
+  name,
+  lengthCm,
+  widthCm,
+  heightCm,
+  weightKg,
+})
+
+/** Dòng kiện của kho mẫu: có loại thì lấy kích thước của loại, như máy chủ. Kho mẫu không có tên hàng, ghi chú, luật xếp theo kiện. */
+async function storeFields(db: MockDb, { packageCode, typeId, size, weightKg, handlingClass, destination }: PackageFields) {
+  const { lengthCm, widthCm, heightCm } = typeId === null ? (size ?? { lengthCm: 0, widthCm: 0, heightCm: 0 }) : await db.getPackageType(typeId)
+  return { packageCode: packageCode.trim(), lengthCm, widthCm, heightCm, weightKg, handlingClass, destination }
+}
+
 export function mockPackagesApi(links: { readonly tripLinks: boolean; readonly requirementLinks: boolean }): PackagesApi {
   return {
-    capabilities: { statuses: PACKAGE_STATUSES, flags: PACKAGE_FLAGS, ...links },
+    capabilities: {
+      statuses: PACKAGE_STATUSES,
+      flags: PACKAGE_FLAGS,
+      ...links,
+      requiresRequirement: false,
+      cargoNotes: false,
+      labels: false,
+      editableStatuses: ['IMPORTED'],
+    },
 
     async fetchPackages({ search, status, handlingClass, flag }, page) {
       const db = sessionDb()
@@ -54,7 +78,15 @@ export function mockPackagesApi(links: { readonly tripLinks: boolean; readonly r
     async fetchPackage(packageId) {
       const db = sessionDb()
       const [pkg, typeOf] = await Promise.all([db.getPackage(packageId), typeFinder(db)])
-      return { ...packageItemFromStore(pkg, typeOf(pkg)), qrToken: pkg.qrToken, barcode: null, note: null, trip: await tripOf(db, pkg) }
+      return {
+        ...packageItemFromStore(pkg, typeOf(pkg)),
+        typeId: pkg.packageTypeId ?? null,
+        rules: null,
+        qrToken: pkg.qrToken,
+        barcode: null,
+        note: null,
+        trip: await tripOf(db, pkg),
+      }
     },
 
     async fetchPackageHistory(packageId) {
@@ -69,5 +101,34 @@ export function mockPackagesApi(links: { readonly tripLinks: boolean; readonly r
         }))
         .toReversed()
     },
+
+    fetchTypeOptions: async () => (await sessionDb().listPackageTypes()).map(typeOptionOf),
+
+    fetchPendingRequirements: async () => {
+      sessionDb()
+      return []
+    },
+
+    async createPackages({ quantity, ...input }) {
+      const db = sessionDb()
+      const fields = await storeFields(db, input)
+      const type = input.typeId === null ? {} : { packageTypeId: input.typeId }
+      const rows = Array.from({ length: quantity }, (_, index): PackageInput => ({
+        ...fields,
+        ...type,
+        packageCode: quantity === 1 ? fields.packageCode : `${fields.packageCode}-${String(index + 1).padStart(3, '0')}`,
+      }))
+      const [created, typeOf] = [await db.createPackages(rows), await typeFinder(db)]
+      return created.map((pkg) => packageItemFromStore(pkg, typeOf(pkg)))
+    },
+
+    async updatePackage(packageId, fields) {
+      const db = sessionDb()
+      const pkg = await db.updatePackage(packageId, { ...(await storeFields(db, fields)), packageTypeId: fields.typeId })
+      return packageItemFromStore(pkg, (await typeFinder(db))(pkg))
+    },
+
+    fetchLabels: notSupported,
+    fetchTripLabels: notSupported,
   }
 }

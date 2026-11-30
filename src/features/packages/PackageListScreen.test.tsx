@@ -64,7 +64,16 @@ test('tìm bỏ dấu', async () => {
 })
 
 test('nguồn không lọc theo cờ thì không có ô lọc cờ', async () => {
-  jest.mocked(packagesCapabilities).mockReturnValue({ statuses: ['IMPORTED', 'LOADED'], flags: [], tripLinks: false, requirementLinks: false })
+  jest.mocked(packagesCapabilities).mockReturnValue({
+    statuses: ['IMPORTED', 'LOADED'],
+    flags: [],
+    tripLinks: false,
+    requirementLinks: false,
+    requiresRequirement: false,
+    cargoNotes: false,
+    labels: false,
+    editableStatuses: [],
+  })
   await open()
   await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
   expect(screen.queryByRole('tab', { name: 'Hư hỏng' })).toBeNull()

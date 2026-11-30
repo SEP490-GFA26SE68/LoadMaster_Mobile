@@ -8,7 +8,16 @@ import type { PackageFilters, PackagesCapabilities } from './packages-model'
 /** Gốc khoá chung với Tra cứu kiện: việc của kho đổi kiện thì mọi màn đọc kiện đọc lại. */
 const KEY = 'packages'
 
-const NO_CAPABILITIES: PackagesCapabilities = { statuses: [], flags: [], tripLinks: false, requirementLinks: false }
+const NO_CAPABILITIES: PackagesCapabilities = {
+  statuses: [],
+  flags: [],
+  tripLinks: false,
+  requirementLinks: false,
+  requiresRequirement: false,
+  cargoNotes: false,
+  labels: false,
+  editableStatuses: [],
+}
 
 /** Việc màn làm được với nguồn đang dùng; nguồn chưa nối (`HTTP_NOT_WIRED`) là không làm được gì. */
 export function usePackagesCapabilities(): PackagesCapabilities {
