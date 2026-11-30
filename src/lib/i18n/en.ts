@@ -25,6 +25,7 @@ import { packageLookup } from './en/packageLookup'
 import { payroll } from './en/payroll'
 import { roles } from './en/roles'
 import { serverWarehouse } from './en/serverWarehouse'
+import { settings } from './en/settings'
 import { status } from './en/status'
 import { tripException } from './en/tripException'
 import { trips } from './en/trips'
@@ -69,6 +70,7 @@ export const en = {
   payroll,
   roles,
   serverWarehouse,
+  settings,
   status,
   tripException,
   trips,

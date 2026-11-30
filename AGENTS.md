@@ -19,7 +19,7 @@ App không ôm hết việc bàn giấy. Phạm vi theo vai trò (tám vai trò,
 | Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn |
 | Điều phối viên (`dispatcher`) | Chuyến, giám sát, duyệt, thông báo, xem 3D | Lập chuyến, nhập file, chỉnh tay phương án ở lại web |
 | Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, bảng lương nhân viên kho | Chỉ đọc, trừ bảng lương kho (chủ sản phẩm duyệt 29/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng. Bảng lương tài xế, điều phối ở lại web |
-| Quản trị công ty, ba vai trò nền tảng | Chỉ màn Tài khoản | Việc của họ ở web |
+| Quản trị công ty, ba vai trò nền tảng | Chỉ Tài khoản, Thông tin cá nhân, Cài đặt | Việc của họ ở web |
 
 Màn nào đã có, màn nào chưa: xem `docs/progress.md`. **Đăng nhập được ở app: tài xế, nhân viên kho, quản lý công ty** (`MOBILE_ROLES` ở
 `src/types/user.ts`, file chép từ web — sửa ở web rồi `pnpm sync:web`; quản lý công ty mở 29/11/2026). Vai trò khác — kể cả điều phối
@@ -42,8 +42,8 @@ kho** `/vehicle-presence` — `/api/warehouse/vehicle-presence`: xe của kho đ
 `GET /api/warehouse/payroll`, cùng bố cục với phiếu lương tài xế);
 bảng lương kho của quản lý công ty (`payroll`, `/api/company/warehouse-payroll/*` — mục 3 `payroll/company/`);
 chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Việc backend chưa có thì màn ẩn theo bảng
-`capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: chuông của hai vai trò văn phòng, yêu cầu giao và
-dòng phụ phương án của chuyến; của tài xế: thông báo, số liệu tổng kết — màn ẩn phần đó.
+`capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: yêu cầu giao và dòng phụ phương án của chuyến; của tài xế: số liệu
+tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
 **Trợ lý AI Lumo** (`features/assistant`, tài xế và nhân viên kho, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
 "Chuyến của tôi", danh sách chuyến của kho và hai bước soạn / xếp của phiên kho máy chủ (màn điểm giao không có: thanh đã đủ bốn điều
 khiển ở 360 px) mở màn trò chuyện toàn màn hình `/assistant` — `POST /api/assistant/messages` như bản web (mục 5). Câu trả lời hiện sau
@@ -159,11 +159,16 @@ src/
     (app)/_layout.tsx  Stack: thanh tab `(tabs)` và các màn mở chồng có lối quay lại (`trip/[tripId]` của tài xế, `loading/[tripId]`
                        — phiên soạn → xếp của kho, `trip-detail/[tripId]` và `live/[tripId]` của điều phối viên, quản lý,
                        `company-payroll-rates` và `company-payroll-worker/[workerId]` của quản lý công ty, `notifications`,
-                       `assistant` — trò chuyện với Lumo), sau quyền; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
+                       `assistant` — trò chuyện với Lumo), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
     (app)/(tabs)/      thanh tab đáy; mỗi tab nằm sau `hasTab` (mục 6): tài xế Chuyến của tôi; kho Kho, Tra cứu kiện; quản lý Tổng
                        quan, Chuyến hàng, Giám sát, Bảng lương; điều phối viên Chuyến hàng, Giám sát; ai cũng có Tài khoản
   features/<tên>/      màn, component, hook, <tên>-api.ts của một feature
-    auth/              đăng nhập (kho mẫu, Keycloak), phiên, quyền, màn Tài khoản
+    auth/              đăng nhập (kho mẫu, Keycloak), phiên, quyền; màn Tài khoản `AccountScreen` (ai đang dùng máy, lối vào hai
+                       trang dưới, đăng xuất có hỏi lại), Thông tin cá nhân `ProfileScreen` (liên hệ, công ty, mật khẩu; luật form ở
+                       `account-forms.ts`, gọi máy chủ ở `account-api.ts`)
+    settings/          trang Cài đặt: ngôn ngữ, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), trang pháp lý và
+                       Hỏi đáp mở ở bản web (`EXPO_PUBLIC_WEB_URL`, `src/lib/web-url.ts`; trống thì không có thẻ), phiên bản; nguồn
+                       dữ liệu chỉ ở bản phát triển
     assistant/         trợ lý AI Lumo của tài xế, kho: nút `AssistantButton` (dải trời), màn `AssistantScreen` (cuộc trò chuyện
                        `AssistantLog`, câu trả lời `AssistantAnswer`, ô gõ `AssistantComposer`), cuộc trò chuyện trong bộ nhớ
                        `assistant-session.ts`, điều kiện hiện nút `assistant-visibility.ts`, liên kết → màn của app `app-links.ts`;
@@ -428,7 +433,7 @@ liệu. Backend lệch với hợp đồng của app thì ghi vào issue và h�
   Keycloak bằng refresh token. Không dùng endpoint thu hồi token: thu hồi refresh token cắt phiên của client đó trên mọi máy.
 - `auth` dùng backend mà feature khác còn ở kho mẫu (chỉ feature mới chưa vào `KEYCLOAK_HTTP_FEATURES`): kho mẫu mở phiên của tài khoản dùng thử **cùng vai trò** — mã và công ty của
   người dùng là của tài khoản mẫu, tên và email của backend; kho / chi nhánh của tài khoản mẫu không chép sang (backend không có trường
-  đó, màn Tài khoản không hiện kho của người khác); `backendUserId()` vẫn là mã backend.
+  đó, Thông tin cá nhân không hiện kho của người khác); `backendUserId()` vẫn là mã backend.
 
 ## 7. Giao diện
 

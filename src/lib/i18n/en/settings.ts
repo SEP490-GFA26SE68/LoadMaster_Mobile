@@ -1,0 +1,31 @@
+import type { Dictionary } from '../types'
+import type { settings as source } from '../vi/settings'
+
+export const settings = {
+  title: 'Settings',
+  permissions: {
+    title: 'Device permissions',
+    camera: 'Camera',
+    cameraUse: 'Scan QR codes on package labels',
+    location: 'Location',
+    locationUse: 'Send the vehicle position while a trip is running',
+    granted: 'Allowed',
+    denied: 'Not allowed',
+    openSettings: 'Open device settings',
+  },
+  help: {
+    title: 'Legal and help',
+    privacy: 'Privacy policy',
+    terms: 'Terms of use',
+    faq: 'FAQ',
+    opensBrowser: 'Opens in the browser',
+    openFailed: 'This page could not be opened on this device.',
+  },
+  version: 'Version',
+  dataSource: {
+    title: 'Data source',
+    mock: 'Sample data on this device. The app is not connected to a server: nothing you do here shows on the web app or other devices.',
+    http: 'Server {url}',
+    mixed: 'Server {url} for: {features}. Everything else uses sample data on this device.',
+  },
+} satisfies Dictionary<typeof source>

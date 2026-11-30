@@ -11,7 +11,8 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
 
 23/10/2026:
 
-- Đăng nhập, phiên, phân quyền theo tám vai trò; màn Tài khoản; chuyển ngôn ngữ vi / en. Đăng nhập bằng form email và mật khẩu ngay
+- Đăng nhập, phiên, phân quyền theo tám vai trò; màn Tài khoản, trang Thông tin cá nhân (sửa liên hệ, đổi mật khẩu)
+  và trang Cài đặt (ngôn ngữ, quyền của máy, trang pháp lý, phiên bản). Đăng nhập bằng form email và mật khẩu ngay
   trong app, trên kho mẫu hoặc trên Keycloak của backend (password grant); khi dùng backend có thêm Đặt lại mật khẩu qua mã gửi tới
   email (ba bước, ngay trong màn đăng nhập). Màn lỗi chung khi một màn hỏng lúc vẽ, và màn "Không có màn này" cho địa chỉ lạ.
 - Tài xế, đủ luồng trên kho mẫu: "Chuyến của tôi"; màn một chuyến — xuất phát, đã đến điểm, đối chiếu kiện khi dỡ (quét QR, gõ mã,
@@ -82,6 +83,7 @@ Chép `.env.example` thành `.env` khi cần đổi. Mặc định mọi chức 
 | `EXPO_PUBLIC_API_URL` | Địa chỉ backend |
 | `EXPO_PUBLIC_KEYCLOAK_URL`, `_REALM`, `_CLIENT_ID` | Keycloak của backend; bắt buộc khi `auth` dùng backend |
 | `EXPO_PUBLIC_GOONG_MAPTILES_KEY` | Khoá map tiles Goong (cùng loại với web). Trống: bản đồ nền trống, vẫn vẽ tuyến |
+| `EXPO_PUBLIC_WEB_URL` | Địa chỉ bản web, để trang Cài đặt mở Chính sách bảo mật, Điều khoản và Hỏi đáp. Trống: không có các liên kết đó |
 
 ## Chạy với backend
 

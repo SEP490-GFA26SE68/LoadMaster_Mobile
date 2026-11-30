@@ -18,7 +18,8 @@ export async function updateMyProfile(input: UpdateProfileInput): Promise<void> 
     await api().put('/api/users/me', {
       body: {
         fullName: input.fullName.trim(),
-        phoneNumber: input.phoneNumber?.trim() || null,
+        // Máy chủ coi null là giữ số cũ: muốn xoá số thì gửi chuỗi rỗng
+        phoneNumber: input.phoneNumber?.trim() ?? '',
       },
     })
     return
