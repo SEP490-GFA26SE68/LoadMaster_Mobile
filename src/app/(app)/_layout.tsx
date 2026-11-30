@@ -55,6 +55,8 @@ export default function AppLayout() {
         </Stack.Protected>
         <Stack.Protected guard={can('payroll.manage')}>
           <Stack.Screen name="company-payroll-rates" />
+          <Stack.Screen name="company-payroll-driver/[driverId]" />
+          <Stack.Screen name="company-payroll-dispatcher/[dispatcherId]" />
           <Stack.Screen name="company-payroll-worker/[workerId]" />
         </Stack.Protected>
         <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('trips.view')}>

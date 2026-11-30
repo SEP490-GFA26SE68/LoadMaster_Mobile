@@ -7,17 +7,20 @@ import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
 import { badgeTones, colors, radius, space, TOUCH } from '@/theme/tokens'
 
-import type { WarehousePayrollWorkerRow } from './company-warehouse-payroll-model'
+import { boardPeople, type BoardPerson } from './board-people'
+import type { CompanyPayrollBoard, CompanyPayrollRate } from './company-payroll-sources'
 
-type CompanyWorkerListProps = {
-  readonly workers: readonly WarehousePayrollWorkerRow[]
-  readonly onOpen: (workerId: string) => void
+type CompanyPersonListProps = {
+  readonly board: CompanyPayrollBoard
+  readonly rates: readonly CompanyPayrollRate[]
+  readonly onOpen: (personId: string) => void
 }
 
-/** Các nhân viên kho trong bảng lương của kỳ; chạm một người mở phiếu lương của người đó. */
-export function CompanyWorkerList({ workers, onOpen }: CompanyWorkerListProps) {
+/** Những người trong bảng lương của kỳ; chạm một người mở phiếu lương của người đó. */
+export function CompanyPersonList({ board, rates, onOpen }: CompanyPersonListProps) {
   const t = useT()
   const format = useFormat()
+  const people = boardPeople(board, rates, t, format)
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
@@ -25,43 +28,45 @@ export function CompanyWorkerList({ workers, onOpen }: CompanyWorkerListProps) {
           <Users color={badgeTones.azure.fg} size={18} strokeWidth={1.5} />
         </View>
         <AppText variant="heading" accessibilityRole="header" style={styles.headerText}>
-          {t('payroll.company.workers.title', { count: format.integer(workers.length) })}
+          {t(`payroll.company.${board.group}.peopleTitle`, { count: format.integer(people.length) })}
         </AppText>
       </View>
-      {workers.length === 0 ? <AppText color={colors.text3}>{t('payroll.company.workers.empty')}</AppText> : null}
-      {workers.map((worker) => (
-        <WorkerRow key={worker.workerId} worker={worker} onPress={() => onOpen(worker.workerId)} />
+      {people.length === 0 ? <AppText color={colors.text3}>{t(`payroll.company.${board.group}.peopleEmpty`)}</AppText> : null}
+      {people.map((person) => (
+        <PersonRow key={person.id} person={person} onPress={() => onOpen(person.id)} />
       ))}
     </Card>
   )
 }
 
-function WorkerRow({ worker, onPress }: { readonly worker: WarehousePayrollWorkerRow; readonly onPress: () => void }) {
+function PersonRow({ person, onPress }: { readonly person: BoardPerson; readonly onPress: () => void }) {
   const t = useT()
   const format = useFormat()
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint={t('payroll.company.workers.openHint')}
+      accessibilityHint={t('payroll.company.openHint')}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={styles.rowBody}>
         <View style={styles.rowHead}>
           <AppText variant="label" style={styles.name}>
-            {worker.workerName}
+            {person.name}
           </AppText>
           <AppText variant="label" color={colors.primary} style={styles.tabular}>
-            {format.currency(worker.totalSalaryVnd)}
+            {format.currency(person.totalVnd)}
           </AppText>
         </View>
-        <AppText color={colors.text2}>
-          {t('payroll.company.workers.figures', { packages: format.integer(worker.loadedPackages), kg: format.weight(worker.loadedKg) })}
-        </AppText>
-        {worker.kpiAchieved === null ? null : (
+        {person.lines.map((line) => (
+          <AppText key={line} color={colors.text2}>
+            {line}
+          </AppText>
+        ))}
+        {person.kpiAchieved === null ? null : (
           <View style={styles.chip}>
             <Chip
-              tone={worker.kpiAchieved ? 'success' : 'neutral'}
-              label={t(worker.kpiAchieved ? 'payroll.breakdown.kpiAchieved' : 'payroll.breakdown.kpiNotAchieved')}
+              tone={person.kpiAchieved ? 'success' : 'neutral'}
+              label={t(person.kpiAchieved ? 'payroll.breakdown.kpiAchieved' : 'payroll.breakdown.kpiNotAchieved')}
             />
           </View>
         )}

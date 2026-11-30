@@ -4,32 +4,37 @@ import { useState } from 'react'
 
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
+import { FilterChips } from '@/components/FilterChips'
 import { Screen } from '@/components/Screen'
 import { SkyActions } from '@/components/SkyActions'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { AssistantButton } from '@/features/assistant/AssistantButton'
-import { dataErrorMessage, useT } from '@/lib/i18n'
+import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 
-import { comparePayrollPeriod, type PayrollPeriodKey } from '../payroll-period'
+import type { PayrollPeriodKey } from '../payroll-period'
 import { usePayrollPeriod } from '../usePayrollPeriod'
-import { COMPANY_PAYROLL_RATES_HREF, companyPayrollWorkerHref } from './company-payroll-routes'
+import { rateForPeriod } from './board-people'
+import { companyPayrollPersonHref, companyPayrollRatesHref } from './company-payroll-routes'
 import { CompanyPayrollNotCalculated, CompanyPayrollTotals } from './CompanyPayrollBoard'
-import { CompanyWorkerList } from './CompanyWorkerList'
+import { CompanyPersonList } from './CompanyPersonList'
 import { ConfirmPeriodSheet, type ConfirmAction } from './ConfirmPeriodSheet'
-import { usePeriodAction, useWarehousePayrollPeriod, useWarehousePayrollRates, type PeriodAction } from './useCompanyWarehousePayroll'
+import { PAYROLL_GROUPS, type PayrollGroup } from './payroll-groups'
+import { useCompanyPayrollPeriod, useCompanyPayrollRates, usePeriodAction, type PeriodAction } from './useCompanyPayroll'
 
-type Outcome = { readonly period: PayrollPeriodKey; readonly tone: 'success' | 'danger'; readonly text: string }
+type Outcome = { readonly group: PayrollGroup; readonly period: PayrollPeriodKey; readonly tone: 'success' | 'danger'; readonly text: string }
 
 /**
- * Tab Bảng lương kho của quản lý công ty (`/api/company/warehouse-payroll/periods/*`): chọn kỳ tháng (không quá tháng này), tính ra bản nháp,
- * tính lại, xoá bản nháp, chốt và đổi về bản nháp; danh sách nhân viên kho mở phiếu của từng người. Chốt, mở chốt và xoá đều hỏi lại.
+ * Tab Bảng lương của quản lý công ty: ba nhóm Tài xế · Điều phối · Kho dùng chung một kỳ tháng (không quá tháng này). Mỗi nhóm tính ra bản
+ * nháp, tính lại, xoá bản nháp, chốt và đổi về bản nháp; danh sách người mở phiếu của từng người. Chốt, mở chốt và xoá đều hỏi lại.
  */
 export function CompanyPayrollScreen() {
   const t = useT()
+  const format = useFormat()
   const router = useRouter()
   const { period, periodLabel, actions, below } = usePayrollPeriod()
-  const query = useWarehousePayrollPeriod(period)
-  const rates = useWarehousePayrollRates()
+  const [group, setGroup] = useState<PayrollGroup>('driver')
+  const query = useCompanyPayrollPeriod(group, period)
+  const rates = useCompanyPayrollRates(group)
   const run = usePeriodAction()
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [ask, setAsk] = useState<{ id: number; action: ConfirmAction; open: boolean }>({ id: 0, action: 'lock', open: false })
@@ -37,16 +42,16 @@ export function CompanyPayrollScreen() {
   const board = query.data ?? null
   const ready = query.isSuccess
   // Chưa đọc được mức lương thì vẫn cho tính: máy chủ là nơi quyết
-  const hasRate = rates.data === undefined || rates.data.some((rate) => comparePayrollPeriod(rate.period, period) <= 0)
+  const hasRate = rates.data === undefined || rateForPeriod(rates.data, period) !== undefined
   const needsRate = ready && board === null && !hasRate
-  const shown = outcome !== null && outcome.period === period ? outcome : null
-  const running = run.isPending ? run.variables.action : null
+  const shown = outcome !== null && outcome.group === group && outcome.period === period ? outcome : null
+  const running = run.isPending && run.variables.group === group ? run.variables.action : null
 
   async function perform(action: PeriodAction): Promise<string | null> {
     setOutcome(null)
     try {
-      await run.mutateAsync({ action, period })
-      setOutcome({ period, tone: 'success', text: t(`payroll.company.done.${action}`) })
+      await run.mutateAsync({ group, action, period })
+      setOutcome({ group, period, tone: 'success', text: t(`payroll.company.done.${action}`) })
       return null
     } catch (error) {
       return dataErrorMessage(error, t)
@@ -55,15 +60,15 @@ export function CompanyPayrollScreen() {
 
   async function handleCalculate() {
     const failure = await perform('calculate')
-    if (failure !== null) setOutcome({ period, tone: 'danger', text: failure })
+    if (failure !== null) setOutcome({ group, period, tone: 'danger', text: failure })
   }
 
   const handleAsk = (action: ConfirmAction) => setAsk((previous) => ({ id: previous.id + 1, action, open: true }))
   const refresh = () => void Promise.all([query.refetch(), rates.refetch()])
 
   const ratesButton = (
-    <Button variant={needsRate ? 'primary' : 'secondary'} icon={SlidersHorizontal} onPress={() => router.push(COMPANY_PAYROLL_RATES_HREF)}>
-      {t('payroll.company.actions.rates')}
+    <Button variant={needsRate ? 'primary' : 'secondary'} icon={SlidersHorizontal} onPress={() => router.push(companyPayrollRatesHref(group))}>
+      {t(`payroll.company.${group}.ratesTitle`)}
     </Button>
   )
 
@@ -101,17 +106,28 @@ export function CompanyPayrollScreen() {
       scroll
       refresh={{ refreshing: query.isRefetching && !run.isPending, onRefresh: refresh }}
       footer={footer()}>
+      <FilterChips
+        label={t('payroll.company.groupLabel')}
+        chips={PAYROLL_GROUPS.map((value) => ({ value, label: t(`payroll.company.groups.${value}`) }))}
+        selected={group}
+        onPress={setGroup}
+        formatCount={format.integer}
+      />
       {shown === null ? null : <Banner tone={shown.tone}>{shown.text}</Banner>}
       {query.isPending ? (
         <LoadingState label={t('payroll.company.loading')} />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : board === null ? (
-        <CompanyPayrollNotCalculated periodLabel={periodLabel} hasRate={hasRate} />
+        <CompanyPayrollNotCalculated group={group} periodLabel={periodLabel} hasRate={hasRate} />
       ) : (
         <>
           <CompanyPayrollTotals board={board} periodLabel={periodLabel} />
-          <CompanyWorkerList workers={board.workers} onOpen={(workerId) => router.push(companyPayrollWorkerHref(workerId, period))} />
+          <CompanyPersonList
+            board={board}
+            rates={rates.data ?? []}
+            onOpen={(personId) => router.push(companyPayrollPersonHref(group, personId, period))}
+          />
           {board.status === 'DRAFT' ? (
             <>
               <Button variant="secondary" icon={Calculator} write loading={running === 'calculate'} disabled={run.isPending} onPress={() => void handleCalculate()}>
@@ -127,6 +143,7 @@ export function CompanyPayrollScreen() {
       {needsRate ? null : ratesButton}
       <ConfirmPeriodSheet
         key={ask.id}
+        group={group}
         action={ask.action}
         open={ask.open}
         periodLabel={periodLabel}
