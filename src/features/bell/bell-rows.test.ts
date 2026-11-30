@@ -2,7 +2,7 @@ import type { WarehouseNotification } from '@/features/warehouse/warehouse-model
 import { createFormatter } from '@/lib/format'
 import { createTranslator } from '@/lib/i18n'
 
-import { warehouseRow } from './bell-rows'
+import { driverRow, warehouseRow } from './bell-rows'
 
 /**
  * Dòng của chuông kho với dữ liệu kho mẫu chưa có: kiện của yêu cầu giao mang mã của bên gửi khác mã kiện, và số kiện đọc theo ngôn
@@ -26,7 +26,7 @@ test('kiện báo thiếu có mã của bên gửi khác mã kiện: thêm một
     sentence: 'Điều phối viên chọn tìm tiếp kiện PKG-007-02 — tìm kiện này rồi soạn vào khu chờ',
     target: 'Chuyến TRIP-2026-0914 · Tuyến Q.7 – Thủ Dầu Một – Dĩ An – Biên Hoà',
     details: ['Mã của bên gửi: HK-DNG-2609-01'],
-    open: { tripId: 'TRIP-2026-0914', href: { pathname: '/loading/[tripId]', params: { tripId: 'TRIP-2026-0914' } } },
+    open: { href: { pathname: '/loading/[tripId]', params: { tripId: 'TRIP-2026-0914' } }, hint: 'Mở chuyến TRIP-2026-0914' },
   })
   expect(warehouseRow(kept, en.t, en.format).details).toStrictEqual(['Sender code: HK-DNG-2609-01'])
 
@@ -53,7 +53,7 @@ test('chuyến huỷ lúc đang xếp: dòng dưới câu nói số kiện phả
   expect(warehouseRow(unknown, vi.t, vi.format).details).toStrictEqual(['Lý do: Xe hỏng máy lạnh'])
 })
 
-test('trả lời yêu cầu hỗ trợ: đối tượng là yêu cầu, dòng không mở chuyến nào', () => {
+test('trả lời yêu cầu hỗ trợ: đối tượng là yêu cầu, dòng mở danh sách yêu cầu của mình', () => {
   const replied: WarehouseNotification = {
     id: 'EV-000202',
     at: '2026-09-14T04:00:00.000Z',
@@ -66,6 +66,10 @@ test('trả lời yêu cầu hỗ trợ: đối tượng là yêu cầu, dòng k
     sentence: 'Bộ phận hỗ trợ đã trả lời yêu cầu của bạn',
     target: 'Yêu cầu hỗ trợ TKT-003',
     details: [],
-    open: undefined,
+    open: { href: '/support', hint: 'Mở yêu cầu hỗ trợ của bạn' },
+  })
+  expect(driverRow({ ...replied, kind: 'ticketUpdated' }, en.t, en.format)).toMatchObject({
+    target: 'Support request TKT-003',
+    open: { href: '/support', hint: 'Open your support requests' },
   })
 })

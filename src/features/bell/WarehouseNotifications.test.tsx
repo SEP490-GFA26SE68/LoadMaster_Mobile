@@ -144,14 +144,16 @@ describe('thông báo của nhân viên kho', () => {
     expect(staged).toBeOnTheScreen()
   })
 
-  test('bộ phận hỗ trợ trả lời yêu cầu của mình: dòng không mở chuyến nào', async () => {
+  test('bộ phận hỗ trợ trả lời yêu cầu của mình: dòng mở danh sách yêu cầu hỗ trợ', async () => {
     const ticket = await sendTicket()
     await asSupport((db) => db.replyToSupportTicket(ticket.id, 'Đã ghi nhận, bộ phận kỹ thuật sẽ gọi lại trong hôm nay.'))
     await renderNotifications()
 
     expect(await screen.findByRole('button', { name: 'Thông báo, 1 chưa đọc' })).toBeOnTheScreen()
-    expect(screen.getByLabelText(rowName(true, 'Bộ phận hỗ trợ đã trả lời yêu cầu của bạn', `Yêu cầu hỗ trợ ${ticket.id}`))).toBeOnTheScreen()
-    expect(screen.queryByRole('button', { name: /Bộ phận hỗ trợ/ })).toBeNull()
+    const answered = screen.getByRole('button', { name: rowName(true, 'Bộ phận hỗ trợ đã trả lời yêu cầu của bạn', `Yêu cầu hỗ trợ ${ticket.id}`) })
+    expect(answered.props.accessibilityHint).toBe('Mở yêu cầu hỗ trợ của bạn')
+    await fireEvent.press(answered)
+    expect(router.push).toHaveBeenCalledWith('/support')
   })
 
   test('dấu đã đọc theo người dùng: đồng nghiệp kho vẫn thấy chưa đọc thông báo mình đã đọc', async () => {

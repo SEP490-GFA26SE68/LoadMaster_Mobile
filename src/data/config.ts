@@ -11,16 +11,16 @@
  * (soạn, xếp); `packages`: tra cứu kiện của kho kiện; `trips`: chuyến của điều phối viên và quản lý (danh sách, chi tiết, duyệt
  * xác nhận tay và kiện báo thiếu); `monitoring`: giám sát chuyến đang chạy, sự cố cấp chuyến và thông báo của
  * hai vai trò đó; `dashboard`: số liệu chính của quản lý; `payroll`: phiếu lương của tài xế (`GET /api/driver/payroll`) và của nhân
- * viên kho (`GET /api/warehouse/payroll`); `assistant`: trợ lý AI Lumo của tài xế và nhân viên kho (`POST /api/assistant/messages`) — kho mẫu
- * không có trợ lý.
+ * viên kho (`GET /api/warehouse/payroll`); `assistant`: trợ lý AI Lumo của cả ba vai trò (`POST /api/assistant/messages`) — kho mẫu không có
+ * trợ lý; `support`: yêu cầu hỗ trợ của chính người dùng (`/api/support-tickets`).
  */
-export const FEATURES = ['auth', 'driver', 'payroll', 'warehouse', 'packages', 'trips', 'monitoring', 'dashboard', 'assistant'] as const
+export const FEATURES = ['auth', 'driver', 'payroll', 'warehouse', 'packages', 'trips', 'monitoring', 'dashboard', 'assistant', 'support'] as const
 
 export type Feature = (typeof FEATURES)[number]
 
 /**
  * Luôn đọc backend khi đăng nhập bằng Keycloak, dù danh sách của env không khai: màn tài xế, màn kho (và Tra cứu kiện), phiếu lương, trợ lý
- * AI; chuyến, giám sát, tổng quan và bảng lương kho của quản lý công ty. Đăng nhập tài khoản thật thì phải thấy dữ liệu thật, không dùng kho
+ * AI, yêu cầu hỗ trợ; chuyến, giám sát, tổng quan và bảng lương kho của quản lý công ty. Đăng nhập tài khoản thật thì phải thấy dữ liệu thật, không dùng kho
  * mẫu / MOCK RESULT.
  */
 export const KEYCLOAK_HTTP_FEATURES: readonly Feature[] = [
@@ -32,6 +32,7 @@ export const KEYCLOAK_HTTP_FEATURES: readonly Feature[] = [
   'monitoring',
   'dashboard',
   'assistant',
+  'support',
 ]
 
 export type DataSource = 'mock' | 'http'

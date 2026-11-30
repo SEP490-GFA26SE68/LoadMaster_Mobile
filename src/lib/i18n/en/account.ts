@@ -11,6 +11,7 @@ export const account = {
   signOutBody: 'You will need your email and password to sign in again.',
   stay: 'Stay signed in',
   profileHint: 'Name, phone, company, password',
+  supportHint: 'Send a problem to the support team, read replies',
   settingsHint: 'Language, device permissions, app version',
   changePassword: 'Change password',
   changeByCode: 'Change with an email code',

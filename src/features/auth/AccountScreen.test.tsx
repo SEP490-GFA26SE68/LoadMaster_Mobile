@@ -24,6 +24,8 @@ test('ai đang dùng máy, và lối vào từng trang', async () => {
   expect(router.push).toHaveBeenLastCalledWith('/profile')
   await fireEvent.press(await button(/^Cài đặt/))
   expect(router.push).toHaveBeenLastCalledWith('/settings')
+  await fireEvent.press(await button('Yêu cầu hỗ trợ'))
+  expect(router.push).toHaveBeenLastCalledWith('/support')
 })
 
 test('đăng xuất hỏi lại trước; "Ở lại" giữ phiên', async () => {
@@ -45,4 +47,6 @@ test('vai trò chỉ dùng bản web: màn nói rõ', async () => {
   await signInAs('quantri@loadmaster.vn')
   await renderApp(<AccountScreen />)
   expect(await screen.findByText(/bản web/)).toBeOnTheScreen()
+  // Quản trị hệ thống không gửi yêu cầu hỗ trợ
+  expect(screen.queryByRole('button', { name: 'Yêu cầu hỗ trợ' })).toBeNull()
 })

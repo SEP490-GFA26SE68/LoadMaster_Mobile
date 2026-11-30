@@ -45,6 +45,13 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "LoadMaster mở thư viện ảnh khi bạn đính kèm ảnh vào yêu cầu hỗ trợ.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "LoadMaster gửi vị trí xe khi bạn bật GPS trên chuyến đang giao."

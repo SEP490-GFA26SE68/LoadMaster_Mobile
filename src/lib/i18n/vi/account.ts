@@ -10,6 +10,7 @@ export const account = {
   stay: 'Ở lại',
   /** Dòng nói mỗi lối vào có gì. */
   profileHint: 'Họ tên, số điện thoại, công ty, mật khẩu',
+  supportHint: 'Gửi vấn đề cho đội hỗ trợ, đọc trả lời',
   settingsHint: 'Ngôn ngữ, quyền của máy, phiên bản app',
   /** Đổi mật khẩu bằng mã gửi tới email đăng nhập (cùng ba bước với Quên mật khẩu). */
   changePassword: 'Đổi mật khẩu',

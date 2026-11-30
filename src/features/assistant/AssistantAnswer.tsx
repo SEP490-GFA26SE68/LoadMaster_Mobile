@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -22,11 +23,12 @@ type AssistantAnswerProps = {
 
 /**
  * Một câu trả lời của mô hình: chữ thành đoạn / danh sách (`answerBlocks`, chép từ web — không bao giờ vẽ Markdown thô), nút mở màn liên quan
- * của app (`appLinksOf`: route web không có màn tương ứng trên app bị bỏ), mã yêu cầu hỗ trợ đã tạo, và — ở câu mới nhất — hai nút trả lời
+ * của app (`appLinksOf`: route web không có màn tương ứng trên app bị bỏ), mã yêu cầu hỗ trợ đã tạo kèm nút mở yêu cầu hỗ trợ, và — ở câu mới nhất — hai nút trả lời
  * lời mời chuyển cho đội hỗ trợ. Lệnh cho khung 3D (`uiActions`) không có ở đây: app không có khung đó.
  */
 export function AssistantAnswer({ reply, role, last, pending, onSend }: AssistantAnswerProps) {
   const t = useT()
+  const router = useRouter()
   const ticket = reply.handoff.ticketCode
   const askHandoff = last && reply.handoff.offered && ticket === null
   return (
@@ -47,9 +49,14 @@ export function AssistantAnswer({ reply, role, last, pending, onSend }: Assistan
       )}
       <AssistantLinks links={reply.links} role={role} />
       {ticket === null ? null : (
-        <AppText variant="label" color={colors.success} accessibilityLiveRegion="polite">
-          {t('lumo.ticket', { code: ticket })}
-        </AppText>
+        <View style={styles.actions}>
+          <AppText variant="label" color={colors.success} accessibilityLiveRegion="polite">
+            {t('lumo.ticket', { code: ticket })}
+          </AppText>
+          <Button variant="secondary" onPress={() => router.push('/support')}>
+            {t('lumo.openTicket')}
+          </Button>
+        </View>
       )}
       {askHandoff ? (
         <View style={styles.actions}>

@@ -1,0 +1,57 @@
+import type { Dictionary } from '../types'
+import type { support as source } from '../vi/support'
+
+export const support = {
+  kinds: { TECHNICAL: 'Technical', BILLING: 'Billing', TRIAL_ACCOUNT_UNLOCK: 'Trial Account Unlock' },
+  statuses: { OPEN: 'Open', IN_PROGRESS: 'In progress', RESOLVED: 'Resolved', CLOSED: 'Closed' },
+  mine: {
+    title: 'Support requests',
+    description: 'Send a technical or billing problem to the LoadMaster support team and follow the replies. You only see the requests you sent.',
+    new: 'Send a new request',
+    emptyTitle: 'No request yet',
+    empty: 'You have not sent any support request yet.',
+    updated: 'Updated {time}',
+    open: 'Open request {title}',
+  },
+  form: {
+    title: 'Send a support request',
+    kind: 'Request type',
+    subject: 'Title',
+    subjectPlaceholder: 'For example: The QR code on the label does not scan',
+    body: 'Description',
+    bodyPlaceholder: 'Say what you were doing, what happened and what you expected.',
+    send: 'Send request',
+    errors: {
+      subjectRequired: 'Enter a title',
+      subjectTooLong: 'The title is at most {max} characters',
+      bodyRequired: 'Enter a description',
+      bodyTooLong: 'At most {max} characters',
+    },
+  },
+  attachments: {
+    title: 'Attached images',
+    choose: 'Choose images',
+    count: '{count}/{max} images',
+    hint: 'Choose up to {max} images.',
+    readFailed: 'Could not read the image. Please try again.',
+    remove: 'Remove image {index}',
+    open: 'View image {index} full size',
+    preview: 'Attachment {index}',
+  },
+  thread: {
+    title: 'Conversation with support',
+    sent: 'Support request {id} sent',
+    body: 'Request',
+    sentBy: 'Sent by {name} at {time}',
+    assignedTo: 'Handled by: {name}',
+    supportNote: 'Note from the support team',
+    replies: 'Conversation',
+    noReplies: 'No replies yet.',
+    author: '{name} · {role}',
+    reply: 'Reply',
+    replyPlaceholder: 'Write a reply',
+    send: 'Send reply',
+    closedHint: 'Support ticket is closed (read-only) — please create a new request if you need further help.',
+    errors: { replyRequired: 'Enter the reply', replyTooLong: 'At most {max} characters' },
+  },
+} as const satisfies Dictionary<typeof source>

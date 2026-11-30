@@ -8,9 +8,11 @@ import type { TFunction } from '@/lib/i18n'
 
 /**
  * Một dòng của màn Thông báo, đã dịch theo vai trò người đọc: câu nói việc gì xảy ra, đối tượng (chuyến hoặc yêu cầu hỗ trợ), chi tiết
- * người đọc cần (việc phải làm khi câu chưa nói, lý do…). `open` là chuyến mở được từ dòng và route mở nó ở màn của vai trò — `hint` nói
- * dòng mở gì khi đó không phải màn của chuyến ("Mở giám sát chuyến …"); vắng thì dòng không bấm được.
+ * người đọc cần (việc phải làm khi câu chưa nói, lý do…). `open` là route mở từ dòng ở màn của vai trò, kèm câu nói dòng mở gì ("Mở chuyến …",
+ * "Mở giám sát chuyến …"); vắng thì dòng không bấm được.
  */
+export type BellTarget = { readonly href: Href; readonly hint: string }
+
 export type BellRow = {
   readonly id: string
   /** ISO 8601 */
@@ -18,7 +20,7 @@ export type BellRow = {
   readonly sentence: string
   readonly target: string
   readonly details: readonly string[]
-  readonly open: { readonly tripId: string; readonly href: Href; readonly hint?: string } | undefined
+  readonly open: BellTarget | undefined
   /** Đã đọc theo máy chủ; vắng khi nguồn không giữ "đã đọc" — màn đọc dấu trong bộ nhớ (`notification-read.ts`). */
   readonly read?: boolean
 }
@@ -29,6 +31,21 @@ function loadingSessionRoute(tripId: string) {
 }
 
 type Entry = DriverNotification | WarehouseNotification
+
+/** Chuyến mở ở màn của vai trò. */
+export const openTrip = (tripId: string, href: Href, t: TFunction): BellTarget => ({ href, hint: t('notifications.openTrip', { id: tripId }) })
+
+/**
+ * Danh sách yêu cầu hỗ trợ của mình. Thông báo chỉ nêu mã của yêu cầu, không nêu mã số máy chủ dùng để mở trao đổi, nên dòng mở danh
+ * sách.
+ */
+export const openSupport = (t: TFunction): BellTarget => ({ href: '/support', hint: t('notifications.openSupport') })
+
+/** Dòng của tài xế, kho: thông báo về chuyến mở chuyến đó; về yêu cầu hỗ trợ mở danh sách yêu cầu. */
+function openOf(entry: Entry, hrefOf: (tripId: string) => Href, t: TFunction): BellTarget | undefined {
+  if (entry.kind === 'ticketReplied' || entry.kind === 'ticketUpdated') return openSupport(t)
+  return entry.tripId === undefined ? undefined : openTrip(entry.tripId, hrefOf(entry.tripId), t)
+}
 
 /** Nhãn chi tiết có ở nhánh `notifications.params`. */
 const DRIVER_PARAMS = ['reason', 'loaded', 'returned', 'packageInstanceId', 'count', 'lateStops'] as const
@@ -63,7 +80,7 @@ export function driverRow(entry: DriverNotification, t: TFunction, format: Forma
     sentence: driverSentence(entry, t),
     target: targetLabel(entry, t),
     details: Object.entries(entry.details).flatMap(([key, value]) => (isDriverParam(key) ? [detailLine(key, value, t, format)] : [])),
-    open: entry.tripId === undefined ? undefined : { tripId: entry.tripId, href: tripPath(entry.tripId) },
+    open: openOf(entry, tripPath, t),
     ...(entry.read === undefined ? {} : { read: entry.read }),
   }
 }
@@ -108,7 +125,7 @@ function warehouseDetails(entry: WarehouseNotification, t: TFunction, format: Fo
   ]
 }
 
-/** Dòng của kho: thông báo về một chuyến mở phiên của chuyến đó ở màn kho; trả lời yêu cầu hỗ trợ không mở gì, như của tài xế. */
+/** Dòng của kho: thông báo về một chuyến mở phiên của chuyến đó ở màn kho; về yêu cầu hỗ trợ mở danh sách yêu cầu, như của tài xế. */
 export function warehouseRow(entry: WarehouseNotification, t: TFunction, format: Formatter): BellRow {
   return {
     id: entry.id,
@@ -116,7 +133,7 @@ export function warehouseRow(entry: WarehouseNotification, t: TFunction, format:
     sentence: warehouseSentence(entry, t),
     target: targetLabel(entry, t),
     details: warehouseDetails(entry, t, format),
-    open: entry.tripId === undefined ? undefined : { tripId: entry.tripId, href: loadingSessionRoute(entry.tripId) },
+    open: openOf(entry, loadingSessionRoute, t),
     ...(entry.read === undefined ? {} : { read: entry.read }),
   }
 }

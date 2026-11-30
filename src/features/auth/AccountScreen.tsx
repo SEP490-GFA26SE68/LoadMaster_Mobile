@@ -1,5 +1,5 @@
 import { useRouter, type Href } from 'expo-router'
-import { ChevronRight, LogOut, Settings, UserRound, type LucideIcon } from 'lucide-react-native'
+import { ChevronRight, LifeBuoy, LogOut, Settings, UserRound, type LucideIcon } from 'lucide-react-native'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
@@ -14,13 +14,14 @@ import { useT } from '@/lib/i18n'
 import { colors, radius, space, TOUCH } from '@/theme/tokens'
 import { initialsOf, type User } from '@/types/user'
 
-import { useAuth } from './AuthProvider'
+import { useAuth, useCan } from './AuthProvider'
 import { scopeNote } from './landing'
 
-/** Màn Tài khoản: ai đang dùng máy, lối vào Thông tin cá nhân và Cài đặt, đăng xuất (hỏi lại trước). */
+/** Màn Tài khoản: ai đang dùng máy, lối vào Thông tin cá nhân, Cài đặt và Yêu cầu hỗ trợ, đăng xuất (hỏi lại trước). */
 export function AccountScreen() {
   const t = useT()
   const { user } = useAuth()
+  const can = useCan()
   const [leaving, setLeaving] = useState(false)
 
   if (user === null) return null
@@ -34,6 +35,12 @@ export function AccountScreen() {
         <Entry icon={UserRound} label={t('account.personalInfo')} hint={t('account.profileHint')} href="/profile" />
         <View style={styles.line} />
         <Entry icon={Settings} label={t('settings.title')} hint={t('account.settingsHint')} href="/settings" />
+        {can('support.create') ? (
+          <>
+            <View style={styles.line} />
+            <Entry icon={LifeBuoy} label={t('support.mine.title')} hint={t('account.supportHint')} href="/support" />
+          </>
+        ) : null}
       </Card>
       <Button variant="secondary" icon={LogOut} onPress={() => setLeaving(true)}>
         {t('account.signOut')}
