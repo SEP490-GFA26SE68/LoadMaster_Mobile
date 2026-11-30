@@ -1,0 +1,37 @@
+import type { Href } from 'expo-router'
+import type { LucideIcon } from 'lucide-react-native'
+
+import type { Permission } from '@/features/auth/permissions'
+import type { overview } from '@/lib/i18n/vi/overview'
+
+/** Một ô của lưới lối tắt ở tab Tổng quan. */
+export type Shortcut = {
+  /** Nhãn ở `overview.shortcuts`. */
+  readonly label: keyof (typeof overview)['shortcuts']
+  readonly href: Href
+  readonly icon: LucideIcon
+  readonly permission: Permission
+  /** Nguồn dữ liệu đang dùng có màn này không (`capabilities` của feature); vắng: nguồn nào cũng có. */
+  readonly available?: () => boolean
+}
+
+/**
+ * Lối tắt của quản lý công ty tới các màn mở chồng lên tab Tổng quan, theo thứ tự hiện ra. Thêm màn: một dòng ở đây, nhãn ở
+ * `overview.shortcuts`, và route nằm sau cổng của nó ở `src/app/(app)/_layout.tsx`.
+ */
+export const SHORTCUTS: readonly Shortcut[] = []
+
+/** Ô vẽ được: người xem có quyền và nguồn có màn đó. Nguồn chưa nối (`HTTP_NOT_WIRED`) là không có. */
+export function visibleShortcuts(
+  shortcuts: readonly Shortcut[],
+  can: (permission: Permission) => boolean,
+): readonly Shortcut[] {
+  return shortcuts.filter(({ permission, available }) => {
+    if (!can(permission)) return false
+    try {
+      return available?.() ?? true
+    } catch {
+      return false
+    }
+  })
+}

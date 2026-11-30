@@ -1,6 +1,6 @@
 import { ROLES, type Role } from '@/types/user'
 
-import { hasTab, landingOf, scopeNote, WORK_TABS, type WorkTab } from './landing'
+import { hasScreen, hasTab, landingOf, scopeNote, WORK_SCREENS, WORK_TABS, type WorkTab } from './landing'
 
 /** Tab làm việc của từng vai trò trên app, theo thứ tự trên thanh — phạm vi app đã duyệt. */
 const EXPECTED: Readonly<Record<Role, readonly WorkTab[]>> = {
@@ -45,5 +45,23 @@ describe('tab làm việc theo vai trò', () => {
 
   test('chưa đăng nhập thì không có tab nào', () => {
     for (const tab of WORK_TABS) expect(hasTab(undefined, tab)).toBe(false)
+  })
+})
+
+describe('màn mở từ lưới lối tắt theo vai trò', () => {
+  test.each(ROLES)('%s: chỉ quản lý công ty có, đủ bốn màn', (role) => {
+    expect(WORK_SCREENS.filter((screen) => hasScreen(role, screen))).toEqual(
+      role === 'companyManager' ? ['company-requirements', 'fleet', 'company-warehouses', 'company-packages'] : [],
+    )
+  })
+
+  test('điều phối viên và nhân viên kho có quyền xem yêu cầu giao, đội xe, kho kiện nhưng màn đó của họ ở bản web', () => {
+    expect(hasScreen('dispatcher', 'company-requirements')).toBe(false)
+    expect(hasScreen('dispatcher', 'fleet')).toBe(false)
+    expect(hasScreen('warehouse', 'company-packages')).toBe(false)
+  })
+
+  test('chưa đăng nhập thì không có màn nào', () => {
+    for (const screen of WORK_SCREENS) expect(hasScreen(undefined, screen)).toBe(false)
   })
 })
