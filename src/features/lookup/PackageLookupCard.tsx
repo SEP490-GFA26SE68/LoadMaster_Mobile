@@ -1,11 +1,11 @@
 import { ChevronLeft, CircleCheck } from 'lucide-react-native'
-import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { Fact } from '@/components/Fact'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { colors, space } from '@/theme/tokens'
 
@@ -107,19 +107,6 @@ export function PackageLookupCard({ item, justFound, onFound, onBack }: PackageL
   )
 }
 
-/**
- * Một mục của thẻ: nhãn trên, giá trị dưới — một phần tử đọc "nhãn: giá trị". `children` thay cách vẽ giá trị (chip, nhiều dòng); `value`
- * vẫn là chữ trình đọc màn hình đọc. `code`: mã và số đo, chữ số cùng bề rộng.
- */
-function Fact({ label, value, code = false, children }: { label: string; value: string; code?: boolean; children?: ReactNode }) {
-  return (
-    <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
-      <AppText color={colors.text3}>{label}</AppText>
-      {children ?? <AppText style={code ? styles.code : undefined}>{value}</AppText>}
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
   root: { gap: space[3] },
   back: { alignSelf: 'flex-start' },
@@ -127,5 +114,4 @@ const styles = StyleSheet.create({
   code: { fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   flags: { gap: space[3], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
-  fact: { gap: space[1], paddingVertical: space[2], borderTopWidth: 1, borderTopColor: colors.lineSoft },
 })

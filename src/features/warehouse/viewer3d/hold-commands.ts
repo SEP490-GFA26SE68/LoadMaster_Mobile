@@ -51,7 +51,7 @@ export function mockLoadingCommand(
  * Lệnh vẽ của màn xem phương án đã duyệt (chỉ đọc): không có bước đang hỏi, mọi kiện của phương án hiện ra; kiện đang chọn (từ danh sách
  * hay chạm trên khung) được làm nổi.
  */
-export function serverPreviewCommand(session: ServerLoadingSession, selectedId: string | null, locale: Locale): EmbedCommand {
+export function serverPreviewCommand(session: Pick<ServerLoadingSession, 'source'>, selectedId: string | null, locale: Locale): EmbedCommand {
   return {
     kind: 'render',
     locale,

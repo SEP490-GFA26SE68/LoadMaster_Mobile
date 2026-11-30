@@ -6,7 +6,11 @@ import { assistant } from './en/assistant'
 import { auth } from './en/auth'
 import { backendErrors } from './en/backendErrors'
 import { common } from './en/common'
+import { companyFleet } from './en/companyFleet'
+import { companyPackages } from './en/companyPackages'
+import { companyRequirements } from './en/companyRequirements'
 import { companyTrips } from './en/companyTrips'
+import { companyWarehouses } from './en/companyWarehouses'
 import { dataErrors } from './en/dataErrors'
 import { driver } from './en/driver'
 import { errors } from './en/errors'
@@ -30,6 +34,9 @@ import { settings } from './en/settings'
 import { status } from './en/status'
 import { support } from './en/support'
 import { tripException } from './en/tripException'
+import { tripClaims } from './en/tripClaims'
+import { tripPlan } from './en/tripPlan'
+import { tripReport } from './en/tripReport'
 import { trips } from './en/trips'
 import { verify } from './en/verify'
 import { warehouse } from './en/warehouse'
@@ -53,7 +60,11 @@ export const en = {
   auth,
   backendErrors,
   common,
+  companyFleet,
+  companyPackages,
+  companyRequirements,
   companyTrips,
+  companyWarehouses,
   dataErrors,
   driver,
   errors,
@@ -77,6 +88,9 @@ export const en = {
   status,
   support,
   tripException,
+  tripClaims,
+  tripPlan,
+  tripReport,
   trips,
   verify,
   warehouse,

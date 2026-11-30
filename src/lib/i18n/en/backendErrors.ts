@@ -16,6 +16,7 @@ export const backendErrors = {
   MANUAL_CONFIRM_NOTE_REQUIRED: 'The reason "Other" needs a note.',
   STOP_MANUAL_CONFIRM_PENDING: 'Manual confirmations are waiting for dispatcher approval — the stop cannot be completed yet.',
   TRIP_NOT_FOUND: 'This trip was not found, or it does not belong to your company.',
+  TRIP_REPORT_NOT_AVAILABLE: 'No report for this trip yet: only delivered trips or trips cancelled while in transit have one.',
   PAYROLL_RATE_ALREADY_EXISTS: 'A pay rate version already starts in this month.',
   PAYROLL_PERIOD_LOCKED: 'This payroll is locked and cannot be changed or recalculated.',
   PAYROLL_DATA_INCOMPLETE: 'The trip is missing planned weight or distance data.',

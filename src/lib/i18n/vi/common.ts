@@ -15,6 +15,14 @@ export const common = {
     writeBlocked: 'Mất kết nối — chờ có mạng lại để ghi.',
   },
   stop: 'Điểm {number}',
+  /** Danh sách cuộn tải thêm (`PagedList`) của các màn chỉ xem. */
+  list: {
+    all: 'Tất cả',
+    loadingMore: 'Đang tải thêm',
+    noMatchTitle: 'Không có kết quả khớp bộ lọc',
+    noMatchDescription: 'Thử từ khoá khác, hoặc bỏ bớt bộ lọc.',
+    clearFilters: 'Xoá lọc',
+  },
   /** Liên từ nối hai phần tử cuối của danh sách khi máy không có `Intl.ListFormat` (Hermes): "A, B và C" (`lib/format.ts`). */
   listAnd: 'và',
   /** Loại sự cố giao của một kiện (`DeliveryIssueKind`). */

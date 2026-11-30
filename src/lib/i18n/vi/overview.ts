@@ -5,6 +5,14 @@
 export const overview = {
   title: 'Tổng quan',
   emptyDescription: 'Chọn kỳ khác để xem số liệu của các chuyến có ngày chạy trong kỳ đó.',
+  /** Ô của lưới lối tắt (`features/manager/shortcuts.ts`), mỗi ô mở một màn chỉ xem. */
+  shortcuts: {
+    requirements: 'Yêu cầu giao',
+    fleet: 'Đội xe',
+    warehouses: 'Kho bãi',
+    packages: 'Kho kiện',
+    tripClaims: 'Phiếu xin chuyến',
+  },
   /** Ba trạng thái của xe ở thẻ đội xe (như `fleet.status` của web). */
   fleetStatus: {
     available: 'Sẵn sàng',

@@ -84,3 +84,30 @@ export function homeOf(user: User | null): Href {
 export function scopeNote(role: Role): 'webOnly' | null {
   return ROLE_TABS[role].some((tab) => hasTab(role, tab)) ? null : 'webOnly'
 }
+
+/**
+ * Màn chồng chỉ xem mở từ lưới lối tắt của tab Tổng quan (`features/manager/shortcuts.ts`): thanh tab đáy của quản lý công ty đã đủ năm
+ * tab. Tên là đoạn đầu của đường dẫn (`/fleet`, `/fleet/[vehicleId]`).
+ */
+export const WORK_SCREENS = ['company-requirements', 'fleet', 'company-warehouses', 'company-packages'] as const
+
+export type WorkScreen = (typeof WORK_SCREENS)[number]
+
+/** Quyền mở từng màn chồng, như `RequirePermission` của bản web. */
+export const SCREEN_PERMISSION: Readonly<Record<WorkScreen, Permission>> = {
+  'company-requirements': 'requirements.view',
+  fleet: 'fleet.view',
+  'company-warehouses': 'companyWarehouses.manage',
+  'company-packages': 'packages.view',
+}
+
+/**
+ * Màn chồng của từng vai trò theo phạm vi app. Điều phối viên có `requirements.view`, `fleet.view`, `packages.view` và nhân viên kho có
+ * `packages.view`, nhưng các màn đó của họ ở bản web: chỉ xét quyền thì route mở cho cả hai.
+ */
+const ROLE_SCREENS: Readonly<Partial<Record<Role, readonly WorkScreen[]>>> = { companyManager: WORK_SCREENS }
+
+/** Vai trò mở được màn chồng này: màn nằm trong phạm vi app của vai trò và vai trò có quyền của màn. */
+export function hasScreen(role: Role | undefined, screen: WorkScreen): boolean {
+  return role !== undefined && (ROLE_SCREENS[role]?.includes(screen) ?? false) && can(role, SCREEN_PERMISSION[screen])
+}

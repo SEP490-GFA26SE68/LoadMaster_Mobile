@@ -6,7 +6,11 @@ import { assistant } from './vi/assistant'
 import { auth } from './vi/auth'
 import { backendErrors } from './vi/backendErrors'
 import { common } from './vi/common'
+import { companyFleet } from './vi/companyFleet'
+import { companyPackages } from './vi/companyPackages'
+import { companyRequirements } from './vi/companyRequirements'
 import { companyTrips } from './vi/companyTrips'
+import { companyWarehouses } from './vi/companyWarehouses'
 import { dataErrors } from './vi/dataErrors'
 import { driver } from './vi/driver'
 import { errors } from './vi/errors'
@@ -30,6 +34,9 @@ import { settings } from './vi/settings'
 import { status } from './vi/status'
 import { support } from './vi/support'
 import { tripException } from './vi/tripException'
+import { tripClaims } from './vi/tripClaims'
+import { tripPlan } from './vi/tripPlan'
+import { tripReport } from './vi/tripReport'
 import { trips } from './vi/trips'
 import { verify } from './vi/verify'
 import { warehouse } from './vi/warehouse'
@@ -50,7 +57,7 @@ import { warehouseTrips } from './vi/warehouseTrips'
  *   ưu tiên câu của nhánh chép (cùng chữ với web): kho `warehouse` (phiên xếp của máy chủ `serverWarehouse`), tra cứu kiện `lookup`, chuyến của điều phối viên và quản lý `trips`,
  *   giám sát và sự cố `monitoring`, số liệu của quản lý `manager`. Câu chỉ mobile cần nằm ở nhánh riêng
  *   của từng màn (`warehouseTrips`, `warehouseSession`, `warehouseStaging`, `warehouseLoading`, `warehouseFinished`, `packageLookup`,
- *   `companyTrips`, `overview`, `liveTrip`, trợ lý AI `lumo` cạnh nhánh chép `assistant`, trang Cài đặt `settings`, khoá ứng dụng `appLock`, yêu cầu hỗ trợ `support`), và phần máy chủ trả khác kho mẫu ở nhánh `officeServer` (màn văn phòng), `warehouseServer` (màn kho).
+ *   `companyTrips`, `companyRequirements`, `companyFleet`, `companyWarehouses`, `companyPackages`, `overview`, `liveTrip`, trợ lý AI `lumo` cạnh nhánh chép `assistant`, trang Cài đặt `settings`, khoá ứng dụng `appLock`, yêu cầu hỗ trợ `support`), và phần máy chủ trả khác kho mẫu ở nhánh `officeServer` (màn văn phòng), `warehouseServer` (màn kho).
  * - Tham số viết `{ten}`; câu đổi theo số lượng là object đúng hai key `one` / `other` với tham số `{count}`.
  * - Tên riêng không dịch (LoadMaster, MOCK RESULT) để thẳng trong JSX.
  */
@@ -63,7 +70,11 @@ export const vi = {
   auth,
   backendErrors,
   common,
+  companyFleet,
+  companyPackages,
+  companyRequirements,
   companyTrips,
+  companyWarehouses,
   dataErrors,
   driver,
   errors,
@@ -87,6 +98,9 @@ export const vi = {
   status,
   support,
   tripException,
+  tripClaims,
+  tripPlan,
+  tripReport,
   trips,
   verify,
   warehouse,
