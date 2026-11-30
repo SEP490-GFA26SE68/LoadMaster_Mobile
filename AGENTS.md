@@ -18,7 +18,7 @@ App không ôm hết việc bàn giấy. Phạm vi theo vai trò (tám vai trò,
 | Tài xế (`driver`) | Đầy đủ | Điện thoại ngoài trời: nắng, một tay, mạng yếu |
 | Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn |
 | Điều phối viên (`dispatcher`) | Chuyến, giám sát, duyệt, thông báo, xem 3D | Lập chuyến, nhập file, chỉnh tay phương án ở lại web |
-| Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, bảng lương nhân viên kho | Chỉ đọc, trừ bảng lương kho (chủ sản phẩm duyệt 29/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng. Bảng lương tài xế, điều phối ở lại web |
+| Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, yêu cầu giao, đội xe, kho bãi, kho kiện, bảng lương nhân viên kho | Chỉ đọc (cả quyền ghi có ở web như thêm kho, phân công nhân viên kho cũng không có ở app), trừ bảng lương kho (chủ sản phẩm duyệt 29/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng. Bảng lương tài xế, điều phối ở lại web |
 | Quản trị công ty, ba vai trò nền tảng | Chỉ Tài khoản, Thông tin cá nhân, Cài đặt | Việc của họ ở web |
 
 Màn nào đã có, màn nào chưa: xem `docs/progress.md`. **Đăng nhập được ở app: tài xế, nhân viên kho, quản lý công ty** (`MOBILE_ROLES` ở
@@ -44,7 +44,11 @@ bảng lương kho của quản lý công ty (`payroll`, `/api/company/warehouse
 chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Ba màn chỉ đọc mở từ chuyến, chỉ có khi
 chuyến của máy chủ (kho mẫu không có lối vào, mở thẳng đường dẫn thì về tab Chuyến hàng): **Phương án 3D** `/trip-plan/[tripId]` (từ lúc đã
 lập kế hoạch; phương án đã duyệt, vẽ trong đúng xe của phương án; lỗi thời thì không vẽ), **Báo cáo chuyến** `/trip-report/[tripId]` (đã giao,
-hoặc huỷ lúc đang vận chuyển), **Phiếu xin chuyến** `/trip-claims` (tài xế xin, điều phối viên duyệt ở web; app chỉ xem). Việc backend chưa có thì màn ẩn theo bảng
+hoặc huỷ lúc đang vận chuyển), **Phiếu xin chuyến** `/trip-claims` (tài xế xin, điều phối viên duyệt ở web; app chỉ xem).
+Các màn **chỉ xem của quản lý công ty**, mở từ lưới lối tắt đầu tab Tổng quan (mục 6): **Yêu cầu giao** `/company-requirements`
+(`requirements`, `GET /api/delivery-requirements`), **Đội xe** `/fleet` (`fleet`, `GET /api/vehicles`), **Kho bãi** `/company-warehouses`
+(`companyWarehouses`, chỉ nguồn máy chủ: kho mẫu không có kho bãi nên không có ô, mở thẳng đường dẫn thì về Tổng quan), **Kho kiện**
+`/company-packages` (`packages`, `GET /api/packages`, lịch sử `…/{id}/history`). Việc backend chưa có thì màn ẩn theo bảng
 `capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: yêu cầu giao và dòng phụ phương án của chuyến; của tài xế: số liệu
 tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
 **Trợ lý AI Lumo** (`features/assistant`, tài xế, nhân viên kho và quản lý công ty, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
@@ -165,7 +169,8 @@ src/
     +not-found.tsx     địa chỉ không khớp route nào: màn "Không có màn này", nút về màn chính
     (app)/_layout.tsx  Stack: thanh tab `(tabs)` và các màn mở chồng có lối quay lại (`trip/[tripId]` của tài xế, `loading/[tripId]`
                        — phiên soạn → xếp của kho, `trip-detail/[tripId]` và `live/[tripId]` của điều phối viên, quản lý,
-                       `company-payroll-rates` và `company-payroll-worker/[workerId]` của quản lý công ty, `notifications`,
+                       `company-payroll-rates` và `company-payroll-worker/[workerId]`, `company-requirements`, `fleet`, `company-warehouses`,
+                       `company-packages` (danh sách và `[id]` chi tiết) của quản lý công ty, `notifications`,
                        `assistant` — trò chuyện với Lumo, `support`, `support/new`, `support/[ticketId]` — yêu cầu hỗ trợ), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
     (app)/(tabs)/      thanh tab đáy; mỗi tab nằm sau `hasTab` (mục 6): tài xế Chuyến của tôi; kho Kho, Tra cứu kiện; quản lý Tổng
                        quan, Chuyến hàng, Giám sát, Bảng lương; điều phối viên Chuyến hàng, Giám sát; ai cũng có Tài khoản
@@ -197,8 +202,12 @@ src/
                        tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts.
                        Chỉ nguồn máy chủ: `claims/` (phiếu xin chuyến), `report/` (báo cáo chuyến), `plan/` (phương án 3D, dùng
                        lại khung `Warehouse3D` và thẻ kiện của `warehouse/viewer3d/`)
-    manager/           Tổng quan của quản lý (`overview/`: kỳ, ô số liệu kèm nguồn, chuyến theo trạng thái, đội xe, chuyến gần đây);
-                       adapter dashboard-mock.ts
+    manager/           Tổng quan của quản lý (`overview/`: lối tắt, kỳ, ô số liệu kèm nguồn, chuyến theo trạng thái, đội xe, chuyến gần
+                       đây); danh sách lối tắt `shortcuts.ts`; adapter dashboard-mock.ts
+    requirements/      Yêu cầu giao (danh sách cuộn, chi tiết), chỉ xem; adapter requirements-mock.ts, requirements-http.ts
+    fleet/             Đội xe (danh sách, thông số và trạng thái một xe), chỉ xem; adapter fleet-mock.ts, fleet-http.ts
+    company-warehouses/ Kho bãi và nhân viên kho được phân công, chỉ xem; chỉ nguồn máy chủ
+    packages/          Kho kiện của quản lý (danh sách cuộn, chi tiết, lịch sử), chỉ xem; khác `lookup/` (Tra cứu kiện của kho)
     monitoring/        Giám sát (danh sách chuyến đang chạy, tab sự cố cần xử lý của quản lý) và Giám sát chuyến (vị trí bằng chữ,
                        điểm giao, sự cố: báo, chuyển quản lý, tìm tuyến khác, xử lý, gia hạn); adapter monitoring-mock.ts. Chưa có
                        bản đồ — chờ đợt bản đồ native
@@ -235,6 +244,8 @@ src/
     i18n/              từ điển vi/en và hạ tầng dịch
     format.ts          số, đơn vị, ngày giờ theo ngôn ngữ
     storage.ts         nơi lưu nhỏ của app (kho khoá của máy)
+    paged.ts           một trang của danh sách dài; `useInfiniteList` đọc trang kế khi cuộn tới cuối (`components/PagedList`), `useManualRefresh` kéo để
+                       đọc lại, `useDebouncedValue` cho ô tìm
     mock-db/           ← chép từ web
   domain/              ← chép từ web: logic nghiệp vụ thuần (hình học, ràng buộc, tuyến, vùng…)
   services/optimization/ ← chép từ web (trừ phần Web Worker)
@@ -316,8 +327,8 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
    khỏi adapter. Mã vai trò của backend đổi qua `BACKEND_ROLE_CODES`.
 4. **Nguồn theo từng feature** (`src/data/config.ts`): `EXPO_PUBLIC_DATA_SOURCE` là mặc định, `EXPO_PUBLIC_HTTP_FEATURES` liệt kê
    feature đã nối backend. Đăng nhập bằng Keycloak thì màn của ba vai trò đăng nhập được luôn đọc backend dù danh sách không liệt kê
-   (`KEYCLOAK_HTTP_FEATURES`: `driver`, `payroll`, `warehouse`, `packages`, `trips`, `monitoring`, `dashboard`, `assistant`, `support`; `payroll` gồm cả
-   bảng lương kho của quản lý công ty) — hôm nay là mọi feature, nên tài khoản thật không thấy dữ liệu mẫu ở màn nào. Feature chưa có
+   (`KEYCLOAK_HTTP_FEATURES`: `driver`, `payroll`, `warehouse`, `packages`, `trips`, `monitoring`, `dashboard`, `assistant`, `support`,
+   `requirements`, `fleet`, `companyWarehouses`; `payroll` gồm cả bảng lương kho của quản lý công ty, `packages` gồm cả kho kiện của họ) — hôm nay là mọi feature, nên tài khoản thật không thấy dữ liệu mẫu ở màn nào. Feature chưa có
    adapter `http` mà bị chọn `http` thì báo lỗi `HTTP_NOT_WIRED`, **không** âm thầm dùng kho mẫu. Feature mới: thêm tên vào `FEATURES`.
 5. **Mọi lỗi mang mã + tham số**: `MockDbError` (kho mẫu) và `ApiError` (backend) hiện bằng cùng một hàm `dataErrorMessage(error, t)`.
    Mã nghiệp vụ trùng tên giữa hai nguồn dùng chung câu ở nhánh `dataErrors`; lỗi mạng / phiên / máy chủ ở nhánh `apiErrors`.
@@ -418,6 +429,11 @@ liệu. Backend lệch với hợp đồng của app thì ghi vào issue và h�
   họ ở web. Tab mà nguồn dữ liệu chưa làm được việc của nó thì ẩn ở `(tabs)/_layout.tsx`: Tra cứu kiện khi
   `useLookupCapabilities().available` sai (hiện cả hai nguồn đều có). Màn mới thêm tên vào `WORK_TABS` / `ROLE_TABS` và một dòng ở
   `(tabs)/_layout.tsx`.
+- **Màn chồng theo vai trò** (`WORK_SCREENS`, `hasScreen` ở `landing.ts`): thanh tab đã đủ năm nên màn thêm của quản lý công ty là màn
+  mở chồng. Như `hasTab`, `hasScreen` đòi cả phạm vi app của vai trò lẫn quyền của màn: điều phối viên, nhân viên kho có quyền xem yêu cầu
+  giao, xe hay kho kiện nhưng màn đó của họ ở web. Lối vào là lưới lối tắt ở Tổng quan (`SHORTCUTS`, `features/manager/shortcuts.ts`): ô
+  chỉ hiện khi người xem có quyền **và** nguồn đang dùng có màn đó. Màn mới: một dòng ở `WORK_SCREENS`, `SCREEN_PERMISSION`,
+  `SHORTCUTS`, nhãn `overview.shortcuts`, và route sau cổng ở `(app)/_layout.tsx`.
 - Sau khi đăng nhập mở màn chính của vai trò (`landingOf`: tab làm việc đầu tiên; vai trò không có tab làm việc nào — quản trị công ty,
   ba vai trò nền tảng — mở `/account`, kèm câu `scopeNote`). Màn đó phải là màn vai trò mở được (`landing.test.ts`).
 - Quyền của từng route chồng: `trip/[tripId]` sau `driver.operate`; phiên `loading/[tripId]` và `vehicle-presence` sau

@@ -13,6 +13,13 @@ export const common = {
     writeBlocked: 'No connection — wait until you are back online to save.',
   },
   stop: 'Stop {number}',
+  list: {
+    all: 'All',
+    loadingMore: 'Loading more',
+    noMatchTitle: 'Nothing matches the filters',
+    noMatchDescription: 'Try another keyword, or remove some filters.',
+    clearFilters: 'Clear filters',
+  },
   listAnd: 'and',
   deliveryIssueKinds: { damaged: 'Damaged', missing: 'Missing', refused: 'Refused by customer', other: 'Other' },
   tripExceptionTypes: { TRAFFIC: 'Traffic jam', ACCIDENT: 'Accident', ROAD_CONSTRUCTION: 'Road works', VEHICLE_BREAKDOWN: 'Vehicle breakdown', OTHER: 'Other' },

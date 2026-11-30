@@ -15,7 +15,9 @@ import type { DashboardSummary } from './dashboard-summary'
 import { FleetCard } from './overview/FleetCard'
 import { KpiTiles } from './overview/KpiTiles'
 import { RecentTripsCard } from './overview/RecentTripsCard'
+import { ShortcutGrid } from './overview/ShortcutGrid'
 import { StatusCountsCard } from './overview/StatusCountsCard'
+import { SHORTCUTS } from './shortcuts'
 import { useDashboard, useDashboardCapabilities, useRefreshDashboard } from './useDashboardQueries'
 
 /** Ba kỳ có sẵn của web; kỳ tuỳ chọn (hai ô ngày) chưa có trên điện thoại. */
@@ -30,8 +32,8 @@ const DEFAULT_PRESET: QuickPreset = QUICK_PRESETS.find((value) => value === DEFA
 
 /**
  * Tab Tổng quan của quản lý công ty (bảng điều khiển của web, phần đọc, một cột cho điện thoại): kỳ báo cáo (7 ngày · 30 ngày · tháng
- * này, mặc định 30 ngày; khoảng ngày của kỳ nằm dưới tiêu đề), năm số của kỳ kèm nguồn, chuyến theo trạng thái thành danh sách số (không
- * biểu đồ), trạng thái đội xe, rồi tối đa mười chuyến gần nhất — chạm mở Chi tiết chuyến khi màn chuyến cùng nguồn. Kỳ không có chuyến
+ * này, mặc định 30 ngày; khoảng ngày của kỳ nằm dưới tiêu đề), lưới lối tắt tới các màn chỉ xem (`shortcuts.ts`, hiện cả khi số đang tải
+ * hay lỗi), năm số của kỳ kèm nguồn, chuyến theo trạng thái thành danh sách số (không biểu đồ), trạng thái đội xe, rồi tối đa mười chuyến gần nhất — chạm mở Chi tiết chuyến khi màn chuyến cùng nguồn. Kỳ không có chuyến
  * thì một câu thay ba thẻ của chuyến, thẻ đội xe vẫn hiện (không theo kỳ). Không xuất báo cáo, không "so với kỳ trước", không số nghĩ ra;
  * màn không có nút chính. Mỗi kỳ đọc một lần (máy chủ tính số theo kỳ); đổi kỳ giữ số cũ tới khi số mới về. Kéo xuống để đọc lại; lỗi đọc
  * lại khi đã có số thì giữ số, kèm một dải lỗi ở đầu.
@@ -54,6 +56,7 @@ export function OverviewScreen() {
       refresh={refresh}>
       {summary && query.isError ? <Banner tone="danger">{dataErrorMessage(query.error, t)}</Banner> : null}
       <FilterChips label={t('manager.period.label')} chips={chips} selected={preset} onPress={setPreset} formatCount={format.integer} />
+      <ShortcutGrid shortcuts={SHORTCUTS} />
       {summary ? (
         <Content summary={summary} />
       ) : query.isError ? (
