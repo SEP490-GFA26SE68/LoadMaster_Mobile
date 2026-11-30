@@ -49,7 +49,7 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   cầu kỹ thuật hoặc thanh toán kèm ảnh, đọc và trả lời trao đổi với đội hỗ trợ (`/api/support-tickets`). Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát
   (sự cố cấp chuyến, tìm tuyến khác, chuyển quản lý, gia hạn), Tổng quan theo kỳ; chỉ đọc: phương án 3D đã duyệt, báo cáo chuyến và
-  phiếu xin chuyến (ba màn này chưa chạy trên máy thật). Ẩn khi dùng máy chủ: yêu cầu giao và dòng phụ phương
+  phiếu xin chuyến; quản lý công ty còn xem yêu cầu giao, đội xe, kho bãi, kho kiện từ lối tắt ở Tổng quan (chưa chạy trên máy thật). Ẩn khi dùng máy chủ: yêu cầu giao và dòng phụ phương
   án của chuyến, chuông của hai vai trò.
 - Ngày 16/10 đã chạy bản debug trên máy ảo Android 16: với kho mẫu — đăng nhập tài xế, xuất phát, đã đến điểm, dỡ kiện bằng gõ mã; với
   backend — bản đăng nhập qua trình duyệt cũ (đã thay bằng form trong app ngày 04/11, chưa chạy lại trên máy). **Chưa** chạy với backend
