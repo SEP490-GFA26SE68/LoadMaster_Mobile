@@ -6,6 +6,7 @@ import { assistant } from './en/assistant'
 import { auth } from './en/auth'
 import { backendErrors } from './en/backendErrors'
 import { common } from './en/common'
+import { companyFleet } from './en/companyFleet'
 import { companyPackages } from './en/companyPackages'
 import { companyRequirements } from './en/companyRequirements'
 import { companyTrips } from './en/companyTrips'
@@ -55,6 +56,7 @@ export const en = {
   auth,
   backendErrors,
   common,
+  companyFleet,
   companyPackages,
   companyRequirements,
   companyTrips,

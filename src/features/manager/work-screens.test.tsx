@@ -33,6 +33,8 @@ async function open(email: string, url: string) {
 const SCREENS = [
   ['/company-requirements', 'Yêu cầu giao'],
   ['/company-requirements/REQ-001', 'Yêu cầu REQ-001'],
+  ['/fleet', 'Đội xe'],
+  ['/fleet/VEHICLE-002', 'Hyundai HD210 · 60C-446.32'],
 ] as const
 
 test.each(SCREENS)('quản lý công ty mở được %s', async (url, title) => {
