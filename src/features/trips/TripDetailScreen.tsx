@@ -7,7 +7,7 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { useCan } from '@/features/auth/AuthProvider'
-import { NotificationBell } from '@/features/bell/NotificationBell'
+import { WorkActions } from '@/features/assistant/WorkActions'
 import { liveTripPath } from '@/features/monitoring/live-routes'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
@@ -50,7 +50,7 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
     <Screen
       title={tripId}
       leading={<IconButton icon={ArrowLeft} tone="sky" label={t('common.back')} onPress={back} />}
-      actions={<NotificationBell />}
+      actions={<WorkActions page={`/chuyen/${tripId}`} title={tripId} />}
       below={data === undefined ? undefined : data.kind === 'full' ? <TripSummaryBand detail={data} /> : <ServerSummaryBand detail={data} />}
       scroll={data !== undefined}
       refresh={refresh}

@@ -27,6 +27,10 @@ describe('assistantShown: điều kiện của nút trợ lý', () => {
     expect(assistantShown(user({ role: 'warehouse' }))).toBe(true)
   })
 
+  test('quản lý công ty đăng nhập bằng máy chủ thì có nút', () => {
+    expect(assistantShown(user({ role: 'companyManager' }))).toBe(true)
+  })
+
   test('kho mẫu (trợ lý không có nguồn) thì không có nút', () => {
     available.mockReturnValue({ available: false })
     expect(assistantShown(user())).toBe(false)

@@ -7,7 +7,7 @@ describe('appLinksOf: liên kết của trợ lý → màn của app', () => {
     const links = [link('/tai-xe', 'Chuyến của tôi'), link('/bang-gia', 'Bảng giá'), link('/chuyen/TRIP-0041', 'Chuyến'), link('/ho-so', 'Hồ sơ')]
     expect(appLinksOf(links, 'driver')).toEqual([
       { label: 'Chuyến của tôi', href: '/trips' },
-      { label: 'Hồ sơ', href: '/account' },
+      { label: 'Hồ sơ', href: '/profile' },
     ])
   })
 
@@ -17,6 +17,25 @@ describe('appLinksOf: liên kết của trợ lý → màn của app', () => {
       { label: 'Tra cứu', href: '/lookup' },
     ])
     expect(appLinksOf([link('/phieu-luong'), link('/tra-cuu-kien'), link('/kho')], 'driver')).toEqual([{ label: 'Mở', href: '/payroll' }])
+  })
+
+  test('quản lý công ty: bốn tab của mình và chi tiết chuyến; màn app không có bị bỏ', () => {
+    expect(appLinksOf([link('/tong-quan', 'Bảng điều khiển'), link('/giam-sat', 'Giám sát'), link('/bang-luong', 'Bảng lương')], 'companyManager')).toEqual([
+      { label: 'Bảng điều khiển', href: '/overview' },
+      { label: 'Giám sát', href: '/monitoring' },
+      { label: 'Bảng lương', href: '/company-payroll' },
+    ])
+    expect(appLinksOf([link('/chuyen', 'Chuyến hàng'), link('/chuyen/TRIP-0041', 'TRIP-0041'), link('/chuyen/TRIP-0052', 'TRIP-0052')], 'companyManager')).toEqual([
+      { label: 'Chuyến hàng', href: '/trip-list' },
+      { label: 'TRIP-0041', href: { pathname: '/trip-detail/[tripId]', params: { tripId: 'TRIP-0041' } } },
+      { label: 'TRIP-0052', href: { pathname: '/trip-detail/[tripId]', params: { tripId: 'TRIP-0052' } } },
+    ])
+    const missing = [link('/chuyen/TRIP-0041/phuong-an'), link('/chuyen/TRIP-0041/so-sanh'), link('/yeu-cau-giao'), link('/doi-xe'), link('/kien-hang'), link('/kho')]
+    expect(appLinksOf(missing, 'companyManager')).toEqual([])
+  })
+
+  test('cùng một chuyến gợi ý hai lần thì còn một nút', () => {
+    expect(appLinksOf([link('/chuyen/TRIP-0041', 'A'), link('/chuyen/TRIP-0041?tab=kien', 'B')], 'companyManager').map((item) => item.label)).toEqual(['A'])
   })
 
   test('bỏ truy vấn, neo; không nhận liên kết ra ngoài app, nhãn trống; không trùng màn; tối đa ba', () => {

@@ -3,13 +3,14 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { thinkingPace } from '@/features/marketing/assistant/assistant-pace'
 import type { Locale } from '@/lib/i18n'
 
-import { askAssistant } from './assistant-api'
-import type { AssistantPage, AssistantReply } from './assistant-model'
+import { askAssistant, fetchBriefing } from './assistant-api'
+import type { AssistantPage, AssistantReply, Briefing } from './assistant-model'
 
 /** Một dòng của cuộc trò chuyện. Lỗi giữ nguyên đối tượng lỗi để màn dịch theo ngôn ngữ đang chọn. */
 export type ChatEntry =
   | { readonly id: number; readonly kind: 'question'; readonly text: string }
   | { readonly id: number; readonly kind: 'answer'; readonly reply: AssistantReply }
+  | { readonly id: number; readonly kind: 'briefing'; readonly briefing: Briefing }
   | { readonly id: number; readonly kind: 'error'; readonly error: unknown }
 
 export type AssistantSession = {
@@ -86,16 +87,36 @@ export async function sendQuestion(owner: string | null, message: string, { loca
   }
 }
 
+/**
+ * Bản tin "Tóm tắt hôm nay" của `owner`: chữ trên nút thành câu hỏi, bản tin vào cuộc trò chuyện như một câu trả lời. Đang chờ câu trước
+ * thì không gọi. Không qua mô hình hội thoại nên không có nhịp chờ và mã hội thoại giữ nguyên; lỗi báo như một câu hỏi lỗi.
+ */
+export async function sendBriefing(owner: string | null, label: string, locale: Locale): Promise<void> {
+  bindSession(owner)
+  if (session.pending) return
+  const mine = generation
+  set({ ...session, pending: true, entries: [...session.entries, { id: nextId++, kind: 'question', text: label }] })
+  try {
+    const briefing = await fetchBriefing(locale)
+    if (mine !== generation) return
+    set({ ...session, pending: false, entries: [...session.entries, { id: nextId++, kind: 'briefing', briefing }] })
+  } catch (error) {
+    if (mine !== generation) return
+    set({ ...session, pending: false, entries: [...session.entries, { id: nextId++, kind: 'error', error }] })
+  }
+}
+
 /** Đưa bộ nhớ về trống — chỉ cho test. */
 export function resetAssistantSessionForTest(): void {
   reset(null)
 }
 
-/** Cuộc trò chuyện của người đang đăng nhập, cùng hai việc gửi câu hỏi và bắt đầu lại. */
+/** Cuộc trò chuyện của người đang đăng nhập, cùng các việc gửi câu hỏi, lấy bản tin và bắt đầu lại. */
 export function useAssistantSession(owner: string | null) {
   useEffect(() => bindSession(owner), [owner])
   const current = useSyncExternalStore(subscribe, () => session)
   const shown = current.owner === owner ? current : EMPTY
   const ask = useCallback((message: string, context: SendContext) => sendQuestion(owner, message, context), [owner])
-  return { session: shown, ask, restart: restartSession }
+  const brief = useCallback((label: string, locale: Locale) => sendBriefing(owner, label, locale), [owner])
+  return { session: shown, ask, brief, restart: restartSession }
 }

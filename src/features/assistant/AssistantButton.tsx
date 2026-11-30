@@ -11,14 +11,14 @@ import { LUMO_WINK_BASE64 } from './lumo-faces'
 const WINK = { uri: `data:image/webp;base64,${LUMO_WINK_BASE64}` }
 
 export type AssistantButtonProps = {
-  /** Màn đang mở theo route của bản web (`/tai-xe`, `/kho`): máy chủ hiểu route web, câu "Màn này dùng để làm gì?" đi kèm nó. */
+  /** Màn đang mở theo route của bản web (`/tai-xe`, `/kho`, `/tong-quan`): máy chủ hiểu route web, câu "Màn này dùng để làm gì?" đi kèm nó. */
   page: string
   /** Tên màn đang mở trên app. */
   title: string
 }
 
 /**
- * Nút "Trợ lý AI" 56 × 56 nền đặc trên dải trời của màn kho và màn tài xế (như `TouchAssistant` của bản web): ảnh Lumo nháy mắt, tên chỉ ở
+ * Nút "Trợ lý AI" 56 × 56 nền đặc trên dải trời của màn kho, tài xế và quản lý công ty (như `TouchAssistant` của bản web): ảnh Lumo nháy mắt, tên chỉ ở
  * nhãn đọc. Mở màn trò chuyện kèm màn đang mở. Chỉ có khi trợ lý dùng được cho người này (`assistant-visibility.ts`).
  */
 export function AssistantButton({ page, title }: AssistantButtonProps) {

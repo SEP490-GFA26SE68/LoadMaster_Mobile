@@ -25,6 +25,9 @@ export type AssistantReply = {
   readonly handoff: AssistantHandoff
 }
 
+/** Bản tin trong ngày: máy chủ đếm số, mô hình chỉ viết câu (đệm 2 giờ ở máy chủ). `generatedAt` là mốc UTC. */
+export type Briefing = { readonly generatedAt: string; readonly bullets: readonly string[]; readonly links: readonly AssistantLink[] }
+
 export type AssistantCapabilities = {
   /** Nguồn có trợ lý: chỉ máy chủ. Kho mẫu không có trợ lý nên không có nút (không vẽ nút giả). */
   readonly available: boolean

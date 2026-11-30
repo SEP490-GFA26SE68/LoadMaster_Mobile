@@ -40,8 +40,9 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
 - Bảng lương nhân viên kho cho **quản lý công ty** (tab **Bảng lương**, `/api/company/warehouse-payroll/*`): đặt mức lương (lương cứng,
   tiền mỗi kg đã xếp, KPI tuỳ chọn), tính ra bản nháp, tính lại, xoá, chốt, đổi về bản nháp; phiếu từng nhân viên và lương cứng riêng. Bảng
   lương tài xế và điều phối làm ở web. Chưa chạy trên máy thật.
-- Trợ lý AI **Lumo** cho tài xế và nhân viên kho khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải trời
-  của "Chuyến của tôi", danh sách chuyến của kho và hai bước soạn / xếp; màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
+- Trợ lý AI **Lumo** cho tài xế, nhân viên kho và quản lý công ty khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải
+  trời của "Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp và các màn của quản lý; quản lý công ty có thêm "Tóm tắt hôm nay"
+  (`GET /api/assistant/briefing`); màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
   liên kết mở màn tương ứng của app, mã yêu cầu hỗ trợ khi Lumo chuyển cho đội hỗ trợ. Kho mẫu, tài khoản bị khoá hay công ty hết gói
   thì không có nút. Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát

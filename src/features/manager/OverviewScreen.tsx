@@ -5,7 +5,7 @@ import { Banner } from '@/components/Banner'
 import { FilterChips, type FilterChip } from '@/components/FilterChips'
 import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
-import { NotificationBell } from '@/features/bell/NotificationBell'
+import { WorkActions } from '@/features/assistant/WorkActions'
 import { calendarDate } from '@/lib/calendar-date'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { colors } from '@/theme/tokens'
@@ -48,7 +48,7 @@ export function OverviewScreen() {
   return (
     <Screen
       title={t('overview.title')}
-      actions={<NotificationBell />}
+      actions={<WorkActions page="/tong-quan" title={t('overview.title')} />}
       below={summary ? <PeriodRange range={summary.period} /> : undefined}
       scroll
       refresh={refresh}>

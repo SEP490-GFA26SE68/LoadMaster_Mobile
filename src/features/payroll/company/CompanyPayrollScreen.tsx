@@ -5,7 +5,9 @@ import { useState } from 'react'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Screen } from '@/components/Screen'
+import { SkyActions } from '@/components/SkyActions'
 import { ErrorState, LoadingState } from '@/components/StateView'
+import { AssistantButton } from '@/features/assistant/AssistantButton'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
 import { comparePayrollPeriod, type PayrollPeriodKey } from '../payroll-period'
@@ -89,7 +91,12 @@ export function CompanyPayrollScreen() {
   return (
     <Screen
       title={t('payroll.company.title')}
-      actions={actions}
+      actions={
+        <SkyActions>
+          {actions}
+          <AssistantButton page="/bang-luong" title={t('payroll.company.title')} />
+        </SkyActions>
+      }
       below={below}
       scroll
       refresh={{ refreshing: query.isRefetching && !run.isPending, onRefresh: refresh }}

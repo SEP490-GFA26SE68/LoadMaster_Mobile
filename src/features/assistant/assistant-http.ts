@@ -1,8 +1,8 @@
 import { api, ApiError, isApiError, type ApiClient } from '@/data/http'
 
 import type { AssistantApi } from './assistant-api'
-import type { AssistantMessageRequestDto, AssistantReplyDto } from './assistant-http-dto'
-import type { AssistantQuestion, AssistantReply } from './assistant-model'
+import type { AssistantBriefingDto, AssistantLinkDto, AssistantMessageRequestDto, AssistantReplyDto } from './assistant-http-dto'
+import type { AssistantLink, AssistantQuestion, AssistantReply } from './assistant-model'
 
 /** Một lượt trả lời có thể gọi công cụ vài vòng: chờ lâu hơn giới hạn mặc định của client (như bản web). */
 export const ASSISTANT_TIMEOUT_MS = 45_000
@@ -10,11 +10,13 @@ export const ASSISTANT_TIMEOUT_MS = 45_000
 /** Máy chủ chỉ nhận đường dẫn dạng này cho `page.path`; đường dẫn khác thì không gửi màn đang mở. */
 const PAGE_PATH = /^\/[A-Za-z0-9/_-]{0,120}$/
 
+const linksOf = (links: readonly AssistantLinkDto[] | null | undefined): AssistantLink[] => (links ?? []).map(({ label, to }) => ({ label, to }))
+
 function replyOf(dto: AssistantReplyDto): AssistantReply {
   return {
     conversationId: dto.conversationId,
     text: dto.reply,
-    links: (dto.links ?? []).map(({ label, to }) => ({ label, to })),
+    links: linksOf(dto.links),
     handoff: { offered: dto.handoff?.offered === true, ticketCode: dto.handoff?.ticketCode ?? null },
   }
 }
@@ -53,6 +55,14 @@ export function httpAssistantApi({ client = api }: { client?: () => ApiClient } 
       }
       try {
         return await post(question, null)
+      } catch (error) {
+        throw unavailable(error)
+      }
+    },
+    async briefing(locale) {
+      try {
+        const dto = await client().get<AssistantBriefingDto>('/api/assistant/briefing', { query: { locale }, timeoutMs: ASSISTANT_TIMEOUT_MS })
+        return { generatedAt: dto.generatedAt, bullets: dto.bullets ?? [], links: linksOf(dto.links) }
       } catch (error) {
         throw unavailable(error)
       }

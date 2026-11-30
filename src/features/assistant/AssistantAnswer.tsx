@@ -1,5 +1,3 @@
-import { useRouter } from 'expo-router'
-import { ArrowRight } from 'lucide-react-native'
 import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -9,7 +7,7 @@ import { useT } from '@/lib/i18n'
 import type { Role } from '@/types/user'
 import { colors, space } from '@/theme/tokens'
 
-import { appLinksOf } from './app-links'
+import { AssistantLinks } from './AssistantLinks'
 import type { AssistantReply } from './assistant-model'
 
 type AssistantAnswerProps = {
@@ -29,8 +27,6 @@ type AssistantAnswerProps = {
  */
 export function AssistantAnswer({ reply, role, last, pending, onSend }: AssistantAnswerProps) {
   const t = useT()
-  const router = useRouter()
-  const links = appLinksOf(reply.links, role)
   const ticket = reply.handoff.ticketCode
   const askHandoff = last && reply.handoff.offered && ticket === null
   return (
@@ -49,18 +45,7 @@ export function AssistantAnswer({ reply, role, last, pending, onSend }: Assistan
           </View>
         ),
       )}
-      {links.length === 0 ? null : (
-        <View style={styles.actions}>
-          <AppText variant="meta" color={colors.text3}>
-            {t('assistant.ai.links')}
-          </AppText>
-          {links.map((link) => (
-            <Button key={String(link.href)} variant="secondary" trailingIcon={ArrowRight} onPress={() => router.push(link.href)}>
-              {link.label}
-            </Button>
-          ))}
-        </View>
-      )}
+      <AssistantLinks links={reply.links} role={role} />
       {ticket === null ? null : (
         <AppText variant="label" color={colors.success} accessibilityLiveRegion="polite">
           {t('lumo.ticket', { code: ticket })}

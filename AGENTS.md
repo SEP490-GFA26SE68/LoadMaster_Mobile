@@ -44,12 +44,13 @@ bảng lương kho của quản lý công ty (`payroll`, `/api/company/warehouse
 chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Việc backend chưa có thì màn ẩn theo bảng
 `capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: yêu cầu giao và dòng phụ phương án của chuyến; của tài xế: số liệu
 tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
-**Trợ lý AI Lumo** (`features/assistant`, tài xế và nhân viên kho, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
-"Chuyến của tôi", danh sách chuyến của kho và hai bước soạn / xếp của phiên kho máy chủ (màn điểm giao không có: thanh đã đủ bốn điều
-khiển ở 360 px) mở màn trò chuyện toàn màn hình `/assistant` — `POST /api/assistant/messages` như bản web (mục 5). Câu trả lời hiện sau
+**Trợ lý AI Lumo** (`features/assistant`, tài xế, nhân viên kho và quản lý công ty, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
+"Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp của phiên kho máy chủ, và các màn của quản lý (Tổng quan, Chuyến hàng, Chi tiết
+chuyến, Giám sát, giám sát một chuyến, Bảng lương kho); màn điểm giao không có — thanh đã đủ bốn điều khiển ở 360 px. Nút mở màn trò chuyện toàn màn hình `/assistant` — `POST /api/assistant/messages` như bản web (mục 5). Câu trả lời hiện sau
 2–6 giây tính từ lúc gửi, theo độ dài câu hỏi và câu trả lời (`thinkingDelayMs`, chép từ web; đặt ở `sendQuestion` của
 `assistant-session.ts`), để "Lumo đang trả lời…" chạy đủ; câu về muộn hơn đích thì hiện ngay, lỗi báo ngay; test đặt nhịp 0 ở
-`src/test/setup.ts`.
+`src/test/setup.ts`. Màn chào của quản lý công ty có thêm nút phụ **"Tóm tắt hôm nay"** (`briefingAvailable`): bấm mới gọi
+`GET /api/assistant/briefing`, bản tin vào cuộc trò chuyện như một câu trả lời (gạch đầu dòng, "Số liệu lúc HH:mm", nút mở màn), không chờ nhịp.
 Nhận hàng dọc đường đã bỏ khỏi sản phẩm (web, backend, app): điểm `stopType: PICKUP` cũ máy chủ còn trả đọc như một điểm không có kiện
 phải dỡ — "Đã đến" rồi hoàn tất.
 Cách chạy với backend: README.
@@ -169,8 +170,9 @@ src/
     settings/          trang Cài đặt: ngôn ngữ, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), trang pháp lý và
                        Hỏi đáp mở ở bản web (`EXPO_PUBLIC_WEB_URL`, `src/lib/web-url.ts`; trống thì không có thẻ), phiên bản; nguồn
                        dữ liệu chỉ ở bản phát triển
-    assistant/         trợ lý AI Lumo của tài xế, kho: nút `AssistantButton` (dải trời), màn `AssistantScreen` (cuộc trò chuyện
-                       `AssistantLog`, câu trả lời `AssistantAnswer`, ô gõ `AssistantComposer`), cuộc trò chuyện trong bộ nhớ
+    assistant/         trợ lý AI Lumo của tài xế, kho, quản lý công ty: nút `AssistantButton` (dải trời; cùng chuông ở `WorkActions`), màn
+                       `AssistantScreen` (cuộc trò chuyện `AssistantLog`, câu trả lời `AssistantAnswer`, bản tin `AssistantBriefing`,
+                       nút mở màn `AssistantLinks`, ô gõ `AssistantComposer`), cuộc trò chuyện trong bộ nhớ
                        `assistant-session.ts`, điều kiện hiện nút `assistant-visibility.ts`, liên kết → màn của app `app-links.ts`;
                        adapter assistant-http.ts (kho mẫu: không có trợ lý); ← chép từ web: `features/marketing/assistant/
                        app-starters.ts` (câu hỏi gợi ý theo vai trò), `assistant-text.ts` (chữ trả lời → đoạn / danh sách),
@@ -355,13 +357,14 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
 
 **Trợ lý AI** (`assistant`; `assistant-http.ts`, DTO ở `assistant-http-dto.ts`): `POST /api/assistant/messages` gửi `message`,
 `locale`, `conversationId` (giữ trong bộ nhớ của lần mở app, theo người đăng nhập — đổi người hay "Bắt đầu lại" là hội thoại mới; không
-cất xuống máy) và `page` (route web của màn đã mở trợ lý — `/tai-xe`, `/kho` — kèm tên màn). Hội thoại máy chủ không còn (404 khi gửi kèm
+cất xuống máy) và `page` (route web của màn đã mở trợ lý — `/tai-xe`, `/kho`, `/tong-quan`, `/chuyen/<mã>`… — kèm tên màn). Hội thoại máy chủ không còn (404 khi gửi kèm
 `conversationId`) thì gửi lại một lần không kèm mã; 404 khác là `ASSISTANT_UNAVAILABLE`. Lỗi `ASSISTANT_*` hiện bằng câu của nhánh
 `backendErrors` ngay trong cuộc trò chuyện. Kho mẫu không có trợ lý (`capabilities.available` sai): không có nút. Nút chỉ hiện khi
-nguồn có trợ lý, người đăng nhập là tài xế hoặc nhân viên kho và tài khoản không bị khoá (`accountLockOf`: không gắn cờ, công ty còn
+nguồn có trợ lý, người đăng nhập là tài xế, nhân viên kho hoặc quản lý công ty và tài khoản không bị khoá (`accountLockOf`: không gắn cờ, công ty còn
 gói). `links` của câu trả lời thành nút mở màn của app (`appLinksOf`: `/tai-xe` → `/trips`, `/kho` → `/warehouse`, `/tra-cuu-kien` →
-`/lookup`, `/phieu-luong` → tab Lương của vai trò, `/ho-so` → `/account`, chỉ tab vai trò có — `hasTab`); route web khác bị bỏ, không
-mở trình duyệt. `handoff.ticketCode` hiện mã yêu cầu hỗ trợ đã tạo; `uiActions` (lệnh cho khung 3D của web) bị bỏ qua.
+`/lookup`, `/phieu-luong` → tab Lương của vai trò, `/tong-quan`, `/chuyen`, `/giam-sat`, `/bang-luong` → tab của quản lý, `/chuyen/<mã>` → Chi tiết
+chuyến, `/ho-so` → `/profile`, chỉ tab vai trò có — `hasTab`); route web khác bị bỏ, không mở trình duyệt. Bản tin: `GET
+/api/assistant/briefing?locale=` trả `generatedAt`, `bullets`, `links` (cùng luật liên kết); lỗi hiện trong cuộc trò chuyện. `handoff.ticketCode` hiện mã yêu cầu hỗ trợ đã tạo; `uiActions` (lệnh cho khung 3D của web) bị bỏ qua.
 
 Trước khi viết adapter `http` cho một feature: đọc controller và DTO thật ở repo backend (nhánh `develop`), không đoán dạng dữ
 liệu. Backend lệch với hợp đồng của app thì ghi vào issue và hỏi nhóm backend, không uốn màn theo.

@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { setThinkingPace } from '@/features/marketing/assistant/assistant-pace'
 
-import { askAssistant } from './assistant-api'
-import type { AssistantReply } from './assistant-model'
+import { askAssistant, fetchBriefing } from './assistant-api'
+import type { AssistantReply, Briefing } from './assistant-model'
 import { resetAssistantSessionForTest, useAssistantSession } from './assistant-session'
 
 /*
@@ -11,9 +11,10 @@ import { resetAssistantSessionForTest, useAssistantSession } from './assistant-s
  * đích 2–6 giây tính từ lúc gửi, `pending` (màn vẽ "Lumo đang trả lời…") giữ suốt lúc chờ; câu về muộn hơn đích thì hiện ngay; lỗi báo
  * ngay. Máy chủ giả trả câu sau một khoảng do test chọn; đồng hồ giả của Jest (cả `setTimeout` lẫn `Date`).
  */
-jest.mock('./assistant-api', () => ({ askAssistant: jest.fn() }))
+jest.mock('./assistant-api', () => ({ askAssistant: jest.fn(), fetchBriefing: jest.fn() }))
 
 const ask = jest.mocked(askAssistant)
+const brief = jest.mocked(fetchBriefing)
 const OWNER = 'US-0001'
 const CONTEXT = { locale: 'vi' as const, page: null }
 
@@ -42,6 +43,7 @@ async function send(question: string) {
 }
 
 beforeEach(() => {
+  jest.clearAllMocks()
   jest.useFakeTimers({ now: 0 })
   setThinkingPace(null)
   resetAssistantSessionForTest()
@@ -102,4 +104,60 @@ test('bắt đầu lại trong lúc chờ thì câu trả lời về muộn bị
 
   await advanceTo(6_000)
   expect(kinds()).toEqual([])
+})
+
+describe('bản tin "Tóm tắt hôm nay"', () => {
+  const BRIEFING: Briefing = { generatedAt: '2026-11-30T01:00:00Z', bullets: ['Hai chuyến đang chạy.'], links: [] }
+
+  function respondBriefing(afterMs: number, result: Briefing | Error) {
+    brief.mockImplementation(
+      () => new Promise((resolve, reject) => setTimeout(() => (result instanceof Error ? reject(result) : resolve(result)), afterMs)),
+    )
+  }
+
+  async function openBriefing() {
+    const hook = await renderHook(() => useAssistantSession(OWNER))
+    await act(() => {
+      void hook.result.current.brief('Tóm tắt hôm nay', 'vi')
+    })
+    return { hook, kinds: () => hook.result.current.session.entries.map((entry) => entry.kind) }
+  }
+
+  test('câu trên nút thành câu hỏi, bản tin hiện ngay khi về, không chờ nhịp trả lời', async () => {
+    respondBriefing(800, BRIEFING)
+    const { hook, kinds } = await openBriefing()
+    expect(hook.result.current.session.pending).toBe(true)
+    expect(kinds()).toEqual(['question'])
+
+    await advanceTo(800)
+    expect(hook.result.current.session.entries).toEqual([
+      expect.objectContaining({ kind: 'question', text: 'Tóm tắt hôm nay' }),
+      expect.objectContaining({ kind: 'briefing', briefing: BRIEFING }),
+    ])
+    expect(hook.result.current.session.pending).toBe(false)
+    expect(brief).toHaveBeenCalledWith('vi')
+    expect(ask).not.toHaveBeenCalled()
+  })
+
+  test('máy chủ từ chối: lỗi vào cuộc trò chuyện, hỏi tiếp được', async () => {
+    respondBriefing(300, new Error('máy chủ từ chối'))
+    const { hook, kinds } = await openBriefing()
+    await advanceTo(300)
+    expect(kinds()).toEqual(['question', 'error'])
+    expect(hook.result.current.session.pending).toBe(false)
+  })
+
+  test('đang chờ bản tin thì bấm lần nữa không gọi máy chủ; bắt đầu lại thì bản tin về muộn bị bỏ', async () => {
+    respondBriefing(1_000, BRIEFING)
+    const { hook, kinds } = await openBriefing()
+    await act(() => {
+      void hook.result.current.brief('Tóm tắt hôm nay', 'vi')
+    })
+    expect(brief).toHaveBeenCalledTimes(1)
+    expect(kinds()).toEqual(['question'])
+
+    await act(() => hook.result.current.restart())
+    await advanceTo(1_000)
+    expect(kinds()).toEqual([])
+  })
 })

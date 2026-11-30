@@ -9,7 +9,7 @@ import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { TextField } from '@/components/TextField'
 import { useCan } from '@/features/auth/AuthProvider'
-import { NotificationBell } from '@/features/bell/NotificationBell'
+import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
@@ -72,7 +72,7 @@ export function TripListScreen() {
   return (
     <Screen
       title={t('companyTrips.title')}
-      actions={<NotificationBell />}
+      actions={<WorkActions page="/chuyen" title={t('companyTrips.title')} />}
       below={hasTrips ? <TripStats trips={trips} canAct={canAct} /> : undefined}>
       {trips === undefined ? (
         query.isError ? (

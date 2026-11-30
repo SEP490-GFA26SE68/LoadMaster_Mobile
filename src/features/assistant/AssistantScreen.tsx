@@ -23,7 +23,7 @@ export type AssistantScreenProps = {
 }
 
 /**
- * Màn trò chuyện với trợ lý AI Lumo (tài xế, nhân viên kho), mở chồng lên màn chính từ nút trên dải trời. Toàn màn hình trên điện thoại: dải
+ * Màn trò chuyện với trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), mở chồng lên màn chính từ nút trên dải trời. Toàn màn hình trên điện thoại: dải
  * trời có nút quay lại và "Bắt đầu lại"; giữa là cuộc trò chuyện tự cuộn xuống câu mới nhất; dưới cùng là ô gõ và nút gửi, đẩy lên trên bàn
  * phím (`KeyboardAvoidingView`). Cuộc trò chuyện nằm trong bộ nhớ (`assistant-session.ts`): quay lại rồi mở lại vẫn còn.
  */
@@ -33,7 +33,7 @@ export function AssistantScreen({ page }: AssistantScreenProps) {
   const { locale } = useLocale()
   const insets = useSafeAreaInsets()
   const { user } = useAuth()
-  const { session, ask, restart } = useAssistantSession(user?.id ?? null)
+  const { session, ask, brief, restart } = useAssistantSession(user?.id ?? null)
   const scroll = useRef<ScrollView>(null)
   const shown = assistantShown(user)
 
@@ -47,6 +47,7 @@ export function AssistantScreen({ page }: AssistantScreenProps) {
   }
 
   const send = (message: string) => void ask(message, { locale, page })
+  const sendBriefing = (label: string) => void brief(label, locale)
   const restartButton =
     session.entries.length === 0 ? undefined : <IconButton icon={RotateCcw} tone="sky" label={t('assistant.panel.restart')} onPress={restart} />
 
@@ -59,7 +60,7 @@ export function AssistantScreen({ page }: AssistantScreenProps) {
           contentContainerStyle={styles.content}
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
           <View style={styles.column}>
-            <AssistantLog entries={session.entries} pending={session.pending} role={user.role} onSend={send} />
+            <AssistantLog entries={session.entries} pending={session.pending} role={user.role} onSend={send} onBriefing={sendBriefing} />
           </View>
         </ScrollView>
         <View style={[styles.composer, { paddingBottom: insets.bottom + space[3] }]}>
