@@ -9,6 +9,7 @@ export const overview = {
     fleet: 'Fleet',
     warehouses: 'Warehouses',
     packages: 'Package pool',
+    tripClaims: 'Trip claims',
   },
   fleetStatus: {
     available: 'Available',

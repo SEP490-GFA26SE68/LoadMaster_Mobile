@@ -19,7 +19,8 @@ export function planOutcome(session: ServerLoadingSession, placementId: string):
 
 type RowProps = {
   placement: ServerPlacement
-  outcome: PlanOutcome
+  /** Vắng khi xem phương án ngoài phiên xếp: không có kết quả nào để nói. */
+  outcome?: PlanOutcome
   selected: boolean
   onPress: (id: string) => void
 }
@@ -51,7 +52,7 @@ export const PlanPackageRow = memo(function PlanPackageRow({ placement, outcome,
           </AppText>
         </View>
       </View>
-      <Chip tone={OUTCOME_TONE[outcome]} label={t(`serverWarehouse.session.outcomes.${outcome}`)} />
+      {outcome === undefined ? null : <Chip tone={OUTCOME_TONE[outcome]} label={t(`serverWarehouse.session.outcomes.${outcome}`)} />}
     </Pressable>
   )
 })

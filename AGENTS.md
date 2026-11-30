@@ -41,7 +41,10 @@ sách, không ghi gì lên máy chủ; kho mẫu không có màn đó; phiên v�
 kho** `/vehicle-presence` — `/api/warehouse/vehicle-presence`: xe của kho được phân công, ghi nhận có ở kho, lịch sử; tab **Lương** —
 `GET /api/warehouse/payroll`, cùng bố cục với phiếu lương tài xế);
 bảng lương kho của quản lý công ty (`payroll`, `/api/company/warehouse-payroll/*` — mục 3 `payroll/company/`);
-chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Việc backend chưa có thì màn ẩn theo bảng
+chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Ba màn chỉ đọc mở từ chuyến, chỉ có khi
+chuyến của máy chủ (kho mẫu không có lối vào, mở thẳng đường dẫn thì về tab Chuyến hàng): **Phương án 3D** `/trip-plan/[tripId]` (từ lúc đã
+lập kế hoạch; phương án đã duyệt, vẽ trong đúng xe của phương án; lỗi thời thì không vẽ), **Báo cáo chuyến** `/trip-report/[tripId]` (đã giao,
+hoặc huỷ lúc đang vận chuyển), **Phiếu xin chuyến** `/trip-claims` (tài xế xin, điều phối viên duyệt ở web; app chỉ xem). Việc backend chưa có thì màn ẩn theo bảng
 `capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: yêu cầu giao và dòng phụ phương án của chuyến; của tài xế: số liệu
 tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
 **Trợ lý AI Lumo** (`features/assistant`, tài xế, nhân viên kho và quản lý công ty, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
@@ -191,7 +194,9 @@ src/
     driver/            màn của tài xế: chuyến của tôi, một chuyến (điểm giao, dỡ, hoàn tất, sự cố, GPS, tờ "Thêm" — sự cố trên
                        đường), tổng kết; adapter driver-mock.ts (kho mẫu) và driver-http.ts (backend)
     trips/             Chuyến hàng (điều phối viên, quản lý): danh sách theo ngày chạy (`list/`), chi tiết chuyến chỉ đọc (`detail/`:
-                       tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts
+                       tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts.
+                       Chỉ nguồn máy chủ: `claims/` (phiếu xin chuyến), `report/` (báo cáo chuyến), `plan/` (phương án 3D, dùng
+                       lại khung `Warehouse3D` và thẻ kiện của `warehouse/viewer3d/`)
     manager/           Tổng quan của quản lý (`overview/`: kỳ, ô số liệu kèm nguồn, chuyến theo trạng thái, đội xe, chuyến gần đây);
                        adapter dashboard-mock.ts
     monitoring/        Giám sát (danh sách chuyến đang chạy, tab sự cố cần xử lý của quản lý) và Giám sát chuyến (vị trí bằng chữ,

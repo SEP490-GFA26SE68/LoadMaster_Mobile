@@ -11,6 +11,7 @@ export const overview = {
     fleet: 'Đội xe',
     warehouses: 'Kho bãi',
     packages: 'Kho kiện',
+    tripClaims: 'Phiếu xin chuyến',
   },
   /** Ba trạng thái của xe ở thẻ đội xe (như `fleet.status` của web). */
   fleetStatus: {

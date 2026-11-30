@@ -34,6 +34,9 @@ import { settings } from './vi/settings'
 import { status } from './vi/status'
 import { support } from './vi/support'
 import { tripException } from './vi/tripException'
+import { tripClaims } from './vi/tripClaims'
+import { tripPlan } from './vi/tripPlan'
+import { tripReport } from './vi/tripReport'
 import { trips } from './vi/trips'
 import { verify } from './vi/verify'
 import { warehouse } from './vi/warehouse'
@@ -95,6 +98,9 @@ export const vi = {
   status,
   support,
   tripException,
+  tripClaims,
+  tripPlan,
+  tripReport,
   trips,
   verify,
   warehouse,
