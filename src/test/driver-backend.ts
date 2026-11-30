@@ -8,7 +8,7 @@ import type { DriverTripScreen, StopScreen } from '@/features/driver/driver-mode
  */
 
 export type Call = { method: string; path: string; query: Record<string, string>; body: unknown; headers: Record<string, string> }
-export type Reply = { status: number; body?: unknown }
+export type Reply = { status: number; body?: unknown; bytes?: readonly number[] }
 export type Routes = Record<string, (call: Call) => Reply>
 
 /** Phong bì của backend: lỗi có handler riêng (và mọi lỗi trước khi backend gắn mã) không kèm mã; lỗi `AppException` kèm tên `ErrorCode`. */
@@ -26,6 +26,9 @@ export const TRIP = {
   departureTime: '2026-10-16T07:30:00.123456',
   status: 'IN_TRANSIT',
 }
+
+/** Phản hồi là tệp (PDF nhãn). */
+export const file = (bytes: readonly number[]): Reply => ({ status: 200, bytes })
 
 /** Điểm 2 của chuyến 41: đã đến lúc 09:15 giờ Việt Nam, hai kiện chưa dỡ. */
 export const STOP = {
@@ -67,6 +70,7 @@ export function fakeDriverBackend(routes: Routes) {
       ok: reply.status >= 200 && reply.status < 300,
       status: reply.status,
       text: async () => (reply.body === undefined ? '' : JSON.stringify(reply.body)),
+      arrayBuffer: async () => Uint8Array.from(reply.bytes ?? []).buffer,
     } as Response
   }) as unknown as typeof fetch
   const client: ApiClient = createApiClient({ baseUrl: 'http://api.test', accessToken: async () => 'TOKEN', fetch: fetchImpl })
