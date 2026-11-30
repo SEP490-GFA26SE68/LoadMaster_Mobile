@@ -6,9 +6,12 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
 import { useAuth } from '@/features/auth/AuthProvider'
+import { stopStaleBackgroundLocation } from '@/features/driver/background-location'
 import { Providers } from '@/providers/Providers'
 
 void SplashScreen.preventAutoHideAsync()
+// Việc nền của GPS khai lúc tải module; lượt theo dõi còn lại từ lần mở app trước thì dừng
+void stopStaleBackgroundLocation()
 
 export default function RootLayout() {
   return (

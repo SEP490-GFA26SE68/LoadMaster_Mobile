@@ -7,27 +7,30 @@ import { Chip } from '@/components/Chip'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { badgeTones, colors, palette, radius, space, TOUCH } from '@/theme/tokens'
 
-import type { DeviceLocationState } from './useDeviceLocation'
+import type { DeviceLocationState } from './gps-session'
 
 /**
  * Công tắc "Dùng GPS thật" trên màn điểm giao khi chuyến Đang vận chuyển (như `DriverGpsToggle` của web). Một hàng 56 px: nhãn, nhãn nguồn
  * vị trí ("GPS" khi đang gửi; "Mô phỏng" khi không — chỉ với kho mẫu, nơi có xe mô phỏng) và công tắc; cả hàng là một công tắc cho trình đọc
  * màn hình. Dưới là một dòng trạng thái — đang chờ quyền, đã gửi lúc nào, đang thử gửi lại, hoặc vì sao đã tắt — kèm nút mở Cài đặt khi thiếu quyền hay
- * định vị tắt. Với kho mẫu có thêm câu nói vị trí chỉ lưu trên máy này. Hook GPS nằm ở màn cha (`StopView`) để bản đồ dùng cùng điểm, không POST hai lần.
+ * định vị tắt. Đang gửi thì thêm một câu nói app có gửi cả khi khoá màn hình không. Với kho mẫu có thêm câu nói vị trí chỉ lưu trên máy này. Hook GPS nằm ở màn cha (`StopView`) để bản đồ dùng cùng điểm, không POST hai lần.
  */
 export function GpsToggle({
   localOnly,
   enabled,
   state,
+  background,
   toggle,
 }: {
   localOnly: boolean
   enabled: boolean
   state: DeviceLocationState
+  background: boolean
   toggle: (next: boolean) => void
 }) {
   const t = useT()
   const active = state.status === 'active'
+  const sending = active || state.status === 'retrying'
   return (
     <Card accessibilityLabel={t('driver.gps.title')} style={styles.card}>
       <Pressable
@@ -51,6 +54,7 @@ export function GpsToggle({
         </View>
       </Pressable>
       <GpsStatus state={state} localOnly={localOnly} />
+      {sending ? <AppText color={colors.text3}>{t(background ? 'driver.gps.inBackground' : 'driver.gps.inForeground')}</AppText> : null}
       {localOnly ? <AppText color={colors.text3}>{t('driver.gps.localOnly')}</AppText> : null}
     </Card>
   )

@@ -9,6 +9,8 @@ import { View, type ViewProps } from 'react-native'
 type Permission = { readonly granted: boolean; readonly canAskAgain: boolean; readonly status: 'granted' | 'denied'; readonly expires: 'never' }
 type Coords = { readonly latitude: number; readonly longitude: number; readonly speed: number | null; readonly heading: number | null }
 type Watcher = { readonly callback: (location: { coords: Coords; timestamp: number }) => void; readonly onError: ((reason: string) => void) | undefined }
+type AuthResult = { readonly success: true } | { readonly success: false; readonly error: string }
+type TaskExecutor = (body: { readonly data: unknown; readonly error: { readonly message: string } | null }) => Promise<unknown>
 
 const permission = (granted: boolean, canAskAgain = true): Permission => ({ granted, canAskAgain, status: granted ? 'granted' : 'denied', expires: 'never' })
 
@@ -17,6 +19,10 @@ const state = {
   locationServices: true,
   locationGranted: true,
   watchers: new Set<Watcher>(),
+  background: null as { readonly task: string; readonly options: object } | null,
+  backgroundAllowed: true,
+  deviceLock: 3,
+  authResult: { success: true } as AuthResult,
   focused: true,
   focusListeners: new Set<() => void>(),
 }
@@ -26,10 +32,17 @@ export function resetNativeMocks(): void {
   state.locationServices = true
   state.locationGranted = true
   state.watchers.clear()
+  state.background = null
+  state.backgroundAllowed = true
+  state.deviceLock = 3
+  state.authResult = { success: true }
   state.focused = true
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
-  ;(globalThis as { resetGpsForTest?: () => void }).resetGpsForTest?.()
+  expoLocalAuthentication.authenticateAsync.mockClear()
+  const reset = globalThis as { resetGpsForTest?: () => void; resetAppLockForTest?: () => void }
+  reset.resetGpsForTest?.()
+  reset.resetAppLockForTest?.()
 }
 
 /** Quyền camera lúc màn mở; `null` là máy chưa trả lời. */
@@ -58,6 +71,61 @@ export function failPosition(reason = 'lost'): void {
   for (const watcher of state.watchers) watcher.onError?.(reason)
 }
 
+/** Việc nền đã khai (`defineTask`): khai một lần khi tải module nên `resetNativeMocks` không xoá. */
+const tasks = new Map<string, TaskExecutor>()
+
+/** Lượt theo dõi vị trí nền đang chạy (tên việc và tuỳ chọn đã đưa cho máy); không có thì `null`. */
+export function backgroundUpdates(): { readonly task: string; readonly options: object } | null {
+  return state.background
+}
+
+/** Máy từ chối theo dõi vị trí nền (bản cài cũ, app không ở tiền cảnh…). */
+export function refuseBackgroundUpdates(): void {
+  state.backgroundAllowed = false
+}
+
+/** Lượt theo dõi nền còn lại từ lần mở app trước. */
+export function leaveBackgroundUpdates(task: string): void {
+  state.background = { task, options: {} }
+}
+
+/** Máy giao một vị trí cho việc nền đang chạy, kể cả khi app đang ở nền. */
+export async function emitBackgroundPosition(coords: Coords, timestamp = Date.now()): Promise<void> {
+  if (state.background === null) return
+  await tasks.get(state.background.task)?.({ data: { locations: [{ coords, timestamp }] }, error: null })
+}
+
+/** Máy báo lỗi cho việc nền đang chạy. */
+export async function failBackgroundPosition(message = 'lost'): Promise<void> {
+  if (state.background === null) return
+  await tasks.get(state.background.task)?.({ data: undefined, error: { message } })
+}
+
+export const expoTaskManager = {
+  defineTask: (name: string, executor: TaskExecutor) => void tasks.set(name, executor),
+}
+
+/** Khoá màn hình của máy: 0 chưa đặt, 1 mã PIN, 3 vân tay hay khuôn mặt. */
+export function setDeviceLock(level: 0 | 1 | 3): void {
+  state.deviceLock = level
+}
+
+/** Máy trả lời thế nào khi app hỏi vân tay, khuôn mặt hoặc mã PIN: xác nhận được, hay lỗi (`user_cancel`, `lockout`, `not_enrolled`…). */
+export function setDeviceAuth(result: 'ok' | string): void {
+  state.authResult = result === 'ok' ? { success: true } : { success: false, error: result }
+}
+
+/** App đã hỏi máy xác nhận bao nhiêu lần. */
+export function deviceAuthPrompts(): number {
+  return expoLocalAuthentication.authenticateAsync.mock.calls.length
+}
+
+export const expoLocalAuthentication = {
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
+  getEnrolledLevelAsync: async () => state.deviceLock,
+  authenticateAsync: jest.fn(async (_options?: object) => state.authResult),
+}
+
 export const expoCamera = {
   /** Khung camera là một `View` mang đủ prop: test gửi mã bằng `fireEvent(camera, 'barcodeScanned', { data })`. */
   CameraView: (props: ViewProps) => createElement(View, { ...props, testID: 'qr-camera' }),
@@ -80,6 +148,15 @@ export const expoLocation = {
     return { remove: () => void state.watchers.delete(watcher) }
   },
   getLastKnownPositionAsync: async () => null,
+  ActivityType: { Other: 1, AutomotiveNavigation: 2, Fitness: 3, OtherNavigation: 4, Airborne: 5 },
+  startLocationUpdatesAsync: async (task: string, options: object) => {
+    if (!state.backgroundAllowed) throw new Error('máy từ chối theo dõi vị trí nền')
+    state.background = { task, options }
+  },
+  stopLocationUpdatesAsync: async () => {
+    state.background = null
+  },
+  hasStartedLocationUpdatesAsync: async () => state.background !== null,
 }
 
 /** Đặt màn đang mở có đang hiện hay không (`useIsFocused` của router giả): `false` như khi một màn khác chồng lên trên. */

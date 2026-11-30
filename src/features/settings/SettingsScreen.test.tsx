@@ -60,6 +60,12 @@ test('quản lý công ty không dùng quyền nào của máy nên không có t
   expect(screen.queryByText('Quyền của máy')).toBeNull()
 })
 
+test('khoá ứng dụng có ở mọi vai trò', async () => {
+  await open('quanly@loadmaster.vn')
+  expect(await screen.findByRole('header', { name: 'Khoá ứng dụng' })).toBeOnTheScreen()
+  await screen.findByText('Hỏi lại khi mở ứng dụng, hoặc khi quay lại sau 5 phút.')
+})
+
 test('trang pháp lý và hỏi đáp mở ở bản web theo ngôn ngữ đang chọn', async () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as never)
   await open()

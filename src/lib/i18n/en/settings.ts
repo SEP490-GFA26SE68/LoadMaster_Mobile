@@ -8,7 +8,7 @@ export const settings = {
     camera: 'Camera',
     cameraUse: 'Scan QR codes on package labels',
     location: 'Location',
-    locationUse: 'Send the vehicle position while a trip is running',
+    locationUse: 'Send the vehicle position while a trip is running, even with the screen locked',
     granted: 'Allowed',
     denied: 'Not allowed',
     openSettings: 'Open device settings',

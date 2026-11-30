@@ -1,4 +1,5 @@
 import type { Locale } from '@/lib/i18n'
+import { hasNativeModule } from '@/lib/native-module'
 
 type SpeechApi = {
   speak(phrase: string, options: { language: string; rate: number }): void
@@ -7,24 +8,10 @@ type SpeechApi = {
 
 let cached: SpeechApi | null | undefined
 
-/**
- * `expo-speech` gọi `requireNativeModule('ExpoSpeech')`: thiếu module thì **ném** và LogBox vẫn hiện dù `try/catch`.
- * Chỉ `require('expo-speech')` khi `requireOptionalNativeModule` thấy native (im lặng nếu không có). Jest không có native —
- * cho `require` bản mock. Bản dev-client cũ: HUD chạy, không loa, không ERROR; `pnpm android` lại thì có TTS.
- */
-function expoSpeechNativePresent(): boolean {
-  if (process.env.NODE_ENV === 'test') return true
-  try {
-    const core = require('expo-modules-core') as { requireOptionalNativeModule?: (name: string) => unknown }
-    return core.requireOptionalNativeModule?.('ExpoSpeech') != null
-  } catch {
-    return false
-  }
-}
-
+/** Bản dev client dựng trước khi thêm `expo-speech`: HUD chạy, không loa, không lỗi; `pnpm android` lại thì có TTS. */
 function speech(): SpeechApi | null {
   if (cached !== undefined) return cached
-  if (!expoSpeechNativePresent()) {
+  if (!hasNativeModule('ExpoSpeech')) {
     cached = null
     return cached
   }

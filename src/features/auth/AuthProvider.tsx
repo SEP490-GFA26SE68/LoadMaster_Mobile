@@ -12,11 +12,16 @@ import { authAdapter } from './auth-api'
 import { can, type Permission } from './permissions'
 import { clearSession, onSessionStoreProblem, readSession, saveSession } from './session-store'
 
-type AuthState = { readonly status: 'restoring' } | { readonly status: 'signedOut' } | { readonly status: 'signedIn'; readonly user: User }
+type AuthState =
+  | { readonly status: 'restoring' }
+  | { readonly status: 'signedOut' }
+  | { readonly status: 'signedIn'; readonly user: User; readonly restored: boolean }
 
 type AuthValue = {
   readonly status: AuthState['status']
   readonly user: User | null
+  /** Phiên mở lại từ kho khoá của máy, không phải vừa nhập mật khẩu: khoá ứng dụng (`AppLockGate`) chỉ hỏi ở phiên như vậy. */
+  readonly restored: boolean
   /** `unreadable`: mở app không đọc được phiên đã cất trên máy — màn đăng nhập nói vì sao phải đăng nhập lại. */
   readonly sessionNotice: 'unreadable' | null
   dismissSessionNotice(): void
@@ -72,7 +77,7 @@ export function AuthProvider({ children, adapter: injected }: { children: ReactN
         if (session === null) await clearSession()
         else await saveSession(session.saved)
       }
-      setState(session === null ? { status: 'signedOut' } : { status: 'signedIn', user: session.user })
+      setState(session === null ? { status: 'signedOut' } : { status: 'signedIn', user: session.user, restored: true })
     })()
     return () => {
       cancelled = true
@@ -88,11 +93,11 @@ export function AuthProvider({ children, adapter: injected }: { children: ReactN
       const run = (async () => {
         const session = await Promise.resolve(adapter.refresh?.()).catch(() => null)
         if (session == null) {
-          setState((previous) => (previous.status === 'signedIn' ? { status: 'signedIn', user: lockedUser(previous.user, code) } : previous))
+          setState((previous) => (previous.status === 'signedIn' ? { ...previous, user: lockedUser(previous.user, code) } : previous))
           return
         }
         await saveSession(session.saved)
-        setState((previous) => (previous.status === 'signedIn' ? { status: 'signedIn', user: session.user } : previous))
+        setState((previous) => (previous.status === 'signedIn' ? { ...previous, user: session.user } : previous))
       })()
       relocking.current = run.finally(() => {
         relocking.current = null
@@ -116,6 +121,7 @@ export function AuthProvider({ children, adapter: injected }: { children: ReactN
     () => ({
       status: state.status,
       user: state.status === 'signedIn' ? state.user : null,
+      restored: state.status === 'signedIn' && state.restored,
       sessionNotice,
       dismissSessionNotice: () => setSessionNotice(null),
       async signIn(email, password) {
@@ -127,11 +133,11 @@ export function AuthProvider({ children, adapter: injected }: { children: ReactN
         queryClient.clear()
         setSessionNotice(null)
         await saveSession(session.saved)
-        setState({ status: 'signedIn', user: session.user })
+        setState({ status: 'signedIn', user: session.user, restored: false })
       },
       signOut,
       updateUser(updates) {
-        setState((previous) => (previous.status === 'signedIn' ? { status: 'signedIn', user: { ...previous.user, ...updates } } : previous))
+        setState((previous) => (previous.status === 'signedIn' ? { ...previous, user: { ...previous.user, ...updates } } : previous))
       },
     }),
     [adapter, queryClient, sessionNotice, signOut, state],

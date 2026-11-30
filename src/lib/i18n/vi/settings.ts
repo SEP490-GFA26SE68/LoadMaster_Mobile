@@ -1,4 +1,4 @@
-/** Trang Cài đặt: ngôn ngữ, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản; nguồn dữ liệu chỉ ở bản phát triển. */
+/** Trang Cài đặt: ngôn ngữ, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản (khoá ứng dụng ở nhánh `appLock`); nguồn dữ liệu chỉ ở bản phát triển. */
 export const settings = {
   title: 'Cài đặt',
   permissions: {
@@ -6,7 +6,7 @@ export const settings = {
     camera: 'Camera',
     cameraUse: 'Quét mã QR trên nhãn kiện',
     location: 'Vị trí',
-    locationUse: 'Gửi vị trí xe khi chuyến đang chạy',
+    locationUse: 'Gửi vị trí xe khi chuyến đang chạy, kể cả khi khoá màn hình',
     granted: 'Đã cho phép',
     denied: 'Chưa cho phép',
     openSettings: 'Mở cài đặt của máy',

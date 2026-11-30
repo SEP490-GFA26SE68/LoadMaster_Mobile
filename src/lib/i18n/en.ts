@@ -1,6 +1,7 @@
 import { account } from './en/account'
 import { accountLock } from './en/accountLock'
 import { apiErrors } from './en/apiErrors'
+import { appLock } from './en/appLock'
 import { assistant } from './en/assistant'
 import { auth } from './en/auth'
 import { backendErrors } from './en/backendErrors'
@@ -47,6 +48,7 @@ export const en = {
   account,
   accountLock,
   apiErrors,
+  appLock,
   assistant,
   auth,
   backendErrors,
