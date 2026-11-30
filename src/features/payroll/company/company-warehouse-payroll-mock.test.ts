@@ -119,16 +119,16 @@ describe('mức lương của kho mẫu', () => {
   })
 
   test('lương cứng riêng chỉ từ tháng sau, không bao giờ thấp hơn lương cứng chung', async () => {
-    await expect(api.setBaseSalary({ workerId: HAI, period: current, baseSalaryVnd: 9_000_000 })).rejects.toMatchObject({
+    await expect(api.setBaseSalary({ personId: HAI, period: current, baseSalaryVnd: 9_000_000 })).rejects.toMatchObject({
       code: 'PAYROLL_RATE_EFFECTIVE_DATE_TOO_EARLY',
     })
-    await api.setBaseSalary({ workerId: HAI, period: next, baseSalaryVnd: 9_000_000 })
-    await api.setBaseSalary({ workerId: HANH, period: next, baseSalaryVnd: 1_000_000 })
+    await api.setBaseSalary({ personId: HAI, period: next, baseSalaryVnd: 9_000_000 })
+    await api.setBaseSalary({ personId: HANH, period: next, baseSalaryVnd: 1_000_000 })
     const workers = (await api.calculate(next)).workers
     expect(workers.find((worker) => worker.workerId === HAI)?.baseSalaryVnd).toBe(9_000_000)
     expect(workers.find((worker) => worker.workerId === HANH)?.baseSalaryVnd).toBe(7_000_000)
     expect((await row(HAI))?.baseSalaryVnd).toBe(7_000_000)
-    await expect(api.setBaseSalary({ workerId: 'US-0002', period: next, baseSalaryVnd: 9_000_000 })).rejects.toMatchObject({ code: 'USER_NOT_FOUND' })
+    await expect(api.setBaseSalary({ personId: 'US-0002', period: next, baseSalaryVnd: 9_000_000 })).rejects.toMatchObject({ code: 'USER_NOT_FOUND' })
   })
 })
 

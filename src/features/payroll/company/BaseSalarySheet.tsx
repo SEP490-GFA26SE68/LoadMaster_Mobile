@@ -38,7 +38,7 @@ export function BaseSalarySheet({ open, workerId, workerName, period, currentVnd
   const submit = form.handleSubmit(async ({ baseSalaryVnd }) => {
     setFailure(null)
     try {
-      await save.mutateAsync({ workerId, period, baseSalaryVnd })
+      await save.mutateAsync({ personId: workerId, period, baseSalaryVnd })
       onClose()
       onSaved(baseSalaryVnd)
     } catch (error) {

@@ -17,17 +17,10 @@ import type { PayrollPeriodKey } from '../payroll-period'
 import type { WarehousePayrollStatement } from '../warehouse-payroll-model'
 import { httpCompanyWarehousePayrollApi } from './company-warehouse-payroll-http'
 import { mockCompanyWarehousePayrollApi } from './company-warehouse-payroll-mock'
-import type { WarehouseBaseSalaryInput, WarehousePayrollPeriod, WarehousePayrollRate, WarehousePayrollRateInput } from './company-warehouse-payroll-model'
+import type { WarehousePayrollPeriod, WarehousePayrollRate, WarehousePayrollRateInput } from './company-warehouse-payroll-model'
+import type { PayrollGroupApi, PersonBaseSalaryInput } from './payroll-groups'
 
-export type CompanyWarehousePayrollApi = {
-  listRates(): Promise<readonly WarehousePayrollRate[]>
-  saveRate(input: WarehousePayrollRateInput): Promise<WarehousePayrollRate>
-  setBaseSalary(input: WarehouseBaseSalaryInput): Promise<void>
-  fetchPeriod(period: PayrollPeriodKey): Promise<WarehousePayrollPeriod | null>
-  calculate(period: PayrollPeriodKey): Promise<WarehousePayrollPeriod>
-  lock(period: PayrollPeriodKey): Promise<WarehousePayrollPeriod>
-  unlock(period: PayrollPeriodKey): Promise<WarehousePayrollPeriod>
-  deleteDraft(period: PayrollPeriodKey): Promise<void>
+export type CompanyWarehousePayrollApi = PayrollGroupApi<WarehousePayrollRate, WarehousePayrollRateInput, WarehousePayrollPeriod> & {
   fetchWorker(period: PayrollPeriodKey, workerId: string): Promise<WarehousePayrollStatement>
 }
 
@@ -47,7 +40,7 @@ export function saveWarehousePayrollRate(input: WarehousePayrollRateInput) {
 }
 
 // PUT /api/company/warehouse-payroll/workers/{workerId}/base-salary
-export function setWarehouseBaseSalary(input: WarehouseBaseSalaryInput) {
+export function setWarehouseBaseSalary(input: PersonBaseSalaryInput) {
   return adapter().setBaseSalary(input)
 }
 
