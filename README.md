@@ -45,6 +45,8 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   (`GET /api/assistant/briefing`); màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
   liên kết mở màn tương ứng của app, mã yêu cầu hỗ trợ khi Lumo chuyển cho đội hỗ trợ. Kho mẫu, tài khoản bị khoá hay công ty hết gói
   thì không có nút. Chưa chạy trên máy thật.
+- **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho và quản lý công ty (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
+  cầu kỹ thuật hoặc thanh toán kèm ảnh, đọc và trả lời trao đổi với đội hỗ trợ (`/api/support-tickets`). Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát
   (sự cố cấp chuyến, tìm tuyến khác, chuyển quản lý, gia hạn), Tổng quan theo kỳ. Ẩn khi dùng máy chủ: yêu cầu giao và dòng phụ phương
   án của chuyến, chuông của hai vai trò.
@@ -53,7 +55,7 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   thật (đăng nhập trọn vòng, các endpoint của tài xế), chưa kiểm camera QR, GPS thật, điện thoại thật và iOS; hai màn lỗi và toàn bộ
   màn kho thêm sau ngày đó chưa chạy trên máy.
 
-Kiểm thử: 707 test (Jest, 97 suite), lint và kiểm kiểu sạch; đóng gói Android (`expo export`) chạy được.
+Kiểm thử: 994 test (Jest, 130 suite), lint và kiểm kiểu sạch; đóng gói Android (`expo export`) chạy được.
 
 ## Chạy
 

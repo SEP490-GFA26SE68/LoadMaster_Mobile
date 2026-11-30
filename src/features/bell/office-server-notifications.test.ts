@@ -125,10 +125,11 @@ test('dòng của chuông: câu, người làm, tham số đã dịch, đã đ�
     target: 'Chuyến TRIP-0041',
     details: ['Người làm: Lê Minh Anh', 'Lý do chuyển: Không có tuyến khả thi'],
     read: true,
-    open: { tripId: 'TRIP-0041' },
+    open: { hint: 'Mở giám sát chuyến TRIP-0041' },
   })
   expect(officeRow(ticket!, t, format, () => true)).toMatchObject({
     sentence: 'Bộ phận hỗ trợ đã cập nhật yêu cầu của bạn',
     target: 'Yêu cầu hỗ trợ TKT-007',
+    open: { href: '/support' },
   })
 })

@@ -76,6 +76,8 @@ lucide-react-native         — icon, không dùng bộ khác (nét 1,5; cỡ 20
 expo-secure-store           — phiên đăng nhập, ngôn ngữ (không lưu dữ liệu nghiệp vụ)
 expo-crypto                 — polyfill crypto.getRandomValues cho logic chép từ web
 expo-camera                 — quét mã QR trên nhãn kiện
+expo-image-picker, expo-image-manipulator — ảnh đính kèm yêu cầu hỗ trợ: chọn từ thư viện (bộ chọn của máy, không xin quyền), thu về cạnh
+                              dài 1.280 px, JPEG (module native — cần dựng lại development build)
 react-native-svg            — hình 2D của màn kho (sơ đồ thùng nhìn từ trên, hình hướng đặt)
 expo-location               — vị trí xe khi chuyến đang giao (tự bật GPS lúc xuất phát, tài xế tắt được; đọc ~1 s cho camera bám xe; gửi máy chủ vẫn 30 s). HUD chỉ đường nằm trên/dưới WebView. Phóng lớn: gỡ WebView thu nhỏ, chỉ Modal; Đóng thì gỡ Modal (Android hai WebView phần cứng kẹt overlay, che nút chân màn).
 expo-speech                 — TTS đọc bước chỉ đường trên HUD (giọng máy, không bằng Google Maps). Module native:
@@ -160,7 +162,7 @@ src/
     (app)/_layout.tsx  Stack: thanh tab `(tabs)` và các màn mở chồng có lối quay lại (`trip/[tripId]` của tài xế, `loading/[tripId]`
                        — phiên soạn → xếp của kho, `trip-detail/[tripId]` và `live/[tripId]` của điều phối viên, quản lý,
                        `company-payroll-rates` và `company-payroll-worker/[workerId]` của quản lý công ty, `notifications`,
-                       `assistant` — trò chuyện với Lumo), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
+                       `assistant` — trò chuyện với Lumo, `support`, `support/new`, `support/[ticketId]` — yêu cầu hỗ trợ), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
     (app)/(tabs)/      thanh tab đáy; mỗi tab nằm sau `hasTab` (mục 6): tài xế Chuyến của tôi; kho Kho, Tra cứu kiện; quản lý Tổng
                        quan, Chuyến hàng, Giám sát, Bảng lương; điều phối viên Chuyến hàng, Giám sát; ai cũng có Tài khoản
   features/<tên>/      màn, component, hook, <tên>-api.ts của một feature
@@ -177,6 +179,10 @@ src/
                        adapter assistant-http.ts (kho mẫu: không có trợ lý); ← chép từ web: `features/marketing/assistant/
                        app-starters.ts` (câu hỏi gợi ý theo vai trò), `assistant-text.ts` (chữ trả lời → đoạn / danh sách),
                        `assistant-pace.ts` (nhịp "đang trả lời" 2–6 giây)
+    support/           yêu cầu hỗ trợ của chính người dùng (`support.create`: tài xế, kho, quản lý công ty): danh sách
+                       `SupportListScreen`, form gửi `SupportNewScreen`, trao đổi `SupportThreadScreen` (trả lời, ảnh đính kèm tối đa năm
+                       ảnh mỗi lần — `pick-images.ts`, xem ảnh `ImageViewer`); luật form `support-form.ts`, ghi chú mang ảnh của máy chủ
+                       `support-note.ts`; adapter support-mock.ts, support-http.ts
     bell/              chuông theo vai trò (`NotificationBell`) và màn thông báo `NotificationsScreen` của tài xế, kho, điều phối
                        viên, quản lý (dòng của văn phòng: `office-rows.ts`)
     driver/            màn của tài xế: chuyến của tôi, một chuyến (điểm giao, dỡ, hoàn tất, sự cố, GPS, tờ "Thêm" — sự cố trên
@@ -302,7 +308,7 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
    khỏi adapter. Mã vai trò của backend đổi qua `BACKEND_ROLE_CODES`.
 4. **Nguồn theo từng feature** (`src/data/config.ts`): `EXPO_PUBLIC_DATA_SOURCE` là mặc định, `EXPO_PUBLIC_HTTP_FEATURES` liệt kê
    feature đã nối backend. Đăng nhập bằng Keycloak thì màn của ba vai trò đăng nhập được luôn đọc backend dù danh sách không liệt kê
-   (`KEYCLOAK_HTTP_FEATURES`: `driver`, `payroll`, `warehouse`, `packages`, `trips`, `monitoring`, `dashboard`, `assistant`; `payroll` gồm cả
+   (`KEYCLOAK_HTTP_FEATURES`: `driver`, `payroll`, `warehouse`, `packages`, `trips`, `monitoring`, `dashboard`, `assistant`, `support`; `payroll` gồm cả
    bảng lương kho của quản lý công ty) — hôm nay là mọi feature, nên tài khoản thật không thấy dữ liệu mẫu ở màn nào. Feature chưa có
    adapter `http` mà bị chọn `http` thì báo lỗi `HTTP_NOT_WIRED`, **không** âm thầm dùng kho mẫu. Feature mới: thêm tên vào `FEATURES`.
 5. **Mọi lỗi mang mã + tham số**: `MockDbError` (kho mẫu) và `ApiError` (backend) hiện bằng cùng một hàm `dataErrorMessage(error, t)`.
@@ -365,6 +371,12 @@ gói). `links` của câu trả lời thành nút mở màn của app (`appLinks
 `/lookup`, `/phieu-luong` → tab Lương của vai trò, `/tong-quan`, `/chuyen`, `/giam-sat`, `/bang-luong` → tab của quản lý, `/chuyen/<mã>` → Chi tiết
 chuyến, `/ho-so` → `/profile`, chỉ tab vai trò có — `hasTab`); route web khác bị bỏ, không mở trình duyệt. Bản tin: `GET
 /api/assistant/briefing?locale=` trả `generatedAt`, `bullets`, `links` (cùng luật liên kết); lỗi hiện trong cuộc trò chuyện. `handoff.ticketCode` hiện mã yêu cầu hỗ trợ đã tạo; `uiActions` (lệnh cho khung 3D của web) bị bỏ qua.
+
+**Yêu cầu hỗ trợ** (`support`; `support-http.ts`, DTO ở `support-dto.ts`): `GET /api/support-tickets` chỉ trả yêu cầu của người gọi; gửi
+`POST /api/support-tickets` (Kỹ thuật → `SYSTEM_BUG`, Thanh toán → `BILLING`); trao đổi `GET` / `POST /api/support-tickets/{id}/replies`. Ảnh đi
+như bản web: data URL nằm trong nội dung, lần trả lời kèm ảnh ghi vào ghi chú của yêu cầu bằng `PATCH /api/support-tickets/{id}`. Yêu cầu đã
+đóng là 409 `SUPPORT_TICKET_CLOSED`; trả lời yêu cầu đã giải quyết thì máy chủ mở lại. Mở từ Tài khoản, dòng chuông (thông báo chỉ nêu mã
+của yêu cầu nên mở danh sách) và nút dưới câu trả lời của Lumo. Form và ô trả lời mang `write`; mất mạng thì màn vẫn đọc bản đã tải.
 
 Trước khi viết adapter `http` cho một feature: đọc controller và DTO thật ở repo backend (nhánh `develop`), không đoán dạng dữ
 liệu. Backend lệch với hợp đồng của app thì ghi vào issue và hỏi nhóm backend, không uốn màn theo.

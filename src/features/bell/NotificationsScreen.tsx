@@ -202,7 +202,7 @@ function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolea
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={open.hint ?? t('notifications.openTrip', { id: open.tripId })}
+      accessibilityHint={open.hint}
       onPress={() => onOpen(open.href)}
       style={({ pressed }) => [styles.row, styles.pressable, pressed && styles.pressed]}>
       <View style={styles.flexColumn}>{body}</View>

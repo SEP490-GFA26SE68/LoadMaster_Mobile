@@ -61,15 +61,15 @@ test('tài xế báo sự cố chuyến: người làm, tham số đã dịch th
       'Điểm giao: 2',
       'Ghi chú: Kẹt xe cầu Sài Gòn',
     ],
-    open: { tripId: 'TRIP-009', href: { pathname: '/live/[tripId]', params: { tripId: 'TRIP-009' } }, hint: 'Mở giám sát chuyến TRIP-009' },
+    open: { href: { pathname: '/live/[tripId]', params: { tripId: 'TRIP-009' } }, hint: 'Mở giám sát chuyến TRIP-009' },
   })
 })
 
 test('người đọc không xem được giám sát: sự cố mở Chi tiết chuyến; không xem được chuyến thì dòng không mở gì', () => {
   const reported = entry({ action: 'exception.reported', params: { exceptionId: 'EXC-001' } })
   expect(row(reported, ['trips.view']).open).toStrictEqual({
-    tripId: 'TRIP-009',
     href: { pathname: '/trip-detail/[tripId]', params: { tripId: 'TRIP-009' } },
+    hint: 'Mở chuyến TRIP-009',
   })
   expect(row(reported, []).open).toBeUndefined()
 })
@@ -79,7 +79,7 @@ test('việc của chuyến không có việc ở màn giám sát (huỷ chuyế
   const result = row(cancelled)
   expect(result.sentence).toBe('Huỷ chuyến')
   expect(result.details).toStrictEqual(['Người làm: Tài khoản đã xoá (US-0099)', 'Lý do: Khách hoãn nhận hàng', 'Hoàn trả: 12'])
-  expect(result.open).toStrictEqual({ tripId: 'TRIP-009', href: { pathname: '/trip-detail/[tripId]', params: { tripId: 'TRIP-009' } } })
+  expect(result.open).toStrictEqual({ href: { pathname: '/trip-detail/[tripId]', params: { tripId: 'TRIP-009' } }, hint: 'Mở chuyến TRIP-009' })
 })
 
 test('nguy cơ trễ hạn là việc của hệ thống: mức hạn bằng chữ, giờ đến và hạn theo giờ Việt Nam', () => {
@@ -137,7 +137,7 @@ test('kho tìm thấy lại kiện: đối tượng là kiện, cờ bằng ch�
   expect(result.open).toBeUndefined()
 })
 
-test('trả lời yêu cầu hỗ trợ của chính mình: câu chung, không nêu lại người gửi, không mở gì', () => {
+test('trả lời yêu cầu hỗ trợ của chính mình: câu chung, không nêu lại người gửi, mở danh sách yêu cầu khi người đọc có màn đó', () => {
   const replied = entry({ action: 'ticket.replied', actorName: 'Đỗ Hỗ Trợ', target: { type: 'ticket', id: 'TKT-001', label: undefined }, params: { requestedBy: 'US-0001' } })
   expect(row(replied)).toMatchObject({
     sentence: 'Bộ phận hỗ trợ đã trả lời yêu cầu của bạn',
@@ -145,6 +145,7 @@ test('trả lời yêu cầu hỗ trợ của chính mình: câu chung, không n
     details: ['Người làm: Đỗ Hỗ Trợ'],
     open: undefined,
   })
+  expect(row(replied, ['trips.view', 'support.create']).open).toStrictEqual({ href: '/support', hint: 'Mở yêu cầu hỗ trợ của bạn' })
 })
 
 test('tiếng Anh: câu, nhãn và số theo ngôn ngữ đang chọn', () => {

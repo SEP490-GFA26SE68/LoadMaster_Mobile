@@ -147,6 +147,8 @@ describe('màn trò chuyện', () => {
     await fireEvent.changeText(await screen.findByLabelText('Câu hỏi của bạn'), 'Chuyển cho đội hỗ trợ giúp tôi')
     await fireEvent.press(screen.getByRole('button', { name: 'Gửi câu hỏi' }))
     expect(await screen.findByText(/Đã tạo yêu cầu hỗ trợ TKT-042/)).toBeOnTheScreen()
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem yêu cầu hỗ trợ' }))
+    expect(router.push).toHaveBeenCalledWith('/support')
   })
 
   test('máy chủ từ chối: lỗi thành câu, ô gõ vẫn dùng được', async () => {

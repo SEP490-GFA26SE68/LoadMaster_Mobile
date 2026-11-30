@@ -15,14 +15,14 @@ import {
   type AuditAction,
 } from '@/lib/mock-db'
 
-import type { BellRow } from './bell-rows'
+import { openSupport, openTrip, type BellRow } from './bell-rows'
 
 /**
  * Dòng của chuông điều phối viên và quản lý công ty, như một thông báo của chuông web (`NotificationItem`): câu là nhãn hành động của
  * nhật ký, đối tượng là chuyến (mã kèm tên hiện tại), chi tiết là người làm rồi từng tham số kho ghi — có nhãn, mã đã dịch, không thêm số
  * nào. Thông báo về một chuyến mở Chi tiết chuyến; nguy cơ trễ hạn và sự cố cấp chuyến mở màn giám sát chuyến
- * đó khi người đọc xem được giám sát — việc phải làm nằm ở đó. Kiện tìm thấy lại và trả lời yêu cầu hỗ trợ không mở gì: app chưa có màn
- * của chúng.
+ * đó khi người đọc xem được giám sát — việc phải làm nằm ở đó. Trả lời yêu cầu hỗ trợ mở danh sách yêu cầu của mình; kiện tìm thấy lại
+ * không mở gì: app chưa có màn của nó.
  */
 
 /** Sự kiện có câu ở `notifications.office.actions` (nhóm.tên đúng như mã của kho). */
@@ -122,12 +122,13 @@ function detailsOf(entry: OfficeNotification, t: TFunction, format: Formatter): 
 }
 
 function openOf(entry: OfficeNotification, t: TFunction, can: (permission: Permission) => boolean): BellRow['open'] {
+  if (entry.target.type === 'ticket') return can('support.create') ? openSupport(t) : undefined
   if (entry.target.type !== 'trip') return undefined
   const tripId = entry.target.id
   if (LIVE_ACTIONS.includes(entry.action) && can('monitoring.view')) {
-    return { tripId, href: liveTripPath(tripId), hint: t('notifications.office.openLive', { id: tripId }) }
+    return { href: liveTripPath(tripId), hint: t('notifications.office.openLive', { id: tripId }) }
   }
-  return can('trips.view') ? { tripId, href: tripDetailPath(tripId) } : undefined
+  return can('trips.view') ? openTrip(tripId, tripDetailPath(tripId), t) : undefined
 }
 
 /** Dòng của điều phối viên và quản lý công ty; `can` là quyền của người đọc, để chỉ mở màn họ mở được. */

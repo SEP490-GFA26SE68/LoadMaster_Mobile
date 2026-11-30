@@ -27,6 +27,7 @@ export const notifications = {
     ticket: 'Yêu cầu hỗ trợ {id}',
   },
   openTrip: 'Mở chuyến {id}',
+  openSupport: 'Mở yêu cầu hỗ trợ của bạn',
   /** Câu của sự kiện về chuyến của chính tài xế (`DriverNotice`). */
   driver: {
     loadingStarted: 'Chuyến mới: kho đang soạn hàng',

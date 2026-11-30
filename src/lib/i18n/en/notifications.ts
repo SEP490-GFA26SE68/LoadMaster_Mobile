@@ -19,6 +19,7 @@ export const notifications = {
     ticket: 'Support request {id}',
   },
   openTrip: 'Open trip {id}',
+  openSupport: 'Open your support requests',
   driver: {
     loadingStarted: 'New trip: the warehouse is staging your cargo',
     loadingRestarted: 'The warehouse is staging your cargo again',

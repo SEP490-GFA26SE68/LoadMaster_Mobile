@@ -101,6 +101,9 @@ export const backendErrors = {
   PRESENCE_VEHICLE_BUSY: 'Xe đang ở một chuyến Đang xếp hàng hoặc Đang vận chuyển nên chưa ghi nhận được ở đây.',
   VEHICLE_NOT_FOUND: 'Không tìm thấy xe này.',
   INVALID_INPUT: 'Dữ liệu gửi đi chưa hợp lệ.',
+  // Yêu cầu hỗ trợ (/api/support-tickets)
+  SUPPORT_TICKET_NOT_FOUND: 'Không tìm thấy yêu cầu hỗ trợ này.',
+  SUPPORT_TICKET_CLOSED: 'Yêu cầu hỗ trợ đã đóng nên không nhận thêm trả lời. Gửi yêu cầu mới nếu cần hỗ trợ thêm.',
   // Trợ lý AI Lumo (POST /api/assistant/messages); ba câu đầu cùng chữ với bản web
   ASSISTANT_UNAVAILABLE: 'Trợ lý AI tạm thời không trả lời được. Thử lại sau ít phút.',
   ASSISTANT_RATE_LIMITED: 'Bạn đã hỏi trợ lý quá nhiều lần trong một giờ. Thử lại sau.',

@@ -84,6 +84,8 @@ export const backendErrors = {
   PRESENCE_VEHICLE_BUSY: 'The vehicle is on a trip that is loading or in transit, so it cannot be recorded here.',
   VEHICLE_NOT_FOUND: 'Vehicle not found.',
   INVALID_INPUT: 'The data sent is not valid.',
+  SUPPORT_TICKET_NOT_FOUND: 'Support request not found.',
+  SUPPORT_TICKET_CLOSED: 'The support request is closed and takes no more replies. Send a new request if you need further help.',
   ASSISTANT_UNAVAILABLE: 'The AI assistant cannot answer right now. Try again in a few minutes.',
   ASSISTANT_RATE_LIMITED: 'You have asked the assistant too many times this hour. Try again later.',
   ASSISTANT_BUDGET_EXCEEDED: 'The AI assistant has used up today’s allowance. Try again tomorrow.',
