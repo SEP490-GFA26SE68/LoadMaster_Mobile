@@ -6,6 +6,7 @@ import { AccountLockedScreen } from '@/features/auth/AccountLockedScreen'
 import { useAuth, useCan } from '@/features/auth/AuthProvider'
 import { hasScreen } from '@/features/auth/landing'
 import { useCompanyWarehousesCapabilities } from '@/features/company-warehouses/useCompanyWarehousesQueries'
+import { useShippingCustomersCapabilities } from '@/features/warehouse/customers/useShippingCustomersQueries'
 
 /** Mở thẳng một màn chồng (thông báo đẩy, liên kết sâu) vẫn có thanh tab bên dưới để quay về. */
 export const unstable_settings = { initialRouteName: '(tabs)' }
@@ -18,7 +19,7 @@ export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorS
 
 /**
  * Nhóm đã đăng nhập: thanh tab đáy (`(tabs)`) và các màn mở chồng lên nó, có lối quay lại — thông tin cá nhân và cài đặt (mọi vai trò), một
- * chuyến của tài xế, phiên soạn → xếp một chuyến của nhân viên kho, chi tiết, báo cáo, phương án 3D, phiếu xin chuyến và giám sát một chuyến
+ * chuyến của tài xế, phiên soạn → xếp một chuyến và khách gửi hàng của nhân viên kho, chi tiết, báo cáo, phương án 3D, phiếu xin chuyến và giám sát một chuyến
  * đang chạy của điều phối viên và quản lý công ty, mức lương và phiếu lương một nhân viên kho (quản lý công ty), yêu cầu giao, đội xe, kho bãi
  * (chỉ quản lý công ty), kho kiện (quản lý công ty xem; nhân viên kho thêm, sửa), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ
  * (mọi vai trò gửi được yêu cầu). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng
@@ -30,6 +31,7 @@ export default function AppLayout() {
   const can = useCan()
   const { status, user } = useAuth()
   const { warehouses } = useCompanyWarehousesCapabilities()
+  const { customers } = useShippingCustomersCapabilities()
   const lock = accountLockOf(user)
   // Đang mở lại phiên (dưới splash): chưa biết quyền nên chưa dựng màn nào; trạng thái của liên kết sâu vẫn nằm ở router, mở được khi xong
   if (status === 'restoring') return null
@@ -50,6 +52,9 @@ export default function AppLayout() {
           <Stack.Screen name="loading/[tripId]" />
           <Stack.Screen name="vehicle-presence" />
           <Stack.Screen name="plan-3d/[tripId]" />
+        </Stack.Protected>
+        <Stack.Protected guard={customers && can('warehouse.operate')}>
+          <Stack.Screen name="warehouse-customers" />
         </Stack.Protected>
         <Stack.Protected guard={can('trips.view')}>
           <Stack.Screen name="trip-detail/[tripId]" />

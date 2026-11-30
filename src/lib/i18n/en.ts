@@ -41,6 +41,7 @@ import { trips } from './en/trips'
 import { verify } from './en/verify'
 import { warehouse } from './en/warehouse'
 import { warehouse3d } from './en/warehouse3d'
+import { warehouseCustomers } from './en/warehouseCustomers'
 import { warehouseFinished } from './en/warehouseFinished'
 import { warehouseLoading } from './en/warehouseLoading'
 import { warehouseSession } from './en/warehouseSession'
@@ -95,6 +96,7 @@ export const en = {
   verify,
   warehouse,
   warehouse3d,
+  warehouseCustomers,
   warehouseFinished,
   warehouseLoading,
   warehouseSession,

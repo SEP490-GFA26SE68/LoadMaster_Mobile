@@ -211,6 +211,15 @@ describe('nhân viên kho trên app', () => {
     expect(appRoutes()).toEqual(['(tabs)'])
   })
 
+  test('kho mẫu không có màn Khách gửi hàng: liên kết tới màn đó mở tab Kho', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const { pathname, appScreens } = await openApp('/warehouse-customers')
+
+    expect(await screen.findByRole('header', { name: 'Chuyến cần xếp' })).toBeOnTheScreen()
+    expect(pathname()).toBe('/warehouse')
+    expect(appScreens()).not.toContain('warehouse-customers')
+  })
+
   test('liên kết tới tab của tài xế: app mở tab Kho', async () => {
     await signInAs(WAREHOUSE_EMAIL)
     const { pathname, tabScreens } = await openApp('/trips')

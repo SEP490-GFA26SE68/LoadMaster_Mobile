@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router'
-import { ArrowLeft, Boxes, Plus } from 'lucide-react-native'
+import { ArrowLeft, Boxes, Plus, Users } from 'lucide-react-native'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
@@ -12,6 +12,7 @@ import { TextField } from '@/components/TextField'
 import { HANDLING_CLASSES, type HandlingClass } from '@/domain/models'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { useCan } from '@/features/auth/AuthProvider'
+import { useShippingCustomersCapabilities, WAREHOUSE_CUSTOMERS } from '@/features/warehouse/customers/useShippingCustomersQueries'
 import { useFormat, useT } from '@/lib/i18n'
 import type { PackageFlag, PackageStatus } from '@/lib/mock-db'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -28,8 +29,8 @@ const ANY = 'ANY'
 
 /**
  * Kho kiện của công ty (như màn `/kien-hang` của web): tìm, lọc theo trạng thái, loại hàng và cờ (cờ chỉ khi nguồn lọc được), mới nhất
- * trước, cuộn tới đâu đọc tới đó. Nhân viên kho (màn là tab, không có nút quay lại) thêm kiện, chọn kiện để in nhãn và mở danh mục loại kiện;
- * quản lý công ty chỉ xem. Nhập file và gỡ cờ ở bản web.
+ * trước, cuộn tới đâu đọc tới đó. Nhân viên kho (màn là tab, không có nút quay lại) thêm kiện, chọn kiện để in nhãn, mở danh mục loại kiện và
+ * khách gửi hàng (khi nguồn có); quản lý công ty chỉ xem. Nhập file và gỡ cờ ở bản web.
  */
 export function PackageListScreen({ tab = false }: { tab?: boolean }) {
   const t = useT()
@@ -45,6 +46,7 @@ export function PackageListScreen({ tab = false }: { tab?: boolean }) {
   /** Kiện đã chọn để in nhãn, giữ nguyên khi đổi bộ lọc; `null` là không ở chế độ chọn. */
   const [selected, setSelected] = useState<readonly string[] | null>(null)
   const canAdd = can('packages.manage') && editableStatuses.length > 0
+  const hasCustomers = useShippingCustomersCapabilities().customers && can('warehouse.operate')
   const keyword = useDebouncedValue(search.trim())
   const list = usePackages({ search: keyword, status, handlingClass, flag })
   const back = () => (router.canGoBack() ? router.back() : router.replace('/overview'))
@@ -112,10 +114,19 @@ export function PackageListScreen({ tab = false }: { tab?: boolean }) {
         empty={{ title: t('companyPackages.list.emptyTitle'), description: t('companyPackages.list.emptyDescription') }}
         filters={
           <>
-            {canAdd && selected === null ? (
-              <Button variant="secondary" icon={Boxes} onPress={() => router.push(PACKAGE_TYPES)}>
-                {t('companyPackages.types.title')}
-              </Button>
+            {selected === null && (canAdd || hasCustomers) ? (
+              <View style={styles.actions}>
+                {canAdd ? (
+                  <Button variant="secondary" icon={Boxes} style={styles.action} onPress={() => router.push(PACKAGE_TYPES)}>
+                    {t('companyPackages.types.title')}
+                  </Button>
+                ) : null}
+                {hasCustomers ? (
+                  <Button variant="secondary" icon={Users} style={styles.action} onPress={() => router.push(WAREHOUSE_CUSTOMERS)}>
+                    {t('warehouseCustomers.title')}
+                  </Button>
+                ) : null}
+              </View>
             ) : null}
             <TextField
               label={t('companyPackages.list.search')}

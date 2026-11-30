@@ -2,6 +2,7 @@ import { configure, fireEvent, screen, waitFor } from '@testing-library/react-na
 
 import { ApiError } from '@/data/http'
 import { resetMockDb } from '@/data/mock-db'
+import { shippingCustomersCapabilities } from '@/features/warehouse/customers/customers-api'
 import { resetNativeMocks, router } from '@/test/native-mocks'
 import { MANAGER_EMAIL, renderOfficeScreen } from '@/test/office-flow'
 import { clearStored } from '@/test/render'
@@ -18,6 +19,11 @@ jest.mock('./packages-api', () => {
   return { ...actual, packagesCapabilities: jest.fn(actual.packagesCapabilities), fetchPackages: jest.fn(actual.fetchPackages), fetchLabels: jest.fn() }
 })
 
+jest.mock('@/features/warehouse/customers/customers-api', () => ({
+  shippingCustomersCapabilities: jest.fn(),
+  fetchShippingCustomers: jest.fn(),
+}))
+
 configure({ asyncUtilTimeout: 5000 })
 
 beforeEach(() => {
@@ -26,6 +32,7 @@ beforeEach(() => {
   resetNativeMocks()
   const actual = jest.requireActual<typeof import('./packages-api')>('./packages-api')
   jest.mocked(packagesCapabilities).mockImplementation(actual.packagesCapabilities)
+  jest.mocked(shippingCustomersCapabilities).mockReturnValue({ customers: false })
 })
 
 const open = () => renderOfficeScreen(<PackageListScreen />, { email: MANAGER_EMAIL })
@@ -178,4 +185,26 @@ test('quản lý công ty không có lối vào loại kiện', async () => {
   await open()
   await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
   expect(screen.queryByRole('button', { name: 'Loại kiện' })).toBeNull()
+})
+
+test('khách gửi hàng: nhân viên kho mở từ kho kiện; đang chọn kiện để in nhãn thì không có', async () => {
+  jest.mocked(packagesCapabilities).mockReturnValue(SERVER)
+  jest.mocked(shippingCustomersCapabilities).mockReturnValue({ customers: true })
+  await openTab()
+  await fireEvent.press(await screen.findByRole('button', { name: 'Khách gửi hàng' }))
+  expect(router.push).toHaveBeenCalledWith('/warehouse-customers')
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn để in nhãn' }))
+  expect(screen.queryByRole('button', { name: 'Khách gửi hàng' })).toBeNull()
+})
+
+test('khách gửi hàng: nguồn không có thì không có nút; quản lý công ty không có lối vào', async () => {
+  const tab = await openTab()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  expect(screen.queryByRole('button', { name: 'Khách gửi hàng' })).toBeNull()
+  await tab.unmount()
+
+  jest.mocked(shippingCustomersCapabilities).mockReturnValue({ customers: true })
+  await open()
+  await screen.findByRole('button', { name: /^PT-QNH-2609-05, / })
+  expect(screen.queryByRole('button', { name: 'Khách gửi hàng' })).toBeNull()
 })
