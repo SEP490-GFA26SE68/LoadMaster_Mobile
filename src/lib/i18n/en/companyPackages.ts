@@ -67,6 +67,7 @@ export const companyPackages = {
     submitNew: 'Add packages',
     submitEdit: 'Save changes',
     notEditable: 'The package is “{status}” and can no longer be edited.',
+    invalid: 'Some fields need attention. See the messages in red.',
     errors: {
       requirementRequired: 'Choose the delivery requirement.',
       codeRequired: 'Enter the package code.',

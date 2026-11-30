@@ -68,6 +68,7 @@ export const companyPackages = {
     submitNew: 'Thêm kiện',
     submitEdit: 'Lưu thay đổi',
     notEditable: 'Kiện đang ở trạng thái “{status}” nên không sửa được.',
+    invalid: 'Còn ô chưa đúng. Xem các ô có câu báo đỏ.',
     errors: {
       requirementRequired: 'Chọn yêu cầu giao của kiện.',
       codeRequired: 'Nhập mã kiện.',
