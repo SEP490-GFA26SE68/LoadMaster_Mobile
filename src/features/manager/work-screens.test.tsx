@@ -43,6 +43,12 @@ test.each(SCREENS)('quản lý công ty mở được %s', async (url, title) =>
   expect(rendered.pathname()).toBe(url)
 })
 
+test('kho mẫu không có kho bãi: không mở được màn đó', async () => {
+  const rendered = await open(MANAGER_EMAIL, '/company-warehouses')
+  await screen.findAllByRole('header')
+  expect(rendered.pathname()).not.toBe('/company-warehouses')
+})
+
 // Hai vai trò này cũng có quyền xem, nhưng màn của họ ở bản web
 test.each(SCREENS.flatMap(([url]) => [[DISPATCHER_EMAIL, url], [WAREHOUSE_EMAIL, url]] as const))('%s không mở được %s', async (email, url) => {
   const rendered = await open(email, url)

@@ -5,6 +5,7 @@ import { accountLockOf } from '@/features/auth/account-lock'
 import { AccountLockedScreen } from '@/features/auth/AccountLockedScreen'
 import { useAuth, useCan } from '@/features/auth/AuthProvider'
 import { hasScreen } from '@/features/auth/landing'
+import { useCompanyWarehousesCapabilities } from '@/features/company-warehouses/useCompanyWarehousesQueries'
 
 /** Mở thẳng một màn chồng (thông báo đẩy, liên kết sâu) vẫn có thanh tab bên dưới để quay về. */
 export const unstable_settings = { initialRouteName: '(tabs)' }
@@ -18,7 +19,7 @@ export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorS
 /**
  * Nhóm đã đăng nhập: thanh tab đáy (`(tabs)`) và các màn mở chồng lên nó, có lối quay lại — thông tin cá nhân và cài đặt (mọi vai trò), một chuyến của tài xế, phiên soạn → xếp một
  * chuyến của nhân viên kho, chi tiết một chuyến và giám sát một chuyến đang chạy của điều phối viên và quản lý công ty, mức lương và phiếu
- * lương một nhân viên kho (quản lý công ty), yêu cầu giao và đội xe (chỉ quản lý công ty), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ (mọi vai trò gửi được yêu cầu). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng mới thêm một
+ * lương một nhân viên kho (quản lý công ty), yêu cầu giao, đội xe và kho bãi (chỉ quản lý công ty), thông báo (của cả bốn vai trò), trợ lý AI Lumo (tài xế, nhân viên kho, quản lý công ty), yêu cầu hỗ trợ (mọi vai trò gửi được yêu cầu). Màn làm việc nằm sau quyền của nó (`Stack.Protected`): vai trò thiếu quyền không mở được route. Màn chồng mới thêm một
  * `Stack.Screen` ở đây.
  * Tài khoản bị khoá ở máy chủ (gói cước hết hạn, bị gắn cờ — `account-lock.ts`) thì cả nhóm nhường chỗ cho màn khoá: mọi màn khác chỉ
  * nhận 403. Còn lại thì cả nhóm nằm sau khoá ứng dụng (`AppLockGate`, người dùng tự bật ở Cài đặt).
@@ -26,6 +27,7 @@ export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorS
 export default function AppLayout() {
   const can = useCan()
   const { status, user } = useAuth()
+  const { warehouses } = useCompanyWarehousesCapabilities()
   const lock = accountLockOf(user)
   // Đang mở lại phiên (dưới splash): chưa biết quyền nên chưa dựng màn nào; trạng thái của liên kết sâu vẫn nằm ở router, mở được khi xong
   if (status === 'restoring') return null
@@ -66,6 +68,9 @@ export default function AppLayout() {
         <Stack.Protected guard={hasScreen(user?.role, 'fleet')}>
           <Stack.Screen name="fleet/index" />
           <Stack.Screen name="fleet/[vehicleId]" />
+        </Stack.Protected>
+        <Stack.Protected guard={warehouses && hasScreen(user?.role, 'company-warehouses')}>
+          <Stack.Screen name="company-warehouses" />
         </Stack.Protected>
         <Stack.Protected guard={can('driver.operate') || can('warehouse.operate') || can('trips.view')}>
           <Stack.Screen name="notifications" />
