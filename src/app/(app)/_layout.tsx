@@ -35,6 +35,7 @@ export default function AppLayout() {
         <Stack.Screen name="trip/[tripId]" />
         <Stack.Screen name="driver-trip/[tripId]" />
         <Stack.Screen name="driver-payroll" />
+        <Stack.Screen name="driver-history" />
       </Stack.Protected>
       <Stack.Protected guard={can('warehouse.operate')}>
         <Stack.Screen name="loading/[tripId]" />
