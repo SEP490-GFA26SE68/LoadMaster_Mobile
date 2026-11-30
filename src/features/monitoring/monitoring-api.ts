@@ -10,7 +10,8 @@
  *   confirmReroute          POST  /api/trips/{id}/reroute/{routeIndex}/confirm
  *   fetchTripRequirements   GET   /api/delivery-requirements · GET /api/trips/{id}/detail
  *   renegotiateDeadline     POST  /api/trips/{id}/exceptions/{eid}/renegotiate
- *   chưa có ở BE: fetchNotifications (chuông của văn phòng)
+ *   fetchNotifications      GET   /api/notifications (chuông của văn phòng)
+ *   markNotificationsRead   POST  /api/notifications/read
  */
 import { createAdapter } from '@/data/adapter'
 import type { DeadlineRenegotiationInput, RerouteProposal, TripExceptionInput } from '@/lib/mock-db'
@@ -55,6 +56,8 @@ export type MonitoringApi = {
   fetchTripRequirements(tripId: string): Promise<RenegotiableRequirement[]>
   renegotiateDeadline(tripId: string, exceptionId: string, input: DeadlineRenegotiationInput): Promise<void>
   fetchNotifications(): Promise<OfficeNotification[]>
+  /** Ghi "đã đọc" ở nguồn và trả danh sách mới; kho mẫu không giữ trạng thái này. */
+  markNotificationsRead(ids: readonly string[]): Promise<OfficeNotification[]>
 }
 
 const adapter = createAdapter<MonitoringApi>('monitoring', { mock: mockMonitoringApi, http: () => httpMonitoringApi() })
@@ -114,7 +117,12 @@ export function renegotiateDeadline(tripId: string, exceptionId: string, input: 
   return adapter().renegotiateDeadline(tripId, exceptionId, input)
 }
 
-// chưa có ở BE
+// GET /api/notifications
 export function fetchNotifications(): Promise<OfficeNotification[]> {
   return adapter().fetchNotifications()
+}
+
+// POST /api/notifications/read
+export function markNotificationsRead(ids: readonly string[]): Promise<OfficeNotification[]> {
+  return adapter().markNotificationsRead(ids)
 }

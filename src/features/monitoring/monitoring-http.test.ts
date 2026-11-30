@@ -204,10 +204,28 @@ describe('httpMonitoringApi', () => {
     )
   })
 
-  test('chuông văn phòng chưa có ở máy chủ: ẩn và từ chối NOT_SUPPORTED, không gọi mạng', async () => {
-    const { calls, api } = monitoring({})
-    expect(api.capabilities).toEqual({ exceptions: true, reroute: true, escalation: true, notifications: false })
-    expect((await failure(() => api.fetchNotifications())).code).toBe('NOT_SUPPORTED')
-    expect(calls).toEqual([])
+  test('chuông văn phòng đọc máy chủ; đánh dấu đã đọc gửi mã dòng nhật ký và nhận lại danh sách', async () => {
+    const row = {
+      id: 5,
+      actionType: 'TRIP_COMPLETED',
+      tripId: 41,
+      tripCode: 'TRIP-0041',
+      actorId: 15,
+      actorName: 'Trần Văn Dũng',
+      oldValues: null,
+      newValues: { tripId: 41, status: 'DELIVERED' },
+      createdAt: '2026-10-16T02:30:00Z',
+      read: false,
+    }
+    const { calls, api } = monitoring({
+      'GET /api/notifications': () => ok({ items: [row], unreadCount: 1 }),
+      'POST /api/notifications/read': () => ok({ items: [{ ...row, read: true }], unreadCount: 0 }),
+    })
+    expect(api.capabilities).toEqual({ exceptions: true, reroute: true, escalation: true, notifications: true })
+    expect(await api.fetchNotifications()).toMatchObject([
+      { id: '5', action: 'delivery.completed', actorName: 'Trần Văn Dũng', target: { type: 'trip', id: 'TRIP-0041' }, read: false },
+    ])
+    expect(await api.markNotificationsRead(['5'])).toMatchObject([{ id: '5', read: true }])
+    expect(calls.at(-1)).toMatchObject({ path: '/api/notifications/read', body: { ids: [5] } })
   })
 })

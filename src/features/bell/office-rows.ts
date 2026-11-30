@@ -89,6 +89,7 @@ function paramValue(entry: OfficeNotification, key: ParamKey, value: string | nu
 
 function sentenceOf(action: AuditAction, t: TFunction): string {
   if (action === 'ticket.replied') return t('notifications.ticketReplied')
+  if (action === 'ticket.statusChanged') return t('notifications.ticketUpdated')
   return isOneOf(OFFICE_ACTIONS, action) ? t(`notifications.office.actions.${action}`) : action
 }
 
@@ -138,5 +139,6 @@ export function officeRow(entry: OfficeNotification, t: TFunction, format: Forma
     target: targetLabel(entry, t),
     details: detailsOf(entry, t, format),
     open: openOf(entry, t, can),
+    ...(entry.read === undefined ? {} : { read: entry.read }),
   }
 }

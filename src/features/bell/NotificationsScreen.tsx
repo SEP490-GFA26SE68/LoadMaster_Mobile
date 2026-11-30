@@ -16,7 +16,11 @@ import {
   useMarkNotificationsReadMutation as useMarkDriverRead,
   useNotificationsQuery,
 } from '@/features/driver/useDriverQueries'
-import { useMonitoringCapabilities, useOfficeNotificationsQuery } from '@/features/monitoring/useMonitoringQueries'
+import {
+  useMarkNotificationsReadMutation as useMarkOfficeRead,
+  useMonitoringCapabilities,
+  useOfficeNotificationsQuery,
+} from '@/features/monitoring/useMonitoringQueries'
 import { NOTIFICATION_WINDOW_DAYS } from '@/features/notifications/notifications'
 import {
   useMarkNotificationsReadMutation as useMarkWarehouseRead,
@@ -51,8 +55,9 @@ function OfficeNotifications() {
   const can = useCan()
   const { notifications } = useMonitoringCapabilities()
   const query = useOfficeNotificationsQuery()
+  const mark = useMarkOfficeRead()
   return notifications ? (
-    <NotificationList query={query} describe={(entry, t, format) => officeRow(entry, t, format, can)} />
+    <NotificationList query={query} describe={(entry, t, format) => officeRow(entry, t, format, can)} mark={mark} />
   ) : (
     <NotificationsUnsupported />
   )

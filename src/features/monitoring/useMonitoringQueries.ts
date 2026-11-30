@@ -12,6 +12,7 @@ import {
   fetchNotifications,
   fetchTripRequirements,
   listTripMonitoring,
+  markNotificationsRead,
   monitoringCapabilities,
   renegotiateDeadline,
   reportTripException,
@@ -84,6 +85,15 @@ export function useTripRequirementsQuery(tripId: string, enabled: boolean) {
 export function useOfficeNotificationsQuery() {
   const { notifications } = useMonitoringCapabilities()
   return useQuery({ queryKey: monitoringKeys.notifications, queryFn: fetchNotifications, enabled: notifications, staleTime: 0 })
+}
+
+/** Đánh dấu đã đọc ở máy chủ: danh sách máy chủ trả lại thay cho danh sách đang hiện, không đọc lại. */
+export function useMarkNotificationsReadMutation() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: readonly string[]) => markNotificationsRead(ids),
+    onSuccess: (list) => client.setQueryData(monitoringKeys.notifications, list),
+  })
 }
 
 /** Khoá `key` là tiền tố của khoá truy vấn (cách Query so khoá, mọi phần ở đây là chữ). */

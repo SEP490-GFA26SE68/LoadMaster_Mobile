@@ -1,8 +1,10 @@
 import { api, ApiError, type ApiClient } from '@/data/http'
+import { officeNotificationsOf } from '@/features/bell/office-server-notifications'
+import { fetchServerNotifications, markServerNotificationsRead } from '@/features/bell/server-notifications'
 import { readTripDetail } from '@/features/trips/trips-http'
 import { serverDetailOf } from '@/features/trips/trips-http-mapping'
 import type { ServerTripDetail } from '@/features/trips/trips-model'
-import { backendLocalDateTime, notSupported, readAllPages, withStatusCode } from '@/lib/office-backend'
+import { backendLocalDateTime, readAllPages, withStatusCode } from '@/lib/office-backend'
 
 import type { MonitoringApi } from './monitoring-api'
 import type {
@@ -19,8 +21,8 @@ import type { MonitoringTrip } from './monitoring-model'
 
 /*
  * Nguồn backend của màn giám sát (điều phối viên, quản lý công ty), như `monitoring-backend-api.ts` của web. Mã chuyến (`tripCode`) là mã
- * trên đường dẫn; endpoint giám sát nhận cả mã chuyến lẫn mã số. Giờ đến máy chủ tính không mang MOCK RESULT. Máy chủ chưa có chuông cho
- * văn phòng: `notifications` tắt, hàm của nó từ chối `NOT_SUPPORTED`.
+ * trên đường dẫn; endpoint giám sát nhận cả mã chuyến lẫn mã số. Giờ đến máy chủ tính không mang MOCK RESULT. Chuông đọc
+ * chung endpoint với tài xế và kho: máy chủ đã lọc theo vai trò, công ty và người xem.
  */
 
 const tripPath = (tripId: string) => `/api/trips/${encodeURIComponent(tripId)}`
@@ -50,7 +52,7 @@ function headOf(detail: ServerTripDetail): MonitoringTrip {
 export function httpMonitoringApi({ client = api }: { readonly client?: () => ApiClient } = {}): MonitoringApi {
   const fetchMonitoringBoard = async () => boardOf(await client().get<MonitoringBoardDto | null>('/api/dispatcher/dashboard'))
   return {
-    capabilities: { exceptions: true, reroute: true, escalation: true, notifications: false },
+    capabilities: { exceptions: true, reroute: true, escalation: true, notifications: true },
     fetchMonitoringBoard,
     async listTripMonitoring() {
       return ((await client().get<readonly TripMonitoringDto[] | null>('/api/trips/monitoring')) ?? []).map(liveOf)
@@ -105,6 +107,11 @@ export function httpMonitoringApi({ client = api }: { readonly client?: () => Ap
       const body = { requirementId, newDeadline: backendLocalDateTime(input.deadline), contactNote: input.contactNote }
       await withStatusCode(client().post<TripExceptionDto>(`${exceptionPath(tripId, exceptionId)}/renegotiate`, { body }), { 404: 'TRIP_EXCEPTION_NOT_FOUND' })
     },
-    fetchNotifications: notSupported,
+    async fetchNotifications() {
+      return officeNotificationsOf(await fetchServerNotifications(client()))
+    },
+    async markNotificationsRead(ids) {
+      return officeNotificationsOf(await markServerNotificationsRead(client(), ids))
+    },
   }
 }
