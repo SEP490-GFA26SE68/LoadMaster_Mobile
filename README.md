@@ -38,7 +38,8 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Bước xếp có khung 3D vị trí kiện (không vẽ được thì về
   sơ đồ 2D) và màn chỉ đọc "Xem 3D".
 - Tab **Kho kiện** của nhân viên kho: tìm, lọc, chi tiết và lịch sử kiện; thêm một hay nhiều kiện giống nhau, sửa kiện; danh mục
-  **loại kiện** (tìm, thêm, sửa, xoá); in hoặc chia sẻ nhãn
+  **loại kiện** (tìm, thêm, sửa, xoá); **khách gửi hàng** (yêu cầu giao gom theo khách và tiến độ nhận kiện, chỉ xem, chỉ khi nối backend);
+  in hoặc chia sẻ nhãn
   QR (tệp PDF của máy chủ) cho một kiện, các kiện đã chọn, các kiện vừa thêm hay cả chuyến. Nhãn chỉ có khi nối backend. Ba thư viện native
   mới (`expo-file-system`, `expo-print`, `expo-sharing`): phải dựng lại development build. Chưa chạy trên máy thật.
 - Bảng lương cho **quản lý công ty** (tab **Bảng lương**, ba nhóm Tài xế · Điều phối · Kho; `/api/company/payroll/*`,

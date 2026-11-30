@@ -16,7 +16,7 @@ App không ôm hết việc bàn giấy. Phạm vi theo vai trò (tám vai trò,
 | Vai trò | Trên app | Ghi chú |
 |---|---|---|
 | Tài xế (`driver`) | Đầy đủ | Điện thoại ngoài trời: nắng, một tay, mạng yếu |
-| Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn. Kho kiện: thêm, sửa, in nhãn, loại kiện; nhập file và gỡ cờ ở lại web |
+| Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn. Kho kiện: thêm, sửa, in nhãn, loại kiện, xem khách gửi hàng; nhập file và gỡ cờ ở lại web |
 | Điều phối viên (`dispatcher`) | Chuyến, giám sát, duyệt, thông báo, xem 3D | Lập chuyến, nhập file, chỉnh tay phương án ở lại web |
 | Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, yêu cầu giao, đội xe, kho bãi, kho kiện, bảng lương (tài xế, điều phối, kho) | Chỉ đọc (cả quyền ghi có ở web như thêm kho, phân công nhân viên kho cũng không có ở app), trừ bảng lương (chủ sản phẩm duyệt kho 29/11/2026, tài xế và điều phối 30/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng; tài xế thêm tiền phạt, điều phối thêm chấm ngày tăng ca và KPI. Chia tài xế cho chuyến ở lại web |
 | Quản trị công ty, ba vai trò nền tảng | Chỉ Tài khoản, Thông tin cá nhân, Cài đặt | Việc của họ ở web |
@@ -60,6 +60,10 @@ của điều phối viên), không nhập file, không gỡ cờ.
 `/api/package-types`. Trường nguồn không có thì ẩn (`packageTypesCapabilities`): mã loại, từng trục xoay và sức chịu nén mặt trên là của máy
 chủ. Máy chủ chỉ nhận số cm nguyên và không xoá được sức chịu nén đã lưu (form chặn, `topLoadKept`). Form sửa đọc lại loại trước khi dựng.
 Mọi lần ghi làm mới `['packages']`. Không có phần ước tính McKee của web.
+**Khách gửi hàng** (`features/warehouse/customers`, `/warehouse-customers`, quyền `warehouse.operate`, chỉ nguồn máy chủ —
+`shippingCustomersCapabilities`) mở bằng nút "Khách gửi hàng" ở đầu Kho kiện (đang chọn kiện thì không có nút). Chỉ đọc: yêu cầu giao của
+công ty (`GET /api/delivery-requirements`) gom theo khách, hạn gần nhất trước; yêu cầu không ghi khách đứng riêng một thẻ. Trạng thái đọc bằng
+`requirementStatusOf` như màn Yêu cầu giao; thanh tiến độ nhận kiện chỉ có khi yêu cầu ghi số kiện dự kiến.
 Việc backend chưa có thì màn ẩn theo bảng
 `capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: yêu cầu giao và dòng phụ phương án của chuyến; của tài xế: số liệu
 tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
@@ -187,7 +191,8 @@ src/
                        `company-payroll-rates?group=`, `company-payroll-driver/[driverId]`, `company-payroll-dispatcher/[dispatcherId]`,
                        `company-payroll-worker/[workerId]`, `company-requirements`, `fleet`, `company-warehouses`,
                        `company-packages` (danh sách và `[id]` chi tiết) của quản lý công ty và nhân viên kho, `company-packages/new` và
-                       `company-packages/edit/[packageId]`, `company-packages/types` (`index`, `new`, `[typeId]`) của nhân viên kho, `notifications`,
+                       `company-packages/edit/[packageId]`, `company-packages/types` (`index`, `new`, `[typeId]`) và
+                       `warehouse-customers` của nhân viên kho, `notifications`,
                        `assistant` — trò chuyện với Lumo, `support`, `support/new`, `support/[ticketId]` — yêu cầu hỗ trợ), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
     (app)/(tabs)/      thanh tab đáy; mỗi tab nằm sau `hasTab` (mục 6): tài xế Chuyến của tôi; kho Kho, Tra cứu kiện, Kho kiện, Lương; quản lý Tổng
                        quan, Chuyến hàng, Giám sát, Bảng lương; điều phối viên Chuyến hàng, Giám sát; ai cũng có Tài khoản
@@ -235,7 +240,7 @@ src/
                        (`LoadingSessionScreen` chọn bước: `staging/` soạn hàng, `loading/` xếp, `finished/` xếp xong);
                        adapter warehouse-mock.ts; nguồn máy chủ ở `server/` (`ServerWarehouseTripsScreen`,
                        `ServerLoadingSessionScreen`) với hợp đồng riêng `warehouse-server-api.ts` → warehouse-http.ts — route chọn màn
-                       theo `useWarehouseCapabilities().backend`; ← chép từ web: `warehouse-trips.ts`, `loading-session.ts`,
+                       theo `useWarehouseCapabilities().backend`; `customers/`: khách gửi hàng (chỉ xem, chỉ nguồn máy chủ); ← chép từ web: `warehouse-trips.ts`, `loading-session.ts`,
                        `describe-step.ts`, `server-loading.ts`. `presence/`: xe có ở kho (chỉ nguồn máy chủ) — màn
                        `VehiclePresenceScreen` và khối `VehiclePresenceCheck` của phiên
     payroll/           phiếu lương: tài xế (`PayrollScreen`, `/api/driver/payroll`) và nhân viên kho (`WarehousePayrollScreen`,

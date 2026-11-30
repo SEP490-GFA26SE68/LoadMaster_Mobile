@@ -27,7 +27,7 @@ const text = (value: string | null | undefined) => value?.trim() || null
 /**
  * Trạng thái hiển thị, như web: yêu cầu còn trong chuyến mà kho đã bỏ kiện của nó là "Giao thiếu" (máy chủ chỉ ghi trạng thái gốc kèm cờ).
  */
-function statusOf(dto: RequirementDto) {
+export function requirementStatusOf(dto: Pick<RequirementDto, 'status' | 'shortDelivered' | 'tripId'>) {
   const stored = required(REQUIREMENT_STATUSES, dto.status)
   const inTrip = dto.tripId !== null && dto.tripId !== undefined
   return dto.shortDelivered === true && inTrip ? 'PARTIAL' : stored
@@ -41,7 +41,7 @@ export function requirementItemOf(dto: RequirementDto): RequirementItem {
     customerName: text(dto.customerName),
     deadline: isoFromBackend(dto.deadline),
     priority: required(REQUIREMENT_PRIORITIES, dto.priority),
-    status: statusOf(dto),
+    status: requirementStatusOf(dto),
     packageCount: dto.packageIds?.length ?? 0,
     tripId: text(dto.tripCode),
   }
