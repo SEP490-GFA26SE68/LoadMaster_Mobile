@@ -120,8 +120,9 @@ export const backendErrors = {
   EXPORT_TOO_MANY_PACKAGES: 'Chọn quá nhiều kiện cho một lần in nhãn.',
   EXPORT_FAILED: 'Không tạo được file xuất. Thử lại sau.',
   TRIP_HAS_NO_PACKAGES: 'Chuyến chưa có kiện nào nên chưa có nhãn để in.',
-  // Lỗi của máy khi ghi, in, chia sẻ tệp PDF (`lib/pdf-file.ts`)
-  PDF_SAVE_FAILED: 'Không lưu được tệp nhãn vào máy. Kiểm tra dung lượng trống rồi thử lại.',
+  // Lỗi của máy khi dựng, ghi, in, chia sẻ tệp PDF (`lib/pdf-file.ts`)
+  PDF_BUILD_FAILED: 'Không dựng được tệp PDF. Thử lại.',
+  PDF_SAVE_FAILED: 'Không lưu được tệp PDF vào máy. Kiểm tra dung lượng trống rồi thử lại.',
   PRINT_FAILED: 'Không in được. Kiểm tra máy in rồi thử lại, hoặc chia sẻ tệp PDF.',
   SHARE_FAILED: 'Không mở được hộp chia sẻ của máy. Thử lại.',
   // Trợ lý AI Lumo (POST /api/assistant/messages); ba câu đầu cùng chữ với bản web

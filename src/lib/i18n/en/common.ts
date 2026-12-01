@@ -13,6 +13,7 @@ export const common = {
     writeBlocked: 'No connection — wait until you are back online to save.',
   },
   stop: 'Stop {number}',
+  pdf: { print: 'Print', share: 'Share PDF' },
   list: {
     all: 'All',
     loadingMore: 'Loading more',

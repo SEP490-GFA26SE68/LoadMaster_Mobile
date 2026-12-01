@@ -15,6 +15,8 @@ export const common = {
     writeBlocked: 'Mất kết nối — chờ có mạng lại để ghi.',
   },
   stop: 'Điểm {number}',
+  /** Hai việc của một tệp PDF (`PdfSheet`). */
+  pdf: { print: 'In', share: 'Chia sẻ PDF' },
   /** Danh sách cuộn tải thêm (`PagedList`) của các màn chỉ xem. */
   list: {
     all: 'Tất cả',

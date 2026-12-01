@@ -96,8 +96,6 @@ export const companyPackages = {
     printCount: { one: 'Print labels ({count})', other: 'Print labels ({count})' },
     ready: 'Labels are ready',
     readyDescription: 'File {file}, one label with a QR code per package.',
-    send: 'Print',
-    share: 'Share PDF',
     trip: 'Print trip labels',
     tripLabel: 'Print the labels of trip {trip}',
   },
