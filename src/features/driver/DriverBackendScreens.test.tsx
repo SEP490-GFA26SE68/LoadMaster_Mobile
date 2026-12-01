@@ -12,7 +12,7 @@ import { DriverTripDetailScreen } from './detail/DriverTripDetailScreen'
 import { MyTripsScreen } from './MyTripsScreen'
 import { OpenTripsScreen } from './OpenTripsScreen'
 import { TripScreen } from './TripScreen'
-import { driverTripDetailPath } from './TripCard'
+import { driverTripDetailPath } from './trip-paths'
 
 /*
  * Màn tài xế khi nguồn `driver` là máy chủ: adapter backend thật (`httpDriverApi`) trên máy chủ giả. Bảng `mockRoutes` dùng chung cho cả

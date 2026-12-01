@@ -14,7 +14,7 @@ import { colors, space } from '@/theme/tokens'
 
 import { CardActionMenu, type CardMenuItem } from './CardActionMenu'
 import type { OpenTrip } from './driver-model'
-import { driverTripDetailPath } from './TripCard'
+import { driverTripDetailPath } from './trip-paths'
 import { useCancelClaimMutation, useClaimTripMutation, useOpenTripsQuery } from './useDriverQueries'
 
 /**

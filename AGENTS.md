@@ -220,7 +220,10 @@ src/
     bell/              chuông theo vai trò (`NotificationBell`) và màn thông báo `NotificationsScreen` của tài xế, kho, điều phối
                        viên, quản lý (dòng của văn phòng: `office-rows.ts`)
     driver/            màn của tài xế: chuyến của tôi, một chuyến (điểm giao, dỡ, hoàn tất, sự cố, GPS, tờ "Thêm" — sự cố trên
-                       đường), tổng kết; adapter driver-mock.ts (kho mẫu) và driver-http.ts (backend)
+                       đường), tổng kết; chi tiết chuyến `detail/` (mỗi thẻ một file). Adapter driver-mock.ts (kho mẫu; chuyến, chi tiết, thông
+                       báo ở `driver-mock-*.ts`) và driver-http.ts (backend; phần đọc và lần đọc gần nhất ở `driver-http-session.ts`, lệnh
+                       ghi ở điểm giao ở `driver-http-stop-writes.ts`); kiểu ở `driver-model.ts` + `driver-model-trip.ts`,
+                       `driver-model-stop.ts`
     trips/             Chuyến hàng (điều phối viên, quản lý): danh sách theo ngày chạy (`list/`), chi tiết chuyến chỉ đọc (`detail/`:
                        tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts.
                        Chỉ nguồn máy chủ: `claims/` (phiếu xin chuyến), `report/` (báo cáo chuyến), `plan/` (phương án 3D, dùng

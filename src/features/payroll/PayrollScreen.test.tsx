@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native'
 
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { createMockAuth } from '@/features/auth/auth-mock'
-import { driverTripDetailPath } from '@/features/driver/TripCard'
+import { driverTripDetailPath } from '@/features/driver/trip-paths'
 import { createFormatter } from '@/lib/format'
 import { createTranslator } from '@/lib/i18n'
 import { DEMO_ACCOUNTS, SEED_PASSWORD } from '@/lib/mock-db'
