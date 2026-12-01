@@ -27,8 +27,9 @@ describe('assistantShown: điều kiện của nút trợ lý', () => {
     expect(assistantShown(user({ role: 'warehouse' }))).toBe(true)
   })
 
-  test('quản lý công ty đăng nhập bằng máy chủ thì có nút', () => {
+  test('quản lý công ty và điều phối viên đăng nhập bằng máy chủ thì có nút', () => {
     expect(assistantShown(user({ role: 'companyManager' }))).toBe(true)
+    expect(assistantShown(user({ role: 'dispatcher' }))).toBe(true)
   })
 
   test('kho mẫu (trợ lý không có nguồn) thì không có nút', () => {
@@ -36,10 +37,10 @@ describe('assistantShown: điều kiện của nút trợ lý', () => {
     expect(assistantShown(user())).toBe(false)
   })
 
-  test('chưa đăng nhập, bị gắn cờ, công ty hết gói, hay vai trò khác thì không có nút', () => {
+  test('chưa đăng nhập, bị gắn cờ, công ty hết gói, hay vai trò không dùng app thì không có nút', () => {
     expect(assistantShown(null)).toBe(false)
     expect(assistantShown(user({ status: 'flagged' }))).toBe(false)
     expect(assistantShown(user({ subscriptionExpired: true }))).toBe(false)
-    expect(assistantShown(user({ role: 'dispatcher' }))).toBe(false)
+    expect(assistantShown(user({ role: 'companyAdmin' }))).toBe(false)
   })
 })

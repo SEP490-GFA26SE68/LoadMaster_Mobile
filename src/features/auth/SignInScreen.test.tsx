@@ -63,17 +63,19 @@ describe('màn đăng nhập trên kho mẫu', () => {
     expect(await screen.findByText(/^đã vào: .+ \(warehouse\)$/)).toBeOnTheScreen()
   })
 
-  test('chạm tài khoản dùng thử của quản lý công ty rồi đăng nhập: vào app thành công', async () => {
-    const manager = DEMO_ACCOUNTS.find((account) => account.role === 'companyManager')
+  test.each([
+    ['Quản lý công ty', 'companyManager'],
+    ['Điều phối viên', 'dispatcher'],
+  ] as const)('chạm tài khoản dùng thử của %s rồi đăng nhập: vào app thành công', async (name, role) => {
+    const account = DEMO_ACCOUNTS.find((item) => item.role === role)
     await renderApp(<Gate />)
-    await fireEvent.press(await screen.findByRole('button', { name: `Quản lý công ty, ${manager?.email}` }))
-    await waitFor(() => expect(screen.getByLabelText('Email').props.value).toBe(manager?.email))
+    await fireEvent.press(await screen.findByRole('button', { name: `${name}, ${account?.email}` }))
+    await waitFor(() => expect(screen.getByLabelText('Email').props.value).toBe(account?.email))
     await fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập' }))
-    expect(await screen.findByText(/^đã vào: .+ \(companyManager\)$/)).toBeOnTheScreen()
+    expect(await screen.findByText(new RegExp(`^đã vào: .+ \\(${role}\\)$`))).toBeOnTheScreen()
   })
 
   test.each([
-    ['Điều phối viên', 'dispatcher'],
     ['Quản trị công ty', 'companyAdmin'],
     ['Quản lý nền tảng', 'systemManager'],
   ] as const)('%s: bị chặn đăng nhập và hiện lỗi không hỗ trợ', async (name, role) => {

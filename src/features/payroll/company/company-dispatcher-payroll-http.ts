@@ -32,8 +32,8 @@ type PeriodDto = PeriodHeaderDto & {
   readonly dispatchers?: readonly DispatcherDto[] | null
 }
 
-/** Khớp `DispatcherPayrollStatementResponse` của backend. */
-type StatementDto = DispatcherDto & {
+/** Khớp `DispatcherPayrollStatementResponse` của backend (phiếu quản lý xem và phiếu của chính điều phối viên). */
+export type DispatcherStatementDto = DispatcherDto & {
   readonly calculated: boolean
   readonly period?: string | null
   readonly status?: PayrollPeriodStatus | null
@@ -75,7 +75,7 @@ function mapPeriod(dto: PeriodDto, requested: PayrollPeriodKey): DispatcherPayro
   }
 }
 
-function mapStatement(dto: StatementDto, requested: PayrollPeriodKey): DispatcherPayrollStatement {
+export function mapDispatcherStatement(dto: DispatcherStatementDto, requested: PayrollPeriodKey): DispatcherPayrollStatement {
   const status = dto.status ?? null
   const period = periodKeyOf({ period: dto.period ?? null, status: status ?? 'DRAFT' }, requested)
   if (!dto.calculated) return { calculated: false, period, status, dispatcherId: String(dto.dispatcherId), dispatcherName: dto.dispatcherName ?? null }
@@ -95,7 +95,7 @@ export function httpCompanyDispatcherPayrollApi({ client = api }: { readonly cli
   return {
     ...common,
     async fetchStatement(period, dispatcherId) {
-      return mapStatement(await client().get<StatementDto>(personPath(period, dispatcherId)), period)
+      return mapDispatcherStatement(await client().get<DispatcherStatementDto>(personPath(period, dispatcherId)), period)
     },
     async updateLine({ dispatcherId, period, overtimeDays, kpiAmountVnd }) {
       return mapPeriod(await client().put<PeriodDto>(personPath(period, dispatcherId), { body: { overtimeDays, kpiAmountVnd } }), period)

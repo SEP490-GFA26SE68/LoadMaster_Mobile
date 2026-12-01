@@ -83,5 +83,12 @@ export const payroll = {
       baseSalary: 'Monthly base salary: {amount}',
     },
   },
+  dispatcher: {
+    uncalculated: {
+      DRAFT: 'Payroll for this period is being calculated, but you have no payroll record yet.',
+      LOCKED: 'This period is locked, but you have no payroll record for this month.',
+      none: 'Your manager has not calculated dispatcher payroll for this period yet.',
+    },
+  },
   company: payrollCompany,
 } satisfies Dictionary<typeof source>

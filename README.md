@@ -46,12 +46,13 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   `/api/company/dispatcher-payroll/*`, `/api/company/warehouse-payroll/*`): đặt mức lương, tính ra bản nháp, tính lại, xoá, chốt, đổi về bản
   nháp; phiếu từng người và lương cứng riêng; tiền phạt của tài xế, ngày tăng ca và KPI của điều phối viên. Chia tài xế cho chuyến làm ở web.
   Chưa chạy trên máy thật.
-- Trợ lý AI **Lumo** cho tài xế, nhân viên kho và quản lý công ty khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải
-  trời của "Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp và các màn của quản lý; quản lý công ty có thêm "Tóm tắt hôm nay"
+- Tab **Lương** của điều phối viên: phiếu lương của chính mình (`GET /api/dispatcher/payroll`, kể cả bản nháp). Chưa chạy trên máy thật.
+- Trợ lý AI **Lumo** cho tài xế, nhân viên kho, quản lý công ty và điều phối viên khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải
+  trời của "Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp và các màn của quản lý, điều phối viên; hai vai trò đó có thêm "Tóm tắt hôm nay"
   (`GET /api/assistant/briefing`); màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
   liên kết mở màn tương ứng của app, mã yêu cầu hỗ trợ khi Lumo chuyển cho đội hỗ trợ. Kho mẫu, tài khoản bị khoá hay công ty hết gói
   thì không có nút. Chưa chạy trên máy thật.
-- **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho và quản lý công ty (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
+- **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho, quản lý công ty và điều phối viên (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
   cầu kỹ thuật hoặc thanh toán kèm ảnh, đọc và trả lời trao đổi với đội hỗ trợ (`/api/support-tickets`). Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát
   (sự cố cấp chuyến, tìm tuyến khác, chuyển quản lý, gia hạn), Tổng quan theo kỳ (biểu đồ, xuất báo cáo PDF); chỉ đọc: phương án 3D đã duyệt, báo cáo chuyến và
@@ -126,7 +127,7 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 Đăng nhập bằng tài khoản của realm. Tài khoản vai trò `DRIVER` vào màn tài xế và thấy các chuyến được gán cho mình: Đang vận chuyển,
 Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Tài khoản
 `WAREHOUSE_WORKER` vào tab Kho của máy chủ, có tab Tra cứu kiện và Phiếu lương. Tài khoản `MANAGER` vào Tổng quan, có Chuyến, Giám sát và
-Bảng lương. Vai trò khác không đăng nhập được ở app.
+Bảng lương. Tài khoản `DISPATCHER` vào Chuyến hàng, có Giám sát và Lương. Vai trò khác không đăng nhập được ở app.
 
 ## Logic dùng chung với bản web
 

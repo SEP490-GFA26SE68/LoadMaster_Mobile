@@ -83,5 +83,13 @@ export const payroll = {
       baseSalary: 'Lương cứng tháng: {amount}',
     },
   },
+  /** Phiếu lương của điều phối viên (`/api/dispatcher/payroll`): máy chủ cho xem cả bản nháp. */
+  dispatcher: {
+    uncalculated: {
+      DRAFT: 'Kỳ lương đang được tính nhưng chưa có bản ghi lương của bạn.',
+      LOCKED: 'Kỳ lương đã chốt nhưng bạn không có bản ghi lương trong tháng này.',
+      none: 'Quản lý chưa tính lương điều phối cho kỳ này.',
+    },
+  },
   company: payrollCompany,
 } as const
