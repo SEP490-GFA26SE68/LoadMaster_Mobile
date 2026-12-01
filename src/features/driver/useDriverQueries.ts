@@ -14,6 +14,7 @@ import {
   fetchOpenTrips,
   fetchPayroll,
   fetchNotifications,
+  fetchSupport,
   fetchTripDetail,
   fetchTripExceptions,
   fetchTripScreen,
@@ -22,7 +23,7 @@ import {
   reportTripException,
   startDelivery,
 } from './driver-api'
-import type { DeliveryIssueRequest, DriverCapabilities, ManualConfirmRequest, StopKey, TripExceptionRequest, VerifyCodeInput } from './driver-model'
+import type { DeliveryIssueRequest, DriverCapabilities, DriverSupport, ManualConfirmRequest, StopKey, TripExceptionRequest, VerifyCodeInput } from './driver-model'
 
 const NO_CAPABILITIES: DriverCapabilities = {
   payroll: false,
@@ -48,6 +49,17 @@ export function useDriverCapabilities(): DriverCapabilities {
   } catch {
     return NO_CAPABILITIES
   }
+}
+
+const NO_SUPPORT: DriverSupport = { deliveryProof: false, offlineReplay: false }
+
+/**
+ * Việc máy chủ đã bật (khác `useDriverCapabilities`: việc app nối được). Ngoài khoá `['driver']` vì các lần ghi không đổi nó; chưa đọc được
+ * thì coi như chưa bật.
+ */
+export function useDriverSupport(): DriverSupport {
+  const { data } = useQuery({ queryKey: ['driver-support'], queryFn: fetchSupport, staleTime: 10 * 60_000 })
+  return data ?? NO_SUPPORT
 }
 
 /** Khoá truy vấn của feature tài xế, mọi khoá nằm dưới `['driver']`: một lần ghi làm mới hết. */

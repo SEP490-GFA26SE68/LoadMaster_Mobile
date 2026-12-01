@@ -30,7 +30,8 @@ export type RequestOptions = {
   readonly timeoutMs?: number
 }
 
-export type DownloadOptions = RequestOptions & { readonly method?: 'GET' | 'POST' }
+/** `accept`: loại tệp xin máy chủ (mặc định PDF); lỗi luôn xin kèm JSON. */
+export type DownloadOptions = RequestOptions & { readonly method?: 'GET' | 'POST'; readonly accept?: string }
 
 export type ApiClient = {
   get<T>(path: string, options?: Omit<RequestOptions, 'body'>): Promise<T>
@@ -38,7 +39,9 @@ export type ApiClient = {
   put<T>(path: string, options?: RequestOptions): Promise<T>
   patch<T>(path: string, options?: RequestOptions): Promise<T>
   delete<T>(path: string, options?: RequestOptions): Promise<T>
-  /** Tải tệp (PDF nhãn) về dạng byte; máy chủ từ chối thì vẫn đọc mã từ phong bì JSON như mọi lượt gọi. */
+  /** Gửi tệp (ảnh, chữ ký) bằng multipart; dựng `form` bằng `proofForm` của `features/proof`. */
+  postForm<T>(path: string, form: FormData, options?: Omit<RequestOptions, 'body'>): Promise<T>
+  /** Tải tệp (PDF nhãn, ảnh) về dạng byte; máy chủ từ chối thì vẫn đọc mã từ phong bì JSON như mọi lượt gọi. */
   download(path: string, options?: DownloadOptions): Promise<Uint8Array>
 }
 
@@ -51,10 +54,10 @@ export const ACCOUNT_LOCK_CODES: readonly string[] = ['SUBSCRIPTION_EXPIRED', 'A
 type Envelope = { success?: unknown; code?: unknown; data?: unknown; errors?: unknown }
 
 const DEFAULT_TIMEOUT_MS = 15_000
-/** Máy chủ dựng tệp lâu hơn trả một bản ghi (nhãn của cả chuyến). */
-const DOWNLOAD_TIMEOUT_MS = 60_000
+/** Gửi ảnh qua mạng yếu, hay máy chủ dựng tệp (nhãn của cả chuyến), lâu hơn trả một bản ghi. */
+const FILE_TIMEOUT_MS = 60_000
 const JSON_ONLY = 'application/json'
-const FILE_OR_JSON = 'application/pdf, application/json'
+const PDF = 'application/pdf'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -103,7 +106,9 @@ export function createApiClient({
 
   async function sendOnce({ method, url, accept, options: { body, headers: extra }, limitMs }: Outgoing, token: string | null): Promise<Response> {
     const headers: Record<string, string> = { ...extra, Accept: accept }
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    const form = body instanceof FormData
+    // multipart: fetch tự đặt Content-Type kèm ranh giới của các phần
+    if (body !== undefined && !form) headers['Content-Type'] = JSON_ONLY
     if (token !== null) headers.Authorization = `Bearer ${token}`
 
     const controller = new AbortController()
@@ -113,7 +118,7 @@ export function createApiClient({
         method,
         headers,
         signal: controller.signal,
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body: form ? body : JSON.stringify(body) }),
       })
     } catch {
       throw new ApiError(controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR')
@@ -150,8 +155,8 @@ export function createApiClient({
     return (envelope === null ? payload : envelope.data) as T
   }
 
-  async function download(path: string, { method = 'GET', ...options }: DownloadOptions = {}): Promise<Uint8Array> {
-    const response = await send(method, path, options, FILE_OR_JSON, options.timeoutMs ?? DOWNLOAD_TIMEOUT_MS)
+  async function download(path: string, { method = 'GET', accept = PDF, ...options }: DownloadOptions = {}): Promise<Uint8Array> {
+    const response = await send(method, path, options, `${accept}, ${JSON_ONLY}`, options.timeoutMs ?? FILE_TIMEOUT_MS)
     if (!response.ok) reject(response.status, envelopeOf(await readJson(response)))
     try {
       return new Uint8Array(await response.arrayBuffer())
@@ -166,6 +171,7 @@ export function createApiClient({
     put: (path, options) => request('PUT', path, options),
     patch: (path, options) => request('PATCH', path, options),
     delete: (path, options) => request('DELETE', path, options),
+    postForm: (path, form, options) => request('POST', path, { timeoutMs: FILE_TIMEOUT_MS, ...options, body: form }),
     download,
   }
 }

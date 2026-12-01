@@ -10,6 +10,8 @@ import { Screen } from '@/components/Screen'
 import { StopDot } from '@/components/StopDot'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { NotificationBell } from '@/features/bell/NotificationBell'
+import { ProofAction } from '@/features/proof/ProofAction'
+import { useStopProof } from '@/features/proof/useProofQueries'
 import { useT } from '@/lib/i18n'
 import { stopColor } from '@/lib/stops'
 import { createStyles, useTheme } from '@/theme/theme'
@@ -55,6 +57,7 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
   const { stop, mode, arrived, items } = screen
   const delivering = mode === 'delivering'
   useStartGpsWhenDelivering(delivering, capabilities.gps, gps)
+  const proof = useStopProof(trip.id, stop, delivering && arrived)
   const exceptionsQuery = useTripExceptionsQuery(trip.id, delivering && capabilities.tripExceptions)
   const exceptions = exceptionsQuery.data ?? []
   const nextItemId = items.find((entry) => !entry.unloaded)?.id
@@ -83,7 +86,7 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
       }
       below={<ProgressStrip screen={screen} />}
       scroll
-      footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending} onCompleted={onCompleted} /> : undefined}>
+      footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending} proofMissing={proof.missing} onCompleted={onCompleted} /> : undefined}>
       <StopNotices screen={screen} />
       {delivering && exceptions.length > 0 ? (
         <TripExceptionsBanner exceptions={exceptions} onOpen={() => setHistorySignal((n) => n + 1)} />
@@ -106,6 +109,7 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
             {t('driver.issue.report')}
           </Button>
         ) : null}
+        {proof.available ? <ProofAction key={stop.ref} tripId={trip.id} stop={stop} saved={proof.saved} /> : null}
         <StopMoreActions
           trip={trip}
           delivering={delivering}

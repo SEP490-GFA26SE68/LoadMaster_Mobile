@@ -9,7 +9,7 @@ import { deliveredHistoryOf, myTripsOf, tripDetailOf } from './driver-http-mappi
 import { payrollStatementOf, type DriverPayrollStatementDto } from './driver-http-payroll'
 import { driverSession, type HttpDriverDeps } from './driver-http-session'
 import { stopWrites } from './driver-http-stop-writes'
-import { coded, HTTP_DRIVER_CAPABILITIES, refused, SERVER_REFRESH_MS } from './driver-http-support'
+import { coded, HTTP_DRIVER_CAPABILITIES, refused, SERVER_REFRESH_MS, supportOf } from './driver-http-support'
 import type { DriverTripClaim, DriverTripDetail, DriverTripException, OpenTrip } from './driver-model'
 
 export { ROUTE_REUSE_MS } from './driver-http-session'
@@ -31,6 +31,9 @@ export function httpDriverApi(deps: HttpDriverDeps = {}): DriverApi {
   return {
     capabilities: HTTP_DRIVER_CAPABILITIES,
     ...stopWrites(session),
+
+    // GET /api/driver/capabilities
+    fetchSupport: () => supportOf(client()),
 
     async fetchMyTrips() {
       const dtos = await listTrips()

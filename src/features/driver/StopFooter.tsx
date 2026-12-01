@@ -17,6 +17,8 @@ type StopFooterProps = {
   capabilities: DriverCapabilities
   /** Tờ đối chiếu đang ghi một kiện: chưa hoàn tất điểm được. */
   verifyPending: boolean
+  /** Điểm lưu được bằng chứng mà chưa có gì. */
+  proofMissing: boolean
   /** Ghi xong: màn xen giữa (còn điểm / hết chuyến). */
   onCompleted: (outcome: StopOutcome) => void
 }
@@ -39,7 +41,7 @@ export function footerStep({ mode, arrived }: StopScreen, capabilities: DriverCa
  * từ chối một xác nhận tay) thì tờ tự đóng và không tự mở lại. Ghi xong thì màn xen giữa: còn điểm sau thì quay lại chuyến, hết thì hoàn
  * thành chuyến. Câu báo của lần ghi vừa rồi (`actions.flash`) nằm ngay trên nút — app không có toast.
  */
-export function StopFooter({ screen, actions, capabilities, verifyPending, onCompleted }: StopFooterProps) {
+export function StopFooter({ screen, actions, capabilities, verifyPending, proofMissing, onCompleted }: StopFooterProps) {
   const t = useT()
   const [asking, setAsking] = useState<string | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
@@ -102,6 +104,7 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, onCom
         open={asked}
         onClose={() => setAsking(null)}
         screen={screen}
+        proofMissing={proofMissing}
         pending={actions.completing}
         failure={failure}
         onConfirm={() => void handleConfirm()}

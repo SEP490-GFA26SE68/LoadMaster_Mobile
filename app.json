@@ -41,14 +41,15 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "LoadMaster dùng camera để quét mã QR trên nhãn kiện khi soạn, xếp, dỡ hàng hoặc tra cứu kiện.",
+          "cameraPermission": "LoadMaster dùng camera để quét mã QR trên nhãn kiện và để tài xế chụp ảnh giao hàng.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "LoadMaster mở thư viện ảnh khi bạn đính kèm ảnh vào yêu cầu hỗ trợ.",
+          "cameraPermission": "LoadMaster dùng camera để quét mã QR trên nhãn kiện và để tài xế chụp ảnh giao hàng.",
+          "photosPermission": "LoadMaster mở thư viện ảnh khi bạn đính kèm ảnh vào yêu cầu hỗ trợ hoặc vào bằng chứng giao hàng.",
           "microphonePermission": false
         }
       ],

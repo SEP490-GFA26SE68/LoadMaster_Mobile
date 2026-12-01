@@ -16,7 +16,7 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   trong app, trên kho mẫu hoặc trên Keycloak của backend (password grant); khi dùng backend có thêm Đặt lại mật khẩu qua mã gửi tới
   email (ba bước, ngay trong màn đăng nhập). Màn lỗi chung khi một màn hỏng lúc vẽ, và màn "Không có màn này" cho địa chỉ lạ.
 - Tài xế, đủ luồng trên kho mẫu: "Chuyến của tôi"; màn một chuyến — xuất phát, đã đến điểm, đối chiếu kiện khi dỡ (quét QR, gõ mã,
-  xác nhận tay), báo sự cố theo kiện, sự cố trên đường, hoàn tất điểm, tổng kết; gửi vị trí GPS (cả khi khoá màn hình); thông báo.
+  xác nhận tay), ảnh giao hàng và chữ ký người nhận, báo sự cố theo kiện, sự cố trên đường, hoàn tất điểm, tổng kết; gửi vị trí GPS (cả khi khoá màn hình); thông báo.
 - Nhân viên kho, đủ luồng trên kho mẫu: tab **Kho** — chuyến theo nhóm (đang xếp, chờ soạn, xếp xong — chờ xuất phát, chờ điều phối
   tối ưu lại); phiên một chuyến — soạn hàng (đối chiếu từng kiện, báo thiếu), xếp theo thứ tự của phương án (thẻ chỉ dẫn, sơ đồ thùng
   2D nhìn từ trên, hướng đặt, báo kiện hỏng), xếp xong; tab **Tra cứu kiện** (quét hoặc gõ mã, báo đã tìm thấy kiện);
@@ -52,6 +52,9 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   (`GET /api/assistant/briefing`); màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
   liên kết mở màn tương ứng của app, mã yêu cầu hỗ trợ khi Lumo chuyển cho đội hỗ trợ. Kho mẫu, tài khoản bị khoá hay công ty hết gói
   thì không có nút. Chưa chạy trên máy thật.
+- **Bằng chứng giao hàng**: tài xế chụp tối đa ba ảnh, lấy chữ ký và ghi tên người nhận ở điểm đang giao (không bắt buộc); điều phối viên và
+  quản lý công ty xem ở Chi tiết chuyến (`POST /api/driver/stops/{id}/proof`, `GET /api/trips/{id}/proofs`). Máy chủ cũ chưa có phần này
+  thì nút ẩn. Chưa chạy trên máy thật.
 - **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho, quản lý công ty và điều phối viên (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
   cầu kỹ thuật hoặc thanh toán kèm ảnh, đọc và trả lời trao đổi với đội hỗ trợ (`/api/support-tickets`). Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát

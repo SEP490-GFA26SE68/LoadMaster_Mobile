@@ -15,6 +15,14 @@ export const backendErrors = {
   DELIVERY_STOP_ALREADY_COMPLETED: 'Điểm giao này đã hoàn tất.',
   DELIVERY_STOP_NOT_CURRENT: 'Chưa tới lượt điểm giao này — hoàn tất điểm đang giao trước.',
   DELIVERY_STOP_NOT_ARRIVED: 'Chưa báo đã đến điểm này. Bấm "Đã đến điểm" trước khi dỡ hoặc báo sự cố.',
+  DELIVERY_STOP_NOT_FOUND: 'Không tìm thấy điểm giao này trong chuyến của bạn. Kéo xuống để đọc lại.',
+  // Bằng chứng giao hàng (ảnh, chữ ký người nhận)
+  DELIVERY_PROOF_UNAVAILABLE: 'Máy chủ chưa bật phần lưu ảnh và chữ ký khi giao hàng.',
+  DELIVERY_PROOF_EMPTY: 'Cần ít nhất một ảnh hoặc chữ ký.',
+  DELIVERY_PROOF_TOO_MANY: 'Mỗi điểm lưu tối đa 3 ảnh và một chữ ký.',
+  DELIVERY_PROOF_FILE_INVALID: 'Máy chủ không đọc được một ảnh. Xoá ảnh đó rồi chụp lại.',
+  DELIVERY_PROOF_FILE_TOO_LARGE: 'Ảnh hoặc chữ ký quá lớn. Xoá bớt ảnh rồi thử lại.',
+  DELIVERY_PROOF_FILE_NOT_FOUND: 'Ảnh này không còn trên máy chủ: bằng chứng của điểm vừa được lưu lại.',
   DELIVERY_ISSUE_NOTE_REQUIRED: 'Sự cố loại "Khác" cần ghi chú.',
   MANUAL_CONFIRM_NOTE_REQUIRED: 'Lý do "Khác" cần ghi chú.',
   /** Máy chủ không nói còn bao nhiêu xác nhận tay chờ (mã `MANUAL_CONFIRM_PENDING` của kho mẫu có số). */

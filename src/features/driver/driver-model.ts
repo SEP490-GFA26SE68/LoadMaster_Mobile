@@ -43,6 +43,17 @@ export type DriverCapabilities = {
   readonly tripClaims: boolean
 }
 
+/**
+ * Việc **máy chủ** đã bật cho tài xế, hỏi lúc chạy: khác `DriverCapabilities` (việc adapter làm được), hai việc này cần máy chủ bản mới
+ * và nơi lưu đã tạo.
+ */
+export type DriverSupport = {
+  /** Lưu ảnh giao hàng và chữ ký người nhận. */
+  readonly deliveryProof: boolean
+  /** Nhận lại việc ghi lúc mất mạng (`Idempotency-Key`, `X-Occurred-At`). */
+  readonly offlineReplay: boolean
+}
+
 export type TripClaimStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 
 /** Chuyến chưa có tài xế tài xế có thể xin nhận. */
