@@ -5,7 +5,8 @@ import { Chip } from '@/components/Chip'
 import { useMoment } from '@/features/monitoring/useMoment'
 import { useFormat, useT } from '@/lib/i18n'
 import type { ManualConfirmStatus } from '@/lib/mock-db'
-import { colors, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { type BadgeTone } from '@/theme/tokens'
 
 import { ReportCard, reportStyles } from './report-ui'
 import type { ReportManualConfirm, TripReport } from './trip-report-model'
@@ -14,6 +15,7 @@ const TONE: Readonly<Record<ManualConfirmStatus, BadgeTone>> = { MANUAL_PENDING:
 
 /** Các xác nhận tay của chuyến kèm người gửi, lý do, người quyết định. */
 export function ReportManualCard({ confirms }: { confirms: TripReport['manualConfirms'] }) {
+  const { colors } = useTheme()
   const t = useT()
   return (
     <ReportCard title={t('tripReport.manual.title')}>
@@ -31,6 +33,7 @@ export function ReportManualCard({ confirms }: { confirms: TripReport['manualCon
 }
 
 function ConfirmItem({ confirm }: { confirm: ReportManualConfirm }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const moment = useMoment()

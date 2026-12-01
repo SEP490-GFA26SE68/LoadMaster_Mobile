@@ -1,9 +1,10 @@
 import { CircleCheck, Clock, TriangleAlert } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import { durationText } from './duration'
@@ -12,6 +13,8 @@ import { useDriverCapabilities } from './useDriverQueries'
 
 /** Giờ dự kiến xong của chuyến chưa giao, hoặc lúc hoàn thành của chuyến đã giao. */
 export function CompletionStrip({ trip }: { readonly trip: DriverTripRow }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
 
@@ -58,6 +61,8 @@ export function CompletionStrip({ trip }: { readonly trip: DriverTripRow }) {
 
 /** Việc cần biết của chuyến: kiện phải dỡ lại, kho chưa xếp xong. */
 export function TripNotices({ trip }: { readonly trip: DriverTripRow }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const group = myTripGroup(trip)
   const preparing = group === 'preparing'
@@ -96,7 +101,7 @@ export function TripNotices({ trip }: { readonly trip: DriverTripRow }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   tabularValue: {
     flexShrink: 1,
     fontVariant: ['tabular-nums'],
@@ -150,4 +155,4 @@ const styles = StyleSheet.create({
   boxText: {
     flex: 1,
   },
-})
+}))

@@ -7,7 +7,7 @@ import { SwitchRow } from '@/components/SwitchRow'
 import { isForeground } from '@/data/app-focus'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { RELOCK_MINUTES } from './app-lock'
 import { setAppLock, useAppLock } from './app-lock-store'
@@ -23,6 +23,7 @@ export function AppLockCard() {
  * không gỡ khoá được. Máy chưa đặt khoá màn hình thì không bật được, kèm lý do; đang bật mà máy bỏ khoá màn hình thì tắt được ngay.
  */
 function AppLock() {
+  const { colors, badgeTones } = useTheme()
   const t = useT()
   const { user } = useAuth()
   const enabled = useAppLock(user?.id)

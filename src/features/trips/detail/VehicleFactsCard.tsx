@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { FullTripDetail } from '../trips-model'
 
@@ -12,6 +13,7 @@ import type { FullTripDetail } from '../trips-model'
  * cửa, số vật cản. Không có "Đổi xe": trên điện thoại không sửa chuyến. Tài khoản tài xế không còn trong kho thì hiện mã như web.
  */
 export function VehicleFactsCard({ detail }: { detail: FullTripDetail }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const { trip, vehicle, driver } = detail

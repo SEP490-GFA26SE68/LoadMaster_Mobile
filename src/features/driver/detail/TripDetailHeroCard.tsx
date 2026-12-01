@@ -5,7 +5,8 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, radius, shadow, space, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, shadow, space, type BadgeTone } from '@/theme/tokens'
 import type { TripSubStatus } from '@/types/trip'
 
 import type { DriverTripDetail } from '../driver-model'
@@ -18,6 +19,7 @@ function heroAccentOf(detail: DriverTripDetail): BadgeTone {
 }
 
 export function TripDetailHeroCard({ detail }: { readonly detail: DriverTripDetail }) {
+  const { badgeTones } = useTheme()
   const t = useT()
   const format = useFormat()
   const accent = badgeTones[heroAccentOf(detail)]
@@ -77,6 +79,7 @@ const styles = StyleSheet.create({
   chipsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    maxWidth: '100%',
     gap: space[2],
   },
   accentCard: {

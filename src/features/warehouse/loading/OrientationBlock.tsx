@@ -1,10 +1,11 @@
 import { ArrowRight, ArrowUp, Box, type LucideIcon } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import type { ScenePlacement } from '@/features/viewer3d/scene-input'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { OrientationFigure } from './OrientationFigure'
 
@@ -14,6 +15,8 @@ import { OrientationFigure } from './OrientationFigure'
  * dọc (web đặt cạnh nhau).
  */
 export function OrientationBlock({ placement }: { placement: ScenePlacement }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -33,6 +36,8 @@ export function OrientationBlock({ placement }: { placement: ScenePlacement }) {
 }
 
 function Line({ icon: Icon, color, text, code = false }: { icon: LucideIcon; color: string; text: string; code?: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.line}>
       <Icon color={color} size={20} strokeWidth={1.5} style={styles.icon} />
@@ -43,7 +48,7 @@ function Line({ icon: Icon, color, text, code = false }: { icon: LucideIcon; col
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   block: { gap: space[3], padding: space[4], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.lineSoft, backgroundColor: colors.surface },
   head: { gap: space[1] },
   list: { gap: space[2] },
@@ -51,4 +56,4 @@ const styles = StyleSheet.create({
   icon: { marginTop: 2 },
   text: { flex: 1 },
   code: { fontVariant: ['tabular-nums'] },
-})
+}))

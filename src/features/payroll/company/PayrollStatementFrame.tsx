@@ -12,7 +12,7 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { payrollPeriodParts, type PayrollPeriodKey } from '../payroll-period'
 import { COMPANY_PAYROLL_HREF } from './company-payroll-routes'
@@ -62,6 +62,7 @@ type UncalculatedPersonProps = { readonly group: PayrollGroup; readonly name: st
 
 /** Người chưa có dòng nào trong bảng lương của kỳ. */
 export function UncalculatedPerson({ group, name, period }: UncalculatedPersonProps) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   return (

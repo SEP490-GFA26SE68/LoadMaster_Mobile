@@ -6,7 +6,7 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useCan } from '@/features/auth/AuthProvider'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import type { ManualConfirmRow } from '../trips-model'
 import { useApproveManualConfirm, useManualConfirmations, useRejectManualConfirm } from '../useTripsQueries'
@@ -21,6 +21,7 @@ import { RejectSheet } from './RejectSheet'
  * còn kết quả vừa quyết) thì thẻ không hiện. `enabled`: pha của chuyến còn bước đối chiếu đang diễn ra (kho xếp, xe giao).
  */
 export function ManualConfirmCard({ tripId, enabled }: { tripId: string; enabled: boolean }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const can = useCan()

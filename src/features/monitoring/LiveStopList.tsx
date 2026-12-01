@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
@@ -6,7 +6,8 @@ import { MockResultTag } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
 import type { TripLiveStop } from '@/lib/mock-db'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { LiveMonitoring, MonitoringStop, MonitoringTrip } from './monitoring-api'
 import { DeadlineChip } from './monitoring-chips'
@@ -18,6 +19,7 @@ import { useMoment } from './useMoment'
  * dự kiến đến (tính từ vị trí xe, MOCK RESULT) — và với điểm chưa giao: hạn giao kèm mức hạn bằng chữ. Trình đọc màn hình đọc mỗi điểm một lần.
  */
 export function LiveStopList({ trip, live }: { trip: MonitoringTrip; live: LiveMonitoring }) {
+  const styles = useStyles()
   const t = useT()
   const etaOf = new Map(live.stops.map((stop) => [stop.stopId, stop]))
   return (
@@ -38,6 +40,8 @@ export function LiveStopList({ trip, live }: { trip: MonitoringTrip; live: LiveM
 }
 
 function StopRow({ stop, eta, divider }: { stop: MonitoringStop; eta: TripLiveStop | undefined; divider: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const moment = useMoment()
@@ -78,11 +82,11 @@ function StopRow({ stop, eta, divider }: { stop: MonitoringStop; eta: TripLiveSt
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[3] },
   divider: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
   body: { flex: 1, minWidth: 0, gap: space[1] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-})
+}))

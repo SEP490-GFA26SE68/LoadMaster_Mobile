@@ -11,7 +11,8 @@ import { TextField } from '@/components/TextField'
 import { useCan } from '@/features/auth/AuthProvider'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { TripClaimsEntry } from './claims/TripClaimsEntry'
 import { TripCard } from './list/TripCard'
@@ -30,6 +31,7 @@ import { useTripRows, useTripsCapabilities } from './useTripsQueries'
  * đọc lại lỗi thì giữ danh sách, nói lỗi ở đầu danh sách. Chưa có chuyến nào khác với không chuyến nào khớp bộ lọc (kèm nút Xoá lọc).
  */
 export function TripListScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const can = useCan()
@@ -136,6 +138,7 @@ export function TripListScreen() {
  * không có phần "cần bạn xử lý" — việc đó không chờ người chỉ đọc.
  */
 function TripStats({ trips, canAct }: { trips: readonly TripRow[]; canAct: boolean }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const counts = tripTabCounts(trips)

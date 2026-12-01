@@ -1,12 +1,13 @@
 import { PackageX } from 'lucide-react-native'
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { useReportShortageMutation } from '../useWarehouseQueries'
 import { PackageSummary, type StagingItem } from './StagingRow'
@@ -25,6 +26,7 @@ type MissingPackageSheetProps = {
  * dải "Thiếu n kiện" xuất hiện (web nói bằng toast, mobile không có toast).
  */
 export function MissingPackageSheet({ tripId, item, onClose }: MissingPackageSheetProps) {
+  const styles = useStyles()
   const t = useT()
   const report = useReportShortageMutation(tripId)
   const [failure, setFailure] = useState<string | null>(null)
@@ -70,7 +72,7 @@ export function MissingPackageSheet({ tripId, item, onClose }: MissingPackageShe
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   package: { padding: space[4], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-})
+}))

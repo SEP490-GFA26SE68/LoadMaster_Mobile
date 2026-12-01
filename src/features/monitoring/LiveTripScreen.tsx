@@ -16,7 +16,8 @@ import { RouteMap } from '@/features/driver/RouteMap'
 import { TripExceptionSheet } from '@/features/driver/TripExceptionSheet'
 import { tripDetailPath } from '@/features/trips/trip-routes'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { MONITORING_LIST } from './live-routes'
 import { LiveExceptionsCard, type LiveNotice } from './LiveExceptionsCard'
@@ -71,6 +72,7 @@ function LiveTripMap({ tripId, trip, live }: { tripId: string; trip: MonitoringT
  * viên); quản lý công ty chỉ xem, trừ việc nhập hạn mới.
  */
 export function LiveTripScreen({ tripId }: { readonly tripId: string }) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const can = useCan()

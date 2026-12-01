@@ -7,7 +7,8 @@ import { Sheet } from '@/components/Sheet'
 import { StopDot } from '@/components/StopDot'
 import type { ScenePlacement } from '@/features/viewer3d/scene-input'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 type DamagedSheetProps = {
   readonly open: boolean
@@ -28,6 +29,7 @@ type DamagedSheetProps = {
  * lập kế hoạch, phải dỡ ra và xếp lại theo phương án mới. Kho từ chối thì câu lỗi hiện ngay trong tờ (web nói bằng toast).
  */
 export function DamagedSheet({ open, placement, resting, pending, failure, onClose, onConfirm }: DamagedSheetProps) {
+  const { colors } = useTheme()
   const t = useT()
   const stop = placement.stop === null ? null : t('common.stop', { number: placement.stop })
   return (

@@ -1,11 +1,12 @@
 import { ArrowUpRight, CalendarClock, CircleCheck, Route } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
 import { isActiveException, type TripException } from '@/lib/mock-db'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { ExceptionFacts } from './ExceptionFacts'
 import { ExceptionStatusChip } from './monitoring-chips'
@@ -35,6 +36,8 @@ type LiveExceptionItemProps = {
  * chưa chuyển), "Đã xử lý"; quản lý công ty có "Nhập hạn mới" cho sự cố đã chuyển lên. Nút chính của màn là "Báo sự cố" ở chân màn.
  */
 export function LiveExceptionItem({ exception, userNames, actions, onRenegotiate }: LiveExceptionItemProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const active = isActiveException(exception)
   return (
@@ -79,9 +82,9 @@ export function LiveExceptionItem({ exception, userNames, actions, onRenegotiate
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   item: { gap: space[2], padding: space[3], borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space[2] },
   code: { fontVariant: ['tabular-nums'] },
   actions: { gap: space[2] },
-})
+}))

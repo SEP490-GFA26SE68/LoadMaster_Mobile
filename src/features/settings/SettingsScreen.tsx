@@ -12,17 +12,20 @@ import { dataConfig, FEATURES } from '@/data/config'
 import { AppLockCard } from '@/features/app-lock/AppLockCard'
 import { useFormat, useT } from '@/lib/i18n'
 import { webUrl as configuredWebUrl } from '@/lib/web-url'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { HelpCard } from './HelpCard'
 import { PermissionsCard } from './PermissionsCard'
 import { ScanCard } from './ScanCard'
+import { ThemeCard } from './ThemeCard'
 
 /**
- * Trang Cài đặt (mở từ Tài khoản): ngôn ngữ, quyền của máy và rung khi quét theo vai trò, khoá ứng dụng, trang pháp lý và Hỏi đáp ở bản web (có khi khai
+ * Trang Cài đặt (mở từ Tài khoản): ngôn ngữ, giao diện sáng / tối, quyền của máy và rung khi quét theo vai trò, khoá ứng dụng, trang pháp lý và Hỏi đáp ở bản web (có khi khai
  * `EXPO_PUBLIC_WEB_URL`), phiên bản app; bản phát triển thêm nguồn dữ liệu. `webUrl` chỉ truyền trong test.
  */
 export function SettingsScreen({ webUrl = configuredWebUrl }: { readonly webUrl?: string | null } = {}) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   return (
@@ -36,6 +39,7 @@ export function SettingsScreen({ webUrl = configuredWebUrl }: { readonly webUrl?
         </AppText>
         <LanguageSwitch />
       </Card>
+      <ThemeCard />
       <PermissionsCard />
       <ScanCard />
       <AppLockCard />
@@ -53,6 +57,7 @@ export function SettingsScreen({ webUrl = configuredWebUrl }: { readonly webUrl?
 
 /** App đang đọc kho mẫu hay máy chủ nào — cho người phát triển; người dùng cuối không có thẻ này. */
 function DataSourceCard() {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const url = dataConfig.apiUrl ?? ''

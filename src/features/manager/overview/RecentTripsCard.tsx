@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { ChevronRight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
@@ -8,7 +8,8 @@ import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { tripDetailPath } from '@/features/trips/trip-routes'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DashboardTripView } from '../dashboard-summary'
 import { subLabel } from './sub-label'
@@ -24,6 +25,8 @@ export const RECENT_TRIP_LIMIT = 10
  * (`linked` tắt) thì dòng chỉ để đọc: mã chuyến của nguồn này không mở được ở đó.
  */
 export function RecentTripsCard({ trips, total, linked }: { trips: readonly DashboardTripView[]; total: number; linked: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <Card>
@@ -44,6 +47,8 @@ export function RecentTripsCard({ trips, total, linked }: { trips: readonly Dash
 }
 
 function RecentTrip({ trip, linked }: { trip: DashboardTripView; linked: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -111,7 +116,7 @@ function RecentTrip({ trip, linked }: { trip: DashboardTripView; linked: boolean
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: space[3] },
   trip: {
     flexDirection: 'row',
@@ -129,4 +134,4 @@ const styles = StyleSheet.create({
   facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[2], paddingTop: space[1] },
   fact: { flexGrow: 1, flexBasis: '40%', minWidth: 0 },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

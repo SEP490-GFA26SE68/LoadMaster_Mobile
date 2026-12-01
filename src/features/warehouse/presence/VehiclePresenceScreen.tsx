@@ -12,7 +12,8 @@ import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { TextField } from '@/components/TextField'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { WAREHOUSE_LIST } from '../session-routes'
 import type { PresenceVehicle, PresenceWarehouse } from './presence-model'
@@ -44,6 +45,7 @@ function useSearchQuery(text: string): string {
  * nút chính nằm trong tờ ghi nhận. Ghi xong: dải kết quả ở đầu danh sách (trình đọc màn hình đọc ngay). Kéo xuống để đọc lại.
  */
 export function VehiclePresenceScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const warehouses = usePresenceWarehouses()
@@ -79,6 +81,7 @@ type VehicleListProps = {
 
 /** Danh sách xe của một kho; đổi kho là dựng lại từ đầu (bộ lọc, chữ tìm, tờ đang mở thuộc về kho cũ). */
 function VehicleList({ warehouses, warehouse, onChoose }: VehicleListProps) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const [filter, setFilter] = useState<Filter>('all')

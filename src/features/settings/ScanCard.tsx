@@ -4,7 +4,7 @@ import { SwitchRow } from '@/components/SwitchRow'
 import { useCan } from '@/features/auth/AuthProvider'
 import { useT } from '@/lib/i18n'
 import { setScanVibration, useScanVibration } from '@/lib/scan-feedback'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 /** Rung khi quét mã — chỉ vai trò có đối chiếu kiện (tài xế, nhân viên kho). */
 export function ScanCard() {
@@ -13,6 +13,7 @@ export function ScanCard() {
 }
 
 function ScanVibration() {
+  const { colors } = useTheme()
   const t = useT()
   const vibration = useScanVibration()
   return (

@@ -1,9 +1,10 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripDetailStop } from '../driver-model'
 
@@ -43,6 +44,8 @@ function packageStatusInfo(status: string | undefined, t: ReturnType<typeof useT
 }
 
 export function PackageRow({ pkg }: { readonly pkg: DriverTripDetailStop['packages'][number] }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const handling = handlingInfo(pkg.handlingClass, pkg.fragile, t)
   const extraFragile = pkg.fragile && pkg.handlingClass && pkg.handlingClass !== 'FRAGILE' && pkg.handlingClass !== 'STANDARD'
@@ -100,7 +103,7 @@ export function PackageRow({ pkg }: { readonly pkg: DriverTripDetailStop['packag
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   codeText: {
     fontVariant: ['tabular-nums'],
   },
@@ -139,4 +142,4 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     fontVariant: ['tabular-nums'],
   },
-})
+}))

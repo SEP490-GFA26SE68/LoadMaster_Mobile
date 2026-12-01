@@ -1,13 +1,14 @@
 import { useMemo, useRef, useState } from 'react'
 import { Maximize2 } from 'lucide-react-native'
-import { Modal, StyleSheet, View } from 'react-native'
+import { Modal, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { goongMapTilesKey } from './map-style'
 import { RouteSketch } from './RouteSketch'
@@ -33,6 +34,7 @@ export function RouteMap({
   followVehicle = false,
   hud,
 }: RouteMapView & { readonly label: string; readonly followVehicle?: boolean; readonly hud?: RouteMapHud }) {
+  const styles = useStyles()
   const t = useT()
   const insets = useSafeAreaInsets()
   const previewRef = useRef<SurfaceHandle>(null)
@@ -139,7 +141,7 @@ export function RouteMap({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   wrap: { position: 'relative' },
   frame: { height: HEIGHT, overflow: 'hidden', borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.lineSoft },
   fillFrame: { flex: 1, overflow: 'hidden', backgroundColor: colors.lineSoft },
@@ -163,4 +165,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.lineSoft,
     backgroundColor: colors.surface,
   },
-})
+}))

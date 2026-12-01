@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 
-import { stopColor, stopForeground } from '@/lib/stops'
+import { stopColor } from '@/lib/stops'
+import { stopInk } from '@/theme/stop-ink'
 import { type as scale } from '@/theme/tokens'
 
 import { AppText } from './AppText'
@@ -15,7 +16,7 @@ export function StopDot({ number, size = 'md' }: { number: number; size?: keyof 
   const side = SIZES[size]
   return (
     <View style={[styles.dot, { width: side, height: side, borderRadius: side / 2, backgroundColor: stopColor(number) }]}>
-      <AppText variant={size === 'lg' ? 'heading' : 'label'} color={stopForeground(number)} style={styles.number}>
+      <AppText variant={size === 'lg' ? 'heading' : 'label'} color={stopInk(number)} style={styles.number}>
         {number}
       </AppText>
     </View>

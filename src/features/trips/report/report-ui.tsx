@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 /** Thẻ của một phần báo cáo: tiêu đề rồi nội dung. */
 export function ReportCard({ title, children }: { title: string; children: ReactNode }) {
@@ -20,6 +21,7 @@ export function ReportCard({ title, children }: { title: string; children: React
 
 /** Một dòng "nhãn — giá trị"; trình đọc màn hình đọc cả dòng (kèm ghi chú) như một câu. */
 export function ReportRow({ label, value, note }: { label: string; value: string; note?: string }) {
+  const { colors } = useTheme()
   const spoken = `${label}: ${value}`
   return (
     <View accessible accessibilityLabel={note === undefined ? spoken : `${spoken}. ${note}`} style={styles.rowBox}>

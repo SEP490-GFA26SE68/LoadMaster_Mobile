@@ -10,7 +10,7 @@ import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { FormSection } from '../form/FormSection'
 
@@ -44,6 +44,7 @@ export function PackageTypeForm({
   back,
   children,
 }: PackageTypeFormProps) {
+  const { colors } = useTheme()
   const t = useT()
   const capabilities = usePackageTypesCapabilities()
   const form = useForm<PackageTypeFormInput, unknown, PackageTypeFields>({
@@ -115,6 +116,7 @@ export function PackageTypeForm({
 
 /** Cho xoay hay không; cho xoay thì chọn được từng trục khi nguồn khai từng trục. */
 function RotationSwitches() {
+  const { colors } = useTheme()
   const t = useT()
   const { rotationAxes } = usePackageTypesCapabilities()
   const allowed = useWatch<PackageTypeFormInput, 'rotationAllowed'>({ name: 'rotationAllowed' })

@@ -1,9 +1,10 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 import { ShareBar } from './ShareBar'
@@ -13,6 +14,8 @@ import { ShareBar } from './ShareBar'
  * xe, khối lượng, tỷ lệ trên tổng đã giao. Thanh dài theo xe nhiều nhất, để so các xe với nhau.
  */
 export function WeightByVehicleCard({ vehicles }: { vehicles: DashboardSummary['byVehicle'] }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const delivered = vehicles.filter((vehicle) => vehicle.deliveredWeightKg > 0)
@@ -46,7 +49,7 @@ export function WeightByVehicleCard({ vehicles }: { vehicles: DashboardSummary['
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: { gap: space[1], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { TripStatusChip } from '@/components/TripStatus'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { ServerTripDetail } from '../trips-model'
 
@@ -13,6 +14,7 @@ import type { ServerTripDetail } from '../trips-model'
  * phụ nào dưới chip.
  */
 export function ServerSummaryBand({ detail }: { detail: ServerTripDetail }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const { departureAt } = detail

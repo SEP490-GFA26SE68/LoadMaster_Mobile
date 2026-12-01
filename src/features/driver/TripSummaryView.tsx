@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { ArrowLeft, CircleCheck, TriangleAlert } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -10,7 +10,8 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import type { TripHead, TripSummaryModel } from './driver-model'
 
@@ -21,6 +22,7 @@ import type { TripHead, TripSummaryModel } from './driver-model'
  * sách chuyến.
  */
 export function TripSummaryView({ trip, summary }: { trip: TripHead; summary: TripSummaryModel | undefined }) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const toTrips = () => router.dismissTo('/trips')
@@ -42,6 +44,8 @@ export function TripSummaryView({ trip, summary }: { trip: TripHead; summary: Tr
 }
 
 function SummaryBody({ summary }: { summary: TripSummaryModel }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { startedAt, completedAt, issues, stops } = summary
@@ -122,6 +126,7 @@ function SummaryBody({ summary }: { summary: TripSummaryModel }) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles()
   return (
     <View style={styles.section}>
       <AppText variant="heading" accessibilityRole="header">
@@ -134,6 +139,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /** Ô số của tổng kết; `warn` tô hổ phách khi ô nói về sự cố và có sự cố (chữ vẫn nói đủ, màu chỉ nhấn). */
 function Fact({ label, value, warn = false, small = false }: { label: string; value: string; warn?: boolean; small?: boolean }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   return (
     <View style={[styles.fact, warn && styles.factWarn]} accessible accessibilityLabel={`${label}: ${value}`}>
       <AppText color={warn ? badgeTones.warning.fg : colors.text2}>{label}</AppText>
@@ -144,7 +151,7 @@ function Fact({ label, value, warn = false, small = false }: { label: string; va
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   fact: { flexGrow: 1, flexBasis: '40%', gap: space[1], padding: space[4], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, ...shadow.card },
   factWarn: { borderColor: badgeTones.warning.border, backgroundColor: badgeTones.warning.bg },
@@ -158,4 +165,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   code: { fontVariant: ['tabular-nums'] },
   flex: { flex: 1 },
-})
+}))

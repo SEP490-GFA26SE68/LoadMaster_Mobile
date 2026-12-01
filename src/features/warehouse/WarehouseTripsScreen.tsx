@@ -6,7 +6,8 @@ import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { NotificationBell } from '@/features/bell/NotificationBell'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { WarehouseTripCard } from './trips/WarehouseTripCard'
 import { useWarehouseTrips } from './useWarehouseQueries'
@@ -22,6 +23,7 @@ type TripSection = { readonly stage: WarehouseStage; readonly title: string; rea
  * thì giữ danh sách, nói lỗi ở đầu danh sách.
  */
 export function WarehouseTripsScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const query = useWarehouseTrips()

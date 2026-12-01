@@ -1,6 +1,6 @@
 import { ImagePlus, Trash2 } from 'lucide-react-native'
 import { useState, type Dispatch, type SetStateAction } from 'react'
-import { Image, StyleSheet, View } from 'react-native'
+import { Image, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -8,7 +8,8 @@ import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
 import { useT } from '@/lib/i18n'
 import { MAX_SUPPORT_IMAGES } from '@/lib/mock-db'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { pickImages } from './pick-images'
 
@@ -21,6 +22,8 @@ type AttachmentPickerProps = {
 
 /** Ảnh đính kèm của form: chọn thêm từ thư viện tới đủ số, xoá từng ảnh. Ảnh đọc lỗi thì nói ra và giữ các ảnh đã chọn. */
 export function AttachmentPicker({ images, onChange, disabled = false }: AttachmentPickerProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [reading, setReading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -69,10 +72,10 @@ export function AttachmentPicker({ images, onChange, disabled = false }: Attachm
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   group: { gap: space[2] },
   head: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space[2] },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   tile: { alignItems: 'center', gap: space[1] },
   image: { width: 88, height: 88, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-})
+}))

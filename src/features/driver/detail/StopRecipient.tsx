@@ -1,15 +1,18 @@
 import { Navigation, Phone, User as UserIcon } from 'lucide-react-native'
-import { Linking, StyleSheet, View } from 'react-native'
+import { Linking, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripDetailStop } from '../driver-model'
 
 /** Người nhận ở điểm: gọi điện, mở chỉ đường. */
 export function StopRecipient({ stop }: { readonly stop: DriverTripDetailStop }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
 
   const handleCall = () => {
@@ -61,6 +64,8 @@ export function StopRecipient({ stop }: { readonly stop: DriverTripDetailStop })
 
 /** Giờ đến dự kiến và hạn giao của điểm. */
 export function StopTimes({ stop }: { readonly stop: DriverTripDetailStop }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   if (!stop.plannedArrival && !stop.deadline) return null
@@ -91,7 +96,7 @@ export function StopTimes({ stop }: { readonly stop: DriverTripDetailStop }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   recipientSection: {
     gap: space[1],
   },
@@ -155,4 +160,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: badgeTones.warning.border,
   },
-})
+}))

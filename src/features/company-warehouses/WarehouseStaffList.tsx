@@ -1,17 +1,20 @@
 import { CircleUser } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { WarehouseStaff } from './company-warehouses-model'
 import { useWarehouseStaff } from './useCompanyWarehousesQueries'
 
 /** Người được gán ở một kho. Đọc lỗi thì nói ngay tại thẻ của kho đó kèm nút thử lại, các kho khác vẫn đọc được. */
 export function WarehouseStaffList({ warehouseId, warehouseName }: { readonly warehouseId: string; readonly warehouseName: string }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { data, isError, error, refetch } = useWarehouseStaff(warehouseId)
 
@@ -36,6 +39,8 @@ export function WarehouseStaffList({ warehouseId, warehouseName }: { readonly wa
 }
 
 function StaffRow({ person }: { readonly person: WarehouseStaff }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const note = person.accountActive ? null : t('companyWarehouses.staff.inactive')
   return (
@@ -53,8 +58,8 @@ function StaffRow({ person }: { readonly person: WarehouseStaff }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   section: { gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingVertical: space[1] },
   person: { flex: 1 },
-})
+}))

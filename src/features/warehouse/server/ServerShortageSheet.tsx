@@ -1,12 +1,13 @@
 import { PackageX } from 'lucide-react-native'
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { placementLabel } from '../server-loading'
 import type { ServerPlacement } from '../warehouse-server-model'
@@ -26,6 +27,7 @@ type ServerShortageSheetProps = {
  * xong tờ đóng — dòng của kiện chuyển sang "Đã báo thiếu — chờ điều phối" và dải "Thiếu n kiện" xuất hiện.
  */
 export function ServerShortageSheet({ tripId, placement, onClose }: ServerShortageSheetProps) {
+  const styles = useStyles()
   const t = useT()
   const report = useReportServerShortage(tripId)
   const [failure, setFailure] = useState<string | null>(null)
@@ -73,7 +75,7 @@ export function ServerShortageSheet({ tripId, placement, onClose }: ServerShorta
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   package: { padding: space[4], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-})
+}))

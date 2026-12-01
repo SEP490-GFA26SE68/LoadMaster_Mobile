@@ -1,8 +1,9 @@
 import { Check } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
-import { colors, radius, shadow, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 
 type CheckCardProps = {
   /** Câu đọc của cả thẻ: đủ mọi ý đang hiện. */
@@ -15,6 +16,8 @@ type CheckCardProps = {
 
 /** Thẻ chọn một mục của danh sách: cùng dáng với `LinkCard`, cả thẻ là một ô chọn. */
 export function CheckCard({ label, hint, checked, onPress, children }: CheckCardProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -31,7 +34,7 @@ export function CheckCard({ label, hint, checked, onPress, children }: CheckCard
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   card: {
     minHeight: TOUCH,
     flexDirection: 'row',
@@ -57,4 +60,4 @@ const styles = StyleSheet.create({
   },
   boxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
   body: { flex: 1, gap: space[2] },
-})
+}))

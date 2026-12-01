@@ -1,8 +1,9 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { percentText } from '../payroll-number'
 import { PayrollLineList } from '../PayrollTripList'
@@ -22,6 +23,8 @@ export function CompanyDriverTripList({ trips }: { readonly trips: readonly Driv
 }
 
 function TripRow({ trip }: { readonly trip: DriverPayrollTrip }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -44,6 +47,8 @@ function TripRow({ trip }: { readonly trip: DriverPayrollTrip }) {
 }
 
 function AmountLine({ label, amount, strong = false }: { readonly label: string; readonly amount: string; readonly strong?: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const variant = strong ? 'label' : 'body'
   return (
     <View style={styles.line}>
@@ -57,7 +62,7 @@ function AmountLine({ label, amount, strong = false }: { readonly label: string;
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   row: {
     gap: space[1],
     padding: space[3],
@@ -71,4 +76,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: space[2] },
   label: { flexShrink: 1 },
   tabular: { fontVariant: ['tabular-nums'] },
-})
+}))

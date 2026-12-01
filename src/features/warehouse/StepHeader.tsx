@@ -1,8 +1,9 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 /**
  * Tiến độ của bước đang làm, trong dải trời dưới mã chuyến — đặt vào `below` của `Screen`:
@@ -20,6 +21,8 @@ export type StepHeaderProps =
   | { readonly kind: 'loading'; readonly step: number; readonly total: number; readonly recorded: number }
 
 export function StepHeader(props: StepHeaderProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { total } = props
@@ -54,11 +57,11 @@ export function StepHeader(props: StepHeaderProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { gap: space[2] },
   row: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space[3] },
   line: { flexShrink: 1 },
   percent: { fontVariant: ['tabular-nums'] },
   track: { height: 10, overflow: 'hidden', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.skySolidBorder, backgroundColor: colors.skySolid },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primaryFill },
-})
+}))

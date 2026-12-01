@@ -1,13 +1,14 @@
 import { Check, X } from 'lucide-react-native'
 import { useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import type { Formatter } from '@/lib/format'
 import { useFormat, useT, type TFunction } from '@/lib/i18n'
-import { colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme, type Theme } from '@/theme/theme'
+import { palette, radius, space } from '@/theme/tokens'
 
 import { tripProgress, type ProgressStep } from '../trip-progress'
 import type { FullTripDetail } from '../trips-model'
@@ -23,17 +24,17 @@ function lookOf(step: ProgressStep, closed: boolean): Look {
   return step.note ? 'next' : 'pending'
 }
 
-/** Mốc trên nền thẻ sáng: nền, viền và màu dấu. Đang diễn ra dùng xanh lam (không tím). Màu chỉ để nhìn — trạng thái nằm ở chữ. */
-const DOT: Record<Look, { readonly bg: string; readonly border: string; readonly mark: string }> = {
+/** Mốc trên nền thẻ: nền, viền và màu dấu. Đang diễn ra dùng xanh lam (không tím). Màu chỉ để nhìn — trạng thái nằm ở chữ. */
+const dotsOf = ({ colors, badgeTones }: Theme): Record<Look, { readonly bg: string; readonly border: string; readonly mark: string }> => ({
   done: { bg: palette.cyan[400], border: palette.cyan[400], mark: palette.cyan[950] },
-  closed: { bg: palette.cyan[100], border: palette.cyan[200], mark: palette.cyan[800] },
+  closed: { bg: badgeTones.cyan.bg, border: badgeTones.cyan.border, mark: badgeTones.cyan.fg },
   final: { bg: palette.green[500], border: palette.green[500], mark: palette.cyan[950] },
-  current: { bg: palette.azure[50], border: palette.azure[500], mark: palette.azure[500] },
+  current: { bg: badgeTones.azure.bg, border: palette.azure[500], mark: palette.azure[500] },
   next: { bg: colors.bg, border: palette.cyan[500], mark: palette.cyan[500] },
-  stale: { bg: palette.amber[50], border: palette.amber[500], mark: palette.amber[700] },
-  cancel: { bg: palette.red[700], border: palette.red[700], mark: colors.bg },
+  stale: { bg: badgeTones.warning.bg, border: palette.amber[500], mark: badgeTones.warning.fg },
+  cancel: { bg: colors.dangerFill, border: colors.dangerFill, mark: colors.onDanger },
   pending: { bg: colors.bg, border: colors.border, mark: colors.border },
-}
+})
 
 /**
  * Tiến trình của chuyến (như `TripDetailStepper` của web, dọc cho điện thoại): tạo → tối ưu → duyệt → xếp → xếp xong → giao → hoàn
@@ -68,6 +69,9 @@ export function ProgressCard({ detail }: { detail: FullTripDetail }) {
 }
 
 function StepRow({ step, look, actor, last }: { step: ProgressStep; look: Look; actor: string | null; last: boolean }) {
+  const theme = useTheme()
+  const { colors } = theme
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const bar = barOf(step, t, format)
@@ -84,7 +88,7 @@ function StepRow({ step, look, actor, last }: { step: ProgressStep; look: Look; 
     ...(step.reason ? [step.reason] : []),
     ...(note ? [note] : []),
   ].join(', ')
-  const dot = DOT[look]
+  const dot = dotsOf(theme)[look]
   return (
     <View accessible accessibilityLabel={spoken} style={styles.row}>
       <View style={styles.rail}>
@@ -138,7 +142,7 @@ function barOf(step: ProgressStep, t: TFunction, format: Formatter): { count: st
   return null
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: { flexDirection: 'row', gap: space[3] },
   rail: { alignItems: 'center', width: 24 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
@@ -151,4 +155,4 @@ const styles = StyleSheet.create({
   meter: { height: 6, maxWidth: 200, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.lineSoft },
   meterFill: { height: '100%', borderRadius: radius.pill, backgroundColor: palette.azure[500] },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

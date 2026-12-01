@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
 import { ESCALATE_AFTER_MINUTES, type TripException } from '@/lib/mock-db'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { useMoment } from './useMoment'
 
@@ -13,6 +14,7 @@ import { useMoment } from './useMoment'
  * một chuyến và tab "Sự cố cần xử lý" của quản lý.
  */
 export function ExceptionFacts({ exception, userNames }: { exception: TripException; userNames: Readonly<Record<string, string>> }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const moment = useMoment()

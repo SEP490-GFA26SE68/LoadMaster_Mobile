@@ -5,7 +5,8 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { badgeTones, radius, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { DriverNavigation } from '../DriverNavigation'
 import type { DriverTripDetail } from '../driver-model'
@@ -23,6 +24,7 @@ function mapPointsOf(detail: DriverTripDetail) {
 }
 
 function MapHead() {
+  const { badgeTones } = useTheme()
   const t = useT()
   return (
     <View style={styles.sectionHead}>
@@ -35,6 +37,7 @@ function MapHead() {
 }
 
 export function TripRouteMapSection({ detail }: { readonly detail: DriverTripDetail }) {
+  const { badgeTones } = useTheme()
   const t = useT()
   if (detail.status === 'IN_TRANSIT') return <LiveTripRouteMap detail={detail} />
 
@@ -78,6 +81,7 @@ export function TripRouteMapSection({ detail }: { readonly detail: DriverTripDet
 }
 
 function LiveTripRouteMap({ detail }: { readonly detail: DriverTripDetail }) {
+  const { badgeTones } = useTheme()
   const t = useT()
   const capabilities = useDriverCapabilities()
   const gps = useDeviceLocation(detail.id)

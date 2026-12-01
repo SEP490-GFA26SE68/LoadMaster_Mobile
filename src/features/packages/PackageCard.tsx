@@ -6,7 +6,8 @@ import { CheckCard } from '@/components/CheckCard'
 import { LinkCard } from '@/components/LinkCard'
 import { HandlingClassChip, PackageFlagTag, PackageStatusChip } from '@/features/lookup/package-look'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { packagePath } from './package-routes'
 import type { PackageItem } from './packages-model'
@@ -22,6 +23,7 @@ type PackageCardProps = {
  * kích thước · khối lượng, điểm đến. Cả thẻ là một nút mở chi tiết kiện; đang chọn kiện để in nhãn (`selection`) thì là một ô chọn.
  */
 export function PackageCard({ item, flat = false, selection }: PackageCardProps) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const router = useRouter()

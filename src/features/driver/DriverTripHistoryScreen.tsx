@@ -7,7 +7,8 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import { TripCard } from './TripCard'
@@ -15,6 +16,7 @@ import { useMyTripsQuery } from './useDriverQueries'
 
 /** Màn Lịch sử giao hàng của tài xế: hiển thị toàn bộ các chuyến đã giao (DELIVERED), mới nhất trước. */
 export function DriverTripHistoryScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const query = useMyTripsQuery()

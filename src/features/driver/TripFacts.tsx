@@ -1,10 +1,11 @@
 import { Calendar, MapPin, Package, Route, Truck, Weight } from 'lucide-react-native'
-import { StyleSheet, useWindowDimensions, View } from 'react-native'
+import { useWindowDimensions, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import { LeftFact, RightMetric } from './TripCardFacts'
@@ -16,6 +17,8 @@ function dayOf(value: string): Date | string {
 
 /** Hai cột của thẻ: trái = lịch trình và xe, phải = số kiện / khối lượng / quãng đường. */
 export function TripFacts({ trip }: { readonly trip: DriverTripRow }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { width } = useWindowDimensions()
@@ -99,7 +102,7 @@ export function TripFacts({ trip }: { readonly trip: DriverTripRow }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   columns: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -127,7 +130,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
   },
+  // Tên xe dài hơn cột thì xuống dòng trong ô, không đè lên ba ô số bên phải
   platePill: {
+    maxWidth: '100%',
+    flexShrink: 1,
     paddingHorizontal: space[2],
     paddingVertical: 2,
     borderRadius: radius.sm,
@@ -149,4 +155,4 @@ const styles = StyleSheet.create({
     minWidth: 0,
     width: 132,
   },
-})
+}))

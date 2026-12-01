@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { ArrowLeft, RotateCcw } from 'lucide-react-native'
 import { useRef } from 'react'
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native'
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Banner } from '@/components/Banner'
@@ -9,7 +9,8 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useLocale, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { AssistantComposer } from './AssistantComposer'
 import { AssistantLog } from './AssistantLog'
@@ -28,6 +29,7 @@ export type AssistantScreenProps = {
  * phím (`KeyboardAvoidingView`). Cuộc trò chuyện nằm trong bộ nhớ (`assistant-session.ts`): quay lại rồi mở lại vẫn còn.
  */
 export function AssistantScreen({ page }: AssistantScreenProps) {
+  const styles = useStyles()
   const t = useT()
   const router = useRouter()
   const { locale } = useLocale()
@@ -75,9 +77,9 @@ export function AssistantScreen({ page }: AssistantScreenProps) {
 
 const COLUMN = { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: space[4] } as const
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   content: { paddingTop: space[4], paddingBottom: space[6] },
   column: COLUMN,
   composer: { paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft, backgroundColor: colors.bg },
-})
+}))

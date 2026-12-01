@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router'
 import { ChevronRight } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT, type TFunction } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 import type { TripSubStatus } from '@/types/trip'
 
 import type { TripRow } from '../trip-list'
@@ -27,6 +28,8 @@ function subLabel(sub: TripSubStatus, t: TFunction): string {
  * tiết chuyến; tên đọc của nút gồm đủ các ý trên.
  */
 export function TripCard({ row }: { row: TripRow }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -95,6 +98,8 @@ export function TripCard({ row }: { row: TripRow }) {
 
 /** Một thông tin của chuyến: nhãn trên, giá trị dưới. `wide` chiếm cả hàng (tên xe kèm biển số, tên tài xế). */
 function Fact({ label, code = false, wide = false, children }: { label: string; code?: boolean; wide?: boolean; children: ReactNode }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={[styles.fact, wide && styles.wide]}>
       <AppText color={colors.text3}>{label}</AppText>
@@ -105,7 +110,7 @@ function Fact({ label, code = false, wide = false, children }: { label: string; 
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -124,4 +129,4 @@ const styles = StyleSheet.create({
   facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[3] },
   fact: { flexGrow: 1, flexBasis: '40%', minWidth: 0 },
   wide: { flexBasis: '100%' },
-})
+}))

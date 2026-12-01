@@ -1,7 +1,8 @@
 import { useId } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -29,6 +30,8 @@ type ChoiceGroupProps<T extends string> = {
  * **và** vòng tròn có chấm — không chỉ dựa vào màu. Trình đọc màn hình đọc nhóm bằng nhãn, từng ô là `radio` kèm trạng thái chọn.
  */
 export function ChoiceGroup<T extends string>({ label, choices, value, onChange, error, columns = 1, codeLabels = false }: ChoiceGroupProps<T>) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const labelId = useId()
   return (
     <View style={styles.group}>
@@ -66,7 +69,7 @@ export function ChoiceGroup<T extends string>({ label, choices, value, onChange,
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   group: { gap: space[2] },
   options: { gap: space[2] },
   twoColumns: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -91,4 +94,4 @@ const styles = StyleSheet.create({
   mark: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
   text: { flex: 1, minWidth: 0 },
   code: { fontVariant: ['tabular-nums'] },
-})
+}))

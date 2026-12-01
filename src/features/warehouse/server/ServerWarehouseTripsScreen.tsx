@@ -9,7 +9,8 @@ import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { VEHICLE_PRESENCE } from '../session-routes'
 import { SERVER_WAREHOUSE_STAGES, type ServerWarehouseStage, type ServerWarehouseTrip } from '../warehouse-server-model'
@@ -26,6 +27,7 @@ type TripSection = { readonly stage: ServerWarehouseStage; readonly title: strin
  * đã có danh sách mà lần đọc lại lỗi thì giữ danh sách, nói lỗi ở đầu danh sách.
  */
 export function ServerWarehouseTripsScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const router = useRouter()

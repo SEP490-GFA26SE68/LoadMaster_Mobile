@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { ArrowLeft, FileText, ListOrdered, ScanLine, TriangleAlert } from 'lucide-react-native'
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -12,7 +12,8 @@ import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { NotificationBell } from '@/features/bell/NotificationBell'
 import { useT } from '@/lib/i18n'
 import { stopColor } from '@/lib/stops'
-import { badgeTones, colors, palette, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { palette, radius, shadow, space } from '@/theme/tokens'
 
 import type { StopOutcome, StopScreen, TripHead } from './driver-model'
 import { DriverNavigation } from './DriverNavigation'
@@ -41,6 +42,8 @@ const closed = (turn: SheetTurn): SheetTurn => ({ ...turn, open: false })
  * Màn tài xế tại điểm giao (như `DeliveryStopView` của web) — điện thoại, một tay, ngoài trời.
  */
 export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen: StopScreen; onCompleted: (outcome: StopOutcome) => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const router = useRouter()
   const capabilities = useDriverCapabilities()
@@ -157,19 +160,21 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
 
 /** Khối nhấn mạnh quy tắc dỡ hàng bắt buộc (LIFO) đặt ngay trên danh sách kiện cần dỡ. */
 function UnloadingRuleCallout() {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={styles.ruleCard}>
       <View style={styles.ruleHeader}>
-        <ListOrdered size={20} color={palette.amber[700]} strokeWidth={2.2} />
-        <AppText variant="heading" color={palette.amber[700]} style={styles.ruleTitle}>
+        <ListOrdered size={20} color={colors.warning} strokeWidth={2.2} />
+        <AppText variant="heading" color={colors.warning} style={styles.ruleTitle}>
           {t('driver.unloadingRule.title')}
         </AppText>
       </View>
       <AppText variant="label" color={colors.text} style={styles.ruleBody}>
         {t('driver.unloadingRule.rule')}
       </AppText>
-      <AppText variant="meta" color={palette.amber[700]} style={styles.ruleNote}>
+      <AppText variant="meta" color={colors.warning} style={styles.ruleNote}>
         {t('driver.unloadingRule.note')}
       </AppText>
     </View>
@@ -178,6 +183,8 @@ function UnloadingRuleCallout() {
 
 /** Dải tiến độ theo điểm trong dải trời: điểm đã xong cyan, điểm hiện tại màu của điểm, điểm chưa tới mờ. Chữ "Điểm n / N" nói đủ. */
 function ProgressStrip({ screen }: { screen: StopScreen }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.strip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {screen.stops.map(({ number, done }) => (
@@ -190,7 +197,7 @@ function ProgressStrip({ screen }: { screen: StopScreen }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   leading: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   headActions: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   actions: { gap: space[2] },
@@ -205,7 +212,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: palette.amber[500],
     borderLeftWidth: 5,
-    borderLeftColor: palette.amber[700],
+    borderLeftColor: colors.warning,
     borderRadius: radius.md,
     padding: space[3],
     gap: space[1],
@@ -227,4 +234,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
-})
+}))

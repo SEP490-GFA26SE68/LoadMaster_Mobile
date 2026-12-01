@@ -7,8 +7,9 @@ import { connectNetworkStatus } from '@/data/network'
 import { createQueryClient } from '@/data/query-client'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { I18nProvider } from '@/lib/i18n'
+import { ThemeProvider } from '@/theme/theme'
 
-/** Mọi provider của app, theo thứ tự phụ thuộc: vùng an toàn → cache truy vấn → ngôn ngữ → phiên đăng nhập. */
+/** Mọi provider của app, theo thứ tự phụ thuộc: vùng an toàn → bảng màu → cache truy vấn → ngôn ngữ → phiên đăng nhập. */
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createQueryClient)
   // Trạng thái mạng của máy cho cache truy vấn (thử lại khi có mạng lại) và cho dải "Mất kết nối" của màn tài xế, kho
@@ -17,11 +18,13 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => connectAppFocus(), [])
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <I18nProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </I18nProvider>
-      </QueryClientProvider>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <I18nProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </I18nProvider>
+        </QueryClientProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   )
 }

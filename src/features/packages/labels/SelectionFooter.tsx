@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { MAX_LABELS } from '../packages-model'
 
@@ -11,6 +11,7 @@ import { LabelButton } from './LabelButton'
 
 /** Chân màn Kho kiện lúc đang chọn kiện: in nhãn của các kiện đã chọn, hoặc thôi chọn. */
 export function SelectionFooter({ selected, onStop }: { selected: readonly string[]; onStop: () => void }) {
+  const { colors } = useTheme()
   const t = useT()
   const count = selected.length
   return (

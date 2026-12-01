@@ -5,7 +5,8 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { ExceptionFacts } from './ExceptionFacts'
 import { DeadlineChip, ExceptionStatusChip } from './monitoring-chips'
@@ -25,6 +26,7 @@ type EscalationItemProps = {
  * liên hệ khách; sự cố đã nhập hạn mới ở lại kèm câu chờ điều phối viên xử lý tiếp.
  */
 export function EscalationItem({ row, userNames, onRenegotiate, onOpenTrip }: EscalationItemProps) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const moment = useMoment()

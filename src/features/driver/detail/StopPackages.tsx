@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Package } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripDetailStop } from '../driver-model'
 import { PackageRow } from './PackageRow'
@@ -14,6 +15,8 @@ const INITIAL_PACKAGES = 3
 
 /** Kiện phải giao ở điểm: đóng sẵn, mở ra thấy vài kiện đầu rồi xem tiếp. */
 export function StopPackages({ packages }: { readonly packages: DriverTripDetailStop['packages'] }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -66,7 +69,7 @@ export function StopPackages({ packages }: { readonly packages: DriverTripDetail
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   chevronWrap: {
     width: 28,
     height: 28,
@@ -121,4 +124,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: badgeTones.cyan.border,
   },
-})
+}))

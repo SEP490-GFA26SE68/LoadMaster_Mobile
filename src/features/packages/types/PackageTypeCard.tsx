@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { LinkCard } from '@/components/LinkCard'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { packageTypePath } from '../package-routes'
 
@@ -15,6 +16,7 @@ const rotates = ({ rotationAllowed, axes }: PackageTypeItem) => rotationAllowed 
 
 /** Một loại của danh mục: tên, mã, kích thước, khối lượng và luật xếp; chạm mở form sửa. */
 export function PackageTypeCard({ item }: { item: PackageTypeItem }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const router = useRouter()

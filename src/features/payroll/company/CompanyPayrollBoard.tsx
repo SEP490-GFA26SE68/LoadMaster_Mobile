@@ -1,11 +1,12 @@
 import { Award, CalendarOff, Clock, HandCoins, Package, Users, Weight, type LucideIcon } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 import { MetricTile, PayrollHero } from '../PayrollSummaryCard'
 import { dispatcherPayrollTotals } from './company-dispatcher-payroll-model'
@@ -18,6 +19,7 @@ type Tile = { readonly tone: BadgeTone; readonly icon: LucideIcon; readonly labe
 
 /** Tổng của một nhóm trong kỳ: tiền, số người và hai chỉ số của nhóm. */
 export function CompanyPayrollTotals({ board, periodLabel }: { readonly board: CompanyPayrollBoard; readonly periodLabel: string }) {
+  const { badgeTones } = useTheme()
   const t = useT()
   const { totalVnd, tiles } = useBoardTotals(board)
   return (
@@ -85,6 +87,8 @@ type NotCalculatedProps = { readonly group: PayrollGroup; readonly periodLabel: 
 
 /** Kỳ chưa có bảng lương: nói bước kế tiếp — tính bảng lương, hay đặt mức lương trước khi công ty chưa có mức cho kỳ này. */
 export function CompanyPayrollNotCalculated({ group, periodLabel, hasRate }: NotCalculatedProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <Card style={styles.card}>
@@ -102,7 +106,7 @@ export function CompanyPayrollNotCalculated({ group, periodLabel, hasRate }: Not
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   card: { alignItems: 'center', paddingVertical: space[6], gap: space[3] },
   icon: {
     width: 56,
@@ -115,4 +119,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   centered: { textAlign: 'center' },
-})
+}))

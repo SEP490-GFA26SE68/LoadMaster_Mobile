@@ -1,12 +1,13 @@
 import { Gem, Package, Snowflake, TriangleAlert, Wine, type LucideIcon } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import type { HandlingClass } from '@/domain/models'
 import { useT } from '@/lib/i18n'
 import type { PackageFlag, PackageStatus } from '@/lib/mock-db'
-import { badgeTones, radius, space, type BadgeTone } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 /**
  * Màu kể trạng thái của kiện, như bản web: xám đã nhập · cyan đã gán chuyến, đã soạn · xanh lam đã xếp, đang vận chuyển · xanh lá đã
@@ -30,6 +31,8 @@ export function PackageStatusChip({ status }: { status: PackageStatus }) {
 
 /** Cờ của kiện: nhãn hổ phách có viền — kiện mang cờ chưa vào yêu cầu giao hay chuyến được. */
 export function PackageFlagTag({ flag }: { flag: PackageFlag }) {
+  const { badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={styles.flag}>
@@ -50,6 +53,8 @@ const HANDLING: Record<HandlingClass, { readonly icon: LucideIcon; readonly tone
 }
 
 export function HandlingClassChip({ handlingClass }: { handlingClass: HandlingClass }) {
+  const { badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { icon: Icon, tone } = HANDLING[handlingClass]
   const { bg, fg } = badgeTones[tone]
@@ -63,7 +68,7 @@ export function HandlingClassChip({ handlingClass }: { handlingClass: HandlingCl
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   flag: {
     alignSelf: 'flex-start',
     paddingHorizontal: space[2],
@@ -75,4 +80,4 @@ const styles = StyleSheet.create({
   },
   // Cao bằng chip trạng thái (28): icon 20 thay chấm màu
   handling: { flexDirection: 'row', alignItems: 'center', gap: space[1], alignSelf: 'flex-start', paddingHorizontal: space[2], paddingVertical: 4, borderRadius: radius.pill },
-})
+}))

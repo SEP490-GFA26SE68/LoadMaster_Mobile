@@ -1,10 +1,11 @@
 import { ChevronDown, ChevronUp } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import type { ShippingCustomer } from './customers-model'
 import { RequirementProgress } from './RequirementProgress'
@@ -17,6 +18,8 @@ type ShippingCustomerCardProps = {
 
 /** Một khách gửi hàng: cả dòng tên là nút mở / đóng các yêu cầu giao của khách. */
 export function ShippingCustomerCard({ customer, expanded, onToggle }: ShippingCustomerCardProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const name = customer.name ?? t('warehouseCustomers.unknownCustomer')
   const count = t('warehouseCustomers.requirementCount', { count: customer.requirements.length })
@@ -41,8 +44,8 @@ export function ShippingCustomerCard({ customer, expanded, onToggle }: ShippingC
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   toggle: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.md },
   pressed: { backgroundColor: colors.surface },
   name: { flex: 1, gap: space[1] },
-})
+}))

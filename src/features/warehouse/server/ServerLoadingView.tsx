@@ -11,7 +11,8 @@ import { Screen } from '@/components/Screen'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { AssistantButton } from '@/features/assistant/AssistantButton'
 import { dataErrorMessage, useLocale, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { DamagedSheet } from '../loading/DamagedSheet'
 import { VehiclePresenceCheck } from '../presence/VehiclePresenceCheck'
@@ -49,6 +50,7 @@ type ServerLoadingViewProps = {
  * thì chân màn là "Hoàn tất xếp hàng" — mờ kèm lý do khi còn xác nhận tay chờ duyệt. Kéo xuống để đọc lại phiên.
  */
 export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingViewProps) {
+  const { colors } = useTheme()
   const t = useT()
   const view = useMemo(() => serverLoadingView(session), [session])
   const { current } = view

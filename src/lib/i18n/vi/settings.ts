@@ -1,6 +1,10 @@
-/** Trang Cài đặt: ngôn ngữ, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản (khoá ứng dụng ở nhánh `appLock`); nguồn dữ liệu chỉ ở bản phát triển. */
+/** Trang Cài đặt: ngôn ngữ, giao diện sáng / tối, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản (khoá ứng dụng ở nhánh `appLock`); nguồn dữ liệu chỉ ở bản phát triển. */
 export const settings = {
   title: 'Cài đặt',
+  theme: {
+    title: 'Giao diện',
+    options: { light: 'Sáng', dark: 'Tối', system: 'Theo máy' },
+  },
   permissions: {
     title: 'Quyền của máy',
     camera: 'Camera',

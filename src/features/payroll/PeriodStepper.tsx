@@ -1,9 +1,10 @@
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { comparePayrollPeriod, payrollPeriodParts, type PayrollPeriodKey } from './payroll-period'
 
@@ -16,6 +17,8 @@ type PeriodStepperProps = {
 
 /** Thanh chọn kỳ lương đặt trong dải trời đầu màn: nút lùi/tiến tháng 56 × 56, chặn tiến vượt quá tháng hiện tại; đổi kỳ thì tên kỳ được đọc lên. */
 export function PeriodStepper({ period, maxPeriod, onPrevious, onNext }: PeriodStepperProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const nextDisabled = comparePayrollPeriod(period, maxPeriod) >= 0
   const label = t('payroll.period.label', payrollPeriodParts(period))
@@ -50,7 +53,7 @@ export function PeriodStepper({ period, maxPeriod, onPrevious, onNext }: PeriodS
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -84,4 +87,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space[2],
   },
-})
+}))

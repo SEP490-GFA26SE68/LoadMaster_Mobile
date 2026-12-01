@@ -8,7 +8,8 @@ import { Card } from '@/components/Card'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Screen } from '@/components/Screen'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { AccountLock } from './account-lock'
 import { useAuth } from './AuthProvider'
@@ -18,6 +19,7 @@ import { useAuth } from './AuthProvider'
  * đăng xuất — mọi màn khác chỉ nhận 403. Ký thoả thuận, gia hạn gói là việc của bản web.
  */
 export function AccountLockedScreen({ reason }: { reason: AccountLock }) {
+  const { colors } = useTheme()
   const t = useT()
   const { user, signOut } = useAuth()
   return (

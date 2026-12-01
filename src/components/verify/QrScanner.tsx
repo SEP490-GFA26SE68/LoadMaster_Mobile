@@ -6,7 +6,8 @@ import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 /**
  * Camera quét mã QR trên nhãn kiện (thay `QrCamera` của web, dùng `expo-camera`). Chưa có quyền thì xin; bị từ chối hẳn thì nói cách cấp
@@ -14,6 +15,8 @@ import { colors, radius, space } from '@/theme/tokens'
  * Mỗi mã đọc được gửi cho `onDetected`; nơi gọi tự bỏ mã trùng và mã đến khi đang ghi.
  */
 export function QrScanner({ onDetected }: { onDetected: (code: string) => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [permission, requestPermission] = useCameraPermissions()
   const [ready, setReady] = useState(false)
@@ -60,8 +63,8 @@ export function QrScanner({ onDetected }: { onDetected: (code: string) => void }
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   block: { gap: space[3] },
   frame: { width: '100%', aspectRatio: 4 / 3, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg, backgroundColor: colors.sky },
   aim: { width: '56%', aspectRatio: 1, borderRadius: radius.md, borderWidth: 2, borderColor: colors.skyText },
-})
+}))

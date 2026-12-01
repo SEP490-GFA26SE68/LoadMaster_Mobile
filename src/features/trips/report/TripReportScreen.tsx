@@ -9,7 +9,8 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { TRIP_LIST } from '../trip-routes'
 import { ReportIncidentsCard } from './ReportIncidentsCard'
@@ -26,6 +27,7 @@ import { useTripReport } from './useTripReportQuery'
  * là việc của web. Đọc lại bị lỗi khi đã có báo cáo thì giữ báo cáo kèm dải lỗi ở đầu.
  */
 export function TripReportScreen({ tripId }: { tripId: string }) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const query = useTripReport(tripId)
@@ -58,6 +60,7 @@ export function TripReportScreen({ tripId }: { tripId: string }) {
 }
 
 function ReportBody({ report }: { report: TripReport }) {
+  const { colors } = useTheme()
   const t = useT()
   return (
     <>
@@ -77,6 +80,7 @@ function ReportBody({ report }: { report: TripReport }) {
 }
 
 function ReportHead({ report }: { report: TripReport }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const { packages, stops } = report

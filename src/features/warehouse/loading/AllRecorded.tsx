@@ -7,7 +7,8 @@ import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { useCompleteLoadingMutation } from '../useWarehouseQueries'
 
@@ -17,6 +18,7 @@ import { useCompleteLoadingMutation } from '../useWarehouseQueries'
  * thành (ví dụ mất kết nối). Cho bấm hoàn tất lại, không bịa là đã xong. Thân màn là câu này; nút nằm ở chân màn (`CompleteAction`).
  */
 export function AllRecordedCard({ pendingConfirms }: { pendingConfirms: number }) {
+  const { colors } = useTheme()
   const t = useT()
   const blocked = pendingConfirms > 0
   const Icon = blocked ? Hourglass : CircleCheck

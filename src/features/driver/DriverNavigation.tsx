@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import type { GeoPoint } from '@/domain/routing'
 import { nextGuidance, parseGuidanceSteps, remainingTo, remainingTrip, type NextGuidance } from '@/domain/routing/guidance'
 import { useT, type MessageKey } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { StopScreen } from './driver-model'
 import { hasGuidanceVoice } from './guidance-voice'
@@ -67,6 +68,8 @@ export function DriverNavigation({
   screen: StopScreen
   vehicle?: DeviceGpsPoint
 }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const here = vehicle
   const planVersion = screen.routeMap?.planVersion
@@ -157,7 +160,7 @@ export function DriverNavigation({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   wrap: { gap: space[2] },
   reroute: {
     paddingHorizontal: space[4],
@@ -167,4 +170,4 @@ const styles = StyleSheet.create({
     borderColor: colors.primaryFillBorder,
     backgroundColor: colors.primaryBg,
   },
-})
+}))

@@ -7,7 +7,8 @@ import { MockResultTag } from '@/components/Chip'
 import { useCan } from '@/features/auth/AuthProvider'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { isActiveException } from '@/lib/mock-db'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { LiveExceptionItem, type ExceptionActions } from './LiveExceptionItem'
 import type { LiveMonitoring, MonitoringTrip } from './monitoring-api'
@@ -38,6 +39,7 @@ type LiveExceptionsCardProps = {
  * sự cố — kể cả "Báo sự cố" ở chân màn — hiện ở đầu thẻ, nơi sự cố mới xuất hiện.
  */
 export function LiveExceptionsCard({ trip, live, userNames, running, notice, onNotice }: LiveExceptionsCardProps) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const can = useCan()

@@ -7,7 +7,7 @@ import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import {
   fieldErrorText,
@@ -42,6 +42,7 @@ type EmailStepProps = {
 
 /** Bước 1: email nhận mã. */
 export function ResetEmailStep({ initialEmail, reason, onSubmit, onCancel, cancelLabel }: EmailStepProps) {
+  const { colors } = useTheme()
   const t = useT()
   const [error, setError] = useState<unknown>(null)
   const form = useForm<ResetEmailValues>({ resolver: zodResolver(resetEmailSchema), defaultValues: { email: initialEmail } })
@@ -114,6 +115,7 @@ type CodeStepProps = {
 
 /** Bước 2: mã xác nhận 6 số gửi tới email. */
 export function ResetCodeStep({ email, sentAt, resent, onVerify, onResend, onChangeEmail }: CodeStepProps) {
+  const { colors } = useTheme()
   const t = useT()
   const [error, setError] = useState<unknown>(null)
   const [resending, setResending] = useState(false)
@@ -178,6 +180,7 @@ type PasswordStepProps = {
 
 /** Bước 3: mật khẩu mới, nhập hai lần. */
 export function ResetPasswordStep({ email, onSubmit, onCancel, cancelLabel }: PasswordStepProps) {
+  const { colors } = useTheme()
   const t = useT()
   const [error, setError] = useState<unknown>(null)
   const form = useForm<ResetPasswordValues>({ resolver: zodResolver(resetPasswordSchema), defaultValues: { password: '', confirm: '' } })

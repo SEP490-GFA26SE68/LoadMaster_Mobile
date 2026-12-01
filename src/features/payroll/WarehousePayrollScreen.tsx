@@ -2,7 +2,7 @@ import { AppText } from '@/components/AppText'
 import { Screen } from '@/components/Screen'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { PayrollUncalculatedCard } from './PayrollUncalculatedCard'
 import { useMyWarehousePayroll } from './usePayrollQueries'
@@ -15,6 +15,7 @@ import { WarehousePayrollBreakdownCard, WarehousePayrollSummaryCard, WarehousePa
  * có phiếu lương" kèm lương cứng của tháng khi máy chủ biết.
  */
 export function WarehousePayrollScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const { period, periodLabel, handlePrevious, actions, below } = usePayrollPeriod()

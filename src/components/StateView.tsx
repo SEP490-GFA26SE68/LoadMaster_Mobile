@@ -1,7 +1,8 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 
 import { useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 import { Button } from './Button'
@@ -16,6 +17,7 @@ import { Skeleton, type SkeletonShape } from './Skeleton'
  * `fill`: khung xương nằm thẳng trong thân `Screen` không cuộn (thân đó không có lề) nên tự giữ lề của cột và cắt phần quá màn.
  */
 export function LoadingState({ label, shape, fill = false }: { label?: string; shape?: SkeletonShape; fill?: boolean } = {}) {
+  const { colors } = useTheme()
   const t = useT()
   const text = label ?? t('common.loading')
   if (shape !== undefined) {
@@ -38,6 +40,7 @@ export function LoadingState({ label, shape, fill = false }: { label?: string; s
  * không được trình đọc màn hình đọc lên.
  */
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { colors } = useTheme()
   const t = useT()
   return (
     <View style={styles.center}>
@@ -59,6 +62,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
  * vai trò `alert` trong vùng `accessibilityLiveRegion` như `ErrorState`, nên trình đọc màn hình đọc ngay khi hiện.
  */
 export function EmptyState({ title, description, alert = false }: { title: string; description: string; alert?: boolean }) {
+  const { colors } = useTheme()
   return (
     <View style={styles.center}>
       <AppText variant="heading" accessibilityRole="header">

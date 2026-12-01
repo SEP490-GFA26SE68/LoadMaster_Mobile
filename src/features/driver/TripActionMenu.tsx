@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router'
 import { CircleCheck, Ellipsis, Info, Navigation, Truck } from 'lucide-react-native'
 import { useRef, useState } from 'react'
-import { Dimensions, Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Dimensions, Modal, Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import { myTripGroup } from './my-trips'
@@ -22,6 +23,8 @@ export function TripActionMenu({
   readonly onOpenDetail: () => void
   readonly start: ReturnType<typeof useStartDeliveryMutation>
 }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const router = useRouter()
   const buttonRef = useRef<View>(null)
@@ -149,7 +152,7 @@ export function TripActionMenu({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   menuAnchor: {
     marginLeft: space[2],
   },
@@ -199,4 +202,4 @@ const styles = StyleSheet.create({
   dropdownTextCol: {
     flex: 1,
   },
-})
+}))

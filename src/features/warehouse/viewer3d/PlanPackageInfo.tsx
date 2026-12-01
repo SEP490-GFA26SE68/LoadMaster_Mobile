@@ -5,7 +5,8 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { serverStopText } from '../server/ServerPackageSummary'
 import type { ServerPlacement } from '../warehouse-server-model'
@@ -47,6 +48,7 @@ export function PlanPackageInfo({ placement, outcome }: { placement: ServerPlace
 }
 
 function Fact({ label, value, code = false, children }: { label: string; value: string; code?: boolean; children?: ReactNode }) {
+  const { colors } = useTheme()
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.fact}>
       <AppText color={colors.text3}>{label}</AppText>

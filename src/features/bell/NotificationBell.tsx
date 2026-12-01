@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { Bell } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { IconButton } from '@/components/IconButton'
 import { useAuth, useCan } from '@/features/auth/AuthProvider'
@@ -8,7 +8,8 @@ import { useDriverCapabilities, useNotificationsQuery } from '@/features/driver/
 import { useMonitoringCapabilities, useOfficeNotificationsQuery } from '@/features/monitoring/useMonitoringQueries'
 import { useWarehouseCapabilities, useWarehouseNotifications } from '@/features/warehouse/useWarehouseQueries'
 import { useT } from '@/lib/i18n'
-import { colors, palette } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { palette } from '@/theme/tokens'
 
 import { useReadNotifications } from './notification-read'
 
@@ -46,6 +47,7 @@ function WarehouseBell() {
 
 /** Thông báo mang `read` khi nguồn (máy chủ) giữ "đã đọc"; vắng thì màn đọc dấu trong bộ nhớ. */
 function BellButton({ entries }: { entries: readonly { readonly id: string; readonly read?: boolean }[] | undefined }) {
+  const styles = useStyles()
   const t = useT()
   const router = useRouter()
   const { user } = useAuth()
@@ -62,6 +64,6 @@ function BellButton({ entries }: { entries: readonly { readonly id: string; read
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: palette.amber[500], borderWidth: 2, borderColor: colors.skySolid },
-})
+}))

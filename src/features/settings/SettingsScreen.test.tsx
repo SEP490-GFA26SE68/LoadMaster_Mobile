@@ -5,6 +5,8 @@ import { resetMockDb } from '@/data/mock-db'
 import { loadScanVibration } from '@/lib/scan-feedback'
 import { resetNativeMocks, router, setCameraPermission, setLocation } from '@/test/native-mocks'
 import { clearStored, renderApp, signInAs } from '@/test/render'
+import { themePreference } from '@/theme/preference'
+import { darkTheme, lightTheme, ThemeProvider } from '@/theme/theme'
 
 import { SettingsScreen } from './SettingsScreen'
 
@@ -18,7 +20,11 @@ afterEach(() => jest.restoreAllMocks())
 
 async function open(email = 'taixe@loadmaster.vn', webUrl: string | null = 'https://web.test') {
   await signInAs(email)
-  await renderApp(<SettingsScreen webUrl={webUrl} />)
+  await renderApp(
+    <ThemeProvider>
+      <SettingsScreen webUrl={webUrl} />
+    </ThemeProvider>,
+  )
   expect(await screen.findByRole('header', { name: 'Cài đặt' })).toBeOnTheScreen()
 }
 
@@ -120,4 +126,20 @@ test('bản phát hành không hiện nguồn dữ liệu', async () => {
   jest.replaceProperty(globalThis as unknown as { __DEV__: boolean }, '__DEV__', false)
   await open()
   expect(screen.queryByText('Nguồn dữ liệu')).toBeNull()
+})
+
+test.each(['taixe@loadmaster.vn', 'kho@loadmaster.vn', 'quanly@loadmaster.vn'])('%s chọn giao diện: mặc định Sáng, đổi là cả màn đổi màu và nhớ ở máy', async (email) => {
+  await open(email)
+  expect(await screen.findByRole('radio', { name: 'Sáng' })).toBeChecked()
+  expect(screen.getByText('Phiên bản')).toHaveStyle({ color: lightTheme.colors.text2 })
+
+  await fireEvent.press(screen.getByRole('radio', { name: 'Tối' }))
+  expect(await screen.findByRole('radio', { name: 'Tối' })).toBeChecked()
+  expect(screen.getByRole('radio', { name: 'Sáng' })).not.toBeChecked()
+  expect(screen.getByText('Phiên bản')).toHaveStyle({ color: darkTheme.colors.text2 })
+  expect(await themePreference.load()).toBe('dark')
+
+  await fireEvent.press(screen.getByRole('radio', { name: 'Theo máy' }))
+  expect(await screen.findByRole('radio', { name: 'Theo máy' })).toBeChecked()
+  expect(await themePreference.load()).toBe('system')
 })

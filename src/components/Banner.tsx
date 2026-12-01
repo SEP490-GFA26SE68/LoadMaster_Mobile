@@ -3,18 +3,14 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, palette, radius, space, TOUCH } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
-const TONES = {
-  info: { bg: palette.cyan[50], border: palette.cyan[200], fg: palette.cyan[800], Icon: Info },
-  success: { bg: badgeTones.success.bg, border: badgeTones.success.border, fg: badgeTones.success.fg, Icon: CircleCheck },
-  warning: { bg: palette.amber[50], border: palette.amber[200], fg: palette.amber[700], Icon: TriangleAlert },
-  danger: { bg: palette.red[50], border: palette.red[200], fg: palette.red[700], Icon: CircleAlert },
-} as const
+const ICONS = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleAlert } as const
 
-export type BannerTone = keyof typeof TONES
+export type BannerTone = keyof typeof ICONS
 
 type BannerProps = {
   tone: BannerTone
@@ -30,9 +26,10 @@ type BannerProps = {
  * cũng được đọc; `info` là câu cố định của màn.
  */
 export function Banner({ tone, icon, onDismiss, children }: BannerProps) {
+  const { colors, badgeTones } = useTheme()
   const t = useT()
-  const { bg, border, fg, Icon: ToneIcon } = TONES[tone]
-  const Icon = icon ?? ToneIcon
+  const { bg, border, fg } = badgeTones[tone === 'info' ? 'cyan' : tone]
+  const Icon = icon ?? ICONS[tone]
   return (
     <View style={[styles.banner, { backgroundColor: bg, borderColor: border }]}>
       <View

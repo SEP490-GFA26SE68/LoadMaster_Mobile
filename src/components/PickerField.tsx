@@ -1,10 +1,11 @@
 import { ChevronDown } from 'lucide-react-native'
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { useT } from '@/lib/i18n'
 import { matchesQuery } from '@/lib/list-filter'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 import { Button } from './Button'
@@ -38,6 +39,8 @@ export type PickerFieldProps<T extends string> = {
  * Danh sách ngắn, nhãn ngắn thì dùng thẳng `ChoiceGroup`.
  */
 export function PickerField<T extends string>({ label, placeholder, options, value, onChange, error, ...list }: PickerFieldProps<T>) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [open, setOpen] = useState(false)
   const text = options?.find((option) => option.value === value)?.label ?? placeholder
@@ -92,6 +95,7 @@ export function PickerField<T extends string>({ label, placeholder, options, val
 type PickerListProps<T extends string> = Omit<PickerFieldProps<T>, 'placeholder' | 'error'>
 
 function PickerList<T extends string>({ label, options, value, onChange, loadingLabel, loadError, onRetry, empty }: PickerListProps<T>) {
+  const { colors } = useTheme()
   const t = useT()
   const [query, setQuery] = useState('')
 
@@ -119,7 +123,7 @@ function PickerList<T extends string>({ label, options, value, onChange, loading
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   field: { gap: space[2] },
   box: {
     minHeight: TOUCH,
@@ -136,4 +140,4 @@ const styles = StyleSheet.create({
   boxError: { borderColor: colors.danger },
   pressed: { backgroundColor: colors.surface },
   text: { flex: 1 },
-})
+}))

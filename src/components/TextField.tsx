@@ -1,9 +1,10 @@
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react-native'
 import { useId, useState } from 'react'
-import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { Platform, Pressable, TextInput, View, type TextInputProps } from 'react-native'
 
 import { useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH, type as scale } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH, type as scale } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -33,6 +34,8 @@ export function TextField({
   onBlur,
   ...rest
 }: TextFieldProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const labelId = useId()
   const [focused, setFocused] = useState(false)
@@ -96,7 +99,7 @@ export function TextField({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   field: { gap: space[1] },
   box: {
     minHeight: TOUCH,
@@ -171,4 +174,4 @@ const styles = StyleSheet.create({
       },
     }),
   },
-})
+}))

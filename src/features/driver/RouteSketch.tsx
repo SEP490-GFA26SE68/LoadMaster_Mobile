@@ -1,8 +1,9 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg'
 
-import { stopColor, stopForeground } from '@/lib/stops'
-import { colors } from '@/theme/tokens'
+import { stopColor } from '@/lib/stops'
+import { stopInk } from '@/theme/stop-ink'
+import { createStyles, useTheme } from '@/theme/theme'
 
 type Point = { readonly lat: number; readonly lng: number }
 type Vehicle = Point & { readonly heading?: number }
@@ -44,6 +45,8 @@ export function RouteSketch({
   path?: readonly Point[]
   vehicle?: Vehicle
 }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const linePoints = path && path.length > 1 ? path : [...(depot ? [depot] : []), ...stops]
   const all = [...linePoints, ...stops, ...(depot ? [depot] : []), ...(vehicle ? [vehicle] : [])]
   const line = project(linePoints)
@@ -86,7 +89,7 @@ export function RouteSketch({
               textAnchor="middle"
               fontSize={11}
               fontWeight="700"
-              fill={stopForeground(stop.number)}>
+              fill={stopInk(stop.number)}>
               {String(stop.number)}
             </SvgText>
           )
@@ -105,6 +108,6 @@ export function RouteSketch({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   frame: { height: HEIGHT, overflow: 'hidden', borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-})
+}))

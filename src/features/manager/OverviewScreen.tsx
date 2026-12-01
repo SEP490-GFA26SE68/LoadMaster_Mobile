@@ -9,7 +9,7 @@ import { WorkActions } from '@/features/assistant/WorkActions'
 import { calendarDate } from '@/lib/calendar-date'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { vnDate } from '@/lib/mock-db'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { DEFAULT_PERIOD, PERIOD_PRESETS, resolvePeriod, type DateRange, type PeriodPreset, type PeriodSelection } from './dashboard-period'
 import type { DashboardSummary } from './dashboard-summary'
@@ -112,6 +112,7 @@ function Content({ summary }: { summary: DashboardSummary }) {
 
 /** Khoảng ngày của kỳ đang chọn, dưới tiêu đề; đổi kỳ thì trình đọc màn hình đọc khoảng mới. */
 function PeriodRange({ range }: { range: DateRange }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const text = t('manager.period.range', { from: format.date(calendarDate(range.from)), to: format.date(calendarDate(range.to)) })

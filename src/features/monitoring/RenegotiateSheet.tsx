@@ -13,7 +13,7 @@ import { LoadingState } from '@/components/StateView'
 import { TextField } from '@/components/TextField'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { MAX_EXCEPTION_NOTE_LENGTH } from '@/lib/mock-db'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { deadlineText, parseDeadline } from './deadline-input'
 import type { RenegotiableRequirement } from './monitoring-api'
@@ -195,6 +195,7 @@ export function RenegotiateSheet({ row, open, onClose, onDone }: RenegotiateShee
 
 /** Hạn hiện tại của yêu cầu đang chọn và giờ đến dự kiến của điểm giao của nó — con số quản lý cần khi thoả thuận hạn mới. */
 function CurrentDeadline({ control, row, requirements }: { control: Control<Input, unknown, Values>; row: EscalationRow; requirements: readonly RenegotiableRequirement[] }) {
+  const { colors } = useTheme()
   const t = useT()
   const moment = useMoment()
   const requirementId = useWatch({ control, name: 'requirementId' })

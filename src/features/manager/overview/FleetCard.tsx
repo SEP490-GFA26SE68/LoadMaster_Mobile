@@ -5,7 +5,8 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
 import type { VehicleStatus } from '@/lib/mock-db'
-import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 
@@ -27,6 +28,7 @@ const GLYPH: Readonly<Record<ActiveStatus, { icon: LucideIcon; tone: BadgeTone }
  * thêm dòng đó (xám) chỉ khi nguồn có số.
  */
 export function FleetCard({ vehicles }: { vehicles: DashboardSummary['vehicles'] }) {
+  const { colors, badgeTones } = useTheme()
   const t = useT()
   const format = useFormat()
   const inUse = format.integer(vehicles.inUse)

@@ -1,6 +1,6 @@
 import { ClipboardList } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { ActivityIndicator, Image, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, Image, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -8,7 +8,8 @@ import { Button } from '@/components/Button'
 import { appStartersFor } from '@/features/marketing/assistant/app-starters'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 import type { Role } from '@/types/user'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { AssistantAnswer } from './AssistantAnswer'
 import { AssistantBriefing } from './AssistantBriefing'
@@ -30,6 +31,7 @@ type AssistantLogProps = {
 
 /** Ảnh Lumo cạnh câu trả lời và ở màn chào — chỉ để nhìn. */
 function Face({ size }: { size: number }) {
+  const styles = useStyles()
   return (
     <Image
       source={EXPLAIN}
@@ -43,6 +45,8 @@ function Face({ size }: { size: number }) {
 
 /** Một lượt của Lumo: ảnh, "Lumo trả lời", rồi nội dung. */
 function LumoTurn({ children }: { children: ReactNode }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={styles.answer}>
@@ -63,6 +67,8 @@ function LumoTurn({ children }: { children: ReactNode }) {
  * không trả lời được.
  */
 export function AssistantLog({ entries, pending, role, onSend, onBriefing }: AssistantLogProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const lastAnswer = entries.findLast((entry) => entry.kind === 'answer')?.id
   if (entries.length === 0) {
@@ -128,7 +134,7 @@ export function AssistantLog({ entries, pending, role, onSend, onBriefing }: Ass
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1, gap: space[1] },
   welcome: { gap: space[3] },
   greeting: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
@@ -144,4 +150,4 @@ const styles = StyleSheet.create({
   answer: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
   typing: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   face: { borderRadius: radius.md },
-})
+}))

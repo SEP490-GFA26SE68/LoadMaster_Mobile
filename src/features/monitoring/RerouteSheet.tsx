@@ -10,7 +10,8 @@ import { Sheet } from '@/components/Sheet'
 import { LoadingState } from '@/components/StateView'
 import type { RerouteRoute } from '@/domain/routing'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { useConfirmRerouteMutation, useRequestRerouteMutation } from './useMonitoringQueries'
 
@@ -30,6 +31,7 @@ type RerouteSheetProps = {
  * tuyến; thứ tự điểm giao không đổi. Kho không tìm được tuyến thì tờ nói lý do. Nơi gọi đổi `key` mỗi lần mở.
  */
 export function RerouteSheet({ tripId, stopName, open, onClose, onConfirmed }: RerouteSheetProps) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const { mutate: search, data: proposal, error, isPending } = useRequestRerouteMutation(tripId)

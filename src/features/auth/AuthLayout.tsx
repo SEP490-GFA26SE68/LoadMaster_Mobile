@@ -8,7 +8,8 @@ import { AppText } from '@/components/AppText'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Logo } from '@/components/Logo'
 import { useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, radius, shadow, space } from '@/theme/tokens'
 
 /** Nền dải trời công nghệ LoadMaster (Cyan kính V2.3) */
 function SkyBackground() {
@@ -53,6 +54,8 @@ function SkyBackground() {
 
 /** Khung của màn đăng nhập và Đặt lại mật khẩu (đồng bộ nhận diện Web V2.3) */
 export function AuthLayout({ children }: { children: ReactNode }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const insets = useSafeAreaInsets()
 
@@ -134,6 +137,7 @@ export type AuthCardProps = {
 
 /** Thẻ trắng chứa form; hỗ trợ headerSlot tuỳ biến hoặc title mặc định */
 export function AuthCard({ title, headerSlot, children }: AuthCardProps) {
+  const styles = useStyles()
   return (
     <View style={styles.card}>
       {headerSlot !== undefined ? (
@@ -148,7 +152,7 @@ export function AuthCard({ title, headerSlot, children }: AuthCardProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: {
     flex: 1,
     backgroundColor: '#02222d',
@@ -222,4 +226,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
-})
+}))

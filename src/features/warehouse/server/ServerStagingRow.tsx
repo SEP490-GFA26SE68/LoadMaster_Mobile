@@ -1,11 +1,12 @@
 import { Hourglass, PackageX } from 'lucide-react-native'
 import { memo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { placementLabel, type ServerStagingRow as Row } from '../server-loading'
 import { ServerPackageSummary } from './ServerPackageSummary'
@@ -25,6 +26,8 @@ type ServerStagingRowProps = {
  * trăm dòng, mỗi lần ghi chỉ dòng đổi mới vẽ lại.
  */
 export const ServerStagingRow = memo(function ServerStagingRow({ row, first, last, onReport }: ServerStagingRowProps) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const waiting = row.manualPending ? t('serverWarehouse.staging.manualPending') : row.shortage === 'open' ? t('warehouse.staging.reported') : null
   return (
@@ -60,7 +63,7 @@ export const ServerStagingRow = memo(function ServerStagingRow({ row, first, las
   )
 })
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   row: {
     minHeight: 80,
     flexDirection: 'row',
@@ -86,4 +89,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   icon: { marginTop: 2 },
   flex: { flex: 1 },
-})
+}))

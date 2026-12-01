@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -10,6 +11,8 @@ import { AppText } from './AppText'
  * `value` vẫn là chữ trình đọc màn hình đọc. `code`: mã và số đo, chữ số cùng bề rộng.
  */
 export function Fact({ label, value, code = false, children }: { label: string; value: string; code?: boolean; children?: ReactNode }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
       <AppText color={colors.text3}>{label}</AppText>
@@ -18,7 +21,7 @@ export function Fact({ label, value, code = false, children }: { label: string; 
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   fact: { gap: space[1], paddingVertical: space[2], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   code: { fontVariant: ['tabular-nums'] },
-})
+}))

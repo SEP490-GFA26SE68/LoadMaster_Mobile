@@ -11,7 +11,8 @@ import { Screen } from '@/components/Screen'
 import { LoadingState } from '@/components/StateView'
 import { isApiError } from '@/data/http'
 import { dataErrorMessage, useLocale, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { PLAN_REFRESH_LIMIT_MS, useServerPlan } from '../server/useServerWarehouseQueries'
 import { WAREHOUSE_LIST } from '../session-routes'
@@ -101,6 +102,7 @@ type PlanViewProps = {
 }
 
 function PlanView({ session, selectedId, onSelect, changed, onDismissChanged, stopped, leading, refresh }: PlanViewProps) {
+  const { colors } = useTheme()
   const t = useT()
   const { locale } = useLocale()
   const listRef = useRef<FlatList<ServerPlacement>>(null)

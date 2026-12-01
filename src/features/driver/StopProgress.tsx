@@ -1,8 +1,9 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { StopScreen } from './driver-model'
 
@@ -12,6 +13,8 @@ import type { StopScreen } from './driver-model'
  * thành công.
  */
 export function StopProgress({ screen }: { screen: StopScreen }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { total, remaining, doneCount, issueCount } = screen
@@ -38,11 +41,11 @@ export function StopProgress({ screen }: { screen: StopScreen }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { gap: space[2] },
   row: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
   flex: { flex: 1 },
   number: { fontVariant: ['tabular-nums'] },
-  track: { height: 12, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: palette.neutral[100] },
+  track: { height: 12, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.lineSoft },
   fill: { height: '100%', borderRadius: radius.pill },
-})
+}))

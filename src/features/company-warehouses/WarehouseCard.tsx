@@ -6,7 +6,8 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { CompanyWarehouse, WarehouseLocation } from './company-warehouses-model'
 import { WarehouseStaffList } from './WarehouseStaffList'
@@ -17,6 +18,7 @@ function openDirections({ lat, lng }: WarehouseLocation) {
 
 /** Một kho: mặc định và trạng thái, địa chỉ, chỉ đường (khi có toạ độ), người được gán. */
 export function WarehouseCard({ warehouse }: { readonly warehouse: CompanyWarehouse }) {
+  const { colors } = useTheme()
   const t = useT()
   const { id, name, address, location, isDefault, isActive } = warehouse
 

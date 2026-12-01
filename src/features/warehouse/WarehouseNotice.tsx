@@ -9,7 +9,8 @@ import { EmptyState } from '@/components/StateView'
 import { TripSubStatusTag } from '@/components/TripStatus'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { SessionExitButton } from './SessionExitButton'
 import { useLeaveSession } from './useLeaveSession'
@@ -92,6 +93,7 @@ function TripFacts({ row }: { row: WarehouseTripRow }) {
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
+  const { colors } = useTheme()
   return (
     <View style={styles.fact}>
       <AppText color={colors.text3}>{label}</AppText>

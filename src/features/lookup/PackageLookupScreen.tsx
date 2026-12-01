@@ -9,7 +9,8 @@ import { Card } from '@/components/Card'
 import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { isUnknownPackage, type PackageLookup } from './lookup-api'
 import { lookupView } from './lookup-model'
@@ -27,6 +28,7 @@ import { usePackageLookup } from './useLookupQueries'
  * lỗi thì kết quả đang có ở lại, câu lỗi hiện ngay dưới ô tra; mã không còn khớp kiện nào thì là "Không tìm thấy", không giữ thẻ cũ.
  */
 export function PackageLookupScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const form = useLookupForm()
   const [code, setCode] = useState('')

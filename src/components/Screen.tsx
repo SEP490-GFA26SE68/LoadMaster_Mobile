@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { colors, CONTENT_MAX_WIDTH, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space, TOUCH } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 import { OfflineStrip } from './OfflineGate'
@@ -29,6 +30,8 @@ export type ScreenProps = {
  * màn khi có. Dải trời tự chừa tai thỏ / thanh trạng thái.
  */
 export function Screen({ title, leading, actions, below, scroll = false, refresh, footer, children }: ScreenProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const insets = useSafeAreaInsets()
   return (
     <View style={styles.root}>
@@ -68,7 +71,7 @@ export function Screen({ title, leading, actions, below, scroll = false, refresh
 /** Cột nội dung rộng tối đa CONTENT_MAX_WIDTH, lề 16 nằm trong cột: tiêu đề, thẻ và chân màn thẳng một mép trên máy tính bảng. */
 const COLUMN = { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: space[4] } as const
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.app },
   sky: { backgroundColor: colors.sky, paddingBottom: space[3] },
   skyRow: { ...COLUMN, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
@@ -79,4 +82,4 @@ const styles = StyleSheet.create({
   column: { ...COLUMN, gap: space[4] },
   footer: { paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft, backgroundColor: colors.bg },
   footerColumn: { ...COLUMN, gap: space[2] },
-})
+}))

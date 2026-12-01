@@ -1,11 +1,12 @@
 import { ChevronRight, Users } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { boardPeople, type BoardPerson } from './board-people'
 import type { CompanyPayrollBoard, CompanyPayrollRate } from './company-payroll-sources'
@@ -18,6 +19,8 @@ type CompanyPersonListProps = {
 
 /** Những người trong bảng lương của kỳ; chạm một người mở phiếu lương của người đó. */
 export function CompanyPersonList({ board, rates, onOpen }: CompanyPersonListProps) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const people = boardPeople(board, rates, t, format)
@@ -40,6 +43,8 @@ export function CompanyPersonList({ board, rates, onOpen }: CompanyPersonListPro
 }
 
 function PersonRow({ person, onPress }: { readonly person: BoardPerson; readonly onPress: () => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -76,7 +81,7 @@ function PersonRow({ person, onPress }: { readonly person: BoardPerson; readonly
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   card: { gap: space[3] },
   header: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   headerBadge: { width: 32, height: 32, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: badgeTones.azure.bg },
@@ -99,4 +104,4 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1 },
   tabular: { fontVariant: ['tabular-nums'] },
   chip: { alignSelf: 'flex-start' },
-})
+}))

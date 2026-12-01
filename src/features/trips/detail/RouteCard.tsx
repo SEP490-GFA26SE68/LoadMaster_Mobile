@@ -1,6 +1,6 @@
 import { Clock, Warehouse } from 'lucide-react-native'
 import { useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
@@ -8,7 +8,8 @@ import { Chip, MockResultTag } from '@/components/Chip'
 import { useCan } from '@/features/auth/AuthProvider'
 import { useFormat, useT } from '@/lib/i18n'
 import { vnClock, type TripEta } from '@/lib/mock-db'
-import { colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { routeProgress, type RouteProgress } from '../trip-detail'
 import { stopRows } from '../trip-summary'
@@ -24,6 +25,8 @@ import { StopItem } from './StopItem'
  * từ vị trí xe nằm ở màn Giám sát chuyến. Không bản đồ, không nút tối ưu tuyến (màn chỉ đọc).
  */
 export function RouteCard({ detail }: { detail: FullTripDetail }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const can = useCan()
   const { trip, eta } = detail
@@ -65,6 +68,8 @@ export function RouteCard({ detail }: { detail: FullTripDetail }) {
 
 /** Thanh tuyến khi xe chưa rời kho: tuyến đã tối ưu (số của mock), hoặc một câu nói vì sao chưa có giờ đến. */
 function PlanBar({ eta, stopCount }: { eta: TripEta | null; stopCount: number }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   if (!eta) {
@@ -93,6 +98,8 @@ function PlanBar({ eta, stopCount }: { eta: TripEta | null; stopCount: number })
 
 /** Số tổng hợp của việc giao (như đầu sơ đồ tuyến của web khi chuyến đang giao / đã giao): mỗi số một dòng "nhãn — giá trị". */
 function DeliverySummary({ progress }: { progress: RouteProgress }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const n = format.integer
@@ -127,6 +134,8 @@ function DeliverySummary({ progress }: { progress: RouteProgress }) {
 
 /** Kho xuất phát ở đầu tuyến: tên kho và giờ xuất phát — giờ xe đã rời kho, hoặc giờ dự kiến (giờ Việt Nam). */
 function DepotRow({ name, departedAt, departure }: { name: string; departedAt: string | undefined; departure: string }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const time = departedAt ? t('trips.route.departed', { time: format.time(departedAt) }) : t('trips.route.plannedDeparture', { time: departure })
@@ -149,7 +158,7 @@ function DepotRow({ name, departedAt, departure }: { name: string; departedAt: s
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   header: { gap: space[1] },
   plan: { gap: space[1], paddingVertical: space[3], borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSoft },
   summary: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
@@ -160,7 +169,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[3],
     paddingVertical: space[2],
     borderRadius: radius.md,
-    backgroundColor: palette.neutral[50],
+    backgroundColor: colors.surface,
   },
   list: { gap: space[4] },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
@@ -175,6 +184,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: palette.neutral[50],
+    backgroundColor: colors.surface,
   },
-})
+}))

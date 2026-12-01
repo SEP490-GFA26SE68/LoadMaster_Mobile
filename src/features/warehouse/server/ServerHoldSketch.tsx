@@ -1,12 +1,14 @@
 import { useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import Svg, { Rect, Text as SvgText } from 'react-native-svg'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
-import { stopColor, stopForegroundToken } from '@/lib/stops'
+import { stopColor } from '@/lib/stops'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { stopInk } from '@/theme/stop-ink'
+import { createStyles, useTheme } from '@/theme/theme'
+import { colors as fixed, radius, space } from '@/theme/tokens'
 
 import type { ServerLoadingSession, ServerPlacement } from '../warehouse-server-model'
 import { serverHoldSketch, type SketchView, type StopRect } from './server-hold-sketch'
@@ -14,10 +16,7 @@ import { serverHoldSketch, type SketchView, type StopRect } from './server-hold-
 /** Nét viền theo cm: 1/300 cạnh dài của hình — khoảng 1 dp khi hình chiếm bề ngang điện thoại. */
 const LINE_RATIO = 1 / 300
 /** Kiện không có điểm giao (máy chủ không trả): xám, không trùng màu điểm nào. */
-const NO_STOP_FILL = colors.skySolid
-
-/** Chữ trên màu điểm giao: tối, trừ điểm 5 và 8 (như `stopForegroundToken` của web). */
-const stopText = (stop: number) => (stopForegroundToken(stop) === '--bg' ? colors.bg : colors.text)
+const NO_STOP_FILL = fixed.skySolid
 
 type ServerHoldSketchProps = { readonly session: ServerLoadingSession; readonly current: ServerPlacement | undefined }
 
@@ -28,6 +27,8 @@ type ServerHoldSketchProps = { readonly session: ServerLoadingSession; readonly 
  * trên thẻ kiện — nên ẩn với trình đọc màn hình. Phiên không có kích thước lòng thùng thì không vẽ gì.
  */
 export function ServerHoldSketch({ session, current }: ServerHoldSketchProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const sketch = useMemo(() => serverHoldSketch(session, current), [session, current])
   if (sketch === null) return null
@@ -57,7 +58,7 @@ export function ServerHoldSketch({ session, current }: ServerHoldSketchProps) {
           {sketch.stops.map(({ number, name }) => (
             <View key={number} style={styles.key}>
               <View style={[styles.swatch, { backgroundColor: stopColor(number) }]}>
-                <AppText variant="label" color={stopText(number)}>
+                <AppText variant="label" color={stopInk(number)}>
                   {number}
                 </AppText>
               </View>
@@ -73,6 +74,8 @@ export function ServerHoldSketch({ session, current }: ServerHoldSketchProps) {
 }
 
 function Figure({ view, door = false }: { view: SketchView; door?: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const scale = Math.max(view.width, view.height)
   const line = scale * LINE_RATIO
   const box = (rect: StopRect, isCurrent: boolean) => {
@@ -86,7 +89,7 @@ function Figure({ view, door = false }: { view: SketchView; door?: boolean }) {
         width={rect.width}
         height={rect.height}
         fill={rect.stop === null ? NO_STOP_FILL : stopColor(rect.stop)}
-        stroke={isCurrent ? colors.bg : colors.sky}
+        stroke={isCurrent ? colors.skyText : colors.sky}
         strokeWidth={isCurrent ? line * 4 : line}
       />,
       rect.stop === null || side < scale / 16 ? null : (
@@ -97,7 +100,7 @@ function Figure({ view, door = false }: { view: SketchView; door?: boolean }) {
           fontSize={fontSize}
           fontWeight="600"
           textAnchor="middle"
-          fill={stopText(rect.stop)}>
+          fill={stopInk(rect.stop)}>
           {rect.stop}
         </SvgText>
       ),
@@ -114,7 +117,7 @@ function Figure({ view, door = false }: { view: SketchView; door?: boolean }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { gap: space[2] },
   gap: { marginTop: space[2] },
   ends: { flexDirection: 'row', justifyContent: 'space-between', gap: space[2] },
@@ -122,6 +125,6 @@ const styles = StyleSheet.create({
   legend: { gap: space[2], marginTop: space[1] },
   key: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   swatch: { width: space[6], height: space[6], borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  current: { backgroundColor: colors.sky, borderWidth: 3, borderColor: colors.bg },
+  current: { backgroundColor: colors.sky, borderWidth: 3, borderColor: colors.skyText },
   flex: { flex: 1 },
-})
+}))

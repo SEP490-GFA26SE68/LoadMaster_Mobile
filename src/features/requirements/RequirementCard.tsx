@@ -6,7 +6,8 @@ import { Chip } from '@/components/Chip'
 import { LinkCard } from '@/components/LinkCard'
 import { PRIORITY_TONE, REQUIREMENT_STATUS_TONE } from '@/features/trips/detail/looks'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { requirementPath } from './requirement-routes'
 import type { RequirementItem } from './requirements-model'
@@ -16,6 +17,7 @@ import type { RequirementItem } from './requirements-model'
  * số kiện, chuyến đang giữ. Cả thẻ là một nút mở chi tiết; tên đọc của nút gồm đủ các ý trên.
  */
 export function RequirementCard({ item }: { item: RequirementItem }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const router = useRouter()

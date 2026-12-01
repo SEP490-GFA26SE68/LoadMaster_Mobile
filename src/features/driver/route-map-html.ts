@@ -1,5 +1,6 @@
 import type { GeoPoint } from '@/domain/routing'
-import { stopColor, stopForeground } from '@/lib/stops'
+import { stopColor } from '@/lib/stops'
+import { stopInk } from '@/theme/stop-ink'
 import { colors } from '@/theme/tokens'
 
 import { MAPLIBRE_CSS, MAPLIBRE_JS } from './maplibre-dist.generated'
@@ -59,7 +60,7 @@ export function routeMapPayload(view: RouteMapView, key?: string, options?: Rout
       number: stop.number,
       lngLat: lngLat(stop),
       color: stopColor(stop.number),
-      fg: stopForeground(stop.number),
+      fg: stopInk(stop.number),
     })),
     vehicle: view.vehicle ? lngLat(view.vehicle) : undefined,
     heading: view.vehicle?.heading,
