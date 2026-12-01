@@ -58,6 +58,8 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
 - **Làm việc khi mất mạng** cho tài xế (khi đăng nhập bằng backend đã bật phần này): mở lại danh sách chuyến và điểm đang giao bằng lần đọc gần
   nhất; đến điểm, dỡ kiện, xác nhận tay, báo sự cố, bằng chứng giao hàng và hoàn tất điểm được giữ trên máy, tự gửi đúng thứ tự khi có mạng lại
   mà không ghi trùng; việc máy chủ từ chối thì tài xế gửi lại hoặc bỏ. Chưa chạy trên máy thật.
+- **Thông báo đẩy** cho bốn vai trò (khi backend bật): bật ở Cài đặt, nhận đúng những gì chuông có khi app đang đóng, bấm vào mở đúng việc; đăng
+  xuất là thôi nhận. Cần cấu hình Firebase và EAS (mục "Thông báo đẩy"). Chưa chạy trên máy thật.
 - **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho, quản lý công ty và điều phối viên (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
   cầu kỹ thuật hoặc thanh toán kèm ảnh, đọc và trả lời trao đổi với đội hỗ trợ (`/api/support-tickets`). Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát
@@ -134,6 +136,16 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Tài khoản
 `WAREHOUSE_WORKER` vào tab Kho của máy chủ, có tab Tra cứu kiện và Phiếu lương. Tài khoản `MANAGER` vào Tổng quan, có Chuyến, Giám sát và
 Bảng lương. Tài khoản `DISPATCHER` vào Chuyến hàng, có Giám sát và Lương. Vai trò khác không đăng nhập được ở app.
+
+## Thông báo đẩy
+
+Thiếu một bước thì app vẫn chạy, chỉ không có thẻ "Thông báo đẩy" ở Cài đặt (hoặc bật lên thì báo máy chưa nhận được):
+
+1. `npx eas init` ở repo này để `app.json` có `extra.eas.projectId`.
+2. Firebase: tạo app Android `package` như trong `app.json`, tải `google-services.json`, khai `android.googleServicesFile`; đưa khoá FCM V1
+   (service account) lên EAS bằng `npx eas credentials`. iOS cần khoá APNs của tài khoản Apple Developer.
+3. Backend: `PUSH_ENABLED=true` (mặc định tắt), thêm `EXPO_ACCESS_TOKEN` nếu dự án Expo bật bảo mật push.
+4. Dựng lại development build (`expo-notifications` là module native).
 
 ## Logic dùng chung với bản web
 

@@ -20,6 +20,14 @@ export const settings = {
     vibrate: 'Rung khi quét mã',
     note: 'Một nhịp khi đúng kiện, hai nhịp khi không ghi được.',
   },
+  push: {
+    title: 'Thông báo đẩy',
+    toggle: 'Nhận thông báo khi app đang đóng',
+    note: 'Máy này nhận cùng những việc có ở chuông thông báo. Đăng xuất là thôi nhận.',
+    denied: 'Máy chưa cho app gửi thông báo. Bật lại trong cài đặt của máy.',
+    unavailable: 'Máy này chưa nhận được thông báo đẩy. Kiểm tra mạng rồi thử lại.',
+    failed: 'Máy chủ chưa ghi được máy này. Thử lại sau.',
+  },
   help: {
     title: 'Pháp lý và trợ giúp',
     privacy: 'Chính sách bảo mật',

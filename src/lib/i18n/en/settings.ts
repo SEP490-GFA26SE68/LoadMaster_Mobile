@@ -22,6 +22,14 @@ export const settings = {
     vibrate: 'Vibrate when scanning',
     note: 'One buzz for the right package, two when it is not recorded.',
   },
+  push: {
+    title: 'Push notifications',
+    toggle: 'Notify me when the app is closed',
+    note: 'This phone gets the same items as the bell. Signing out stops them.',
+    denied: 'This phone does not let the app send notifications. Turn them on in the phone settings.',
+    unavailable: 'This phone cannot receive push notifications right now. Check the connection and try again.',
+    failed: 'The server could not save this phone. Try again later.',
+  },
   help: {
     title: 'Legal and help',
     privacy: 'Privacy policy',

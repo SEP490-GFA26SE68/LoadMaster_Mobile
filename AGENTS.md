@@ -112,6 +112,7 @@ expo-file-system, expo-print, expo-sharing — tệp PDF: nhãn kiện máy ch�
                               `src/lib/pdf-file.ts`, `require` khi bản cài có module; dev client cũ thì nút in ẩn — module native, cần dựng lại
                               development build)
 expo-local-authentication   — khoá ứng dụng: hỏi vân tay, khuôn mặt hoặc mã của máy (mục 6; module native — cần dựng lại development build)
+expo-notifications          — thông báo đẩy (luật 19; module native — cần dựng lại development build)
 @react-native-community/netinfo — máy có mạng hay không: `onlineManager` của Query và dải "Mất kết nối" (module native — cần dựng lại development build)
 react-native-webview        — bản đồ tuyến của tài xế: MapLibre GL JS trong WebView, nền Goong; khung 3D của màn kho: bản nhúng
                               `PositionViewer` của web (mục 4), chèn thẳng vào trang HTML, không gọi CDN
@@ -229,6 +230,8 @@ src/
     proof/             bằng chứng giao hàng: tài xế lưu ảnh, chữ ký, tên người nhận ở điểm đang giao (`ProofAction` → `ProofSheet`,
                        ô ký `SignaturePad`, ảnh PNG của chữ ký dựng bằng JS `signature-png.ts`), văn phòng xem ở Chi tiết chuyến
                        (`ProofCard`); adapter proof-mock.ts, proof-http.ts
+    push/              thông báo đẩy (luật 19): thẻ của Cài đặt `PushCard`, đăng ký lại và cú bấm `PushSync`, phiên đăng ký
+                       `push-session.ts`, phần của máy `push-device.ts`; adapter push-mock.ts, push-http.ts
     trips/             Chuyến hàng (điều phối viên, quản lý): danh sách theo ngày chạy (`list/`), chi tiết chuyến chỉ đọc (`detail/`:
                        tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts.
                        Chỉ nguồn máy chủ: `claims/` (phiếu xin chuyến), `report/` (báo cáo chuyến), `plan/` (phương án 3D, dùng
@@ -443,6 +446,13 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
     gửi vẫn chặn hoàn tất điểm. Màn có hàng chờ bọc `DriverOfflineGate`; nút của việc vào được hàng chờ mang `write="queued"`, nút ghi khác
     vẫn `write`. Đăng xuất xoá bản sao, **giữ** hàng chờ. Thêm một việc vào hàng chờ: `StopCommand`, `stop-send.ts`, `applied`, nhãn
     `driverOffline.commands` — và máy chủ phải nhận khoá chống ghi trùng ở endpoint đó.
+19. **Thông báo đẩy** (`push/`; nguồn `push`, kho mẫu không có). Chỉ hiện khi bản cài có module native, `app.json` có mã dự án EAS
+    (`extra.eas.projectId`) và máy chủ bật (`GET /api/notifications/push` → `enabled`; máy chủ cũ 404 là không). Lựa chọn là **của máy**,
+    mặc định tắt; **chỉ công tắc ở Cài đặt được hỏi quyền** thông báo (`enablePush`), `PushSync` chỉ đăng ký lại (`syncPush`: mở app, đổi
+    ngôn ngữ, có mạng lại). Máy chủ gửi đúng những gì chuông của vai trò có; app không tự dựng nội dung thông báo. Bấm thông báo: đọc lại
+    chuông rồi mở `/notifications?open=<mã>`, màn Thông báo tự đi tiếp tới việc của dòng đó **một lần** và đánh dấu đã đọc — thêm loại
+    thông báo chỉ cần dòng của chuông mở được. Đăng xuất gọi `leavePush()` **trước khi** adapter đóng phiên (lệnh bỏ máy mang token của
+    phiên đó); không báo được máy chủ thì máy tự thôi nhận, đăng xuất không bao giờ chờ quá 3 giây hay thất bại vì nó.
 
 **Trợ lý AI** (`assistant`; `assistant-http.ts`, DTO ở `assistant-http-dto.ts`): `POST /api/assistant/messages` gửi `message`,
 `locale`, `conversationId` (giữ trong bộ nhớ của lần mở app, theo người đăng nhập — đổi người hay "Bắt đầu lại" là hội thoại mới; không

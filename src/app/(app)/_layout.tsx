@@ -7,6 +7,7 @@ import { useAuth, useCan } from '@/features/auth/AuthProvider'
 import { hasScreen } from '@/features/auth/landing'
 import { useCompanyWarehousesCapabilities } from '@/features/company-warehouses/useCompanyWarehousesQueries'
 import { OfflineSync } from '@/features/driver/offline/OfflineSync'
+import { PushSync } from '@/features/push/PushSync'
 import { useShippingCustomersCapabilities } from '@/features/warehouse/customers/useShippingCustomersQueries'
 
 /** Mở thẳng một màn chồng (thông báo đẩy, liên kết sâu) vẫn có thanh tab bên dưới để quay về. */
@@ -40,6 +41,7 @@ export default function AppLayout() {
   return (
     <AppLockGate>
       {can('driver.operate') ? <OfflineSync /> : null}
+      <PushSync />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="profile" />

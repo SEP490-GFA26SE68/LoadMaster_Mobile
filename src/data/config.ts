@@ -13,7 +13,8 @@
  * hai vai trò đó; `dashboard`: số liệu chính của quản lý; `payroll`: phiếu lương của tài xế (`GET /api/driver/payroll`) và của nhân
  * viên kho (`GET /api/warehouse/payroll`); `assistant`: trợ lý AI Lumo của cả ba vai trò (`POST /api/assistant/messages`) — kho mẫu không có
  * trợ lý; `support`: yêu cầu hỗ trợ của chính người dùng (`/api/support-tickets`); `requirements`, `fleet`, `companyWarehouses`: các màn
- * chỉ xem của quản lý công ty — yêu cầu giao, đội xe, kho bãi (kho kiện của người đó đọc theo `packages`).
+ * chỉ xem của quản lý công ty — yêu cầu giao, đội xe, kho bãi (kho kiện của người đó đọc theo `packages`); `push`: đăng ký thông báo đẩy
+ * của máy (`/api/notifications/push*`) — kho mẫu không gửi được thông báo nào.
  */
 export const FEATURES = [
   'auth',
@@ -29,6 +30,7 @@ export const FEATURES = [
   'requirements',
   'fleet',
   'companyWarehouses',
+  'push',
 ] as const
 
 export type Feature = (typeof FEATURES)[number]
@@ -52,6 +54,7 @@ export const KEYCLOAK_HTTP_FEATURES: readonly Feature[] = [
   'requirements',
   'fleet',
   'companyWarehouses',
+  'push',
 ]
 
 export type DataSource = 'mock' | 'http'

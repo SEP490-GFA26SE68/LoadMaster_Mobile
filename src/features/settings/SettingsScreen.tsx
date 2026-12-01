@@ -10,6 +10,7 @@ import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Screen } from '@/components/Screen'
 import { dataConfig, FEATURES } from '@/data/config'
 import { AppLockCard } from '@/features/app-lock/AppLockCard'
+import { PushCard } from '@/features/push/PushCard'
 import { useFormat, useT } from '@/lib/i18n'
 import { webUrl as configuredWebUrl } from '@/lib/web-url'
 import { useTheme } from '@/theme/theme'
@@ -21,8 +22,8 @@ import { ScanCard } from './ScanCard'
 import { ThemeCard } from './ThemeCard'
 
 /**
- * Trang Cài đặt (mở từ Tài khoản): ngôn ngữ, giao diện sáng / tối, quyền của máy và rung khi quét theo vai trò, khoá ứng dụng, trang pháp lý và Hỏi đáp ở bản web (có khi khai
- * `EXPO_PUBLIC_WEB_URL`), phiên bản app; bản phát triển thêm nguồn dữ liệu. `webUrl` chỉ truyền trong test.
+ * Trang Cài đặt (mở từ Tài khoản): ngôn ngữ, giao diện sáng / tối, quyền của máy và rung khi quét theo vai trò, thông báo đẩy (khi máy chủ gửi), khoá ứng dụng,
+ * trang pháp lý và Hỏi đáp ở bản web (có khi khai `EXPO_PUBLIC_WEB_URL`), phiên bản app; bản phát triển thêm nguồn dữ liệu. `webUrl` chỉ truyền trong test.
  */
 export function SettingsScreen({ webUrl = configuredWebUrl }: { readonly webUrl?: string | null } = {}) {
   const { colors } = useTheme()
@@ -42,6 +43,7 @@ export function SettingsScreen({ webUrl = configuredWebUrl }: { readonly webUrl?
       <ThemeCard />
       <PermissionsCard />
       <ScanCard />
+      <PushCard />
       <AppLockCard />
       {webUrl === null ? null : <HelpCard webUrl={webUrl} />}
       <Card>
