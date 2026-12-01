@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native'
 import { useState } from 'react'
+import { Vibration } from 'react-native'
 
 import { Button } from '@/components/Button'
 import type { LabelVerifyMethod } from '@/lib/mock-db'
+import { setScanVibration } from '@/lib/scan-feedback'
 import { resetNativeMocks } from '@/test/native-mocks'
 import { clearStored, renderApp } from '@/test/render'
 
@@ -90,6 +92,28 @@ describe('tờ đối chiếu kiện', () => {
 
     await scan('LM-DUNG')
     await waitFor(() => expect(header()).toBeNull())
+  })
+
+  test('quét hay gõ mã: ghi được thì rung một nhịp, bị từ chối thì rung hai nhịp; tắt rung thì không rung', async () => {
+    const vibrate = jest.mocked(Vibration.vibrate)
+    vibrate.mockClear()
+    await renderApp(<Harness respond={async (code) => code === 'LM-DUNG'} closeOnSuccess={false} />)
+    await scan('LM-DUNG')
+    expect(vibrate.mock.calls).toStrictEqual([[60]])
+    await scan('LM-SAI')
+    expect(vibrate).toHaveBeenCalledTimes(2)
+    expect(vibrate.mock.calls[1]?.[0]).toStrictEqual(expect.any(Array))
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Gõ mã' }))
+    await fireEvent.changeText(screen.getByLabelText(CODE_FIELD), 'LM-DUNG')
+    await fireEvent.press(screen.getByRole('button', { name: 'Đối chiếu mã' }))
+    await waitFor(() => expect(vibrate).toHaveBeenCalledTimes(3))
+
+    await act(async () => void (await setScanVibration('off')))
+    await fireEvent.press(screen.getByRole('tab', { name: 'Quét QR' }))
+    await scan('LM-SAI-2')
+    expect(await screen.findByText('Không ghi được LM-SAI-2.')).toBeOnTheScreen()
+    expect(vibrate).toHaveBeenCalledTimes(3)
   })
 
   test('camera đọc một nhãn nhiều lần: chỉ gửi lại khi đã thấy mã khác hoặc nhãn rời khung hình 3 giây; mã đến lúc đang ghi bị bỏ', async () => {

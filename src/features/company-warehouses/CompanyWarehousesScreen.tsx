@@ -45,7 +45,7 @@ export function CompanyWarehousesScreen() {
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('companyWarehouses.loading')} />
+        <LoadingState label={t('companyWarehouses.loading')} shape="list" fill />
       )}
     </Screen>
   )

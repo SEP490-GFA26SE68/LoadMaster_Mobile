@@ -32,7 +32,7 @@ export function SupportListScreen() {
       }>
       <AppText color={colors.text2}>{t('support.mine.description')}</AppText>
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState shape="list" />
       ) : query.data === undefined ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : query.data.length === 0 ? (

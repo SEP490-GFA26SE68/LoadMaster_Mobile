@@ -61,7 +61,7 @@ export function MyTripsScreen() {
         </View>
       }>
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState shape="list" fill />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (

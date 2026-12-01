@@ -45,7 +45,7 @@ export function TripScreen({ tripId }: { tripId: string }) {
     <Screen
       title={query.isError ? t('driver.loadErrorTitle') : t('driver.loading')}
       leading={<IconButton icon={ArrowLeft} tone="sky" label={t('driver.toTrips')} onPress={toTrips} />}>
-      {query.isError ? <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} /> : <LoadingState />}
+      {query.isError ? <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} /> : <LoadingState shape="detail" fill />}
     </Screen>
   )
 }

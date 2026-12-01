@@ -202,7 +202,8 @@ src/
                        `account-forms.ts`, gọi máy chủ ở `account-api.ts`)
     app-lock/          khoá ứng dụng (mục 6): thẻ ở Cài đặt `AppLockCard`, lớp phủ `AppLockGate` + màn khoá `AppLockScreen`, hỏi máy
                        `device-lock.ts`, lựa chọn theo từng người `app-lock-store.ts`
-    settings/          trang Cài đặt: ngôn ngữ, khoá ứng dụng, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), trang pháp lý và
+    settings/          trang Cài đặt: ngôn ngữ, khoá ứng dụng, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), rung khi quét mã
+                       (`ScanCard`: tài xế, nhân viên kho), trang pháp lý và
                        Hỏi đáp mở ở bản web (`EXPO_PUBLIC_WEB_URL`, `src/lib/web-url.ts`; trống thì không có thẻ), phiên bản; nguồn
                        dữ liệu chỉ ở bản phát triển
     assistant/         trợ lý AI Lumo của tài xế, kho, quản lý công ty: nút `AssistantButton` (dải trời; cùng chuông ở `WorkActions`), màn
@@ -262,7 +263,7 @@ src/
     notifications/     ← chép từ web: sự kiện nào báo cho ai
     viewer3d/          ← chép từ web: phần thuần (kiện theo điểm giao, thứ tự dỡ) — không có Three.js
   components/          component dùng từ hai feature trở lên: AppText, Button, IconButton, TextField, Screen, Card, Chip,
-                       ChoiceGroup, FilterChips (hàng tab / công tắc lọc cuộn ngang), Sheet, Banner, StateView, LanguageSwitch,
+                       ChoiceGroup, FilterChips (hàng tab / công tắc lọc cuộn ngang), Sheet, Banner, StateView, Skeleton (khung xương), LanguageSwitch,
                        TripStatus, StopDot, SkyActions (hàng điều khiển bên phải dải trời)
     map/               ← chép từ web: phần thuần của ô chọn toạ độ (`coordinates.ts`, `place-search.ts`)
     verify/            đối chiếu kiện ba mức của tài xế và kho (mục 7): `PackageVerifySheet`, `QrScanner`, `ManualConfirmForm`,
@@ -272,7 +273,9 @@ src/
   lib/
     i18n/              từ điển vi/en và hạ tầng dịch
     format.ts          số, đơn vị, ngày giờ theo ngôn ngữ
-    storage.ts         nơi lưu nhỏ của app (kho khoá của máy)
+    storage.ts         nơi lưu nhỏ của app (kho khoá của máy); `stored-preference.ts` một lựa chọn của máy giữ ở đó (giá trị lạ hay kho từ chối thì
+                       dùng mặc định), `useStoredPreference` đọc nó
+    scan-feedback.ts   rung của máy sau mỗi lần quét / gõ mã; `useReduceMotion.ts` cài đặt giảm chuyển động của máy
     paged.ts           một trang của danh sách dài; `useInfiniteList` đọc trang kế khi cuộn tới cuối (`components/PagedList`), `useManualRefresh` kéo để
                        đọc lại, `useDebouncedValue` cho ô tìm
     mock-db/           ← chép từ web
@@ -542,7 +545,10 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
   chỉ đóng bàn phím. Jest không bắt được lỗi này, chỉ thấy trên máy.
 - Icon của nút đặt bằng `icon` / `trailingIcon` của `Button` (Lucide), không đặt trong `children` — chữ của nút nằm trong một `Text`.
   Nút chỉ có icon dùng `IconButton` (56 × 56, `label` là tên đọc được).
-- Màn đọc dữ liệu có đủ ba trạng thái: đang tải, lỗi kèm nút thử lại, chưa có gì (`StateView`). Danh sách kéo xuống để đọc lại. Lần
+- Màn đọc dữ liệu có đủ ba trạng thái: đang tải, lỗi kèm nút thử lại, chưa có gì (`StateView`). **Đang tải cả trang là khung xương**:
+  `LoadingState` với `shape="list"` (danh sách) hoặc `shape="detail"` (chi tiết, form); chữ chỉ còn là tên của phần tử cho trình đọc màn
+  hình. Màn đặt nó thẳng trong `Screen` không cuộn thì thêm `fill` (thân đó không có lề). Vòng quay (không `shape`) ở lại cho việc đang
+  làm ("Đang bắt đầu…"), trong thẻ, trong tờ trượt và chỗ chờ khung 3D. Danh sách kéo xuống để đọc lại. Lần
   đọc lại lỗi khi màn đã có dữ liệu thì dữ liệu ở lại, câu lỗi là `Banner` ở đầu danh sách — không thay cả màn bằng màn lỗi.
 - Màn ném lỗi lúc vẽ nhường chỗ cho **màn lỗi chung** (`features/errors/RouteErrorScreen`): `(app)/_layout.tsx` bắt cho cả nhóm nên
   route mới trong nhóm không tự bắt lỗi; route mới ngang hàng `sign-in` export `ErrorBoundary` như `sign-in.tsx`. Layout gốc không bắt
@@ -551,7 +557,11 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
   lối ra duy nhất khi chính màn chính hay thanh tab lỗi mãi, vì nút đăng xuất của màn Tài khoản nằm trong nhóm đang lỗi. Màn lỗi về màn
   chính bằng `replace` (route mới, nhóm dựng lại); màn không tìm thấy bằng `dismissAll` + `dismissTo` (`useReturnHome`): liên kết lạ mở
   lúc app đang chạy chồng nó lên nhóm đang mở, và `replace` ở đó dựng thêm một bản thứ hai của nhóm.
-- Chuyển động ngắn (dưới 300 ms), tôn trọng cài đặt giảm chuyển động của máy.
+- Chuyển động ngắn (dưới 300 ms), tôn trọng cài đặt giảm chuyển động của máy (`useReduceMotion`). Ngoại lệ: nhịp mờ chậm của khung xương
+  (900 ms một chiều, chỉ opacity) — máy bật giảm chuyển động thì đứng yên.
+- **Rung khi quét mã** (`lib/scan-feedback.ts`, `scanBuzz`): mỗi lần quét hay gõ mã ở hộp đối chiếu và ở Tra cứu kiện, máy rung một nhịp khi
+  ghi được, hai nhịp khi không; xác nhận tay không rung. Rung chỉ báo thêm — câu kết quả trên màn vẫn đủ. Công tắc ở Cài đặt (của máy này,
+  mặc định bật) chỉ có với tài xế và nhân viên kho. Dùng `Vibration` của React Native, không thêm module native.
 
 ### Đối chiếu kiện và màn kho
 

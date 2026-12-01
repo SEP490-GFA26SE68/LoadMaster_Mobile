@@ -44,7 +44,7 @@ export function VehicleDetailScreen({ vehicleId }: { readonly vehicleId: string 
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('companyFleet.detail.loading')} />
+        <LoadingState label={t('companyFleet.detail.loading')} shape="detail" fill />
       )}
     </Screen>
   )

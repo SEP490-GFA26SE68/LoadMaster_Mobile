@@ -52,7 +52,7 @@ export function PayrollStatementFrame<T>({ group, query, saved, children }: Payr
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('payroll.loading')} />
+        <LoadingState label={t('payroll.loading')} shape="detail" />
       )}
     </Screen>
   )

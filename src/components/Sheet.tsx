@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useReduceMotion } from '@/lib/useReduceMotion'
 import { colors, CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
 
 import { AppText } from './AppText'
@@ -50,23 +51,6 @@ export function Sheet({ open, onClose, title, description, busy = false, footer,
       </KeyboardAvoidingView>
     </Modal>
   )
-}
-
-/** Cài đặt "giảm chuyển động" của máy, đọc lại khi người dùng đổi. */
-function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false)
-  useEffect(() => {
-    let alive = true
-    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
-      if (alive) setReduce(value)
-    })
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce)
-    return () => {
-      alive = false
-      subscription.remove()
-    }
-  }, [])
-  return reduce
 }
 
 const styles = StyleSheet.create({

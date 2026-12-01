@@ -78,7 +78,7 @@ export function PackageLookupScreen() {
     result = query.isError ? (
       <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
     ) : (
-      <LoadingState label={t('lookup.loading')} />
+      <LoadingState label={t('lookup.loading')} shape="detail" />
     )
   } else if (view.kind === 'notFound') {
     result = <EmptyState title={t('lookup.notFound.title')} description={t('lookup.notFound.description', { code: view.code })} alert />

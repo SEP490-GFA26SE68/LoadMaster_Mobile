@@ -62,7 +62,7 @@ export function PackageTypeEditScreen({ typeId }: { typeId: string }) {
       {query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('companyPackages.types.loading')} />
+        <LoadingState label={t('companyPackages.types.loading')} shape="detail" fill />
       )}
     </Screen>
   )

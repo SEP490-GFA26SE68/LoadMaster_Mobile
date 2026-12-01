@@ -48,9 +48,10 @@ export function resetNativeMocks(): void {
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
   expoLocalAuthentication.authenticateAsync.mockClear()
-  const reset = globalThis as { resetGpsForTest?: () => void; resetAppLockForTest?: () => void }
+  const reset = globalThis as { resetGpsForTest?: () => void; resetAppLockForTest?: () => void; resetPreferencesForTest?: () => void }
   reset.resetGpsForTest?.()
   reset.resetAppLockForTest?.()
+  reset.resetPreferencesForTest?.()
 }
 
 /** Quyền camera lúc màn mở; `null` là máy chưa trả lời. */

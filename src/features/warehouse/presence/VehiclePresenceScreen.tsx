@@ -60,7 +60,7 @@ export function VehiclePresenceScreen() {
         warehouses.isError ? (
           <ErrorState message={dataErrorMessage(warehouses.error, t)} onRetry={() => void warehouses.refetch()} />
         ) : (
-          <LoadingState label={t('vehiclePresence.loadingWarehouses')} />
+          <LoadingState label={t('vehiclePresence.loadingWarehouses')} shape="list" fill />
         )
       ) : warehouse === undefined ? (
         <EmptyState title={t('vehiclePresence.noWarehouseTitle')} description={t('vehiclePresence.noWarehouseDescription')} />
@@ -135,7 +135,7 @@ function VehicleList({ warehouses, warehouse, onChoose }: VehicleListProps) {
       vehicles.isError ? (
         <ErrorState message={dataErrorMessage(vehicles.error, t)} onRetry={() => void vehicles.refetch()} />
       ) : (
-        <LoadingState label={t('vehiclePresence.loading')} />
+        <LoadingState label={t('vehiclePresence.loading')} shape="list" />
       )
     ) : (
       <EmptyState

@@ -79,7 +79,7 @@ export function TripListScreen() {
         query.isError ? (
           <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
         ) : (
-          <LoadingState label={t('companyTrips.list.loading')} />
+          <LoadingState label={t('companyTrips.list.loading')} shape="list" fill />
         )
       ) : (
         <SectionList<TripRow, TripDateSection>

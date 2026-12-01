@@ -43,7 +43,7 @@ export function TripReportScreen({ tripId }: { tripId: string }) {
         query.isError ? (
           <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
         ) : (
-          <LoadingState label={t('tripReport.loading')} />
+          <LoadingState label={t('tripReport.loading')} shape="detail" fill />
         )
       ) : (
         <ScrollView

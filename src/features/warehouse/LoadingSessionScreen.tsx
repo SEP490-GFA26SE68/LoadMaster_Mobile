@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { Screen } from '@/components/Screen'
+import type { SkeletonShape } from '@/components/Skeleton'
 import { LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT, type TFunction } from '@/lib/i18n'
 import type { Trip } from '@/lib/mock-db'
@@ -28,7 +29,7 @@ export function LoadingSessionScreen({ tripId }: { tripId: string }) {
   const t = useT()
   const query = useWarehouseTrip(tripId)
 
-  if (query.isPending) return <SessionStatus tripId={tripId} label={t('warehouse.loading')} />
+  if (query.isPending) return <SessionStatus tripId={tripId} label={t('warehouse.loading')} shape="detail" />
   if (query.data === undefined) {
     return (
       <WarehouseNotice
@@ -75,11 +76,11 @@ function replanText(replan: NonNullable<Trip['replan']>, tripId: string, t: TFun
   return replan.unload ? `${reason} ${t('warehouse.replan.unload')}` : reason
 }
 
-/** Đang tải / đang bắt đầu: dải trời mang mã chuyến và lối thoát (lúc chờ vẫn có đường ra), thân là vòng quay kèm câu nói đang làm gì. */
-function SessionStatus({ tripId, label }: { tripId: string; label: string }) {
+/** Đang tải (khung xương) / đang bắt đầu (vòng quay kèm câu): dải trời mang mã chuyến và lối thoát — lúc chờ vẫn có đường ra. */
+function SessionStatus({ tripId, label, shape }: { tripId: string; label: string; shape?: SkeletonShape }) {
   return (
     <Screen title={tripId} leading={<SessionExitButton />}>
-      <LoadingState label={label} />
+      <LoadingState label={label} shape={shape} fill />
     </Screen>
   )
 }

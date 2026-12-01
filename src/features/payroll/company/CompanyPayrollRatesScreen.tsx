@@ -65,7 +65,7 @@ export function CompanyPayrollRatesScreen({ group }: { readonly group: PayrollGr
       }>
       {saved === null ? null : <Banner tone="success">{t('payroll.company.rates.done', { month: monthLabel(saved) })}</Banner>}
       {query.isPending ? (
-        <LoadingState label={t('payroll.company.rates.loading')} />
+        <LoadingState label={t('payroll.company.rates.loading')} shape="detail" />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (

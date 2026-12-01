@@ -43,7 +43,7 @@ export function RequirementDetailScreen({ requirementId }: { readonly requiremen
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('companyRequirements.detail.loading')} />
+        <LoadingState label={t('companyRequirements.detail.loading')} shape="detail" fill />
       )}
     </Screen>
   )

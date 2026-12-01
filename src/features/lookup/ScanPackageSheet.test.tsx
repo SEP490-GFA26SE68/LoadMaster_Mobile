@@ -1,4 +1,5 @@
 import { act, configure, fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { Vibration } from 'react-native'
 
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { resetNativeMocks, setCameraPermission } from '@/test/native-mocks'
@@ -47,6 +48,8 @@ describe('tab Tra cứu kiện — tờ quét mã QR', () => {
   test('mã không phải kiện nào: tờ nói ngay trong tờ; quét kiện mang cờ "Không tìm thấy": cờ được gỡ ngay, tờ đóng, ô tra mang mã vừa quét', async () => {
     const flagged = await asDispatcher((db) => db.flagPackage('PK-0040', 'NOT_FOUND'))
     expect([flagged.flags, flagged.packageCode]).toStrictEqual([['NOT_FOUND'], 'MP-DA12-0914-06'])
+    const vibrate = jest.mocked(Vibration.vibrate)
+    vibrate.mockClear()
     await renderWarehouseScreen(<PackageLookupScreen />)
     await openSheet()
 
@@ -54,10 +57,12 @@ describe('tab Tra cứu kiện — tờ quét mã QR', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận mã' }))
     expect(await screen.findByText(notFound('LM-0000-0000-0000'))).toBeOnTheScreen()
     expect(sheetHeader()).toBeOnTheScreen()
+    await waitFor(() => expect(vibrate.mock.calls).toStrictEqual([[expect.any(Array)]]))
 
     await scan(flagged.qrToken.toLowerCase())
     expect(await screen.findByRole('header', { name: 'Kiện MP-DA12-0914-06' })).toBeOnTheScreen()
     await waitFor(() => expect(sheetHeader()).toBeNull())
+    expect(vibrate).toHaveBeenLastCalledWith(60)
     expect(screen.getByText('Đã gỡ cờ "Không tìm thấy" của kiện MP-DA12-0914-06. Điều phối viên thấy việc này ở chuông thông báo.')).toBeOnTheScreen()
     expect(screen.getByLabelText('Cờ: Không có cờ')).toBeOnTheScreen()
     expect(screen.getByLabelText('Mã QR hoặc mã kiện của bên gửi')).toHaveDisplayValue(flagged.qrToken)

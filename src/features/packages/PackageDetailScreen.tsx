@@ -51,7 +51,7 @@ export function PackageDetailScreen({ packageId }: { readonly packageId: string 
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('companyPackages.detail.loading')} />
+        <LoadingState label={t('companyPackages.detail.loading')} shape="detail" fill />
       )}
     </Screen>
   )

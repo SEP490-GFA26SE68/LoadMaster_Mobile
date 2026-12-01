@@ -12,7 +12,7 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
 23/10/2026:
 
 - Đăng nhập, phiên, phân quyền theo tám vai trò; màn Tài khoản, trang Thông tin cá nhân (sửa liên hệ, đổi mật khẩu)
-  và trang Cài đặt (ngôn ngữ, khoá ứng dụng bằng vân tay / khuôn mặt / mã của máy, quyền của máy, trang pháp lý, phiên bản). Đăng nhập bằng form email và mật khẩu ngay
+  và trang Cài đặt (ngôn ngữ, khoá ứng dụng bằng vân tay / khuôn mặt / mã của máy, quyền của máy, rung khi quét mã, trang pháp lý, phiên bản). Đăng nhập bằng form email và mật khẩu ngay
   trong app, trên kho mẫu hoặc trên Keycloak của backend (password grant); khi dùng backend có thêm Đặt lại mật khẩu qua mã gửi tới
   email (ba bước, ngay trong màn đăng nhập). Màn lỗi chung khi một màn hỏng lúc vẽ, và màn "Không có màn này" cho địa chỉ lạ.
 - Tài xế, đủ luồng trên kho mẫu: "Chuyến của tôi"; màn một chuyến — xuất phát, đã đến điểm, đối chiếu kiện khi dỡ (quét QR, gõ mã,

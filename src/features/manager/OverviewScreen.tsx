@@ -62,7 +62,7 @@ export function OverviewScreen() {
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('manager.loading')} />
+        <LoadingState label={t('manager.loading')} shape="detail" />
       )}
     </Screen>
   )

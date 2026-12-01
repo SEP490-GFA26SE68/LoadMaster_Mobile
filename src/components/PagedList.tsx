@@ -85,7 +85,7 @@ export function PagedList<T extends { readonly id: string }>({
       ListEmptyComponent={
         items === undefined ? (
           error === null ? (
-            <LoadingState label={loadingLabel} />
+            <LoadingState label={loadingLabel} shape="list" />
           ) : (
             <ErrorState message={dataErrorMessage(error, t)} onRetry={() => void list.refetch()} />
           )
