@@ -59,7 +59,6 @@ export default function AppLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.app },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.text3,
         // Thanh tab của thư viện chừa 5 mỗi bên trong từng tab; năm tab (quản lý công ty, nhân viên kho) ở màn 360 cần cả phần đó để nhãn không bị cắt

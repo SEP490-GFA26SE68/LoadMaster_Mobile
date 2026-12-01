@@ -41,6 +41,6 @@ export const darkBadgeTones: Record<keyof typeof badgeTones, { readonly bg: stri
   success: { bg: '#0d3525', fg: '#8be3aa', border: '#1d5a3d' },
   warning: { bg: '#3a2a0c', fg: '#fbcf7f', border: '#6b4c14' },
   danger: { bg: '#421d1e', fg: '#ffb3ad', border: '#7a3334' },
-  azure: { bg: '#15294f', fg: '#a9c7ff', border: '#2b4b87' },
+  azure: { bg: '#0c2d4d', fg: '#a3cdff', border: '#1d5285' },
 }
 

@@ -130,7 +130,10 @@ const useStyles = createStyles(({ badgeTones }) => ({
     alignItems: 'center',
     flexWrap: 'wrap',
   },
+  // Tên xe dài hơn cột thì xuống dòng trong ô, không đè lên ba ô số bên phải
   platePill: {
+    maxWidth: '100%',
+    flexShrink: 1,
     paddingHorizontal: space[2],
     paddingVertical: 2,
     borderRadius: radius.sm,

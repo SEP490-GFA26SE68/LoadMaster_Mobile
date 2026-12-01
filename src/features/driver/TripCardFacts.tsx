@@ -54,7 +54,7 @@ export function RightMetric({
       <View style={[styles.metricCompactBox, { backgroundColor: paletteTone.bg, borderColor: paletteTone.border }]}>
         <View style={styles.metricCompactHead}>
           <Icon size={13} color={paletteTone.fg} strokeWidth={1.75} style={styles.factIcon} />
-          <AppText variant="meta" color={colors.text2} numberOfLines={1} style={styles.metricCompactLabel}>
+          <AppText variant="meta" color={colors.text2} numberOfLines={2} style={styles.metricCompactLabel}>
             {label}
           </AppText>
         </View>

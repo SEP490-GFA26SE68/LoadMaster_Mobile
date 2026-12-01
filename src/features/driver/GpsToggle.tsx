@@ -45,7 +45,11 @@ export function GpsToggle({
         <AppText variant="heading" style={styles.flex}>
           {t('driver.gps.toggle')}
         </AppText>
-        {active || localOnly ? <Chip tone={active ? 'success' : 'neutral'} label={t(`driver.gps.sources.${active ? 'GPS' : 'SIMULATED'}`)} /> : null}
+        {active || localOnly ? (
+          <View>
+            <Chip tone={active ? 'success' : 'neutral'} label={t(`driver.gps.sources.${active ? 'GPS' : 'SIMULATED'}`)} />
+          </View>
+        ) : null}
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Switch
             value={enabled}

@@ -1,9 +1,9 @@
 import '@/polyfills'
 
-import { Stack } from 'expo-router'
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 
 import { useAuth } from '@/features/auth/AuthProvider'
 import { stopStaleBackgroundLocation } from '@/features/driver/background-location'
@@ -19,9 +19,22 @@ export default function RootLayout() {
   return (
     <Providers>
       <StatusBar style="light" />
-      <RootNavigator />
+      <NavigationColors>
+        <RootNavigator />
+      </NavigationColors>
     </Providers>
   )
+}
+
+/** Nền phía sau các màn (lúc chuyển màn, kéo để quay lại) theo cùng bảng màu: không có nó thì bảng tối chớp nền trắng của trình điều hướng. */
+function NavigationColors({ children }: { children: ReactNode }) {
+  const { scheme, colors } = useTheme()
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme
+  const value = {
+    ...base,
+    colors: { ...base.colors, primary: colors.primary, background: colors.app, card: colors.bg, text: colors.text, border: colors.border },
+  }
+  return <NavigationTheme value={value}>{children}</NavigationTheme>
 }
 
 /**
@@ -29,7 +42,6 @@ export default function RootLayout() {
  * nhóm đều mở (chưa quyết gì), để địa chỉ mở app vẫn còn khi phiên mở lại xong.
  */
 function RootNavigator() {
-  const { colors } = useTheme()
   const { status } = useAuth()
   const ready = useAppReady()
 
@@ -42,7 +54,7 @@ function RootNavigator() {
   // lại phiên thì liên kết sâu — thông báo, phiên của một chuyến — bị đẩy sang `sign-in` rồi mất; nên lúc đó `(app)` vẫn mở được
   // (nó chờ, không vẽ gì, dưới splash), chỉ khi chắc chắn chưa đăng nhập mới chặn.
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.app } }}>
+    <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={status !== 'signedOut'}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>

@@ -7,7 +7,6 @@ import { useAuth, useCan } from '@/features/auth/AuthProvider'
 import { hasScreen } from '@/features/auth/landing'
 import { useCompanyWarehousesCapabilities } from '@/features/company-warehouses/useCompanyWarehousesQueries'
 import { useShippingCustomersCapabilities } from '@/features/warehouse/customers/useShippingCustomersQueries'
-import { useTheme } from '@/theme/theme'
 
 /** Mở thẳng một màn chồng (thông báo đẩy, liên kết sâu) vẫn có thanh tab bên dưới để quay về. */
 export const unstable_settings = { initialRouteName: '(tabs)' }
@@ -29,7 +28,6 @@ export { RouteErrorScreen as ErrorBoundary } from '@/features/errors/RouteErrorS
  * nhận 403. Còn lại thì cả nhóm nằm sau khoá ứng dụng (`AppLockGate`, người dùng tự bật ở Cài đặt).
  */
 export default function AppLayout() {
-  const { colors } = useTheme()
   const can = useCan()
   const { status, user } = useAuth()
   const { warehouses } = useCompanyWarehousesCapabilities()
@@ -40,7 +38,7 @@ export default function AppLayout() {
   if (lock !== null) return <AccountLockedScreen reason={lock} />
   return (
     <AppLockGate>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.app } }}>
+      <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="settings" />

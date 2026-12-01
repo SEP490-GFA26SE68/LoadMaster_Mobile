@@ -203,7 +203,7 @@ src/
                        `account-forms.ts`, gọi máy chủ ở `account-api.ts`)
     app-lock/          khoá ứng dụng (mục 6): thẻ ở Cài đặt `AppLockCard`, lớp phủ `AppLockGate` + màn khoá `AppLockScreen`, hỏi máy
                        `device-lock.ts`, lựa chọn theo từng người `app-lock-store.ts`
-    settings/          trang Cài đặt: ngôn ngữ, khoá ứng dụng, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), rung khi quét mã
+    settings/          trang Cài đặt: ngôn ngữ, giao diện sáng / tối (`ThemeCard`), khoá ứng dụng, quyền camera / vị trí theo vai trò (chỉ đọc, đổi ở cài đặt của máy), rung khi quét mã
                        (`ScanCard`: tài xế, nhân viên kho), trang pháp lý và
                        Hỏi đáp mở ở bản web (`EXPO_PUBLIC_WEB_URL`, `src/lib/web-url.ts`; trống thì không có thẻ), phiên bản; nguồn
                        dữ liệu chỉ ở bản phát triển
@@ -273,7 +273,8 @@ src/
     verify/            đối chiếu kiện ba mức của tài xế và kho (mục 7): `PackageVerifySheet`, `QrScanner`, `ManualConfirmForm`,
                        `CandidatePicker`
   data/                lớp dữ liệu (mục 5): config.ts, adapter.ts, mock-db.ts, http/
-  theme/tokens.ts      màu, khoảng cách, bo góc, thang chữ
+  theme/               `tokens.ts` bảng màu sáng, khoảng cách, bo góc, thang chữ; `dark.ts` bảng màu tối; `theme.tsx` `ThemeProvider`, `useTheme`,
+                       `createStyles` (mục 7); `preference.ts` lựa chọn Sáng / Tối / Theo máy; `stop-ink.ts` màu chữ trên màu điểm giao
   lib/
     i18n/              từ điển vi/en và hạ tầng dịch
     format.ts          số, đơn vị, ngày giờ theo ngôn ngữ
@@ -525,13 +526,21 @@ liệu. Backend lệch với hợp đồng của app thì ghi vào issue và h�
 
 Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "Cyan kính"). Không viết mã màu, cỡ chữ, bo góc rời trong component.
 
+- **Sáng và tối**: component đọc màu qua `useTheme()` (`colors`, `badgeTones`) và khai style có màu bằng `createStyles(({ colors }) => ({ … }))` ở
+  cấp module rồi gọi `useStyles()` — **không** import `colors` / `badgeTones` từ `tokens.ts` trong component, trừ hình luôn một màu
+  (sơ đồ thùng, HTML của bản đồ và báo cáo); style không có màu vẫn `StyleSheet.create`. `tokens.ts` là bảng sáng, `dark.ts` là bảng tối cùng tên token, giá trị chọn riêng; thêm hay đổi màu thì sửa cả hai,
+  `theme.test.tsx` đo tương phản của cả hai. Dải trời, nền khung 3D và màu điểm giao giữ một giá trị; bản đồ tuyến vẫn nền sáng.
+  Số trên màu điểm giao lấy màu chữ từ `stopInk` (trắng ở điểm 5 và 8), không dùng `stopForeground` chép từ web.
+  Lựa chọn ở Cài đặt lưu trên máy này, mặc định **Sáng** (màn kho và tài xế đọc ngoài nắng); màn chờ giữ tới khi đọc xong lựa chọn
+  (`useAppReady`) để không nháy sáng rồi tối. Nền của mọi màn đặt một chỗ ở theme điều hướng (`src/app/_layout.tsx`), route không tự đặt
+  `contentStyle` / `sceneStyle`. `userInterfaceStyle: automatic` ở `app.json` là cấu hình native — đổi thì dựng lại development build.
 - **Vùng chạm tối thiểu 56** (`TOUCH`) cho mọi nút, ô nhập, dòng bấm được, tab.
 - **Chữ nội dung tối thiểu 16.** Cỡ 14 (`meta`) chỉ cho chip, nhãn tab, mốc thời gian. Chữ dùng `AppText` với `variant`.
 - **Mỗi màn đúng một nút `primary`.** Việc khác dùng `secondary`; trên dải trời dùng `skySolid`.
 - Nút chính nền đặc cyan, chữ tối (`onPrimary`). Nhấn chỉ đổi màu nền: không phóng to, không nhấc lên.
 - **Dải trời** đầu màn (`Screen`): nền tối đặc, tiêu đề là header của màn và chỉ chứa chữ tiêu đề. Điều khiển trên dải trời nền
   đặc — **không kính, không blur** (chưa đo tương phản ngoài nắng). Không gradient.
-- Card nền trắng, viền 1 px, bóng rất nhẹ (`shadow.card`); không nâng card khi nhấn.
+- Card nền `bg` (trắng ở bảng sáng), viền 1 px, bóng rất nhẹ (`shadow.card`); không nâng card khi nhấn.
 - Màu luôn đi kèm chữ hoặc icon: chip trạng thái có chữ, điểm giao có số. Tám màu điểm giao chỉ dùng cho điểm giao.
 - Không emoji, không viết hoa toàn bộ, không giãn chữ trang trí. Độ đậm chữ: 400, 500, 600 (tiêu đề được 700).
 - **Điện thoại trước:** bố cục thiết kế cho điện thoại một tay; chưa có bố cục riêng cho máy tính bảng. Trên máy rộng, nội dung dừng ở
