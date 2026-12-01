@@ -48,7 +48,7 @@ export function CompleteStopSheet({ open, onClose, screen, proofMissing, pending
           <Button variant="secondary" style={styles.flex} disabled={pending} onPress={onClose}>
             {t('driver.completeConfirm.cancel')}
           </Button>
-          <Button write style={styles.flex} loading={pending} onPress={onConfirm}>
+          <Button write="queued" style={styles.flex} loading={pending} onPress={onConfirm}>
             {t('driver.completeConfirm.confirm')}
           </Button>
         </>

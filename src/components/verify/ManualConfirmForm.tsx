@@ -90,7 +90,7 @@ export function ManualConfirmForm({ candidates, pending, onSubmit }: { candidate
           />
         )}
       />
-      <Button write loading={pending} onPress={() => void submit()}>
+      <Button write="queued" loading={pending} onPress={() => void submit()}>
         {t('verify.manualSubmit')}
       </Button>
     </View>

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type NetworkMode } from '@tanstack/react-query'
 
 import { pollInterval } from '@/lib/polling'
 
@@ -14,7 +14,6 @@ import {
   fetchOpenTrips,
   fetchPayroll,
   fetchNotifications,
-  fetchSupport,
   fetchTripDetail,
   fetchTripExceptions,
   fetchTripScreen,
@@ -23,7 +22,8 @@ import {
   reportTripException,
   startDelivery,
 } from './driver-api'
-import type { DeliveryIssueRequest, DriverCapabilities, DriverSupport, ManualConfirmRequest, StopKey, TripExceptionRequest, VerifyCodeInput } from './driver-model'
+import type { DeliveryIssueRequest, DriverCapabilities, ManualConfirmRequest, StopKey, TripExceptionRequest, VerifyCodeInput } from './driver-model'
+import { useOfflineQueue } from './offline/useOutbox'
 
 const NO_CAPABILITIES: DriverCapabilities = {
   payroll: false,
@@ -51,17 +51,6 @@ export function useDriverCapabilities(): DriverCapabilities {
   }
 }
 
-const NO_SUPPORT: DriverSupport = { deliveryProof: false, offlineReplay: false }
-
-/**
- * Việc máy chủ đã bật (khác `useDriverCapabilities`: việc app nối được). Ngoài khoá `['driver']` vì các lần ghi không đổi nó; chưa đọc được
- * thì coi như chưa bật.
- */
-export function useDriverSupport(): DriverSupport {
-  const { data } = useQuery({ queryKey: ['driver-support'], queryFn: fetchSupport, staleTime: 10 * 60_000 })
-  return data ?? NO_SUPPORT
-}
-
 /** Khoá truy vấn của feature tài xế, mọi khoá nằm dưới `['driver']`: một lần ghi làm mới hết. */
 export const driverKeys = {
   all: ['driver'] as const,
@@ -75,11 +64,21 @@ export const driverKeys = {
 }
 
 /**
+ * Nguồn có hàng chờ thì trả lần đọc gần nhất khi mất mạng, nên truy vấn phải chạy cả lúc đó thay vì tạm dừng; không thì giữ mặc định của
+ * feature.
+ */
+function useReadCopies(): { networkMode?: NetworkMode; refetchOnReconnect?: boolean } {
+  return useOfflineQueue() ? { networkMode: 'always', refetchOnReconnect: true } : {}
+}
+
+/**
  * "Chuyến của tôi": pha của chuyến đổi ở nơi khác (kho xếp xong, điều phối huỷ) nên mỗi lần mở màn đọc lại; giờ đến dự kiến của chuyến
  * đang chạy đọc lại theo nhịp nguồn trả (`refreshMs`), không có hẹn giờ riêng.
  */
 export function useMyTripsQuery() {
+  const copies = useReadCopies()
   return useQuery({
+    ...copies,
     queryKey: driverKeys.myTrips,
     queryFn: fetchMyTrips,
     staleTime: 0,
@@ -98,7 +97,9 @@ export function useDriverPayrollQuery(period: string) {
 
 /** Màn của một chuyến; đang giao thì đọc lại theo nhịp vị trí xe (`refreshMs`). */
 export function useTripScreenQuery(tripId: string) {
+  const copies = useReadCopies()
   return useQuery({
+    ...copies,
     queryKey: driverKeys.trip(tripId),
     queryFn: () => fetchTripScreen(tripId),
     staleTime: 0,

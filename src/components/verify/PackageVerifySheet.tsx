@@ -190,7 +190,7 @@ function CodeForm({
           />
         )}
       />
-      <Button write loading={pending} onPress={() => void submit()}>
+      <Button write="queued" loading={pending} onPress={() => void submit()}>
         {t('verify.codeSubmit')}
       </Button>
     </View>

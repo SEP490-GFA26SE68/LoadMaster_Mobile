@@ -12,6 +12,8 @@ export const common = {
   /** Máy mất mạng khi feature của màn đọc ghi backend (`OfflineGate`): dải dưới tiêu đề và lý do của nút ghi đang mờ. */
   offline: {
     banner: 'Mất kết nối. Màn đang hiện dữ liệu đã tải; thao tác ghi tạm khoá tới khi có mạng lại.',
+    /** Màn có hàng chờ ghi trên máy (điểm giao của tài xế). */
+    queueBanner: 'Mất kết nối. Việc bạn ghi ở điểm giao được giữ trên máy và tự gửi khi có mạng lại.',
     writeBlocked: 'Mất kết nối — chờ có mạng lại để ghi.',
   },
   stop: 'Điểm {number}',

@@ -57,7 +57,8 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, proof
     if ('error' in result) setFailure(result.error)
     else {
       setAsking(null)
-      onCompleted(result.outcome)
+      // Hoàn tất còn nằm trong hàng chờ: màn tự sang thông báo chờ gửi
+      if (result.outcome !== null) onCompleted(result.outcome)
     }
   }
 
@@ -69,7 +70,7 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, proof
         {t('driver.start')}
       </Button>
     ) : next === 'arrive' ? (
-      <Button write icon={MapPinCheck} loading={actions.arriving} onPress={actions.arrive}>
+      <Button write="queued" icon={MapPinCheck} loading={actions.arriving} onPress={actions.arrive}>
         {t('driver.arrive', { number: stop.number })}
       </Button>
     ) : (
@@ -77,7 +78,8 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, proof
         {pendingConfirms > 0 ? (
           <Banner tone="warning">{t('driver.confirms.blocked', { count: pendingConfirms })}</Banner>
         ) : null}
-        <Button write
+        <Button
+          write="queued"
           trailingIcon={ArrowRight}
           disabled={!completable || actions.completing}
           onPress={() => {

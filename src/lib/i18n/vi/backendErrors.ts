@@ -138,4 +138,8 @@ export const backendErrors = {
   ASSISTANT_RATE_LIMITED: 'Bạn đã hỏi trợ lý quá nhiều lần trong một giờ. Thử lại sau.',
   ASSISTANT_BUDGET_EXCEEDED: 'Trợ lý AI đã dùng hết hạn mức hôm nay. Thử lại vào ngày mai.',
   ASSISTANT_MESSAGE_TOO_LONG: 'Câu hỏi quá dài. Rút gọn rồi gửi lại.',
+  REQUEST_IN_PROGRESS: 'Máy chủ đang xử lý lượt gửi trước. Thử lại sau ít giây.',
+  IDEMPOTENCY_KEY_REUSED: 'Máy chủ đã nhận một việc khác mang cùng mã. Bỏ việc này rồi làm lại trên màn.',
+  /** Máy hết chỗ nên không giữ được việc lúc mất mạng. */
+  DEVICE_STORAGE_FULL: 'Máy không còn chỗ để giữ việc này. Xoá bớt dữ liệu trên máy, hoặc chờ có mạng rồi làm lại.',
 } as const

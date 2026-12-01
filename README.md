@@ -55,6 +55,9 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
 - **Bằng chứng giao hàng**: tài xế chụp tối đa ba ảnh, lấy chữ ký và ghi tên người nhận ở điểm đang giao (không bắt buộc); điều phối viên và
   quản lý công ty xem ở Chi tiết chuyến (`POST /api/driver/stops/{id}/proof`, `GET /api/trips/{id}/proofs`). Máy chủ cũ chưa có phần này
   thì nút ẩn. Chưa chạy trên máy thật.
+- **Làm việc khi mất mạng** cho tài xế (khi đăng nhập bằng backend đã bật phần này): mở lại danh sách chuyến và điểm đang giao bằng lần đọc gần
+  nhất; đến điểm, dỡ kiện, xác nhận tay, báo sự cố, bằng chứng giao hàng và hoàn tất điểm được giữ trên máy, tự gửi đúng thứ tự khi có mạng lại
+  mà không ghi trùng; việc máy chủ từ chối thì tài xế gửi lại hoặc bỏ. Chưa chạy trên máy thật.
 - **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho, quản lý công ty và điều phối viên (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
   cầu kỹ thuật hoặc thanh toán kèm ảnh, đọc và trả lời trao đổi với đội hỗ trợ (`/api/support-tickets`). Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát

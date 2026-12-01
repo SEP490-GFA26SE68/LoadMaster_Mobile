@@ -3,6 +3,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { Alert } from 'react-native'
 
 import { ApiError, connectAuth } from '@/data/http'
+import { clearReadCopies } from '@/features/driver/offline/read-copies'
 import { useT } from '@/lib/i18n'
 import { isMobileRole, type User } from '@/types/user'
 
@@ -35,7 +36,7 @@ const AuthContext = createContext<AuthValue | null>(null)
 
 /**
  * Giữ phiên đăng nhập của app. Mở app: đọc phiên đã cất và hỏi adapter có mở lại được không. Đăng nhập và đăng xuất đều **xoá sạch
- * cache truy vấn**: dữ liệu đã lọc cho người trước không hiện cho người sau trên cùng máy (như bản web).
+ * cache truy vấn** và bản đọc của tài xế trên máy: dữ liệu đã lọc cho người trước không hiện cho người sau trên cùng máy (như bản web).
  * Kho khoá của máy từ chối (`session-store.ts`) thì báo người dùng: không đọc được → câu trên màn đăng nhập; không cất được → hộp báo một
  * lần, vì phiên chỉ sống tới khi đóng app.
  * `adapter` chỉ truyền trong test.
@@ -59,6 +60,7 @@ export function AuthProvider({ children, adapter: injected }: { children: ReactN
   const signOut = useCallback(async () => {
     setState({ status: 'signedOut' })
     queryClient.clear()
+    clearReadCopies()
     // Adapter quên phiên ngay trong phần chạy đồng bộ của nó: lượt làm mới token đang dở không cất lại phiên vừa xoá dưới đây
     const closing = adapter.signOut().catch(() => undefined)
     await clearSession()

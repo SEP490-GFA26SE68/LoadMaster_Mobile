@@ -53,7 +53,7 @@ export function StopOutcomeView({ trip, outcome, onBackToTrip, onToTrips }: Stop
         tripCompleted ? (
           <Button onPress={onToTrips}>{t('driver.toTrips')}</Button>
         ) : (
-          <Button write onPress={onBackToTrip}>
+          <Button write="queued" onPress={onBackToTrip}>
             {continueLabel}
           </Button>
         )

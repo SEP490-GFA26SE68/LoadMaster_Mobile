@@ -10,6 +10,7 @@ export const common = {
   dismiss: 'Dismiss',
   offline: {
     banner: 'No connection. This screen shows the data already loaded; saving is paused until you are back online.',
+    queueBanner: 'No connection. What you record at a stop stays on this phone and is sent once you are back online.',
     writeBlocked: 'No connection — wait until you are back online to save.',
   },
   stop: 'Stop {number}',

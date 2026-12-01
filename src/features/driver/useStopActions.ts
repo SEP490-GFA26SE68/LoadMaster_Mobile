@@ -53,12 +53,12 @@ export function useStopActions(tripId: string, screen: StopScreen) {
     }
   }
 
-  /** `error` khi ghi lỗi — tờ hỏi lại hiện câu; thành công thì ảnh chụp màn xen giữa (còn điểm / hết chuyến). */
-  async function completeStop(): Promise<{ error: string } | { outcome: StopOutcome }> {
+  /** `error` khi ghi lỗi — tờ hỏi lại hiện câu; thành công thì ảnh chụp màn xen giữa (còn điểm / hết chuyến), `null` khi việc nằm trong hàng chờ. */
+  async function completeStop(): Promise<{ error: string } | { outcome: StopOutcome | null }> {
     try {
       const ack = await complete.mutateAsync(screen.stop)
       await queryClient.invalidateQueries({ queryKey: driverKeys.all })
-      return { outcome: stopOutcomeOf(screen, ack) }
+      return { outcome: ack.queued === true ? null : stopOutcomeOf(screen, ack) }
     } catch (error) {
       return { error: dataErrorMessage(error, t) }
     }

@@ -55,7 +55,7 @@ function TripContent({ data, onCompleted }: { data: DriverTripScreen; onComplete
   const code = data.trip.code
   switch (data.kind) {
     case 'stop':
-      return <StopView trip={data.trip} screen={data.screen} onCompleted={onCompleted} />
+      return <StopView trip={data.trip} screen={data.screen} savedAt={data.savedAt} onCompleted={onCompleted} />
     case 'completed':
       return <TripSummaryView trip={data.trip} summary={data.summary} />
     case 'cancelled':
@@ -68,6 +68,8 @@ function TripContent({ data, onCompleted }: { data: DriverTripScreen; onComplete
       ) : (
         <TripNotice title={t('driver.replan.title')} tone="warning" description={t(`driver.replan.${data.replan}`, { tripId: code })} />
       )
+    case 'queuedStop':
+      return <TripNotice title={t('driverOffline.queuedStop.title')} tone="info" description={t('driverOffline.queuedStop.description', { name: data.stopName })} />
     case 'noStops':
       return <TripNotice title={code} tone="info" description={t('driver.noItems')} />
   }

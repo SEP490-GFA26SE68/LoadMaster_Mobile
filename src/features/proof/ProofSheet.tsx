@@ -48,7 +48,7 @@ export function ProofSheet({ open, onClose, stopNumber, form, onChange, replaces
           <Button variant="secondary" style={{ flex: 1 }} disabled={pending} onPress={onClose}>
             {t('proof.sheet.cancel')}
           </Button>
-          <Button write style={{ flex: 1 }} loading={pending} disabled={empty} onPress={onSave}>
+          <Button write="queued" style={{ flex: 1 }} loading={pending} disabled={empty} onPress={onSave}>
             {t('proof.sheet.save')}
           </Button>
         </>

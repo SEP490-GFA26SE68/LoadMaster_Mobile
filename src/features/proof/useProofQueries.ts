@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { StopKey } from '@/features/driver/driver-model'
-import { useDriverSupport } from '@/features/driver/useDriverQueries'
+import { useProofQueued } from '@/features/driver/offline/useOutbox'
+import { useDriverSupport } from '@/features/driver/useDriverSupport'
 
 import { driverProofApi, tripProofApi } from './proof-api'
 import type { ProofDraft, TripProof } from './proof-model'
@@ -20,13 +21,16 @@ export type StopProof = {
   /** Máy chủ nhận bằng chứng và điểm đang lưu được. */
   readonly available: boolean
   readonly saved: TripProof | undefined
-  /** Đã đọc được và điểm chưa có gì — đọc chưa xong hay đọc lỗi thì không nhắc. */
+  /** Bộ vừa lưu nằm trên máy, chờ gửi lên máy chủ. */
+  readonly queued: boolean
+  /** Đã đọc được và điểm chưa có gì — đọc chưa xong, đọc lỗi hay còn bộ chờ gửi thì không nhắc. */
   readonly missing: boolean
 }
 
 /** Bằng chứng của điểm đang giao. `active`: xe đã tới điểm và chuyến đang chạy. */
 export function useStopProof(tripId: string, stop: StopKey, active: boolean): StopProof {
   const { deliveryProof } = useDriverSupport()
+  const queued = useProofQueued(stop.ref)
   const available = deliveryProof && active
   const { data } = useQuery({
     queryKey: proofKeys.driver(tripId),
@@ -35,7 +39,7 @@ export function useStopProof(tripId: string, stop: StopKey, active: boolean): St
     enabled: available,
   })
   const saved = data?.find((proof) => proof.stopRef === stop.ref)
-  return { available, saved, missing: available && data !== undefined && saved === undefined }
+  return { available, saved, queued, missing: available && data !== undefined && saved === undefined && !queued }
 }
 
 /** Lưu thay cả bộ của điểm; xong khi màn đã đọc lại, để tờ đóng là thấy ngay dòng "Đã lưu". */

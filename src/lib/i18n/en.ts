@@ -28,6 +28,7 @@ import { openTrips } from './en/openTrips'
 import { overview } from './en/overview'
 import { packageLookup } from './en/packageLookup'
 import { payroll } from './en/payroll'
+import { driverOffline } from './en/driverOffline'
 import { proof } from './en/proof'
 import { roles } from './en/roles'
 import { serverWarehouse } from './en/serverWarehouse'
@@ -84,6 +85,7 @@ export const en = {
   overview,
   packageLookup,
   payroll,
+  driverOffline,
   proof,
   roles,
   serverWarehouse,
