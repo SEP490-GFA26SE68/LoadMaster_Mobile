@@ -28,6 +28,7 @@ import { openTrips } from './vi/openTrips'
 import { overview } from './vi/overview'
 import { packageLookup } from './vi/packageLookup'
 import { payroll } from './vi/payroll'
+import { proof } from './vi/proof'
 import { roles } from './vi/roles'
 import { serverWarehouse } from './vi/serverWarehouse'
 import { settings } from './vi/settings'
@@ -58,7 +59,7 @@ import { warehouseTrips } from './vi/warehouseTrips'
  *   ưu tiên câu của nhánh chép (cùng chữ với web): kho `warehouse` (phiên xếp của máy chủ `serverWarehouse`), tra cứu kiện `lookup`, chuyến của điều phối viên và quản lý `trips`,
  *   giám sát và sự cố `monitoring`, số liệu của quản lý `manager`. Câu chỉ mobile cần nằm ở nhánh riêng
  *   của từng màn (`warehouseTrips`, `warehouseSession`, `warehouseStaging`, `warehouseLoading`, `warehouseFinished`, `warehouseCustomers`, `packageLookup`,
- *   `companyTrips`, `companyRequirements`, `companyFleet`, `companyWarehouses`, `companyPackages`, `overview`, `liveTrip`, trợ lý AI `lumo` cạnh nhánh chép `assistant`, trang Cài đặt `settings`, khoá ứng dụng `appLock`, yêu cầu hỗ trợ `support`), và phần máy chủ trả khác kho mẫu ở nhánh `officeServer` (màn văn phòng), `warehouseServer` (màn kho).
+ *   `companyTrips`, `companyRequirements`, `companyFleet`, `companyWarehouses`, `companyPackages`, `overview`, `liveTrip`, trợ lý AI `lumo` cạnh nhánh chép `assistant`, trang Cài đặt `settings`, khoá ứng dụng `appLock`, yêu cầu hỗ trợ `support`, bằng chứng giao hàng `proof`), và phần máy chủ trả khác kho mẫu ở nhánh `officeServer` (màn văn phòng), `warehouseServer` (màn kho).
  * - Tham số viết `{ten}`; câu đổi theo số lượng là object đúng hai key `one` / `other` với tham số `{count}`.
  * - Tên riêng không dịch (LoadMaster, MOCK RESULT) để thẳng trong JSX.
  */
@@ -93,6 +94,7 @@ export const vi = {
   overview,
   packageLookup,
   payroll,
+  proof,
   roles,
   serverWarehouse,
   settings,

@@ -61,7 +61,7 @@ export function fakeDriverBackend(routes: Routes) {
       method: init.method ?? 'GET',
       path: parsed.pathname,
       query: Object.fromEntries(parsed.searchParams),
-      body: init.body === undefined ? undefined : (JSON.parse(String(init.body)) as unknown),
+      body: init.body === undefined || init.body instanceof FormData ? init.body : (JSON.parse(String(init.body)) as unknown),
       headers: { ...(init.headers as Record<string, string> | undefined) },
     }
     calls.push(call)

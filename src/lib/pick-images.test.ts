@@ -1,10 +1,16 @@
-import { pickImages } from './pick-images'
+import { pickImages, takePhoto } from './pick-images'
 
 const mockLaunch = jest.fn()
+const mockCamera = jest.fn()
+const mockPermission = jest.fn()
 const mockResize = jest.fn()
 const mockSave = jest.fn()
 
-jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: (options: object) => mockLaunch(options) }))
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: (options: object) => mockLaunch(options),
+  launchCameraAsync: (options: object) => mockCamera(options),
+  requestCameraPermissionsAsync: () => mockPermission(),
+}))
 jest.mock('expo-image-manipulator', () => ({
   SaveFormat: { JPEG: 'jpeg' },
   ImageManipulator: {
@@ -25,6 +31,9 @@ const asset = (uri: string, width: number, height: number) => ({ uri, width, hei
 
 beforeEach(() => {
   mockLaunch.mockReset()
+  mockCamera.mockReset()
+  mockPermission.mockReset()
+  mockPermission.mockResolvedValue({ granted: true })
   mockResize.mockReset()
   mockSave.mockReset()
   mockSave.mockImplementation(async (uri: string) => ({ uri, base64: `anh-${uri}` }))
@@ -62,4 +71,24 @@ test('ảnh không đọc được thì báo lỗi, không trả ảnh rỗng', 
   mockLaunch.mockResolvedValue({ canceled: false, assets: [asset('a', 10, 10)] })
   mockSave.mockResolvedValue({ uri: 'a' })
   await expect(pickImages(5)).rejects.toThrow()
+})
+
+describe('chụp ảnh', () => {
+  test('ảnh chụp thành data URL JPEG đã nén, cạnh dài 1.280 px', async () => {
+    mockCamera.mockResolvedValue({ canceled: false, assets: [asset('chup', 3000, 4000)] })
+    expect(await takePhoto()).toEqual({ kind: 'photo', dataUrl: 'data:image/jpeg;base64,anh-chup' })
+    expect(mockResize).toHaveBeenCalledWith('chup', { height: 1280 })
+    expect(mockCamera).toHaveBeenCalledWith(expect.objectContaining({ mediaTypes: ['images'] }))
+  })
+
+  test('chưa cho phép dùng camera: nói rõ, không mở camera', async () => {
+    mockPermission.mockResolvedValue({ granted: false })
+    expect(await takePhoto()).toEqual({ kind: 'denied' })
+    expect(mockCamera).not.toHaveBeenCalled()
+  })
+
+  test('người dùng huỷ', async () => {
+    mockCamera.mockResolvedValue({ canceled: true, assets: null })
+    expect(await takePhoto()).toEqual({ kind: 'cancelled' })
+  })
 })

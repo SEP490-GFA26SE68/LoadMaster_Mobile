@@ -160,7 +160,32 @@ describe('createApiClient', () => {
     })
   })
 
+  describe('gửi tệp (multipart)', () => {
+    test('gửi nguyên FormData, để fetch tự đặt Content-Type kèm ranh giới', async () => {
+      const { client, calls } = clientWith(respond(200, { success: true, data: { stopId: 902 } }))
+      const form = new FormData()
+      form.append('recipientName', 'Chị Hoa')
+      await expect(client.postForm('/api/driver/stops/902/proof', form, { headers: { 'Idempotency-Key': 'abc-12345' } })).resolves.toEqual({ stopId: 902 })
+      expect(calls[0]?.url).toBe('http://api.test/api/driver/stops/902/proof')
+      expect(calls[0]?.init.method).toBe('POST')
+      expect(calls[0]?.init.body).toBe(form)
+      expect(calls[0]?.init.headers).toMatchObject({ Authorization: 'Bearer TOKEN', Accept: 'application/json', 'Idempotency-Key': 'abc-12345' })
+      expect(calls[0]?.init.headers).not.toHaveProperty('Content-Type')
+    })
+
+    test('máy chủ từ chối: giữ mã của phong bì', async () => {
+      const { client } = clientWith(respond(400, { success: false, code: 'DELIVERY_PROOF_EMPTY' }))
+      expect(await failure(() => client.postForm('/x', new FormData()))).toMatchObject({ code: 'DELIVERY_PROOF_EMPTY', status: 400 })
+    })
+  })
+
   describe('tải tệp', () => {
+    test('tải ảnh: xin đúng loại ảnh, lỗi vẫn xin JSON', async () => {
+      const { client, calls } = clientWith(file([0xff, 0xd8]))
+      await client.download('/api/trips/41/proofs/files/7', { accept: 'image/*' })
+      expect(calls[0]?.init.headers).toMatchObject({ Accept: 'image/*, application/json' })
+    })
+
     test('trả nguyên các byte của tệp; lỗi vẫn xin JSON để đọc được mã', async () => {
       const { client, calls } = clientWith(file([0x25, 0x50, 0x44, 0x46]))
       const bytes = await client.download('/api/packages/export/labels/trip/TRIP-1')

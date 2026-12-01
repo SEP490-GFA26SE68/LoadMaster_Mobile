@@ -28,6 +28,9 @@ export function mockDriverApi(): DriverApi {
       gpsLocalOnly: true,
       tripClaims: false,
     },
+    async fetchSupport() {
+      return { deliveryProof: true, offlineReplay: false }
+    },
     fetchMyTrips,
     async fetchPayroll() {
       throw new ApiError('NOT_SUPPORTED')

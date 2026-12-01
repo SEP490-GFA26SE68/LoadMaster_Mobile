@@ -1,6 +1,6 @@
-import { ApiError, isApiError } from '@/data/http'
+import { isApiError, type ApiClient, type ApiError } from '@/data/http'
 
-import type { DriverCapabilities } from './driver-model'
+import type { DriverCapabilities, DriverSupport } from './driver-model'
 
 /** Máy chủ không báo nhịp đọc lại: màn chuyến còn việc (đang soạn, xếp, giao) đọc lại mỗi 30 giây để thấy tiến độ ghi từ nơi khác. */
 export const SERVER_REFRESH_MS = 30_000
@@ -29,6 +29,17 @@ export const HTTP_DRIVER_CAPABILITIES: DriverCapabilities = {
  */
 export const refused = (error: unknown, status: number, code?: string): error is ApiError =>
   isApiError(error) && error.status === status && (error.code === 'SERVER_ERROR' || error.code === code)
+
+/** Việc máy chủ đã bật; máy chủ cũ chưa có endpoint (404 không kèm mã) thì chưa bật việc nào. Lỗi khác ném nguyên. */
+export async function supportOf(client: ApiClient): Promise<DriverSupport> {
+  try {
+    const dto = await client.get<Partial<Record<keyof DriverSupport, unknown>>>('/api/driver/capabilities')
+    return { deliveryProof: dto.deliveryProof === true, offlineReplay: dto.offlineReplay === true }
+  } catch (error) {
+    if (refused(error, 404)) return { deliveryProof: false, offlineReplay: false }
+    throw error
+  }
+}
 
 /** Backend báo mã nghiệp vụ `code` (`AppException`). */
 export const coded = (error: unknown, code: string): error is ApiError => isApiError(error) && error.code === code

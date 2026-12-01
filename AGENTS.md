@@ -217,7 +217,7 @@ src/
                        `assistant-pace.ts` (nhịp "đang trả lời" 2–6 giây)
     support/           yêu cầu hỗ trợ của chính người dùng (`support.create`: tài xế, kho, quản lý công ty): danh sách
                        `SupportListScreen`, form gửi `SupportNewScreen`, trao đổi `SupportThreadScreen` (trả lời, ảnh đính kèm tối đa năm
-                       ảnh mỗi lần — `pick-images.ts`, xem ảnh `ImageViewer`); luật form `support-form.ts`, ghi chú mang ảnh của máy chủ
+                       ảnh mỗi lần — `lib/pick-images.ts`, xem ảnh `components/ImageViewer`); luật form `support-form.ts`, ghi chú mang ảnh của máy chủ
                        `support-note.ts`; adapter support-mock.ts, support-http.ts
     bell/              chuông theo vai trò (`NotificationBell`) và màn thông báo `NotificationsScreen` của tài xế, kho, điều phối
                        viên, quản lý (dòng của văn phòng: `office-rows.ts`)
@@ -226,6 +226,9 @@ src/
                        báo ở `driver-mock-*.ts`) và driver-http.ts (backend; phần đọc và lần đọc gần nhất ở `driver-http-session.ts`, lệnh
                        ghi ở điểm giao ở `driver-http-stop-writes.ts`); kiểu ở `driver-model.ts` + `driver-model-trip.ts`,
                        `driver-model-stop.ts`
+    proof/             bằng chứng giao hàng: tài xế lưu ảnh, chữ ký, tên người nhận ở điểm đang giao (`ProofAction` → `ProofSheet`,
+                       ô ký `SignaturePad`, ảnh PNG của chữ ký dựng bằng JS `signature-png.ts`), văn phòng xem ở Chi tiết chuyến
+                       (`ProofCard`); adapter proof-mock.ts, proof-http.ts
     trips/             Chuyến hàng (điều phối viên, quản lý): danh sách theo ngày chạy (`list/`), chi tiết chuyến chỉ đọc (`detail/`:
                        tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts.
                        Chỉ nguồn máy chủ: `claims/` (phiếu xin chuyến), `report/` (báo cáo chuyến), `plan/` (phương án 3D, dùng
@@ -422,6 +425,11 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
     đọc ghi backend mà máy mất mạng thì `Screen` hiện dải "Mất kết nối" dưới dải trời và mọi `Button write` (nút gửi lệnh ghi hoặc mở
     bước ghi, kể cả trong tờ trượt) mờ, gợi ý cho trình đọc màn hình nói lý do. Nút ghi mới ở các màn đó phải mang `write`. Chống ghi
     trùng giữ như cũ: nút khoá trong lúc gửi, và 409 "đã làm rồi" (đã đến, đã dỡ, đã nhận) tính là xong.
+17. **Bằng chứng giao hàng** (`proof`, theo nguồn của `driver` và `trips`): nút "Ảnh và chữ ký" chỉ có khi máy chủ nhận
+    (`GET /api/driver/capabilities` → `useDriverSupport().deliveryProof`; máy chủ cũ 404 là không). Lưu là **thay cả bộ** của điểm
+    (`POST /api/driver/stops/{id}/proof`, multipart: tối đa ba ảnh, một chữ ký, tên người nhận), chỉ khi xe đã tới và điểm chưa hoàn tất;
+    **không bắt buộc** — hộp hoàn tất chỉ nhắc khi điểm chưa có gì. Ảnh thu nhỏ trên máy trước khi gửi (`lib/pick-images.ts`); đọc
+    ảnh qua `GET /api/trips/{id}/proofs/files/{fileId}` kèm token, không có URL công khai.
 
 **Trợ lý AI** (`assistant`; `assistant-http.ts`, DTO ở `assistant-http-dto.ts`): `POST /api/assistant/messages` gửi `message`,
 `locale`, `conversationId` (giữ trong bộ nhớ của lần mở app, theo người đăng nhập — đổi người hay "Bắt đầu lại" là hội thoại mới; không

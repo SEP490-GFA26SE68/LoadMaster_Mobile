@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, Flag, PackageOpen, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react-native'
+import { ArrowRight, Camera, CircleCheck, Flag, PackageOpen, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react-native'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
@@ -16,6 +16,8 @@ type CompleteStopSheetProps = {
   open: boolean
   onClose: () => void
   screen: StopScreen
+  /** Điểm lưu được bằng chứng mà chưa có gì: nhắc, không chặn. */
+  proofMissing: boolean
   pending: boolean
   /** Lỗi của lần hoàn tất vừa rồi, đã dịch. */
   failure: string | null
@@ -28,7 +30,7 @@ type CompleteStopSheetProps = {
  * điểm cuối (nguồn không biết thì nói màn sẽ tự chuyển). Đang ghi thì không đóng được; lỗi thì tờ giữ nguyên và nói lỗi; ghi xong màn xen
  * giữa: còn điểm thì quay lại chuyến, hết thì hoàn thành chuyến.
  */
-export function CompleteStopSheet({ open, onClose, screen, pending, failure, onConfirm }: CompleteStopSheetProps) {
+export function CompleteStopSheet({ open, onClose, screen, proofMissing, pending, failure, onConfirm }: CompleteStopSheetProps) {
   const { colors, badgeTones } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -78,6 +80,7 @@ export function CompleteStopSheet({ open, onClose, screen, pending, failure, onC
           </View>
         ) : null}
         {issues > 0 ? <Line icon={TriangleAlert}>{t('driver.completeConfirm.issues', { count: issues })}</Line> : null}
+        {proofMissing ? <Line icon={Camera}>{t('proof.missing')}</Line> : null}
       </View>
       <View style={styles.line}>
         {next !== undefined || !nextKnown ? <ArrowRight color={colors.text3} size={20} strokeWidth={1.5} /> : <Flag color={colors.text3} size={20} strokeWidth={1.5} />}

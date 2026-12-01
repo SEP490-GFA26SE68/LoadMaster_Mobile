@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from '@/components/StateView'
 import { useCan } from '@/features/auth/AuthProvider'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { liveTripPath } from '@/features/monitoring/live-routes'
+import { ProofCard } from '@/features/proof/ProofCard'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
 import { CargoCard } from './detail/CargoCard'
@@ -32,7 +33,7 @@ import { useRefreshTrip, useTripDetail, useTripsCapabilities } from './useTripsQ
  * pha, hai thẻ chờ điều phối viên quyết (kiện kho báo thiếu, xác nhận tay — như web, đứng trước mọi thứ khác), tiến trình, sơ đồ tuyến,
  * tóm tắt hàng hoá, yêu cầu giao, phương tiện. Chỉ đọc, trừ hai thẻ chờ quyết. Chuyến đang vận chuyển và người xem có quyền giám sát thì
  * nút chính ở chân màn mở màn Giám sát chuyến; màn không có nút chính nào khác. Lỗi đọc lại khi đã có dữ liệu thì giữ dữ liệu, kèm một
- * dải lỗi ở đầu. Chuyến đọc từ máy chủ chỉ có đầu chuyến và các điểm (`ServerTripDetail`): màn vẽ phần đó cùng hai thẻ chờ quyết, không
+ * dải lỗi ở đầu. Chuyến đã rời kho có thẻ bằng chứng giao hàng khi tài xế đã lưu ảnh, chữ ký. Chuyến đọc từ máy chủ chỉ có đầu chuyến và các điểm (`ServerTripDetail`): màn vẽ phần đó cùng hai thẻ chờ quyết, không
  * vẽ thẻ nào của kho mẫu thiếu số.
  */
 export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
@@ -68,6 +69,7 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
           {data.kind === 'full' ? <TripBanners detail={data} /> : <ServerBanners detail={data} />}
           <ShortageCard tripId={tripId} enabled={capabilities.shortages && phase === 'loading'} />
           <ManualConfirmCard tripId={tripId} enabled={capabilities.manualConfirms && (phase === 'loading' || phase === 'delivering')} />
+          <ProofCard tripId={tripId} enabled={phase === 'delivering' || phase === 'completed' || phase === 'cancelled'} />
           {data.kind === 'full' ? <FullCards detail={data} requirements={capabilities.requirements} /> : <ServerCards detail={data} />}
         </>
       ) : detail.isError ? (

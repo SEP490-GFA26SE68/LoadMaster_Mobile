@@ -7,11 +7,11 @@ import { DRIVER_EMAIL } from '@/test/driver-flow'
 import { resetNativeMocks } from '@/test/native-mocks'
 import { clearStored, renderApp, signInAs } from '@/test/render'
 
-import { pickImages } from './pick-images'
+import { pickImages } from '@/lib/pick-images'
 import * as supportApi from './support-api'
 import { SupportThreadScreen } from './SupportThreadScreen'
 
-jest.mock('./pick-images', () => ({ pickImages: jest.fn() }))
+jest.mock('@/lib/pick-images', () => ({ pickImages: jest.fn() }))
 
 configure({ asyncUtilTimeout: 5000 })
 

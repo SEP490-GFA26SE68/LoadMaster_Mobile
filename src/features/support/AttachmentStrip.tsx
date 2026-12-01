@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 
+import { ImageViewer } from '@/components/ImageViewer'
 import { useT } from '@/lib/i18n'
 import { createStyles } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
-
-import { ImageViewer } from './ImageViewer'
 
 /** Ảnh của một yêu cầu hay một lần trả lời, thu nhỏ; chạm ảnh nào mở ảnh đó cỡ lớn. Không có ảnh thì không vẽ gì. */
 export function AttachmentStrip({ images }: { readonly images: readonly string[] | undefined }) {

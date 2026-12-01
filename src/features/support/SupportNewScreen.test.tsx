@@ -3,15 +3,15 @@ import { configure, fireEvent, screen, waitFor } from '@testing-library/react-na
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { createMockAuth } from '@/features/auth/auth-mock'
 import { MAX_SUPPORT_IMAGES } from '@/lib/mock-db'
+import { pickImages } from '@/lib/pick-images'
 import { DRIVER_EMAIL } from '@/test/driver-flow'
 import { resetNativeMocks, router } from '@/test/native-mocks'
 import { clearStored, renderApp, signInAs } from '@/test/render'
 
-import { pickImages } from './pick-images'
 import * as supportApi from './support-api'
 import { SupportNewScreen } from './SupportNewScreen'
 
-jest.mock('./pick-images', () => ({ pickImages: jest.fn() }))
+jest.mock('@/lib/pick-images', () => ({ pickImages: jest.fn() }))
 
 configure({ asyncUtilTimeout: 5000 })
 
