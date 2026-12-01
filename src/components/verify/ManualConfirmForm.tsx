@@ -9,7 +9,8 @@ import { ChoiceGroup } from '@/components/ChoiceGroup'
 import { TextField } from '@/components/TextField'
 import { useT } from '@/lib/i18n'
 import { MANUAL_CONFIRM_REASONS, MAX_MANUAL_NOTE_LENGTH } from '@/lib/mock-db'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { CandidatePicker } from './CandidatePicker'
 import type { ManualValues, VerifyCandidate } from './verify-types'
@@ -38,6 +39,7 @@ type Values = z.output<typeof schema>
  * lại; lỗi thì giữ nguyên dữ liệu đang nhập.
  */
 export function ManualConfirmForm({ candidates, pending, onSubmit }: { candidates: readonly VerifyCandidate[]; pending: boolean; onSubmit: (values: ManualValues) => unknown }) {
+  const { colors } = useTheme()
   const t = useT()
   const form = useForm<Input, unknown, Values>({
     resolver: zodResolver(schema),
@@ -88,7 +90,7 @@ export function ManualConfirmForm({ candidates, pending, onSubmit }: { candidate
           />
         )}
       />
-      <Button write loading={pending} onPress={() => void submit()}>
+      <Button write="queued" loading={pending} onPress={() => void submit()}>
         {t('verify.manualSubmit')}
       </Button>
     </View>

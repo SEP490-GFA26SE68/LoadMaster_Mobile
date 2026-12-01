@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from '@/components/StateView'
 import { useCan } from '@/features/auth/AuthProvider'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { liveTripPath } from '@/features/monitoring/live-routes'
+import { ProofCard } from '@/features/proof/ProofCard'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
 import { CargoCard } from './detail/CargoCard'
@@ -18,6 +19,7 @@ import { RequirementsCard } from './detail/RequirementsCard'
 import { RouteCard } from './detail/RouteCard'
 import { ServerRouteCard } from './detail/ServerRouteCard'
 import { ServerSummaryBand } from './detail/ServerSummaryBand'
+import { ServerTripLinks } from './detail/ServerTripLinks'
 import { ShortageCard } from './detail/ShortageCard'
 import { TripBanners } from './detail/TripBanners'
 import { TripSummaryBand } from './detail/TripSummaryBand'
@@ -31,7 +33,7 @@ import { useRefreshTrip, useTripDetail, useTripsCapabilities } from './useTripsQ
  * pha, hai thẻ chờ điều phối viên quyết (kiện kho báo thiếu, xác nhận tay — như web, đứng trước mọi thứ khác), tiến trình, sơ đồ tuyến,
  * tóm tắt hàng hoá, yêu cầu giao, phương tiện. Chỉ đọc, trừ hai thẻ chờ quyết. Chuyến đang vận chuyển và người xem có quyền giám sát thì
  * nút chính ở chân màn mở màn Giám sát chuyến; màn không có nút chính nào khác. Lỗi đọc lại khi đã có dữ liệu thì giữ dữ liệu, kèm một
- * dải lỗi ở đầu. Chuyến đọc từ máy chủ chỉ có đầu chuyến và các điểm (`ServerTripDetail`): màn vẽ phần đó cùng hai thẻ chờ quyết, không
+ * dải lỗi ở đầu. Chuyến đã rời kho có thẻ bằng chứng giao hàng khi tài xế đã lưu ảnh, chữ ký. Chuyến đọc từ máy chủ chỉ có đầu chuyến và các điểm (`ServerTripDetail`): màn vẽ phần đó cùng hai thẻ chờ quyết, không
  * vẽ thẻ nào của kho mẫu thiếu số.
  */
 export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
@@ -67,14 +69,25 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
           {data.kind === 'full' ? <TripBanners detail={data} /> : <ServerBanners detail={data} />}
           <ShortageCard tripId={tripId} enabled={capabilities.shortages && phase === 'loading'} />
           <ManualConfirmCard tripId={tripId} enabled={capabilities.manualConfirms && (phase === 'loading' || phase === 'delivering')} />
-          {data.kind === 'full' ? <FullCards detail={data} requirements={capabilities.requirements} /> : <ServerRouteCard detail={data} />}
+          <ProofCard tripId={tripId} enabled={phase === 'delivering' || phase === 'completed' || phase === 'cancelled'} />
+          {data.kind === 'full' ? <FullCards detail={data} requirements={capabilities.requirements} /> : <ServerCards detail={data} />}
         </>
       ) : detail.isError ? (
         <ErrorState message={dataErrorMessage(detail.error, t)} onRetry={() => void detail.refetch()} />
       ) : (
-        <LoadingState label={t('trips.detail.loading')} />
+        <LoadingState label={t('trips.detail.loading')} shape="detail" fill />
       )}
     </Screen>
+  )
+}
+
+/** Phần máy chủ trả: lối sang phương án, báo cáo và điểm giao của chuyến. */
+function ServerCards({ detail }: { readonly detail: ServerTripDetail }) {
+  return (
+    <>
+      <ServerTripLinks detail={detail} />
+      <ServerRouteCard detail={detail} />
+    </>
   )
 }
 
@@ -99,7 +112,7 @@ function ServerBanners({ detail }: { detail: ServerTripDetail }) {
   return (
     <>
       {detail.cancelReason === undefined ? null : <Banner tone="danger">{t('officeServer.trips.cancelled', { reason: detail.cancelReason })}</Banner>}
-      <Banner tone="info">{t('trips.backend.note')}</Banner>
+      <Banner tone="info">{t('officeServer.trips.note')}</Banner>
     </>
   )
 }

@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { colors, CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
+import { useReduceMotion } from '@/lib/useReduceMotion'
+import { createStyles, useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -16,6 +18,8 @@ type SheetProps = {
   busy?: boolean
   /** Hàng nút dính đáy tờ, luôn trong tầm ngón cái. */
   footer?: ReactNode
+  /** Tắt cuộn nội dung trong lúc một phần của tờ giữ ngón tay (ô ký). */
+  scrollEnabled?: boolean
   children?: ReactNode
 }
 
@@ -23,7 +27,9 @@ type SheetProps = {
  * Tờ trượt từ đáy (như `DialogContent sheet` của web): lớp phủ, tiêu đề là header của tờ, nội dung cuộn bên trong, hàng nút dính đáy và
  * chừa vùng an toàn. Bàn phím ảo đẩy tờ lên để không che ô đang nhập. Hiện bằng mờ dần ngắn; máy bật giảm chuyển động thì hiện ngay.
  */
-export function Sheet({ open, onClose, title, description, busy = false, footer, children }: SheetProps) {
+export function Sheet({ open, onClose, title, description, busy = false, footer, scrollEnabled = true, children }: SheetProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const insets = useSafeAreaInsets()
   const reduceMotion = useReduceMotion()
   const close = () => {
@@ -36,7 +42,7 @@ export function Sheet({ open, onClose, title, description, busy = false, footer,
         <Pressable style={[StyleSheet.absoluteFill, styles.scrim]} onPress={close} accessible={false} importantForAccessibility="no" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom }]} accessibilityViewIsModal>
           <View style={styles.handle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" scrollEnabled={scrollEnabled}>
             <View style={styles.head}>
               <AppText variant="title" accessibilityRole="header">
                 {title}
@@ -52,24 +58,7 @@ export function Sheet({ open, onClose, title, description, busy = false, footer,
   )
 }
 
-/** Cài đặt "giảm chuyển động" của máy, đọc lại khi người dùng đổi. */
-function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false)
-  useEffect(() => {
-    let alive = true
-    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
-      if (alive) setReduce(value)
-    })
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce)
-    return () => {
-      alive = false
-      subscription.remove()
-    }
-  }, [])
-  return reduce
-}
-
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { flex: 1, justifyContent: 'flex-end' },
   scrim: { backgroundColor: colors.scrim },
   sheet: {
@@ -86,4 +75,4 @@ const styles = StyleSheet.create({
   body: { gap: space[4], paddingHorizontal: space[4], paddingTop: space[3], paddingBottom: space[4] },
   head: { gap: space[1] },
   footer: { flexDirection: 'row', gap: space[2], paddingHorizontal: space[4], paddingVertical: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft, backgroundColor: colors.surface },
-})
+}))

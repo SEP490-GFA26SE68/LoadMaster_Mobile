@@ -6,7 +6,7 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useCan } from '@/features/auth/AuthProvider'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import type { ShortageRow } from '../trips-model'
 import { useResolveShortage, useStagingShortages } from '../useTripsQueries'
@@ -21,6 +21,7 @@ import { DropSheet } from './DropSheet'
  * giữ kết quả tới khi người dùng ẩn nó. `enabled`: chuyến đang ở kho.
  */
 export function ShortageCard({ tripId, enabled }: { tripId: string; enabled: boolean }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const can = useCan()

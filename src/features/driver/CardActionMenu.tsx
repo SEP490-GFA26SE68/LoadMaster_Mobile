@@ -1,11 +1,12 @@
 import { Ellipsis, type LucideIcon } from 'lucide-react-native'
 import { useRef, useState } from 'react'
-import { Dimensions, Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Dimensions, Modal, Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useWritesBlocked } from '@/components/OfflineGate'
 import { useT } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 /** Một mục của menu "..." ở góc thẻ. `write`: mục gửi lệnh ghi lên máy chủ, mờ khi máy mất mạng (như `Button write`). */
 export type CardMenuItem = {
@@ -23,6 +24,8 @@ export type CardMenuItem = {
  * Không có mục nào thì không vẽ nút.
  */
 export function CardActionMenu({ items }: { readonly items: readonly CardMenuItem[] }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const writesBlocked = useWritesBlocked()
   const buttonRef = useRef<View>(null)
@@ -89,7 +92,7 @@ export function CardActionMenu({ items }: { readonly items: readonly CardMenuIte
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   iconBtn: {
     width: 36,
     height: 36,
@@ -124,4 +127,4 @@ const styles = StyleSheet.create({
   },
   itemPressed: { backgroundColor: colors.surface },
   itemDisabled: { opacity: 0.5 },
-})
+}))

@@ -87,7 +87,7 @@ describe('mức lương kho của công ty', () => {
     const { api, calls } = payroll({
       [`PUT ${BASE}/workers/15/base-salary`]: () => ok({ id: 9, workerId: 15, workerName: 'Lê Văn Kho', effectiveFrom: '2026-12-01', baseSalaryVnd: '8000000' }),
     })
-    await api.setBaseSalary({ workerId: '15', period: '2026-12', baseSalaryVnd: 8_000_000 })
+    await api.setBaseSalary({ personId: '15', period: '2026-12', baseSalaryVnd: 8_000_000 })
     expect(calls[0]).toMatchObject({ method: 'PUT', path: `${BASE}/workers/15/base-salary`, body: { effectiveFrom: '2026-12-01', baseSalaryVnd: 8_000_000 } })
   })
 })

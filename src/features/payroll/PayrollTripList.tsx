@@ -1,11 +1,12 @@
 import { ChevronDown, ChevronUp, Truck } from 'lucide-react-native'
 import { useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import type { PayrollTripLine } from './payroll-model'
 import { PayrollTripCard } from './PayrollTripCard'
@@ -31,6 +32,8 @@ type PayrollLineListProps<T> = {
 
 /** Khung "Chi tiết theo chuyến" dùng chung: mặc định hiện 5 chuyến đầu, mở rộng khi nhiều chuyến; kỳ không có chuyến thì một câu. */
 export function PayrollLineList<T>({ trips, keyOf, renderLine, empty }: PayrollLineListProps<T>) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [expanded, setExpanded] = useState(false)
 
@@ -82,7 +85,7 @@ export function PayrollLineList<T>({ trips, keyOf, renderLine, empty }: PayrollL
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   card: {
     borderLeftWidth: 4,
     borderLeftColor: badgeTones.azure.fg,
@@ -128,4 +131,4 @@ const styles = StyleSheet.create({
   toggleButtonPressed: {
     opacity: 0.75,
   },
-})
+}))

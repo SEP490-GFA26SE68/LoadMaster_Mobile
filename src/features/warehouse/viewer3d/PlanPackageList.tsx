@@ -1,11 +1,12 @@
 import { memo } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useT } from '@/lib/i18n'
-import { colors, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space, TOUCH } from '@/theme/tokens'
 
 import { OUTCOME_TONE } from '../server/ServerPlacementCard'
 import type { ServerLoadingSession, ServerPlacement } from '../warehouse-server-model'
@@ -19,7 +20,8 @@ export function planOutcome(session: ServerLoadingSession, placementId: string):
 
 type RowProps = {
   placement: ServerPlacement
-  outcome: PlanOutcome
+  /** Vắng khi xem phương án ngoài phiên xếp: không có kết quả nào để nói. */
+  outcome?: PlanOutcome
   selected: boolean
   onPress: (id: string) => void
 }
@@ -30,6 +32,8 @@ type RowProps = {
  * đang chọn chỉ vẽ lại hai dòng.
  */
 export const PlanPackageRow = memo(function PlanPackageRow({ placement, outcome, selected, onPress }: RowProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <Pressable
@@ -51,12 +55,12 @@ export const PlanPackageRow = memo(function PlanPackageRow({ placement, outcome,
           </AppText>
         </View>
       </View>
-      <Chip tone={OUTCOME_TONE[outcome]} label={t(`serverWarehouse.session.outcomes.${outcome}`)} />
+      {outcome === undefined ? null : <Chip tone={OUTCOME_TONE[outcome]} label={t(`serverWarehouse.session.outcomes.${outcome}`)} />}
     </Pressable>
   )
 })
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -74,4 +78,4 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0, gap: 2 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   code: { flexShrink: 1, fontVariant: ['tabular-nums'] },
-})
+}))

@@ -5,7 +5,8 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
 import type { VehicleStatus } from '@/lib/mock-db'
-import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 
@@ -23,10 +24,11 @@ const GLYPH: Readonly<Record<ActiveStatus, { icon: LucideIcon; tone: BadgeTone }
 
 /**
  * "Trạng thái đội xe" (như `FleetStatusCard` của web): số xe đang phục vụ chuyến trên tổng, rồi ba trạng thái. Đếm trên cả đội lúc đọc
- * kho, không theo kỳ — thẻ nói rõ điều đó. Mobile chưa có màn Đội xe nên thẻ không có lối sang đó. Máy chủ đếm thêm xe Ngừng sử dụng:
- * thẻ thêm dòng đó (xám) chỉ khi nguồn có số.
+ * kho, không theo kỳ — thẻ nói rõ điều đó. Màn Đội xe mở từ lưới lối tắt, thẻ không có lối riêng. Máy chủ đếm thêm xe Ngừng sử dụng: thẻ
+ * thêm dòng đó (xám) chỉ khi nguồn có số.
  */
 export function FleetCard({ vehicles }: { vehicles: DashboardSummary['vehicles'] }) {
+  const { colors, badgeTones } = useTheme()
   const t = useT()
   const format = useFormat()
   const inUse = format.integer(vehicles.inUse)

@@ -1,7 +1,8 @@
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
-import { useRouter, type Href } from 'expo-router'
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { ArrowLeft, ChevronRight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -29,7 +30,8 @@ import {
 } from '@/features/warehouse/useWarehouseQueries'
 import type { Formatter } from '@/lib/format'
 import { dataErrorMessage, useFormat, useT, type TFunction } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import { driverRow, warehouseRow, type BellRow } from './bell-rows'
 import { markNotificationsRead, useReadNotifications } from './notification-read'
@@ -40,8 +42,8 @@ import { officeRow } from './office-rows'
  * nhân viên kho đọc việc của kho, điều phối viên và quản lý công ty đọc việc của văn phòng — sự kiện trong `NOTIFICATION_WINDOW_DAYS` ngày
  * gần nhất, mới nhất trước. Dòng chưa đọc có nhãn "Chưa đọc" bằng chữ. Thông báo về một chuyến mở chuyến đó ở màn của vai trò (với văn
  * phòng: Chi tiết chuyến, hoặc màn giám sát chuyến khi việc phải làm nằm ở đó); mở là đã đọc. Nút "Đánh dấu đã đọc" đọc hết một lần —
- * nguồn là máy chủ thì "đã đọc" ghi ở máy chủ (theo người, mọi máy), kho mẫu thì giữ trong bộ nhớ của lần mở app. Vai
- * trò không có thông báo, hoặc nguồn dữ liệu của vai trò chưa có, thì màn nói không hỗ trợ.
+ * nguồn là máy chủ thì "đã đọc" ghi ở máy chủ (theo người, mọi máy), kho mẫu thì giữ trong bộ nhớ của lần mở app. Mở từ một thông báo
+ * đẩy (`?open=<mã>`) thì màn đi tiếp tới việc của thông báo đó, một lần. Vai trò không có thông báo, hoặc nguồn dữ liệu của vai trò chưa có, thì màn nói không hỗ trợ.
  */
 export function NotificationsScreen() {
   const can = useCan()
@@ -101,6 +103,8 @@ type ListProps<Entry> = {
 }
 
 function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -116,6 +120,19 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
     if (local.length > 0) markNotificationsRead(user, local)
     if (server.length > 0) mark?.mutate(server)
   }
+  const openRow = (row: BellRow, href: Href) => {
+    if (!isRead(row)) markRead([row])
+    router.push(href)
+  }
+
+  const { open } = useLocalSearchParams<{ open?: string }>()
+  const followed = useRef<string | undefined>(undefined)
+  const pushed = rows.find((row) => row.id === open)
+  useEffect(() => {
+    if (pushed?.open === undefined || followed.current === pushed.id) return
+    followed.current = pushed.id
+    openRow(pushed, pushed.open.href)
+  })
 
   return (
     <Screen
@@ -124,7 +141,7 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
       scroll={query.isSuccess}
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState shape="list" fill />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
@@ -153,10 +170,7 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
                   key={row.id}
                   row={row}
                   unread={!isRead(row)}
-                  onOpen={(href) => {
-                    if (!isRead(row)) markRead([row])
-                    router.push(href)
-                  }}
+                  onOpen={(href) => openRow(row, href)}
                 />
               ))}
             </View>
@@ -169,6 +183,8 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
 }
 
 function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolean; onOpen: (href: Href) => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const at = t('notifications.dateTime', { time: format.time(row.at), date: format.date(row.at) })
@@ -211,7 +227,7 @@ function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolea
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[3] },
   flex: { flex: 1 },
   flexColumn: { flex: 1, gap: space[1] },
@@ -220,4 +236,4 @@ const styles = StyleSheet.create({
   pressable: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56 },
   pressed: { backgroundColor: colors.surface },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-})
+}))

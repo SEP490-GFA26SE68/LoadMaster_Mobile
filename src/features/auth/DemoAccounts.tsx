@@ -1,11 +1,12 @@
 import { ChevronRight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { RoleBadge } from '@/components/RoleBadge'
 import { useT } from '@/lib/i18n'
 import { QUICK_LOGIN_ACCOUNTS, SEED_COMPANIES, SEED_PASSWORD, type DemoAccount } from '@/lib/mock-db'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 type Group = { readonly key: string; readonly name: string | null; readonly accounts: readonly DemoAccount[] }
 
@@ -22,6 +23,8 @@ function groups(): Group[] {
 
 /** Danh sách tài khoản của dữ liệu mẫu; chạm một dòng để điền form (chuẩn Web V2.3). */
 export function DemoAccounts({ onPick }: { onPick: (email: string, password: string) => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
 
   return (
@@ -73,7 +76,7 @@ export function DemoAccounts({ onPick }: { onPick: (email: string, password: str
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   box: {
     gap: 10,
     padding: space[4],
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: 'rgba(0, 195, 212, 0.35)',
-    backgroundColor: 'rgba(240, 253, 255, 0.6)',
+    backgroundColor: colors.surface,
   },
   header: {
     flexDirection: 'row',
@@ -150,4 +153,4 @@ const styles = StyleSheet.create({
     fontFamily: 'Courier',
     flexShrink: 1,
   },
-})
+}))

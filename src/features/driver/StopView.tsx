@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { ArrowLeft, FileText, ListOrdered, ScanLine, TriangleAlert } from 'lucide-react-native'
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -10,13 +10,17 @@ import { Screen } from '@/components/Screen'
 import { StopDot } from '@/components/StopDot'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { NotificationBell } from '@/features/bell/NotificationBell'
+import { ProofAction } from '@/features/proof/ProofAction'
+import { useStopProof } from '@/features/proof/useProofQueries'
 import { useT } from '@/lib/i18n'
 import { stopColor } from '@/lib/stops'
-import { badgeTones, colors, palette, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { palette, radius, shadow, space } from '@/theme/tokens'
 
 import type { StopOutcome, StopScreen, TripHead } from './driver-model'
 import { DriverNavigation } from './DriverNavigation'
 import { GpsToggle } from './GpsToggle'
+import { SavedAt } from './offline/SavedAt'
 import { ReportIssueSheet } from './ReportIssueSheet'
 import { StopContactCard } from './StopContactCard'
 import { footerStep, StopFooter } from './StopFooter'
@@ -24,7 +28,7 @@ import { DeliveryItemRow } from './StopItemRows'
 import { StopMoreActions } from './StopMoreActions'
 import { StopNotices } from './StopNotices'
 import { StopProgress } from './StopProgress'
-import { driverTripDetailPath } from './TripCard'
+import { driverTripDetailPath } from './trip-paths'
 import { TripExceptionsBanner } from './TripExceptionHistorySheet'
 import { useDeviceLocation, useStartGpsWhenDelivering } from './useDeviceLocation'
 import { useDriverCapabilities, useTripExceptionsQuery } from './useDriverQueries'
@@ -37,10 +41,18 @@ const CLOSED: SheetTurn = { open: false, key: 0 }
 const opened = (turn: SheetTurn): SheetTurn => ({ open: true, key: turn.key + 1 })
 const closed = (turn: SheetTurn): SheetTurn => ({ ...turn, open: false })
 
-/**
- * Màn tài xế tại điểm giao (như `DeliveryStopView` của web) — điện thoại, một tay, ngoài trời.
- */
-export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen: StopScreen; onCompleted: (outcome: StopOutcome) => void }) {
+type StopViewProps = {
+  trip: TripHead
+  screen: StopScreen
+  /** Mất mạng: màn là lần đọc lúc này (mốc ms). */
+  savedAt?: number
+  onCompleted: (outcome: StopOutcome) => void
+}
+
+/** Màn tài xế tại điểm giao (như `DeliveryStopView` của web) — điện thoại, một tay, ngoài trời. */
+export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const router = useRouter()
   const capabilities = useDriverCapabilities()
@@ -52,6 +64,7 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
   const { stop, mode, arrived, items } = screen
   const delivering = mode === 'delivering'
   useStartGpsWhenDelivering(delivering, capabilities.gps, gps)
+  const proof = useStopProof(trip.id, stop, delivering && arrived)
   const exceptionsQuery = useTripExceptionsQuery(trip.id, delivering && capabilities.tripExceptions)
   const exceptions = exceptionsQuery.data ?? []
   const nextItemId = items.find((entry) => !entry.unloaded)?.id
@@ -80,7 +93,8 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
       }
       below={<ProgressStrip screen={screen} />}
       scroll
-      footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending} onCompleted={onCompleted} /> : undefined}>
+      footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending} proofMissing={proof.missing} onCompleted={onCompleted} /> : undefined}>
+      <SavedAt at={savedAt} />
       <StopNotices screen={screen} />
       {delivering && exceptions.length > 0 ? (
         <TripExceptionsBanner exceptions={exceptions} onOpen={() => setHistorySignal((n) => n + 1)} />
@@ -94,15 +108,16 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
 
       <View style={styles.actions}>
         {arrived && screen.verifiable > 0 ? (
-          <Button write variant="secondary" icon={ScanLine} onPress={() => verify.setOpen(true)}>
+          <Button write="queued" variant="secondary" icon={ScanLine} onPress={() => verify.setOpen(true)}>
             {t('driver.scan.open')}
           </Button>
         ) : null}
         {arrived && capabilities.deliveryIssues && items.length > 0 ? (
-          <Button write variant="secondary" icon={TriangleAlert} onPress={() => setIssue(opened)}>
+          <Button write="queued" variant="secondary" icon={TriangleAlert} onPress={() => setIssue(opened)}>
             {t('driver.issue.report')}
           </Button>
         ) : null}
+        {proof.available ? <ProofAction key={stop.ref} tripId={trip.id} stop={stop} saved={proof.saved} queued={proof.queued} /> : null}
         <StopMoreActions
           trip={trip}
           delivering={delivering}
@@ -157,19 +172,21 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
 
 /** Khối nhấn mạnh quy tắc dỡ hàng bắt buộc (LIFO) đặt ngay trên danh sách kiện cần dỡ. */
 function UnloadingRuleCallout() {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={styles.ruleCard}>
       <View style={styles.ruleHeader}>
-        <ListOrdered size={20} color={palette.amber[700]} strokeWidth={2.2} />
-        <AppText variant="heading" color={palette.amber[700]} style={styles.ruleTitle}>
+        <ListOrdered size={20} color={colors.warning} strokeWidth={2.2} />
+        <AppText variant="heading" color={colors.warning} style={styles.ruleTitle}>
           {t('driver.unloadingRule.title')}
         </AppText>
       </View>
       <AppText variant="label" color={colors.text} style={styles.ruleBody}>
         {t('driver.unloadingRule.rule')}
       </AppText>
-      <AppText variant="meta" color={palette.amber[700]} style={styles.ruleNote}>
+      <AppText variant="meta" color={colors.warning} style={styles.ruleNote}>
         {t('driver.unloadingRule.note')}
       </AppText>
     </View>
@@ -178,6 +195,8 @@ function UnloadingRuleCallout() {
 
 /** Dải tiến độ theo điểm trong dải trời: điểm đã xong cyan, điểm hiện tại màu của điểm, điểm chưa tới mờ. Chữ "Điểm n / N" nói đủ. */
 function ProgressStrip({ screen }: { screen: StopScreen }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.strip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {screen.stops.map(({ number, done }) => (
@@ -190,7 +209,7 @@ function ProgressStrip({ screen }: { screen: StopScreen }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   leading: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   headActions: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   actions: { gap: space[2] },
@@ -205,7 +224,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: palette.amber[500],
     borderLeftWidth: 5,
-    borderLeftColor: palette.amber[700],
+    borderLeftColor: colors.warning,
     borderRadius: radius.md,
     padding: space[3],
     gap: space[1],
@@ -227,4 +246,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
-})
+}))

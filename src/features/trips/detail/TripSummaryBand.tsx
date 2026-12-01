@@ -5,7 +5,8 @@ import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import { vnClock } from '@/lib/mock-db'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 import type { TripSubStatus } from '@/types/trip'
 
 import type { FullTripDetail } from '../trips-model'
@@ -16,6 +17,7 @@ import type { FullTripDetail } from '../trips-model'
  * xuất phát theo giờ Việt Nam. Mã chuyến là tiêu đề của màn.
  */
 export function TripSummaryBand({ detail }: { detail: FullTripDetail }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const { trip, vehicle, driver } = detail

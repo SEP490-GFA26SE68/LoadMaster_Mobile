@@ -1,5 +1,5 @@
 import { ArrowLeft, CircleCheck, TriangleAlert } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -9,7 +9,8 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { StopDot } from '@/components/StopDot'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import type { StopOutcome, TripHead } from './driver-model'
 
@@ -25,6 +26,8 @@ type StopOutcomeViewProps = {
  * kế tiếp); điểm cuối thì nói hoàn thành chuyến và nút về Chuyến của tôi. Có sự cố thì heading khác — kiện vẫn giao, bên gửi và bên nhận tự bàn.
  */
 export function StopOutcomeView({ trip, outcome, onBackToTrip, onToTrips }: StopOutcomeViewProps) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { tripCompleted, pickup, stopNumber, stopName, issues, next } = outcome
   const withIssues = issues > 0 || outcome.returned.length > 0
@@ -50,7 +53,7 @@ export function StopOutcomeView({ trip, outcome, onBackToTrip, onToTrips }: Stop
         tripCompleted ? (
           <Button onPress={onToTrips}>{t('driver.toTrips')}</Button>
         ) : (
-          <Button write onPress={onBackToTrip}>
+          <Button write="queued" onPress={onBackToTrip}>
             {continueLabel}
           </Button>
         )
@@ -105,6 +108,8 @@ export function StopOutcomeView({ trip, outcome, onBackToTrip, onToTrips }: Stop
 }
 
 function Fact({ label, warn = false }: { label: string; warn?: boolean }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   return (
     <View style={[styles.fact, warn && styles.factWarn]} accessible accessibilityLabel={label}>
       <AppText variant="label" color={warn ? badgeTones.warning.fg : colors.text}>
@@ -114,7 +119,7 @@ function Fact({ label, warn = false }: { label: string; warn?: boolean }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   hero: { alignItems: 'center', gap: space[3] },
   center: { textAlign: 'center' },
   iconWrap: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
@@ -135,4 +140,4 @@ const styles = StyleSheet.create({
   },
   returnedItem: { paddingLeft: space[1] },
   code: { fontVariant: ['tabular-nums'] },
-})
+}))

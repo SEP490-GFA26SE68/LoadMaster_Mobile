@@ -32,7 +32,7 @@ export function SupportThreadScreen({ ticketId, justSent = false }: SupportThrea
         scroll
         refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
         {query.isPending ? (
-          <LoadingState />
+          <LoadingState shape="detail" />
         ) : ticket === undefined ? (
           <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
         ) : (

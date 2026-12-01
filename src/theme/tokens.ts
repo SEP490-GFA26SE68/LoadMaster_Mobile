@@ -1,6 +1,7 @@
 /**
  * Token giao diện của app, lấy đúng giá trị của bản web (V2.3 "Cyan kính", `src/index.css` của web). Mọi màu, khoảng cách, bo góc
- * trong component lấy từ đây — không viết mã màu trong component.
+ * trong component lấy từ đây — không viết mã màu trong component. `colors`, `badgeTones` ở đây là bảng sáng: component đọc bảng đang dùng qua
+ * `useTheme` / `createStyles` (`./theme`), bảng tối ở `./dark`.
  */
 
 const cyan = {
@@ -67,7 +68,16 @@ export const colors = {
   success: green[700],
   warning: amber[700],
   danger: red[700],
-  dangerPressed: '#8e2224',
+
+  /** Nền nút nguy hiểm và chữ trên nó */
+  dangerFill: red[700],
+  dangerFillPressed: '#8e2224',
+  onDanger: neutral[0],
+
+  /** Công tắc: rãnh lúc tắt, rãnh lúc bật, núm */
+  switchOff: neutral[500],
+  switchOn: cyan[700],
+  switchThumb: neutral[0],
 
   /** Dải trời đầu màn: nền tối, điều khiển nền đặc (không kính) */
   sky: cyan[950],
@@ -86,6 +96,10 @@ export const colors = {
 
   /** Kiện "Hiện tại" — kiện đang xếp — trên nền tối (web: `--highlight`). Chữ đặt lên màu này phải tối: trắng chỉ 1,5:1. */
   highlight: '#f7cf40',
+
+  /** Chữ trên màu điểm giao (`stopForegroundToken`): màu điểm giao không đổi theo bảng màu nên chữ trên nó cũng không. */
+  onStopLight: neutral[0],
+  onStopDark: neutral[900],
 
   /** Lớp phủ dưới tờ trượt từ đáy */
   scrim: 'rgba(2, 34, 45, 0.5)',

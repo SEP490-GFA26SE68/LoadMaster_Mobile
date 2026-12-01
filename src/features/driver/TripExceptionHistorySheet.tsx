@@ -1,11 +1,12 @@
 import { ChevronRight, Clock, TrafficCone } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { palette, radius, space } from '@/theme/tokens'
 
 import type { DriverTripException, SheetView } from './driver-model'
 
@@ -26,6 +27,8 @@ export function TripExceptionsBanner({
   readonly exceptions: readonly DriverTripException[]
   readonly onOpen: () => void
 }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const latest = exceptions[0]
   if (latest === undefined) return null
@@ -79,6 +82,8 @@ export function useTripExceptionHistoryView({
   readonly onClose: () => void
   readonly onReportNew: () => void
 }): SheetView {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
 
@@ -160,12 +165,12 @@ export function useTripExceptionHistoryView({
   }
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   flex: { flex: 1 },
   banner: {
     backgroundColor: badgeTones.warning.bg,
     borderWidth: 1,
-    borderColor: palette.amber[200],
+    borderColor: badgeTones.warning.border,
     borderLeftWidth: 4,
     borderLeftColor: palette.amber[500],
     borderRadius: radius.md,
@@ -239,4 +244,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     padding: space[2],
   },
-})
+}))

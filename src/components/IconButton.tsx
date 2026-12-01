@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View, type PressableProps } from 'react-native'
+import { Pressable, View, type PressableProps } from 'react-native'
 
-import { colors, radius, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, TOUCH } from '@/theme/tokens'
 
 type IconButtonProps = Omit<PressableProps, 'children' | 'style' | 'accessibilityLabel'> & {
   icon: LucideIcon
@@ -16,6 +17,8 @@ type IconButtonProps = Omit<PressableProps, 'children' | 'style' | 'accessibilit
 
 /** Nút chỉ có icon, vùng chạm 56 × 56. Nhấn chỉ đổi màu nền. */
 export function IconButton({ icon: Icon, label, tone = 'light', badge, disabled = false, ...rest }: IconButtonProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const sky = tone === 'sky'
   return (
     <Pressable
@@ -35,11 +38,11 @@ export function IconButton({ icon: Icon, label, tone = 'light', badge, disabled 
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   base: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1 },
   light: { backgroundColor: colors.bg, borderColor: colors.border },
   lightPressed: { backgroundColor: colors.surface, borderColor: colors.lineStrong },
   sky: { backgroundColor: colors.skySolid, borderColor: colors.skySolidBorder },
   skyPressed: { backgroundColor: colors.skySolidPressed },
   badge: { position: 'absolute', top: 4, right: 4 },
-})
+}))

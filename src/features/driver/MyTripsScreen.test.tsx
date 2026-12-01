@@ -9,7 +9,7 @@ import { clearStored, renderApp } from '@/test/render'
 import { fetchMyTrips } from './driver-api'
 import { MY_TRIP_GROUPS } from './my-trips'
 import { MyTripsScreen } from './MyTripsScreen'
-import { driverTripDetailPath } from './TripCard'
+import { driverTripDetailPath } from './trip-paths'
 
 const driver = DEMO_ACCOUNTS.find((account) => account.role === 'driver')
 

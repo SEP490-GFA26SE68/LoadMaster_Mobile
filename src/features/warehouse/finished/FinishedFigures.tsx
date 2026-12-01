@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { StopDot } from '@/components/StopDot'
 import type { ScenePlacement } from '@/features/viewer3d/scene-input'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import type { StopTally } from '../loading-session'
 
@@ -19,6 +20,8 @@ import type { StopTally } from '../loading-session'
  * đọc, tên nói đủ số và đơn vị.
  */
 export function FinishedTiles({ loaded, total, left }: { loaded: number; total: number; left: number }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const warn = left > 0
@@ -49,6 +52,8 @@ export function FinishedTiles({ loaded, total, left }: { loaded: number; total: 
 
 /** Kiện hỏng lúc xếp bị bỏ lại kho, theo thứ tự xếp: mã kiện, tên, điểm giao — kho để riêng các kiện này. Không có thì một câu nói vậy. */
 export function DamagedList({ damaged }: { damaged: readonly ScenePlacement[] }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   if (damaged.length === 0) return <AppText color={colors.text2}>{t('warehouse.finished.noDamaged')}</AppText>
   return (
@@ -79,6 +84,8 @@ export function DamagedList({ damaged }: { damaged: readonly ScenePlacement[] })
  * số kiện bỏ lại khi có. Trình đọc màn hình đọc mỗi dòng thành một câu (màu luôn đi kèm số).
  */
 export function StopTallyList({ tallies }: { tallies: readonly StopTally[] }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   if (tallies.length === 0) return null
@@ -117,6 +124,7 @@ export function StopTallyList({ tallies }: { tallies: readonly StopTally[] }) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles()
   return (
     <View style={styles.section}>
       <AppText variant="heading" accessibilityRole="header">
@@ -127,7 +135,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   tile: {
     flexGrow: 1,
@@ -160,4 +168,4 @@ const styles = StyleSheet.create({
   stopName: { flex: 1, minWidth: 0 },
   stopCount: { alignItems: 'flex-end' },
   last: { borderBottomWidth: 0 },
-})
+}))

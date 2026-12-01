@@ -1,11 +1,12 @@
 import { Check, Hourglass } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import type { Confirmed } from './useLoadingSession'
 
@@ -16,6 +17,8 @@ import type { Confirmed } from './useLoadingSession'
  * toast). Trình đọc màn hình đọc ngay khi thẻ hiện.
  */
 export function ConfirmedPanel({ confirmed, pendingConfirms }: { confirmed: Confirmed; pendingConfirms: number }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const awaitingApproval = confirmed.manual || pendingConfirms > 0
@@ -47,9 +50,9 @@ export function ConfirmedPanel({ confirmed, pendingConfirms }: { confirmed: Conf
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   card: { alignItems: 'center', paddingVertical: space[8] },
   mark: { width: TOUCH, height: TOUCH, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.success },
   center: { textAlign: 'center' },
   banner: { alignSelf: 'stretch' },
-})
+}))

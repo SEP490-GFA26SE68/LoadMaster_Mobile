@@ -1,16 +1,19 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
 import type { SupportTicket, TicketReply } from '@/lib/mock-db'
-import { colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { AttachmentStrip } from './AttachmentStrip'
 import { TicketKindChip, TicketStatusChip } from './TicketChips'
 
 /** Nội dung yêu cầu, ghi chú của đội hỗ trợ và các lần trả lời theo thứ tự; lời của đội hỗ trợ trên nền cyan và luôn kèm tên vai trò. */
 export function TicketThread({ ticket }: { readonly ticket: SupportTicket }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const time = useDateTime()
   return (
@@ -55,6 +58,8 @@ export function TicketThread({ ticket }: { readonly ticket: SupportTicket }) {
 }
 
 function Reply({ reply }: { readonly reply: TicketReply }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const time = useDateTime()
   return (
@@ -72,10 +77,10 @@ function useDateTime() {
   return (iso: string) => `${format.date(iso)} ${format.time(iso)}`
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   body: { gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   bubble: { gap: space[1], padding: space[3], borderRadius: radius.md, borderWidth: 1 },
-  fromSupport: { backgroundColor: palette.cyan[50], borderColor: palette.cyan[200] },
+  fromSupport: { backgroundColor: badgeTones.cyan.bg, borderColor: badgeTones.cyan.border },
   fromUser: { backgroundColor: colors.surface, borderColor: colors.border },
-})
+}))

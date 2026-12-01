@@ -23,6 +23,11 @@ function clientWith(response: Response | (() => Promise<Response>), token: strin
   return { client, calls, onUnauthenticated }
 }
 
+/** Phản hồi là tệp: thân đọc bằng `arrayBuffer`. */
+function file(bytes: readonly number[]) {
+  return { ok: true, status: 200, arrayBuffer: async () => Uint8Array.from(bytes).buffer } as Response
+}
+
 async function failure(run: () => Promise<unknown>): Promise<ApiError> {
   try {
     await run()
@@ -152,6 +157,65 @@ describe('createApiClient', () => {
       const { client, onUnauthenticated } = retrying([respond(401, undefined)], () => Promise.reject(new ApiError('NETWORK_ERROR')))
       expect((await failure(() => client.get('/api/users/me'))).code).toBe('NETWORK_ERROR')
       expect(onUnauthenticated).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('gửi tệp (multipart)', () => {
+    test('gửi nguyên FormData, để fetch tự đặt Content-Type kèm ranh giới', async () => {
+      const { client, calls } = clientWith(respond(200, { success: true, data: { stopId: 902 } }))
+      const form = new FormData()
+      form.append('recipientName', 'Chị Hoa')
+      await expect(client.postForm('/api/driver/stops/902/proof', form, { headers: { 'Idempotency-Key': 'abc-12345' } })).resolves.toEqual({ stopId: 902 })
+      expect(calls[0]?.url).toBe('http://api.test/api/driver/stops/902/proof')
+      expect(calls[0]?.init.method).toBe('POST')
+      expect(calls[0]?.init.body).toBe(form)
+      expect(calls[0]?.init.headers).toMatchObject({ Authorization: 'Bearer TOKEN', Accept: 'application/json', 'Idempotency-Key': 'abc-12345' })
+      expect(calls[0]?.init.headers).not.toHaveProperty('Content-Type')
+    })
+
+    test('máy chủ từ chối: giữ mã của phong bì', async () => {
+      const { client } = clientWith(respond(400, { success: false, code: 'DELIVERY_PROOF_EMPTY' }))
+      expect(await failure(() => client.postForm('/x', new FormData()))).toMatchObject({ code: 'DELIVERY_PROOF_EMPTY', status: 400 })
+    })
+  })
+
+  describe('tải tệp', () => {
+    test('tải ảnh: xin đúng loại ảnh, lỗi vẫn xin JSON', async () => {
+      const { client, calls } = clientWith(file([0xff, 0xd8]))
+      await client.download('/api/trips/41/proofs/files/7', { accept: 'image/*' })
+      expect(calls[0]?.init.headers).toMatchObject({ Accept: 'image/*, application/json' })
+    })
+
+    test('trả nguyên các byte của tệp; lỗi vẫn xin JSON để đọc được mã', async () => {
+      const { client, calls } = clientWith(file([0x25, 0x50, 0x44, 0x46]))
+      const bytes = await client.download('/api/packages/export/labels/trip/TRIP-1')
+      expect(Array.from(bytes)).toEqual([0x25, 0x50, 0x44, 0x46])
+      expect(calls[0]?.url).toBe('http://api.test/api/packages/export/labels/trip/TRIP-1')
+      expect(calls[0]?.init.method).toBe('GET')
+      expect(calls[0]?.init.headers).toMatchObject({ Authorization: 'Bearer TOKEN', Accept: 'application/pdf, application/json' })
+    })
+
+    test('gửi thân JSON khi tải bằng POST', async () => {
+      const { client, calls } = clientWith(file([1]))
+      await client.download('/api/packages/export/labels', { method: 'POST', body: { packageIds: [4, 5] } })
+      expect(calls[0]?.init).toMatchObject({ method: 'POST', body: '{"packageIds":[4,5]}' })
+      expect(calls[0]?.init.headers).toMatchObject({ 'Content-Type': 'application/json' })
+    })
+
+    test('máy chủ từ chối: giữ mã của phong bì, không trả byte nào', async () => {
+      const { client } = clientWith(respond(409, { success: false, code: 'TRIP_HAS_NO_PACKAGES' }))
+      expect(await failure(() => client.download('/x'))).toMatchObject({ code: 'TRIP_HAS_NO_PACKAGES', status: 409 })
+    })
+
+    test('401 khi không làm mới được: UNAUTHENTICATED và báo cho nơi giữ phiên', async () => {
+      const { client, onUnauthenticated } = clientWith(respond(401, undefined))
+      expect((await failure(() => client.download('/x'))).code).toBe('UNAUTHENTICATED')
+      expect(onUnauthenticated).toHaveBeenCalledTimes(1)
+    })
+
+    test('đứt mạng lúc đang nhận tệp: lỗi mạng', async () => {
+      const broken = { ok: true, status: 200, arrayBuffer: () => Promise.reject(new TypeError('terminated')) } as unknown as Response
+      expect((await failure(() => clientWith(broken).client.download('/x'))).code).toBe('NETWORK_ERROR')
     })
   })
 

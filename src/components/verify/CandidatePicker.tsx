@@ -5,7 +5,8 @@ import { AppText } from '@/components/AppText'
 import { ChoiceGroup } from '@/components/ChoiceGroup'
 import { TextField } from '@/components/TextField'
 import { useT, type TFunction } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { filterCandidates, MAX_PLAIN_CHOICES, MAX_SHOWN_CHOICES, type CandidateFilter } from './candidate-filter'
 import type { VerifyCandidate } from './verify-types'
@@ -25,6 +26,7 @@ type CandidatePickerProps = {
  * đang thấy chọn, gõ tìm tiếp không làm mất lựa chọn. Chọn một kiện thì bàn phím đóng, lộ ra phần lý do và nút gửi.
  */
 export function CandidatePicker({ candidates, value, onChange, error }: CandidatePickerProps) {
+  const { colors } = useTheme()
   const t = useT()
   const [query, setQuery] = useState('')
 

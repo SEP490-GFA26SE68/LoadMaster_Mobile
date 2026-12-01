@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { WebView } from 'react-native-webview'
 
 import { useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
 
 import {
   allowsEmbedNavigation,
@@ -37,6 +37,7 @@ type Props = {
  * trang báo `shown`. Trang không đi đâu khác (`allowsEmbedNavigation`). Trên web (Expo web) không có WebView: báo `webgl` ngay.
  */
 export function Warehouse3D({ command, onSelect, onUnavailable, height = DEFAULT_HEIGHT }: Props) {
+  const styles = useStyles()
   const t = useT()
   const webRef = useRef<WebView>(null)
   const script = useMemo(() => commandScript(command), [command])
@@ -145,7 +146,7 @@ export function Warehouse3D({ command, onSelect, onUnavailable, height = DEFAULT
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   frame: { width: '100%', overflow: 'hidden', backgroundColor: colors.canvas },
   web: { flex: 1, backgroundColor: colors.canvas },
-})
+}))

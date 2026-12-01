@@ -4,7 +4,8 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { MockResultTag } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { LiveMonitoring } from './monitoring-api'
 import { SourceTag } from './monitoring-chips'
@@ -16,6 +17,7 @@ import { SourceTag } from './monitoring-chips'
  * không có thẻ.
  */
 export function LiveLocationCard({ tripId, live, running }: { tripId: string; live: LiveMonitoring; running: boolean }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const { location } = live

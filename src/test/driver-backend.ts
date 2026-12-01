@@ -1,6 +1,8 @@
+import { memoryFiles } from '@/data/device-files'
 import { ApiError, createApiClient, type ApiClient } from '@/data/http'
 import { httpDriverApi } from '@/features/driver/driver-http'
 import type { DriverTripScreen, StopScreen } from '@/features/driver/driver-model'
+import { createDesk } from '@/features/driver/offline/desk'
 
 /*
  * Máy chủ giả cho test màn tài xế nối backend: trả theo `PHƯƠNG_THỨC đường-dẫn`, ghi lại mọi lượt gọi. Bảng `routes` đọc lúc gọi, nên test
@@ -8,7 +10,7 @@ import type { DriverTripScreen, StopScreen } from '@/features/driver/driver-mode
  */
 
 export type Call = { method: string; path: string; query: Record<string, string>; body: unknown; headers: Record<string, string> }
-export type Reply = { status: number; body?: unknown }
+export type Reply = { status: number; body?: unknown; bytes?: readonly number[] }
 export type Routes = Record<string, (call: Call) => Reply>
 
 /** Phong bì của backend: lỗi có handler riêng (và mọi lỗi trước khi backend gắn mã) không kèm mã; lỗi `AppException` kèm tên `ErrorCode`. */
@@ -26,6 +28,9 @@ export const TRIP = {
   departureTime: '2026-10-16T07:30:00.123456',
   status: 'IN_TRANSIT',
 }
+
+/** Phản hồi là tệp (PDF nhãn). */
+export const file = (bytes: readonly number[]): Reply => ({ status: 200, bytes })
 
 /** Điểm 2 của chuyến 41: đã đến lúc 09:15 giờ Việt Nam, hai kiện chưa dỡ. */
 export const STOP = {
@@ -58,7 +63,7 @@ export function fakeDriverBackend(routes: Routes) {
       method: init.method ?? 'GET',
       path: parsed.pathname,
       query: Object.fromEntries(parsed.searchParams),
-      body: init.body === undefined ? undefined : (JSON.parse(String(init.body)) as unknown),
+      body: init.body === undefined || init.body instanceof FormData ? init.body : (JSON.parse(String(init.body)) as unknown),
       headers: { ...(init.headers as Record<string, string> | undefined) },
     }
     calls.push(call)
@@ -67,17 +72,22 @@ export function fakeDriverBackend(routes: Routes) {
       ok: reply.status >= 200 && reply.status < 300,
       status: reply.status,
       text: async () => (reply.body === undefined ? '' : JSON.stringify(reply.body)),
+      arrayBuffer: async () => Uint8Array.from(reply.bytes ?? []).buffer,
     } as Response
   }) as unknown as typeof fetch
   const client: ApiClient = createApiClient({ baseUrl: 'http://api.test', accessToken: async () => 'TOKEN', fetch: fetchImpl })
   return { calls, client, routes }
 }
 
-/** Nguồn backend của tài xế trên máy chủ giả; `user.id` đổi được để giả đổi người đăng nhập. */
-export function backend(routes: Routes, user: { id: string | null } = { id: '15' }) {
+/**
+ * Nguồn backend của tài xế trên máy chủ giả; `user.id` đổi được để giả đổi người đăng nhập. `device.online` là tình trạng mạng của máy,
+ * `device.files` là bộ nhớ máy — dựng hai nguồn trên cùng một `files` là giả mở lại app.
+ */
+export function backend(routes: Routes, user: { id: string | null } = { id: '15' }, device: { online: boolean; files?: ReturnType<typeof memoryFiles> } = { online: true }) {
   const { calls, client } = fakeDriverBackend(routes)
-  const driver = httpDriverApi({ client: () => client, userId: () => user.id })
-  return { calls, driver, user }
+  const desk = createDesk({ files: device.files ?? memoryFiles(), userId: () => user.id, online: () => device.online })
+  const driver = httpDriverApi({ client: () => client, userId: () => user.id, desk: () => desk })
+  return { calls, driver, user, device, desk }
 }
 
 /** Chuyến 41 đang vận chuyển (điểm 2 là điểm hiện tại), chuyến 42 đã giao. */

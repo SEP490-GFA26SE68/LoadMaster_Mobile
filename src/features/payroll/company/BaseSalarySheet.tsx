@@ -1,23 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { StyleSheet } from 'react-native'
 
-import { Banner } from '@/components/Banner'
-import { Button } from '@/components/Button'
-import { Sheet } from '@/components/Sheet'
-import { dataErrorMessage, useT } from '@/lib/i18n'
+import { useT } from '@/lib/i18n'
 
 import { payrollPeriodParts, type PayrollPeriodKey } from '../payroll-period'
 import { AmountField } from './AmountField'
-import { baseSalarySchema, type BaseSalaryFormInput, type BaseSalaryFormValues } from './rate-form'
-import { useSetWarehouseBaseSalary } from './useCompanyWarehousePayroll'
+import { FormSheet } from './FormSheet'
+import type { PayrollGroup } from './payroll-groups'
+import { baseSalarySchema, fieldText, type BaseSalaryFormInput, type BaseSalaryFormValues } from './rate-form'
+import { useSetBaseSalary } from './useCompanyPayroll'
+import { useSheetSave } from './useSheetSave'
 
 type BaseSalarySheetProps = {
+  readonly group: PayrollGroup
   readonly open: boolean
-  readonly workerId: string
-  readonly workerName: string
-  /** Tháng áp dụng: tháng sau, theo luật của máy chủ. */
+  readonly personId: string
+  readonly personName: string
+  /** Tháng bắt đầu áp dụng. */
   readonly period: PayrollPeriodKey
   /** Lương cứng đang có, điền sẵn vào ô. */
   readonly currentVnd: number | null
@@ -25,44 +24,36 @@ type BaseSalarySheetProps = {
   readonly onSaved: (amountVnd: number) => void
 }
 
-/** Tờ đặt lương cứng riêng cho một nhân viên kho. Nguồn dữ liệu từ chối thì tờ giữ nguyên số đang nhập kèm câu lỗi. Nơi gọi đổi `key` mỗi lần mở. */
-export function BaseSalarySheet({ open, workerId, workerName, period, currentVnd, onClose, onSaved }: BaseSalarySheetProps) {
+/** Tờ đặt lương cứng riêng cho một người. Nguồn dữ liệu từ chối thì tờ giữ nguyên số đang nhập kèm câu lỗi. Nơi gọi đổi `key` mỗi lần mở. */
+export function BaseSalarySheet({ group, open, personId, personName, period, currentVnd, onClose, onSaved }: BaseSalarySheetProps) {
   const t = useT()
-  const save = useSetWarehouseBaseSalary()
-  const [failure, setFailure] = useState<string | null>(null)
+  const mutation = useSetBaseSalary(group)
+  const { failure, save } = useSheetSave()
   const form = useForm<BaseSalaryFormInput, unknown, BaseSalaryFormValues>({
     resolver: zodResolver(baseSalarySchema),
-    defaultValues: { baseSalary: currentVnd === null ? '' : String(currentVnd) },
+    defaultValues: { baseSalary: fieldText(currentVnd) },
   })
 
-  const submit = form.handleSubmit(async ({ baseSalaryVnd }) => {
-    setFailure(null)
-    try {
-      await save.mutateAsync({ workerId, period, baseSalaryVnd })
-      onClose()
-      onSaved(baseSalaryVnd)
-    } catch (error) {
-      setFailure(dataErrorMessage(error, t))
-    }
-  })
+  const submit = form.handleSubmit(({ baseSalaryVnd }) =>
+    save(
+      () => mutation.mutateAsync({ personId, period, baseSalaryVnd }),
+      () => {
+        onClose()
+        onSaved(baseSalaryVnd)
+      },
+    ),
+  )
 
   return (
-    <Sheet
+    <FormSheet
       open={open}
+      title={t('payroll.company.baseSalary.title', { name: personName })}
+      description={t(`payroll.company.${group}.baseSalaryDescription`, { month: t('payroll.period.label', payrollPeriodParts(period)) })}
+      submitLabel={t('payroll.company.baseSalary.submit')}
+      pending={mutation.isPending}
+      failure={failure}
       onClose={onClose}
-      busy={save.isPending}
-      title={t('payroll.company.baseSalary.title', { name: workerName })}
-      description={t('payroll.company.baseSalary.description', { month: t('payroll.period.label', payrollPeriodParts(period)) })}
-      footer={
-        <>
-          <Button variant="secondary" style={styles.flex} disabled={save.isPending} onPress={onClose}>
-            {t('payroll.company.confirm.cancel')}
-          </Button>
-          <Button style={styles.flex} write loading={save.isPending} onPress={() => void submit()}>
-            {t('payroll.company.baseSalary.submit')}
-          </Button>
-        </>
-      }>
+      onSubmit={() => void submit()}>
       <Controller
         control={form.control}
         name="baseSalary"
@@ -76,11 +67,6 @@ export function BaseSalarySheet({ open, workerId, workerName, period, currentVnd
           />
         )}
       />
-      {failure === null ? null : <Banner tone="danger">{failure}</Banner>}
-    </Sheet>
+    </FormSheet>
   )
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-})

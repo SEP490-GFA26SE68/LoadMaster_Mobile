@@ -34,7 +34,7 @@ export function ServerLoadingSessionScreen({ tripId }: { tripId: string }) {
   if (query.isPending) {
     return (
       <Screen title={code} leading={<SessionExitButton />}>
-        <LoadingState label={t('warehouse.loading')} />
+        <LoadingState label={t('warehouse.loading')} shape="detail" fill />
       </Screen>
     )
   }

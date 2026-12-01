@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -7,7 +7,8 @@ import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import type { Trip } from '@/lib/mock-db'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { TripRequirementRow } from '../trips-model'
 import { useTripRequirements } from '../useTripsQueries'
@@ -20,6 +21,8 @@ import { PRIORITY_TONE, REQUIREMENT_STATUS_TONE } from './looks'
  * vào / gỡ khỏi chuyến hay lối tới danh sách yêu cầu giao: trên điện thoại màn chỉ đọc.
  */
 export function RequirementsCard({ trip, enabled }: { trip: Pick<Trip, 'id' | 'stops'>; enabled: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const query = useTripRequirements(trip.id, enabled)
   const rows = enabled ? (query.data ?? []) : []
@@ -41,6 +44,8 @@ export function RequirementsCard({ trip, enabled }: { trip: Pick<Trip, 'id' | 's
 }
 
 function RequirementRow({ row, stopName }: { row: TripRequirementRow; stopName: string | undefined }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { requirement, status, stopNumber } = row
@@ -71,10 +76,10 @@ function RequirementRow({ row, stopName }: { row: TripRequirementRow; stopName: 
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   header: { gap: space[1] },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   body: { flex: 1, gap: space[1] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

@@ -2,14 +2,13 @@ import { act, cleanup, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
 import { renderRouter } from 'expo-router/testing-library'
 
-import { getMockDb, resetMockDb } from '@/data/mock-db'
-import { SEED_PASSWORD } from '@/lib/mock-db'
+import { resetMockDb } from '@/data/mock-db'
 import { clearStored, signInAs } from '@/test/render'
 import { WAREHOUSE_EMAIL } from '@/test/warehouse-flow'
 
 import { currentPayrollPeriod, payrollPeriodParts, shiftPayrollPeriod } from '../payroll-period'
-import { fetchWarehousePayrollPeriod } from './company-warehouse-payroll-api'
-import { COMPANY_PAYROLL_HREF, COMPANY_PAYROLL_RATES_HREF, companyPayrollWorkerHref } from './company-payroll-routes'
+import { COMPANY_PAYROLL_HREF, companyPayrollPersonHref, companyPayrollRatesHref } from './company-payroll-routes'
+import { PAYROLL_GROUPS } from './payroll-groups'
 
 // Đi qua router thật và các route của `src/app` (`setup.ts` thay `expo-router` bằng router giả cho các test màn khác).
 jest.unmock('expo-router')
@@ -28,15 +27,11 @@ async function openApp(url: string) {
   return { pathname: () => rendered.getPathname() }
 }
 
-async function firstWorkerId() {
-  await getMockDb().authenticate(MANAGER_EMAIL, SEED_PASSWORD)
-  const period = await fetchWarehousePayrollPeriod(locked)
-  const worker = period?.workers[0]
-  if (worker === undefined) throw new Error('kỳ đã chốt của dữ liệu mẫu không có nhân viên kho nào')
-  return worker.workerId
-}
+const RATES_TITLES = { driver: 'Mức lương tài xế', dispatcher: 'Mức lương điều phối', warehouse: 'Mức lương nhân viên kho' }
+const STATEMENT_TITLES = { driver: 'Phiếu lương tài xế', dispatcher: 'Phiếu lương điều phối', warehouse: 'Phiếu lương kho' }
+const PEOPLE = { driver: 'US-0004', dispatcher: 'US-0001', warehouse: 'US-0003' }
 
-describe('route bảng lương kho của quản lý công ty', () => {
+describe('route bảng lương của quản lý công ty', () => {
   beforeEach(() => {
     resetMockDb()
     clearStored()
@@ -49,33 +44,42 @@ describe('route bảng lương kho của quản lý công ty', () => {
     jest.restoreAllMocks()
   })
 
-  test('quản lý công ty mở được bảng lương, mức lương và phiếu của một nhân viên đúng kỳ', async () => {
-    const workerId = await firstWorkerId()
+  test.each(PAYROLL_GROUPS)('quản lý công ty mở được bảng lương, mức lương và phiếu của một người đúng kỳ: %s', async (group) => {
     await signInAs(MANAGER_EMAIL)
     const app = await openApp(COMPANY_PAYROLL_HREF)
-    expect(await screen.findByRole('header', { name: 'Bảng lương kho' })).toBeOnTheScreen()
+    expect(await screen.findByRole('header', { name: 'Bảng lương' })).toBeOnTheScreen()
 
-    await act(async () => router.push(COMPANY_PAYROLL_RATES_HREF))
-    expect(await screen.findByRole('header', { name: 'Mức lương nhân viên kho' })).toBeOnTheScreen()
-    expect(app.pathname()).toBe(COMPANY_PAYROLL_RATES_HREF)
+    await act(async () => router.push(companyPayrollRatesHref(group)))
+    expect(await screen.findByRole('header', { name: RATES_TITLES[group] })).toBeOnTheScreen()
+    expect(app.pathname()).toBe('/company-payroll-rates')
 
-    await act(async () => router.push(companyPayrollWorkerHref(workerId, locked)))
-    expect(await screen.findByRole('header', { name: 'Phiếu lương kho' })).toBeOnTheScreen()
-    expect(app.pathname()).toBe(`/company-payroll-worker/${workerId}`)
+    await act(async () => router.push(companyPayrollPersonHref(group, PEOPLE[group], locked)))
+    expect(await screen.findByRole('header', { name: STATEMENT_TITLES[group] })).toBeOnTheScreen()
     expect((await screen.findAllByText(new RegExp(label(locked)))).length).toBeGreaterThan(0)
   })
 
-  test('kỳ trên liên kết hỏng thì mở phiếu của tháng này', async () => {
-    const workerId = await firstWorkerId()
+  test('nhóm lạ trên liên kết mở mức lương tài xế', async () => {
     await signInAs(MANAGER_EMAIL)
-    await openApp(`/company-payroll-worker/${workerId}?period=2026-99`)
+    await openApp('/company-payroll-rates?group=khac')
+    expect(await screen.findByRole('header', { name: RATES_TITLES.driver })).toBeOnTheScreen()
+  })
+
+  test('kỳ trên liên kết hỏng thì mở phiếu của tháng này', async () => {
+    await signInAs(MANAGER_EMAIL)
+    await openApp(`/company-payroll-worker/${PEOPLE.warehouse}?period=2026-99`)
     expect(await screen.findByRole('header', { name: 'Phiếu lương kho' })).toBeOnTheScreen()
     expect((await screen.findAllByText(new RegExp(label(currentPayrollPeriod())))).length).toBeGreaterThan(0)
   })
 
   test('nhân viên kho không mở được màn nào của quản lý', async () => {
     await signInAs(WAREHOUSE_EMAIL)
-    for (const url of [COMPANY_PAYROLL_HREF, COMPANY_PAYROLL_RATES_HREF, '/company-payroll-worker/US-0004']) {
+    for (const url of [
+      COMPANY_PAYROLL_HREF,
+      '/company-payroll-rates',
+      '/company-payroll-driver/US-0004',
+      '/company-payroll-dispatcher/US-0001',
+      '/company-payroll-worker/US-0003',
+    ]) {
       const app = await openApp(url)
       await screen.findAllByRole('header')
       expect(app.pathname()).not.toBe(url)

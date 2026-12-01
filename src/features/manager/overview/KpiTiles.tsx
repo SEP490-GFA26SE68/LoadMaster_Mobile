@@ -1,9 +1,10 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { MockResultTag } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 
@@ -23,6 +24,7 @@ type Tile = {
  * mực: màu không nói số tốt hay xấu. Mỗi ô đọc thành một câu: nhãn, số, đơn vị, nguồn.
  */
 export function KpiTiles({ summary }: { summary: DashboardSummary }) {
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { fill, delivery, vehicles } = summary
@@ -76,6 +78,8 @@ export function KpiTiles({ summary }: { summary: DashboardSummary }) {
 }
 
 function KpiTile({ tile }: { tile: Tile }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const spoken = [`${tile.label}: ${tile.value}${tile.unit ? ` ${tile.unit}` : ''}`, tile.note, ...(tile.mock ? ['MOCK RESULT'] : [])].join(', ')
   return (
     <View accessible accessibilityLabel={spoken} style={styles.tile}>
@@ -96,7 +100,7 @@ function KpiTile({ tile }: { tile: Tile }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   tile: {
     flexGrow: 1,
@@ -112,4 +116,4 @@ const styles = StyleSheet.create({
   },
   value: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space[2] },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

@@ -12,15 +12,33 @@
  * xác nhận tay và kiện báo thiếu); `monitoring`: giám sát chuyến đang chạy, sự cố cấp chuyến và thông báo của
  * hai vai trò đó; `dashboard`: số liệu chính của quản lý; `payroll`: phiếu lương của tài xế (`GET /api/driver/payroll`) và của nhân
  * viên kho (`GET /api/warehouse/payroll`); `assistant`: trợ lý AI Lumo của cả ba vai trò (`POST /api/assistant/messages`) — kho mẫu không có
- * trợ lý; `support`: yêu cầu hỗ trợ của chính người dùng (`/api/support-tickets`).
+ * trợ lý; `support`: yêu cầu hỗ trợ của chính người dùng (`/api/support-tickets`); `requirements`, `fleet`, `companyWarehouses`: các màn
+ * chỉ xem của quản lý công ty — yêu cầu giao, đội xe, kho bãi (kho kiện của người đó đọc theo `packages`); `push`: đăng ký thông báo đẩy
+ * của máy (`/api/notifications/push*`) — kho mẫu không gửi được thông báo nào.
  */
-export const FEATURES = ['auth', 'driver', 'payroll', 'warehouse', 'packages', 'trips', 'monitoring', 'dashboard', 'assistant', 'support'] as const
+export const FEATURES = [
+  'auth',
+  'driver',
+  'payroll',
+  'warehouse',
+  'packages',
+  'trips',
+  'monitoring',
+  'dashboard',
+  'assistant',
+  'support',
+  'requirements',
+  'fleet',
+  'companyWarehouses',
+  'push',
+] as const
 
 export type Feature = (typeof FEATURES)[number]
 
 /**
  * Luôn đọc backend khi đăng nhập bằng Keycloak, dù danh sách của env không khai: màn tài xế, màn kho (và Tra cứu kiện), phiếu lương, trợ lý
- * AI, yêu cầu hỗ trợ; chuyến, giám sát, tổng quan và bảng lương kho của quản lý công ty. Đăng nhập tài khoản thật thì phải thấy dữ liệu thật, không dùng kho
+ * AI, yêu cầu hỗ trợ; chuyến, giám sát, tổng quan, bảng lương kho và các màn chỉ xem (yêu cầu giao, đội xe, kho bãi, kho kiện) của quản lý
+ * công ty. Đăng nhập tài khoản thật thì phải thấy dữ liệu thật, không dùng kho
  * mẫu / MOCK RESULT.
  */
 export const KEYCLOAK_HTTP_FEATURES: readonly Feature[] = [
@@ -33,6 +51,10 @@ export const KEYCLOAK_HTTP_FEATURES: readonly Feature[] = [
   'dashboard',
   'assistant',
   'support',
+  'requirements',
+  'fleet',
+  'companyWarehouses',
+  'push',
 ]
 
 export type DataSource = 'mock' | 'http'

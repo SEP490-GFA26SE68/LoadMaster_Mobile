@@ -6,7 +6,8 @@ import { Button } from '@/components/Button'
 import { answerBlocks } from '@/features/marketing/assistant/assistant-text'
 import { useT } from '@/lib/i18n'
 import type { Role } from '@/types/user'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { AssistantLinks } from './AssistantLinks'
 import type { AssistantReply } from './assistant-model'
@@ -27,6 +28,7 @@ type AssistantAnswerProps = {
  * lời mời chuyển cho đội hỗ trợ. Lệnh cho khung 3D (`uiActions`) không có ở đây: app không có khung đó.
  */
 export function AssistantAnswer({ reply, role, last, pending, onSend }: AssistantAnswerProps) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const ticket = reply.handoff.ticketCode

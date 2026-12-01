@@ -12,9 +12,28 @@ export const common = {
   /** Máy mất mạng khi feature của màn đọc ghi backend (`OfflineGate`): dải dưới tiêu đề và lý do của nút ghi đang mờ. */
   offline: {
     banner: 'Mất kết nối. Màn đang hiện dữ liệu đã tải; thao tác ghi tạm khoá tới khi có mạng lại.',
+    /** Màn có hàng chờ ghi trên máy (điểm giao của tài xế). */
+    queueBanner: 'Mất kết nối. Việc bạn ghi ở điểm giao được giữ trên máy và tự gửi khi có mạng lại.',
     writeBlocked: 'Mất kết nối — chờ có mạng lại để ghi.',
   },
   stop: 'Điểm {number}',
+  /** Hai việc của một tệp PDF (`PdfSheet`). */
+  pdf: { print: 'In', share: 'Chia sẻ PDF' },
+  /** Danh sách cuộn tải thêm (`PagedList`) của các màn chỉ xem. */
+  list: {
+    all: 'Tất cả',
+    loadingMore: 'Đang tải thêm',
+    noMatchTitle: 'Không có kết quả khớp bộ lọc',
+    noMatchDescription: 'Thử từ khoá khác, hoặc bỏ bớt bộ lọc.',
+    clearFilters: 'Xoá lọc',
+  },
+  /** Ô chọn mở tờ danh sách (`PickerField`). */
+  picker: {
+    hint: 'Mở danh sách để chọn',
+    search: 'Tìm trong danh sách',
+    more: 'Đang hiện {shown} trong {total}. Gõ để tìm thêm.',
+    noMatch: 'Không có mục nào khớp.',
+  },
   /** Liên từ nối hai phần tử cuối của danh sách khi máy không có `Intl.ListFormat` (Hermes): "A, B và C" (`lib/format.ts`). */
   listAnd: 'và',
   /** Loại sự cố giao của một kiện (`DeliveryIssueKind`). */

@@ -15,12 +15,21 @@ export const backendErrors = {
   DELIVERY_STOP_ALREADY_COMPLETED: 'Điểm giao này đã hoàn tất.',
   DELIVERY_STOP_NOT_CURRENT: 'Chưa tới lượt điểm giao này — hoàn tất điểm đang giao trước.',
   DELIVERY_STOP_NOT_ARRIVED: 'Chưa báo đã đến điểm này. Bấm "Đã đến điểm" trước khi dỡ hoặc báo sự cố.',
+  DELIVERY_STOP_NOT_FOUND: 'Không tìm thấy điểm giao này trong chuyến của bạn. Kéo xuống để đọc lại.',
+  // Bằng chứng giao hàng (ảnh, chữ ký người nhận)
+  DELIVERY_PROOF_UNAVAILABLE: 'Máy chủ chưa bật phần lưu ảnh và chữ ký khi giao hàng.',
+  DELIVERY_PROOF_EMPTY: 'Cần ít nhất một ảnh hoặc chữ ký.',
+  DELIVERY_PROOF_TOO_MANY: 'Mỗi điểm lưu tối đa 3 ảnh và một chữ ký.',
+  DELIVERY_PROOF_FILE_INVALID: 'Máy chủ không đọc được một ảnh. Xoá ảnh đó rồi chụp lại.',
+  DELIVERY_PROOF_FILE_TOO_LARGE: 'Ảnh hoặc chữ ký quá lớn. Xoá bớt ảnh rồi thử lại.',
+  DELIVERY_PROOF_FILE_NOT_FOUND: 'Ảnh này không còn trên máy chủ: bằng chứng của điểm vừa được lưu lại.',
   DELIVERY_ISSUE_NOTE_REQUIRED: 'Sự cố loại "Khác" cần ghi chú.',
   MANUAL_CONFIRM_NOTE_REQUIRED: 'Lý do "Khác" cần ghi chú.',
   /** Máy chủ không nói còn bao nhiêu xác nhận tay chờ (mã `MANUAL_CONFIRM_PENDING` của kho mẫu có số). */
   STOP_MANUAL_CONFIRM_PENDING: 'Còn xác nhận tay chờ điều phối viên duyệt — chưa hoàn tất điểm được.',
   // Màn điều phối viên và quản lý công ty nối backend
   TRIP_NOT_FOUND: 'Không tìm thấy chuyến này, hoặc chuyến không thuộc công ty của bạn.',
+  TRIP_REPORT_NOT_AVAILABLE: 'Chuyến chưa có báo cáo: chỉ chuyến đã giao hoặc bị huỷ lúc đang vận chuyển mới có.',
   PAYROLL_RATE_ALREADY_EXISTS: 'Đã có phiên bản mức lương bắt đầu từ tháng này.',
   PAYROLL_PERIOD_LOCKED: 'Bảng lương đã chốt nên không thể thay đổi hoặc tính lại.',
   PAYROLL_DATA_INCOMPLETE: 'Chuyến có dữ liệu phương án khối lượng hoặc quãng đường còn thiếu.',
@@ -28,6 +37,7 @@ export const backendErrors = {
   PAYROLL_INVALID_AMOUNT: 'Khối lượng, quãng đường và đơn giá phải là số không âm.',
   PAYROLL_PENALTY_NOTE_REQUIRED: 'Có tiền phạt thì phải ghi lý do phạt.',
   PAYROLL_PENALTY_EXCEEDS_SALARY: 'Tiền phạt không được lớn hơn tổng lương tháng của tài xế này.',
+  PAYROLL_INVALID_OVERTIME_DAYS: 'Số ngày tăng ca phải từ 0 đến số ngày của tháng.',
   TRIP_EXCEPTION_NOT_FOUND: 'Sự cố này không còn trên chuyến. Kéo xuống để đọc lại.',
   GPS_TRIP_NOT_IN_TRANSIT: 'Chuyến không còn đang vận chuyển.',
   NO_PENDING_DELIVERY_STOP: 'Chuyến không còn điểm nào chờ giao nên không có tuyến để tìm.',
@@ -104,9 +114,32 @@ export const backendErrors = {
   // Yêu cầu hỗ trợ (/api/support-tickets)
   SUPPORT_TICKET_NOT_FOUND: 'Không tìm thấy yêu cầu hỗ trợ này.',
   SUPPORT_TICKET_CLOSED: 'Yêu cầu hỗ trợ đã đóng nên không nhận thêm trả lời. Gửi yêu cầu mới nếu cần hỗ trợ thêm.',
+  // Kho kiện: thêm, sửa kiện và nhãn PDF máy chủ dựng (`packages-http.ts`)
+  PACKAGE_NOT_FOUND: 'Không tìm thấy kiện hàng.',
+  PACKAGE_TYPE_NOT_FOUND: 'Không tìm thấy loại kiện.',
+  PACKAGE_TYPE_CODE_ALREADY_EXISTS: 'Mã loại kiện này đã có. Nhập mã khác.',
+  PACKAGE_TYPE_STILL_USED: 'Loại kiện này còn kiện dùng nên không xoá được.',
+  PACKAGE_NOT_EDITABLE: 'Kiện đã lên xe, đã giao hoặc hoàn trả nên không sửa được nữa.',
+  INVALID_DELIVERY_REQUIREMENT_TRANSITION: 'Yêu cầu giao không còn chờ xếp chuyến nên không thêm kiện được. Chọn yêu cầu khác.',
+  IMPORT_DUPLICATE_GENERATED_CODE: 'Mã kiện này đã có. Nhập mã khác.',
+  IMPORT_INVALID_QUANTITY: 'Số lượng phải từ 1 tới 1.000 kiện.',
+  IMPORT_BLANK_PACKAGE_CODE: 'Chưa nhập mã kiện.',
+  IMPORT_DECIMAL_SCALE_EXCEEDED: 'Kích thước và khối lượng chỉ lấy tối đa hai chữ số lẻ.',
+  EXPORT_TOO_MANY_PACKAGES: 'Chọn quá nhiều kiện cho một lần in nhãn.',
+  EXPORT_FAILED: 'Không tạo được file xuất. Thử lại sau.',
+  TRIP_HAS_NO_PACKAGES: 'Chuyến chưa có kiện nào nên chưa có nhãn để in.',
+  // Lỗi của máy khi dựng, ghi, in, chia sẻ tệp PDF (`lib/pdf-file.ts`)
+  PDF_BUILD_FAILED: 'Không dựng được tệp PDF. Thử lại.',
+  PDF_SAVE_FAILED: 'Không lưu được tệp PDF vào máy. Kiểm tra dung lượng trống rồi thử lại.',
+  PRINT_FAILED: 'Không in được. Kiểm tra máy in rồi thử lại, hoặc chia sẻ tệp PDF.',
+  SHARE_FAILED: 'Không mở được hộp chia sẻ của máy. Thử lại.',
   // Trợ lý AI Lumo (POST /api/assistant/messages); ba câu đầu cùng chữ với bản web
   ASSISTANT_UNAVAILABLE: 'Trợ lý AI tạm thời không trả lời được. Thử lại sau ít phút.',
   ASSISTANT_RATE_LIMITED: 'Bạn đã hỏi trợ lý quá nhiều lần trong một giờ. Thử lại sau.',
   ASSISTANT_BUDGET_EXCEEDED: 'Trợ lý AI đã dùng hết hạn mức hôm nay. Thử lại vào ngày mai.',
   ASSISTANT_MESSAGE_TOO_LONG: 'Câu hỏi quá dài. Rút gọn rồi gửi lại.',
+  REQUEST_IN_PROGRESS: 'Máy chủ đang xử lý lượt gửi trước. Thử lại sau ít giây.',
+  IDEMPOTENCY_KEY_REUSED: 'Máy chủ đã nhận một việc khác mang cùng mã. Bỏ việc này rồi làm lại trên màn.',
+  /** Máy hết chỗ nên không giữ được việc lúc mất mạng. */
+  DEVICE_STORAGE_FULL: 'Máy không còn chỗ để giữ việc này. Xoá bớt dữ liệu trên máy, hoặc chờ có mạng rồi làm lại.',
 } as const

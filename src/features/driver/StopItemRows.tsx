@@ -1,11 +1,12 @@
-import { CircleCheck, Package, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react-native'
+import { CircleCheck, CloudUpload, Package, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react-native'
 import { memo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { StopItem } from './driver-model'
 
@@ -40,6 +41,8 @@ export const DeliveryItemRow = memo(function DeliveryItemRow({
   /** Kiện cần dỡ kế tiếp theo đúng thứ tự LIFO. */
   isNext?: boolean
 }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const issue = item.issueKind
@@ -71,7 +74,7 @@ export const DeliveryItemRow = memo(function DeliveryItemRow({
           <View style={[styles.orderPill, isNext && !item.unloaded ? styles.orderPillNext : null]}>
             <AppText
               variant="label"
-              color={isNext && !item.unloaded ? palette.amber[700] : colors.primary}
+              color={isNext && !item.unloaded ? colors.warning : colors.primary}
               style={styles.orderText}>
               {t('driver.item.order', { order: item.unloadingOrder })}
             </AppText>
@@ -133,12 +136,18 @@ export const DeliveryItemRow = memo(function DeliveryItemRow({
           {t('driver.item.returned')}
         </Line>
       ) : null}
+      {item.queued ? (
+        <Line icon={CloudUpload} color={colors.text2}>
+          {t('driverOffline.itemQueued')}
+        </Line>
+      ) : null}
     </View>
   )
 })
 
 /** Lý do điều phối viên từ chối xác nhận tay: đọc ngay khi xuất hiện. */
 function Rejected({ reason }: { reason: string }) {
+  const { colors } = useTheme()
   const t = useT()
   return (
     <View accessibilityRole="alert">
@@ -150,6 +159,7 @@ function Rejected({ reason }: { reason: string }) {
 }
 
 function Line({ icon: Icon, color, strong = false, children }: { icon: LucideIcon; color: string; strong?: boolean; children: string }) {
+  const styles = useStyles()
   return (
     <View style={styles.line}>
       <Icon color={color} size={16} strokeWidth={1.5} style={styles.icon} />
@@ -160,7 +170,7 @@ function Line({ icon: Icon, color, strong = false, children }: { icon: LucideIco
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   row: {
     minHeight: 80,
     justifyContent: 'center',
@@ -177,7 +187,7 @@ const styles = StyleSheet.create({
   nextRow: {
     borderLeftWidth: 4,
     borderLeftColor: colors.warning,
-    backgroundColor: palette.amber[50],
+    backgroundColor: badgeTones.warning.bg,
   },
   head: {
     flexDirection: 'row',
@@ -198,13 +208,13 @@ const styles = StyleSheet.create({
   orderPill: {
     backgroundColor: badgeTones.cyan.bg,
     borderWidth: 1,
-    borderColor: palette.cyan[200],
+    borderColor: badgeTones.cyan.border,
     paddingHorizontal: space[2],
     paddingVertical: 2,
     borderRadius: radius.pill,
   },
   orderPillNext: {
-    backgroundColor: palette.amber[200],
+    backgroundColor: badgeTones.warning.border,
     borderColor: colors.warning,
   },
   orderText: {
@@ -230,4 +240,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   icon: { marginTop: 4 },
   flex: { flex: 1 },
-})
+}))

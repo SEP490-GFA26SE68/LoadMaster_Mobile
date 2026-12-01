@@ -121,11 +121,20 @@ function itemOf(pkg: StopPackage, index: number, packages: readonly StopPackage[
  * giờ, và biết điểm kế tiếp; không đọc được thì các điểm khác của dải tiến độ chỉ có số và đã xong hay chưa (backend hoàn tất điểm theo
  * thứ tự), điểm đang giao không có phần giờ.
  */
-export function stopScreenOf(dto: CurrentStopDto, tripStopCount: number, plan: RoutePlanDetailDto | null = null, times: ServerTripStops | null = null): StopScreen {
+export function stopScreenOf(
+  dto: CurrentStopDto,
+  tripStopCount: number,
+  plan: RoutePlanDetailDto | null = null,
+  times: ServerTripStops | null = null,
+  queued: ReadonlySet<number> = new Set(),
+): StopScreen {
   const number = dto.stopSequence
   const name = dto.stopName ?? ''
   const packages = stopPackagesOf(dto)
-  const items = withId(dto.packages).map((pkg, index) => itemOf(pkg, index, packages))
+  const items = withId(dto.packages).map((pkg, index): StopItem => {
+    const item = itemOf(pkg, index, packages)
+    return queued.has(pkg.packageId) ? { ...item, queued: true } : item
+  })
   const delivered = items.filter((item) => item.unloaded).length
   const issueCount = items.filter((item) => item.issueKind !== undefined).length
   const remaining = items.filter((item) => !item.unloaded).length

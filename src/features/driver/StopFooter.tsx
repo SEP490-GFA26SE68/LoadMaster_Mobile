@@ -17,6 +17,8 @@ type StopFooterProps = {
   capabilities: DriverCapabilities
   /** Tờ đối chiếu đang ghi một kiện: chưa hoàn tất điểm được. */
   verifyPending: boolean
+  /** Điểm lưu được bằng chứng mà chưa có gì. */
+  proofMissing: boolean
   /** Ghi xong: màn xen giữa (còn điểm / hết chuyến). */
   onCompleted: (outcome: StopOutcome) => void
 }
@@ -39,7 +41,7 @@ export function footerStep({ mode, arrived }: StopScreen, capabilities: DriverCa
  * từ chối một xác nhận tay) thì tờ tự đóng và không tự mở lại. Ghi xong thì màn xen giữa: còn điểm sau thì quay lại chuyến, hết thì hoàn
  * thành chuyến. Câu báo của lần ghi vừa rồi (`actions.flash`) nằm ngay trên nút — app không có toast.
  */
-export function StopFooter({ screen, actions, capabilities, verifyPending, onCompleted }: StopFooterProps) {
+export function StopFooter({ screen, actions, capabilities, verifyPending, proofMissing, onCompleted }: StopFooterProps) {
   const t = useT()
   const [asking, setAsking] = useState<string | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
@@ -55,7 +57,8 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, onCom
     if ('error' in result) setFailure(result.error)
     else {
       setAsking(null)
-      onCompleted(result.outcome)
+      // Hoàn tất còn nằm trong hàng chờ: màn tự sang thông báo chờ gửi
+      if (result.outcome !== null) onCompleted(result.outcome)
     }
   }
 
@@ -67,7 +70,7 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, onCom
         {t('driver.start')}
       </Button>
     ) : next === 'arrive' ? (
-      <Button write icon={MapPinCheck} loading={actions.arriving} onPress={actions.arrive}>
+      <Button write="queued" icon={MapPinCheck} loading={actions.arriving} onPress={actions.arrive}>
         {t('driver.arrive', { number: stop.number })}
       </Button>
     ) : (
@@ -75,7 +78,8 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, onCom
         {pendingConfirms > 0 ? (
           <Banner tone="warning">{t('driver.confirms.blocked', { count: pendingConfirms })}</Banner>
         ) : null}
-        <Button write
+        <Button
+          write="queued"
           trailingIcon={ArrowRight}
           disabled={!completable || actions.completing}
           onPress={() => {
@@ -102,6 +106,7 @@ export function StopFooter({ screen, actions, capabilities, verifyPending, onCom
         open={asked}
         onClose={() => setAsking(null)}
         screen={screen}
+        proofMissing={proofMissing}
         pending={actions.completing}
         failure={failure}
         onConfirm={() => void handleConfirm()}

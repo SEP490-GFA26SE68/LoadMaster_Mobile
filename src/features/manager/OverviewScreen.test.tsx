@@ -45,13 +45,13 @@ test('kỳ 30 ngày: năm số của kỳ kèm nguồn, lấp đầy mang MOCK R
   expect(screen.getByRole('tab', { name: '30 ngày', selected: true })).toBeOnTheScreen()
   expect(screen.getByLabelText('Chuyến hoàn thành: 7 / 12 chuyến, Theo ngày chạy, tổng gồm chuyến huỷ')).toBeOnTheScreen()
   expect(screen.getByLabelText(/^Lấp đầy thể tích trung bình: \d{1,3},\d%, Bản duyệt của \d+ chuyến, trừ chuyến huỷ, MOCK RESULT$/)).toBeOnTheScreen()
-  expect(screen.getByText('MOCK RESULT')).toBeOnTheScreen()
+  // Ô lấp đầy trung bình và biểu đồ lấp đầy theo ngày
+  expect(screen.getAllByText('MOCK RESULT')).toHaveLength(2)
   expect(screen.getByLabelText(/^Khối lượng đã giao: [\d.]+ kg, Theo các kiện tài xế đã dỡ$/)).toBeOnTheScreen()
   expect(screen.getByLabelText(/^Kiện giao không sự cố: (\d{1,3}(,\d)?%, [\d.]+ \/ [\d.]+ kiện ở điểm đã giao xong|—, Chưa có điểm giao nào xong)$/)).toBeOnTheScreen()
   expect(screen.getByLabelText('Xe đang phục vụ chuyến: 3 / 8 xe, Lúc này, không theo kỳ')).toBeOnTheScreen()
-  // Không có số "so với kỳ trước" và không xuất báo cáo
+  // Không có số "so với kỳ trước"
   expect(screen.queryByText(/kỳ trước/)).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Xuất báo cáo' })).toBeNull()
 })
 
 test('chuyến theo trạng thái, đội xe và chuyến gần nhất', async () => {

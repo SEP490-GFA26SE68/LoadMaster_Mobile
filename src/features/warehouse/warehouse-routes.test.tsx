@@ -75,22 +75,28 @@ afterEach(async () => {
  */
 
 describe('nhân viên kho trên app', () => {
-  test('mở app: vào tab Kho; thanh tab có Kho · Tra cứu kiện · Lương · Tài khoản, không có tab của tài xế', async () => {
+  test('mở app: vào tab Kho; thanh tab có Kho · Tra cứu · Kho kiện · Lương · Tài khoản, không có tab của tài xế', async () => {
     await signInAs(WAREHOUSE_EMAIL)
     const { pathname, tabScreens } = await openApp('/')
 
     expect(await screen.findByRole('header', { name: 'Chuyến cần xếp' })).toBeOnTheScreen()
     expect(pathname()).toBe('/warehouse')
     expect(screen.getByRole('button', { name: tabNamed('Kho') })).toBeOnTheScreen()
-    expect(screen.getByRole('button', { name: tabNamed('Tra cứu kiện') })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: tabNamed('Tra cứu') })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: tabNamed('Kho kiện') })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: tabNamed('Lương') })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: tabNamed('Tài khoản') })).toBeOnTheScreen()
     expect(screen.queryByRole('button', { name: tabNamed('Chuyến của tôi') })).toBeNull()
-    expect(tabScreens()).toEqual(['index', 'warehouse', 'lookup', 'warehouse-payroll', 'account'])
+    expect(tabScreens()).toEqual(['index', 'warehouse', 'lookup', 'packages', 'warehouse-payroll', 'account'])
 
-    await fireEvent.press(screen.getByRole('button', { name: tabNamed('Tra cứu kiện') }))
+    await fireEvent.press(screen.getByRole('button', { name: tabNamed('Tra cứu') }))
     await waitFor(() => expect(pathname()).toBe('/lookup'))
     expect(await screen.findByRole('header', { name: 'Tra cứu kiện' })).toBeOnTheScreen()
+
+    await fireEvent.press(screen.getByRole('button', { name: tabNamed('Kho kiện') }))
+    await waitFor(() => expect(pathname()).toBe('/packages'))
+    expect(await screen.findByRole('header', { name: 'Kho kiện' })).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull()
 
     await fireEvent.press(screen.getByRole('button', { name: tabNamed('Lương') }))
     await waitFor(() => expect(pathname()).toBe('/warehouse-payroll'))
@@ -154,6 +160,26 @@ describe('nhân viên kho trên app', () => {
     expect(appRoutes()).toEqual(['(tabs)'])
   })
 
+  test('tab Kho kiện: thêm kiện và chi tiết kiện là màn chồng, quay lại là về tab', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const { pathname, appRoutes } = await openApp('/packages')
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Thêm kiện' }))
+    expect(await screen.findByRole('header', { name: 'Thêm kiện' })).toBeOnTheScreen()
+    expect(pathname()).toBe('/company-packages/new')
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Quay lại' })[0]!)
+    await waitFor(() => expect(pathname()).toBe('/packages'))
+    expect(appRoutes()).toEqual(['(tabs)'])
+  })
+
+  test('mở thẳng form sửa một kiện bằng liên kết', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const { pathname } = await openApp('/company-packages/edit/PK-0088')
+
+    expect(await screen.findByRole('header', { name: /^Sửa kiện/ })).toBeOnTheScreen()
+    expect(pathname()).toBe('/company-packages/edit/PK-0088')
+  })
+
   test('liên kết tới màn một chuyến của tài xế: kho không có màn đó, app mở tab Kho', async () => {
     await signInAs(WAREHOUSE_EMAIL)
     const { pathname, appRoutes, appScreens } = await openApp(`/trip/${LOADED_TRIP}`)
@@ -185,6 +211,15 @@ describe('nhân viên kho trên app', () => {
     expect(appRoutes()).toEqual(['(tabs)'])
   })
 
+  test('kho mẫu không có màn Khách gửi hàng: liên kết tới màn đó mở tab Kho', async () => {
+    await signInAs(WAREHOUSE_EMAIL)
+    const { pathname, appScreens } = await openApp('/warehouse-customers')
+
+    expect(await screen.findByRole('header', { name: 'Chuyến cần xếp' })).toBeOnTheScreen()
+    expect(pathname()).toBe('/warehouse')
+    expect(appScreens()).not.toContain('warehouse-customers')
+  })
+
   test('liên kết tới tab của tài xế: app mở tab Kho', async () => {
     await signInAs(WAREHOUSE_EMAIL)
     const { pathname, tabScreens } = await openApp('/trips')
@@ -204,7 +239,7 @@ describe('tài xế trên app', () => {
     expect(await screen.findByRole('header', { name: 'Chuyến của tôi' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: tabNamed('Chuyến của tôi') })).toBeOnTheScreen()
     expect(screen.queryByRole('button', { name: tabNamed('Kho') })).toBeNull()
-    expect(screen.queryByRole('button', { name: tabNamed('Tra cứu kiện') })).toBeNull()
+    expect(screen.queryByRole('button', { name: tabNamed('Tra cứu') })).toBeNull()
     expect(tabScreens()).toEqual(['index', 'trips', 'payroll', 'account'])
   })
 
@@ -250,7 +285,7 @@ describe('điều phối viên trên app', () => {
 
     expect(await screen.findByRole('header', { name: 'Chuyến hàng' })).toBeOnTheScreen()
     expect(pathname()).toBe('/trip-list')
-    expect(tabScreens()).toEqual(['index', 'trip-list', 'monitoring', 'account'])
-    expect(screen.queryByRole('button', { name: tabNamed('Tra cứu kiện') })).toBeNull()
+    expect(tabScreens()).toEqual(['index', 'trip-list', 'monitoring', 'dispatcher-payroll', 'account'])
+    expect(screen.queryByRole('button', { name: tabNamed('Tra cứu') })).toBeNull()
   })
 })

@@ -34,6 +34,8 @@ export type PayrollStatementDto = {
   readonly kpiBonusVnd?: NumericDto
   readonly penaltyVnd?: NumericDto
   readonly penaltyNote?: string | null
+  readonly handlingFeeVndPerKg?: NumericDto
+  readonly handlingDriverPercent?: NumericDto
   readonly handlingAmountVnd?: NumericDto
   readonly commissionAmountVnd?: NumericDto
   readonly totalSalaryVnd?: NumericDto

@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router'
-import { Image, Pressable, StyleSheet } from 'react-native'
+import { Image, Pressable } from 'react-native'
 
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useT } from '@/lib/i18n'
-import { colors, radius, TOUCH } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { radius, TOUCH } from '@/theme/tokens'
 
 import { assistantShown } from './assistant-visibility'
 import { LUMO_WINK_BASE64 } from './lumo-faces'
@@ -22,6 +23,7 @@ export type AssistantButtonProps = {
  * nhãn đọc. Mở màn trò chuyện kèm màn đang mở. Chỉ có khi trợ lý dùng được cho người này (`assistant-visibility.ts`).
  */
 export function AssistantButton({ page, title }: AssistantButtonProps) {
+  const styles = useStyles()
   const t = useT()
   const router = useRouter()
   const { user } = useAuth()
@@ -37,7 +39,7 @@ export function AssistantButton({ page, title }: AssistantButtonProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   base: {
     width: TOUCH,
     height: TOUCH,
@@ -51,4 +53,4 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.skySolidPressed },
   face: { width: 44, height: 44 },
-})
+}))

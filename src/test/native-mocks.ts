@@ -23,8 +23,13 @@ const state = {
   backgroundAllowed: true,
   deviceLock: 3,
   authResult: { success: true } as AuthResult,
+  files: new Map<string, readonly number[]>(),
+  saveFails: false,
+  sharing: true,
   focused: true,
   focusListeners: new Set<() => void>(),
+  params: {} as Record<string, string>,
+  push: pushDevice(),
 }
 
 export function resetNativeMocks(): void {
@@ -36,13 +41,26 @@ export function resetNativeMocks(): void {
   state.backgroundAllowed = true
   state.deviceLock = 3
   state.authResult = { success: true }
+  state.files.clear()
+  state.saveFails = false
+  state.sharing = true
   state.focused = true
+  state.params = {}
+  state.push = pushDevice()
+  expoNotifications.requestPermissionsAsync.mockClear()
+  expoNotifications.setNotificationChannelAsync.mockClear()
+  expoNotifications.unregisterForNotificationsAsync.mockClear()
+  expoPrint.printAsync.mockReset()
+  expoPrint.printToFileAsync.mockClear()
+  expoSharing.shareAsync.mockReset()
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
   expoLocalAuthentication.authenticateAsync.mockClear()
-  const reset = globalThis as { resetGpsForTest?: () => void; resetAppLockForTest?: () => void }
+  const reset = globalThis as Partial<Record<'resetGpsForTest' | 'resetAppLockForTest' | 'resetPreferencesForTest' | 'resetPushForTest', () => void>>
   reset.resetGpsForTest?.()
   reset.resetAppLockForTest?.()
+  reset.resetPreferencesForTest?.()
+  reset.resetPushForTest?.()
 }
 
 /** Quyền camera lúc màn mở; `null` là máy chưa trả lời. */
@@ -126,6 +144,68 @@ export const expoLocalAuthentication = {
   authenticateAsync: jest.fn(async (_options?: object) => state.authResult),
 }
 
+type PushTap = { notification: { request: { identifier: string; content: { data: Record<string, unknown> } } }; actionIdentifier: string }
+
+function pushDevice() {
+  return {
+    granted: false,
+    allows: true,
+    canAskAgain: true,
+    token: 'ExponentPushToken[abcdefghij0123456789]' as string | null,
+    last: null as PushTap | null,
+    listeners: new Set<(tap: PushTap) => void>(),
+  }
+}
+
+/** Máy với thông báo đẩy: đã cấp quyền chưa, hỏi thì có cấp không, và token máy nhận được (`null` là không lấy được). */
+export function setPushDevice(device: Partial<Pick<ReturnType<typeof pushDevice>, 'granted' | 'allows' | 'canAskAgain' | 'token'>>): void {
+  Object.assign(state.push, device)
+}
+
+let taps = 0
+const tapOf = (data: Record<string, unknown>): PushTap => ({
+  notification: { request: { identifier: `tap-${(taps += 1)}`, content: { data } } },
+  actionIdentifier: 'default',
+})
+
+/** Người dùng bấm một thông báo đẩy khi app đang chạy; `launch` là bấm lúc app còn tắt, trước khi app mở. */
+export function tapPush(data: Record<string, unknown>, launch = false): void {
+  if (launch) state.push.last = tapOf(data)
+  else for (const listener of [...state.push.listeners]) listener(tapOf(data))
+}
+
+const pushPermission = () => ({ granted: state.push.granted, canAskAgain: state.push.canAskAgain })
+
+export const expoNotifications = {
+  DEFAULT_ACTION_IDENTIFIER: 'default',
+  AndroidImportance: { HIGH: 6 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async (_id: string, _channel: object) => null),
+  getPermissionsAsync: async () => pushPermission(),
+  requestPermissionsAsync: jest.fn(async () => {
+    state.push.granted = state.push.allows
+    return pushPermission()
+  }),
+  getExpoPushTokenAsync: async (_options: object) => {
+    if (state.push.token === null) throw new Error('FIS_AUTH_ERROR')
+    return { data: state.push.token, type: 'expo' }
+  },
+  unregisterForNotificationsAsync: jest.fn(async () => undefined),
+  getLastNotificationResponse: () => state.push.last,
+  clearLastNotificationResponse: () => {
+    state.push.last = null
+  },
+  addNotificationResponseReceivedListener: (listener: (tap: PushTap) => void) => {
+    state.push.listeners.add(listener)
+    return { remove: () => state.push.listeners.delete(listener) }
+  },
+}
+
+/** Tham số của route đang mở (`useLocalSearchParams`). */
+export function setRouteParams(params: Record<string, string>): void {
+  state.params = params
+}
+
 export const expoCamera = {
   /** Khung camera là một `View` mang đủ prop: test gửi mã bằng `fireEvent(camera, 'barcodeScanned', { data })`. */
   CameraView: (props: ViewProps) => createElement(View, { ...props, testID: 'qr-camera' }),
@@ -135,6 +215,97 @@ export const expoCamera = {
 export const expoSpeech = {
   speak: jest.fn(),
   stop: jest.fn(),
+}
+
+/** Tệp app đã ghi vào bộ nhớ đệm, theo đường dẫn. */
+export function savedFiles(): Readonly<Record<string, readonly number[]>> {
+  return Object.fromEntries(state.files)
+}
+
+/** Lần ghi tệp kế tiếp hỏng (máy hết chỗ). */
+export function failNextSave(): void {
+  state.saveFails = true
+}
+
+/** Máy có mở được hộp chia sẻ không. */
+export function setSharing(available: boolean): void {
+  state.sharing = available
+}
+
+type PathPart = string | { readonly uri: string }
+
+const uriOf = (parts: readonly PathPart[]) => parts.map((part) => (typeof part === 'string' ? part : part.uri)).join('/')
+
+class FakeFile {
+  readonly uri: string
+  constructor(...parts: readonly PathPart[]) {
+    this.uri = uriOf(parts)
+  }
+  get name(): string {
+    return this.uri.slice(this.uri.lastIndexOf('/') + 1)
+  }
+  get exists(): boolean {
+    return state.files.has(this.uri)
+  }
+  create({ overwrite = false }: { overwrite?: boolean } = {}): void {
+    if (!overwrite && state.files.has(this.uri)) throw new Error('tệp đã có')
+    state.files.set(this.uri, [])
+  }
+  write(content: string | Uint8Array): void {
+    if (state.saveFails) {
+      state.saveFails = false
+      throw new Error('hết chỗ')
+    }
+    state.files.set(this.uri, [...(typeof content === 'string' ? new TextEncoder().encode(content) : content)])
+  }
+  textSync(): string {
+    const bytes = state.files.get(this.uri)
+    if (bytes === undefined) throw new Error('không có tệp')
+    return new TextDecoder().decode(Uint8Array.from(bytes))
+  }
+  delete(): void {
+    if (!state.files.delete(this.uri)) throw new Error('không có tệp')
+  }
+}
+
+/** Thư mục giả: có khi còn tệp bên trong. */
+class FakeDirectory {
+  readonly uri: string
+  constructor(...parts: readonly PathPart[]) {
+    this.uri = uriOf(parts)
+  }
+  private paths(): string[] {
+    return [...state.files.keys()].filter((path) => path.startsWith(`${this.uri}/`))
+  }
+  get exists(): boolean {
+    return this.paths().length > 0
+  }
+  create(): void {}
+  list(): FakeFile[] {
+    return this.paths()
+      .filter((path) => !path.slice(this.uri.length + 1).includes('/'))
+      .map((path) => new FakeFile(path))
+  }
+  delete(): void {
+    for (const path of this.paths()) state.files.delete(path)
+  }
+}
+
+export const expoFileSystem = { File: FakeFile, Directory: FakeDirectory, Paths: { cache: 'file:///cache', document: 'file:///document' } }
+
+export const expoPrint = {
+  printAsync: jest.fn(async (_options: object) => {}),
+  /** Máy dựng PDF từ HTML: bốn byte đầu của mọi tệp PDF ("%PDF"). */
+  printToFileAsync: jest.fn(async (_options: object): Promise<{ uri: string; numberOfPages: number; base64?: string }> => ({
+    uri: 'file:///cache/print.pdf',
+    numberOfPages: 1,
+    base64: 'JVBERg==',
+  })),
+}
+
+export const expoSharing = {
+  isAvailableAsync: async () => state.sharing,
+  shareAsync: jest.fn(async (_uri: string, _options?: object) => {}),
 }
 
 export const expoLocation = {
@@ -190,7 +361,7 @@ export const router = {
 export const expoRouter = {
   router,
   useRouter: () => router,
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => state.params,
   useIsFocused,
   Redirect: () => null,
 }

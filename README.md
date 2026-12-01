@@ -2,7 +2,7 @@
 
 App di động của LoadMaster — hệ thống lập kế hoạch và tối ưu chất xếp hàng hoá 3D cho doanh nghiệp vận tải. App phục vụ tài xế và
 nhân viên kho đầy đủ; điều phối viên và quản lý công ty theo dõi chuyến, giám sát và duyệt khi rời bàn làm việc. Việc bàn giấy (lập
-chuyến, nhập file, in nhãn, quản trị) nằm ở bản web. App thiết kế cho **điện thoại** trước: chưa có bố cục riêng cho máy tính bảng
+chuyến, nhập file, quản trị) nằm ở bản web. App thiết kế cho **điện thoại** trước: chưa có bố cục riêng cho máy tính bảng
 (máy tính bảng dùng cùng bố cục, nội dung căn giữa).
 
 React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
@@ -12,11 +12,11 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
 23/10/2026:
 
 - Đăng nhập, phiên, phân quyền theo tám vai trò; màn Tài khoản, trang Thông tin cá nhân (sửa liên hệ, đổi mật khẩu)
-  và trang Cài đặt (ngôn ngữ, khoá ứng dụng bằng vân tay / khuôn mặt / mã của máy, quyền của máy, trang pháp lý, phiên bản). Đăng nhập bằng form email và mật khẩu ngay
+  và trang Cài đặt (ngôn ngữ, giao diện Sáng / Tối / Theo máy, khoá ứng dụng bằng vân tay / khuôn mặt / mã của máy, quyền của máy, rung khi quét mã, trang pháp lý, phiên bản). Đăng nhập bằng form email và mật khẩu ngay
   trong app, trên kho mẫu hoặc trên Keycloak của backend (password grant); khi dùng backend có thêm Đặt lại mật khẩu qua mã gửi tới
   email (ba bước, ngay trong màn đăng nhập). Màn lỗi chung khi một màn hỏng lúc vẽ, và màn "Không có màn này" cho địa chỉ lạ.
 - Tài xế, đủ luồng trên kho mẫu: "Chuyến của tôi"; màn một chuyến — xuất phát, đã đến điểm, đối chiếu kiện khi dỡ (quét QR, gõ mã,
-  xác nhận tay), báo sự cố theo kiện, sự cố trên đường, hoàn tất điểm, tổng kết; gửi vị trí GPS (cả khi khoá màn hình); thông báo.
+  xác nhận tay), ảnh giao hàng và chữ ký người nhận, báo sự cố theo kiện, sự cố trên đường, hoàn tất điểm, tổng kết; gửi vị trí GPS (cả khi khoá màn hình); thông báo.
 - Nhân viên kho, đủ luồng trên kho mẫu: tab **Kho** — chuyến theo nhóm (đang xếp, chờ soạn, xếp xong — chờ xuất phát, chờ điều phối
   tối ưu lại); phiên một chuyến — soạn hàng (đối chiếu từng kiện, báo thiếu), xếp theo thứ tự của phương án (thẻ chỉ dẫn, sơ đồ thùng
   2D nhìn từ trên, hướng đặt, báo kiện hỏng), xếp xong; tab **Tra cứu kiện** (quét hoặc gõ mã, báo đã tìm thấy kiện);
@@ -37,18 +37,34 @@ React Native + Expo SDK 57 · TypeScript · Expo Router · TanStack Query.
   kho `GET /api/warehouse/payroll`; kỳ chưa chốt máy chủ chỉ trả lương cứng). Gõ mã ở phiên máy chủ là Package Code in trên nhãn (máy chủ chỉ
   khớp gõ mã với mã đó). Tab **Tra cứu kiện** đọc máy chủ khi nguồn `packages` là `http` (quét QR, gõ mã QR / mã của kho / mã của bên gửi / mã vạch, báo đã tìm thấy kiện mang cờ "Không tìm thấy"). Bước xếp có khung 3D vị trí kiện (không vẽ được thì về
   sơ đồ 2D) và màn chỉ đọc "Xem 3D".
-- Bảng lương nhân viên kho cho **quản lý công ty** (tab **Bảng lương**, `/api/company/warehouse-payroll/*`): đặt mức lương (lương cứng,
-  tiền mỗi kg đã xếp, KPI tuỳ chọn), tính ra bản nháp, tính lại, xoá, chốt, đổi về bản nháp; phiếu từng nhân viên và lương cứng riêng. Bảng
-  lương tài xế và điều phối làm ở web. Chưa chạy trên máy thật.
-- Trợ lý AI **Lumo** cho tài xế, nhân viên kho và quản lý công ty khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải
-  trời của "Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp và các màn của quản lý; quản lý công ty có thêm "Tóm tắt hôm nay"
+- Tab **Kho kiện** của nhân viên kho: tìm, lọc, chi tiết và lịch sử kiện; thêm một hay nhiều kiện giống nhau, sửa kiện; danh mục
+  **loại kiện** (tìm, thêm, sửa, xoá); **khách gửi hàng** (yêu cầu giao gom theo khách và tiến độ nhận kiện, chỉ xem, chỉ khi nối backend);
+  in hoặc chia sẻ nhãn
+  QR (tệp PDF của máy chủ) cho một kiện, các kiện đã chọn, các kiện vừa thêm hay cả chuyến. Nhãn chỉ có khi nối backend. Ba thư viện native
+  mới (`expo-file-system`, `expo-print`, `expo-sharing`): phải dựng lại development build. Chưa chạy trên máy thật.
+- Bảng lương cho **quản lý công ty** (tab **Bảng lương**, ba nhóm Tài xế · Điều phối · Kho; `/api/company/payroll/*`,
+  `/api/company/dispatcher-payroll/*`, `/api/company/warehouse-payroll/*`): đặt mức lương, tính ra bản nháp, tính lại, xoá, chốt, đổi về bản
+  nháp; phiếu từng người và lương cứng riêng; tiền phạt của tài xế, ngày tăng ca và KPI của điều phối viên. Chia tài xế cho chuyến làm ở web.
+  Chưa chạy trên máy thật.
+- Tab **Lương** của điều phối viên: phiếu lương của chính mình (`GET /api/dispatcher/payroll`, kể cả bản nháp). Chưa chạy trên máy thật.
+- Trợ lý AI **Lumo** cho tài xế, nhân viên kho, quản lý công ty và điều phối viên khi đăng nhập bằng backend (`POST /api/assistant/messages`): nút trên dải
+  trời của "Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp và các màn của quản lý, điều phối viên; hai vai trò đó có thêm "Tóm tắt hôm nay"
   (`GET /api/assistant/briefing`); màn trò chuyện toàn màn hình kèm câu hỏi gợi ý theo vai trò,
   liên kết mở màn tương ứng của app, mã yêu cầu hỗ trợ khi Lumo chuyển cho đội hỗ trợ. Kho mẫu, tài khoản bị khoá hay công ty hết gói
   thì không có nút. Chưa chạy trên máy thật.
-- **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho và quản lý công ty (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
+- **Bằng chứng giao hàng**: tài xế chụp tối đa ba ảnh, lấy chữ ký và ghi tên người nhận ở điểm đang giao (không bắt buộc); điều phối viên và
+  quản lý công ty xem ở Chi tiết chuyến (`POST /api/driver/stops/{id}/proof`, `GET /api/trips/{id}/proofs`). Máy chủ cũ chưa có phần này
+  thì nút ẩn. Chưa chạy trên máy thật.
+- **Làm việc khi mất mạng** cho tài xế (khi đăng nhập bằng backend đã bật phần này): mở lại danh sách chuyến và điểm đang giao bằng lần đọc gần
+  nhất; đến điểm, dỡ kiện, xác nhận tay, báo sự cố, bằng chứng giao hàng và hoàn tất điểm được giữ trên máy, tự gửi đúng thứ tự khi có mạng lại
+  mà không ghi trùng; việc máy chủ từ chối thì tài xế gửi lại hoặc bỏ. Chưa chạy trên máy thật.
+- **Thông báo đẩy** cho bốn vai trò (khi backend bật): bật ở Cài đặt, nhận đúng những gì chuông có khi app đang đóng, bấm vào mở đúng việc; đăng
+  xuất là thôi nhận. Cần cấu hình Firebase và EAS (mục "Thông báo đẩy"). Chưa chạy trên máy thật.
+- **Yêu cầu hỗ trợ** cho tài xế, nhân viên kho, quản lý công ty và điều phối viên (mở từ Tài khoản, chuông, Lumo): danh sách yêu cầu của mình, gửi yêu
   cầu kỹ thuật hoặc thanh toán kèm ảnh, đọc và trả lời trao đổi với đội hỗ trợ (`/api/support-tickets`). Chưa chạy trên máy thật.
 - Nối backend cho điều phối viên và quản lý công ty: danh sách và chi tiết chuyến (duyệt xác nhận tay, quyết kiện báo thiếu), Giám sát
-  (sự cố cấp chuyến, tìm tuyến khác, chuyển quản lý, gia hạn), Tổng quan theo kỳ. Ẩn khi dùng máy chủ: yêu cầu giao và dòng phụ phương
+  (sự cố cấp chuyến, tìm tuyến khác, chuyển quản lý, gia hạn), Tổng quan theo kỳ (biểu đồ, xuất báo cáo PDF); chỉ đọc: phương án 3D đã duyệt, báo cáo chuyến và
+  phiếu xin chuyến; quản lý công ty còn xem yêu cầu giao, đội xe, kho bãi, kho kiện từ lối tắt ở Tổng quan (chưa chạy trên máy thật). Ẩn khi dùng máy chủ: yêu cầu giao và dòng phụ phương
   án của chuyến, chuông của hai vai trò.
 - Ngày 16/10 đã chạy bản debug trên máy ảo Android 16: với kho mẫu — đăng nhập tài xế, xuất phát, đã đến điểm, dỡ kiện bằng gõ mã; với
   backend — bản đăng nhập qua trình duyệt cũ (đã thay bằng form trong app ngày 04/11, chưa chạy lại trên máy). **Chưa** chạy với backend
@@ -119,7 +135,17 @@ Cần backend và Keycloak của repo backend chạy trên máy tính (cổng 80
 Đăng nhập bằng tài khoản của realm. Tài khoản vai trò `DRIVER` vào màn tài xế và thấy các chuyến được gán cho mình: Đang vận chuyển,
 Đang xếp hàng (xuất phát ở thẻ khi kho đã xếp xong) và đã giao gần đây; màn chỉ mở chuyến có trong danh sách của chính tài xế. Tài khoản
 `WAREHOUSE_WORKER` vào tab Kho của máy chủ, có tab Tra cứu kiện và Phiếu lương. Tài khoản `MANAGER` vào Tổng quan, có Chuyến, Giám sát và
-Bảng lương kho. Vai trò khác không đăng nhập được ở app.
+Bảng lương. Tài khoản `DISPATCHER` vào Chuyến hàng, có Giám sát và Lương. Vai trò khác không đăng nhập được ở app.
+
+## Thông báo đẩy
+
+Thiếu một bước thì app vẫn chạy, chỉ không có thẻ "Thông báo đẩy" ở Cài đặt (hoặc bật lên thì báo máy chưa nhận được):
+
+1. `npx eas init` ở repo này để `app.json` có `extra.eas.projectId`.
+2. Firebase: tạo app Android `package` như trong `app.json`, tải `google-services.json`, khai `android.googleServicesFile`; đưa khoá FCM V1
+   (service account) lên EAS bằng `npx eas credentials`. iOS cần khoá APNs của tài khoản Apple Developer.
+3. Backend: `PUSH_ENABLED=true` (mặc định tắt), thêm `EXPO_ACCESS_TOKEN` nếu dự án Expo bật bảo mật push.
+4. Dựng lại development build (`expo-notifications` là module native).
 
 ## Logic dùng chung với bản web
 

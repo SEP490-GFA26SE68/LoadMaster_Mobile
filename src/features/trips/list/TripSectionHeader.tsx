@@ -4,7 +4,8 @@ import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { runDateHint } from '../trip-dates'
 
@@ -27,6 +28,7 @@ export function TripSectionHeader({ date, count, today }: { date: string; count:
 }
 
 function Header({ tag, dayText, countText }: { tag: string | null; dayText: string; countText: string }) {
+  const { colors } = useTheme()
   return (
     <View
       accessible

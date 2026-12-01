@@ -9,7 +9,7 @@ import { Card } from '@/components/Card'
 import { Screen } from '@/components/Screen'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { askDevice } from './device-lock'
 
@@ -18,6 +18,7 @@ import { askDevice } from './device-lock'
  * khoá máy thì đăng xuất rồi đăng nhập lại.
  */
 export function AppLockScreen({ onUnlock }: { onUnlock: () => void }) {
+  const { colors } = useTheme()
   const t = useT()
   const { user, signOut } = useAuth()
   const [asking, setAsking] = useState(false)

@@ -1,7 +1,7 @@
 import { useRouter, type Href } from 'expo-router'
 import { ChevronRight, LifeBuoy, LogOut, Settings, UserRound, type LucideIcon } from 'lucide-react-native'
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -11,7 +11,8 @@ import { Chip } from '@/components/Chip'
 import { Screen } from '@/components/Screen'
 import { Sheet } from '@/components/Sheet'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 import { initialsOf, type User } from '@/types/user'
 
 import { useAuth, useCan } from './AuthProvider'
@@ -19,6 +20,7 @@ import { scopeNote } from './landing'
 
 /** Màn Tài khoản: ai đang dùng máy, lối vào Thông tin cá nhân, Cài đặt và Yêu cầu hỗ trợ, đăng xuất (hỏi lại trước). */
 export function AccountScreen() {
+  const styles = useStyles()
   const t = useT()
   const { user } = useAuth()
   const can = useCan()
@@ -51,6 +53,8 @@ export function AccountScreen() {
 }
 
 function IdentityCard({ user }: { readonly user: User }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const statusTone = user.status === 'active' ? 'success' : user.status === 'flagged' ? 'warning' : 'danger'
   return (
@@ -77,6 +81,8 @@ function IdentityCard({ user }: { readonly user: User }) {
 
 /** Một lối vào: tên trang và một dòng nói trang có gì. */
 function Entry({ icon: Icon, label, hint, href }: { readonly icon: LucideIcon; readonly label: string; readonly hint: string; readonly href: Href }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const router = useRouter()
   return (
     <Pressable
@@ -101,6 +107,7 @@ function Entry({ icon: Icon, label, hint, href }: { readonly icon: LucideIcon; r
 
 /** Hỏi lại trước khi đăng xuất: tài xế, nhân viên kho dễ chạm nhầm, và đăng nhập lại ngoài đường là phải gõ mật khẩu. */
 function SignOutSheet({ open, onClose }: { readonly open: boolean; readonly onClose: () => void }) {
+  const styles = useStyles()
   const t = useT()
   const { signOut } = useAuth()
   const [pending, setPending] = useState(false)
@@ -129,7 +136,7 @@ function SignOutSheet({ open, onClose }: { readonly open: boolean; readonly onCl
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   identity: { flexDirection: 'row', alignItems: 'center' },
   identityText: { flex: 1, gap: space[2] },
@@ -148,4 +155,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surface },
   entryIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryBg },
   entryText: { flex: 1, gap: space[1] },
-})
+}))

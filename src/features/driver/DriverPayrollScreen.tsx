@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DriverPayrollStatement } from './driver-model'
 import { useDriverPayrollQuery } from './useDriverQueries'
@@ -27,6 +28,7 @@ function shareLabel(value: number, format: ReturnType<typeof useFormat>): string
 }
 
 export function DriverPayrollScreen() {
+  const styles = useStyles()
   const t = useT()
   const [period, setPeriod] = useState(currentPeriod)
   const query = useDriverPayrollQuery(period)
@@ -56,7 +58,7 @@ export function DriverPayrollScreen() {
       scroll
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState shape="detail" />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : query.data.kind === 'notCalculated' ? (
@@ -72,6 +74,8 @@ export function DriverPayrollScreen() {
 
 /** Tháng chưa chốt: tài xế thấy trước lương cứng; hoa hồng và bốc dỡ chỉ hiện sau khi công ty chốt lương. */
 function BaseOnly({ statement }: { statement: Extract<DriverPayrollStatement, { kind: 'baseOnly' }> }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -88,6 +92,8 @@ function BaseOnly({ statement }: { statement: Extract<DriverPayrollStatement, { 
 }
 
 function Statement({ statement }: { statement: Extract<DriverPayrollStatement, { kind: 'calculated' }> }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -144,6 +150,8 @@ function Statement({ statement }: { statement: Extract<DriverPayrollStatement, {
 }
 
 function Fact({ label, detail, value, compact = false }: { label: string; detail?: string; value: string; compact?: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.fact}>
       <View style={styles.factText}>
@@ -155,11 +163,11 @@ function Fact({ label, detail, value, compact = false }: { label: string; detail
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   content: { gap: space[4], padding: space[4], paddingBottom: space[8] },
   periodControls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
   periodButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.bg },
   fact: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
   factText: { flex: 1, gap: space[1] },
   tripHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
-})
+}))

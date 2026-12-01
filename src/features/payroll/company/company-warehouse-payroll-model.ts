@@ -18,13 +18,6 @@ export type WarehousePayrollRate = {
 /** Mức lương quản lý công ty lưu cho một tháng. */
 export type WarehousePayrollRateInput = Pick<WarehousePayrollRate, 'period' | 'baseSalaryVnd' | 'rateVndPerKg' | 'kpiTargetKg' | 'kpiBonusVnd'>
 
-/** Lương cứng riêng của một nhân viên kho, áp dụng từ đầu tháng `period` (máy chủ chỉ nhận từ tháng sau). */
-export type WarehouseBaseSalaryInput = {
-  readonly workerId: string
-  readonly period: PayrollPeriodKey
-  readonly baseSalaryVnd: number
-}
-
 /** Dòng của một nhân viên kho trong bảng lương kỳ. `kpiAchieved` là `null` khi kỳ không dùng KPI. */
 export type WarehousePayrollWorkerRow = {
   readonly workerId: string

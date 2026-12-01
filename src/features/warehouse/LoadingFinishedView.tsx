@@ -7,7 +7,7 @@ import { Screen } from '@/components/Screen'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import type { Revision, Trip } from '@/lib/mock-db'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { DamagedList, FinishedTiles, StopTallyList } from './finished/FinishedFigures'
 import { loadingProgress, stopTallies } from './loading-session'
@@ -32,6 +32,7 @@ export type LoadingFinishedViewProps = {
  * Chân màn: "Về danh sách chuyến" là nút chính duy nhất.
  */
 export function LoadingFinishedView({ trip, plan }: LoadingFinishedViewProps) {
+  const { colors } = useTheme()
   const t = useT()
   const leave = useLeaveSession()
   const model = useSessionScene(trip, plan)
@@ -61,6 +62,7 @@ export function LoadingFinishedView({ trip, plan }: LoadingFinishedViewProps) {
 
 /** Tuyến, xe, ngày chạy của chuyến: mỗi dòng một phần tử đọc "nhãn: giá trị". Tên dài xuống dòng, không cắt. */
 function TripInfo({ trip, vehicleName }: { trip: Pick<Trip, 'name' | 'scheduledDate'>; vehicleName: string | undefined }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const rows = [

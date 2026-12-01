@@ -1,11 +1,11 @@
-import { configure, fireEvent, screen } from '@testing-library/react-native'
+import { configure, fireEvent, screen, waitFor } from '@testing-library/react-native'
 
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { createMockAuth } from '@/features/auth/auth-mock'
-import { tripPath } from '@/features/driver/TripCard'
+import { tripPath } from '@/features/driver/trip-paths'
 import { SEED_PASSWORD } from '@/lib/mock-db'
 import { DRIVER_EMAIL, LOADED_TRIP } from '@/test/driver-flow'
-import { router } from '@/test/native-mocks'
+import { resetNativeMocks, router, setRouteParams } from '@/test/native-mocks'
 import { clearStored, renderApp, signInAs } from '@/test/render'
 
 import { NotificationBell } from './NotificationBell'
@@ -28,6 +28,32 @@ describe('thông báo của tài xế', () => {
     resetMockDb()
     clearStored()
     resetReadNotifications()
+    resetNativeMocks()
+    router.push.mockClear()
+  })
+
+  async function cancelledTrip() {
+    await getMockDb().authenticate('dieuphoi@loadmaster.vn', SEED_PASSWORD)
+    await getMockDb().cancelTrip(LOADED_TRIP, 'Khách hoãn nhận hàng')
+    const [event] = await getMockDb().listEvents()
+    await signInAs(DRIVER_EMAIL)
+    return event!.id
+  }
+
+  test('mở từ thông báo đẩy: tới thẳng chuyến của thông báo, đánh dấu đã đọc, chỉ một lần', async () => {
+    setRouteParams({ open: await cancelledTrip() })
+    await renderNotifications()
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith(tripPath(LOADED_TRIP)))
+    expect(await screen.findByRole('button', { name: 'Thông báo' })).toBeOnTheScreen()
+    expect(router.push).toHaveBeenCalledTimes(1)
+  })
+
+  test('thông báo đẩy không còn trong danh sách thì ở lại màn Thông báo', async () => {
+    await cancelledTrip()
+    setRouteParams({ open: 'không-có' })
+    await renderNotifications()
+    expect(await screen.findByText('1 chưa đọc')).toBeOnTheScreen()
+    expect(router.push).not.toHaveBeenCalled()
   })
 
   test('điều phối viên huỷ chuyến của mình: chuông báo chưa đọc, đánh dấu đã đọc, mở được chuyến', async () => {

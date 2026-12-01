@@ -5,7 +5,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 import type { Role } from '@/types/user'
 
 import { appLinksOf } from './app-links'
@@ -13,6 +14,7 @@ import type { AssistantLink } from './assistant-model'
 
 /** Nút mở màn của app dưới một câu trả lời hay bản tin; liên kết app không có màn tương ứng thì bỏ, không còn cái nào thì không vẽ gì. */
 export function AssistantLinks({ links, role }: { readonly links: readonly AssistantLink[]; readonly role: Role }) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const shown = appLinksOf(links, role)

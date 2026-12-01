@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router'
-import { ClipboardList, LayoutDashboard, MapPinned, PackageSearch, Truck, UserRound, Wallet, Warehouse, type LucideIcon } from 'lucide-react-native'
+import { ClipboardList, LayoutDashboard, MapPinned, Package, PackageSearch, Truck, UserRound, Wallet, Warehouse, type LucideIcon } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -7,9 +7,10 @@ import { hasTab, type WorkTab } from '@/features/auth/landing'
 import { useDriverCapabilities } from '@/features/driver/useDriverQueries'
 import { useLookupCapabilities } from '@/features/lookup/useLookupQueries'
 import { useT } from '@/lib/i18n'
-import { colors, space, TOUCH, type as scale } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space, TOUCH, type as scale } from '@/theme/tokens'
 
-type TabLabel = `nav.${'overview' | 'tripList' | 'monitoring' | 'trips' | 'openTrips' | 'payroll' | 'warehouse' | 'lookup'}`
+type TabLabel = `nav.${'overview' | 'tripList' | 'monitoring' | 'trips' | 'openTrips' | 'payroll' | 'warehouse' | 'lookup' | 'packages'}`
 
 /** Nhãn và hình của từng tab làm việc; icon như mục điều hướng của bản web. */
 const TAB_LOOK: Readonly<Record<WorkTab, { readonly label: TabLabel; readonly icon: LucideIcon }>> = {
@@ -22,17 +23,20 @@ const TAB_LOOK: Readonly<Record<WorkTab, { readonly label: TabLabel; readonly ic
   payroll: { label: 'nav.payroll', icon: Wallet },
   warehouse: { label: 'nav.warehouse', icon: Warehouse },
   lookup: { label: 'nav.lookup', icon: PackageSearch },
+  packages: { label: 'nav.packages', icon: Package },
   'warehouse-payroll': { label: 'nav.payroll', icon: Wallet },
+  'dispatcher-payroll': { label: 'nav.payroll', icon: Wallet },
 }
 
 /**
  * Thanh tab đáy của người đã đăng nhập. Mỗi tab làm việc nằm sau `hasTab` (`features/auth/landing.ts`: phạm vi app của vai trò và quyền
  * của màn) qua `Tabs.Protected`: vai trò không có tab thì không thấy và không mở được route. Quản lý công ty: Tổng quan · Chuyến hàng ·
- * Giám sát · Lương · Tài khoản; điều phối viên: Chuyến hàng · Giám sát · Tài khoản; tài xế: Chuyến của tôi · Tài khoản; nhân viên kho: Kho · Tra
- * cứu kiện · Lương · Tài khoản. Tab có nguồn dữ liệu chưa làm được việc của nó thì ẩn (Tra cứu kiện theo
+ * Giám sát · Lương · Tài khoản; điều phối viên: Chuyến hàng · Giám sát · Lương · Tài khoản; tài xế: Chuyến của tôi · Tài khoản; nhân viên kho: Kho · Tra
+ * cứu · Kho kiện · Lương · Tài khoản. Tab có nguồn dữ liệu chưa làm được việc của nó thì ẩn (Tra cứu theo
  * `useLookupCapabilities().available`). Màn mới thêm tên vào `WORK_TABS` / `ROLE_TABS` và một `Tabs.Screen` ở đây, trong issue của màn đó.
  */
 export default function AppLayout() {
+  const { colors } = useTheme()
   const t = useT()
   const { user } = useAuth()
   const insets = useSafeAreaInsets()
@@ -58,7 +62,7 @@ export default function AppLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.text3,
-        // Thanh tab của thư viện chừa 5 mỗi bên trong từng tab; năm tab của quản lý công ty ở màn 360 cần cả phần đó để nhãn không bị cắt
+        // Thanh tab của thư viện chừa 5 mỗi bên trong từng tab; năm tab (quản lý công ty, nhân viên kho) ở màn 360 cần cả phần đó để nhãn không bị cắt
         tabBarLabelStyle: { fontSize: scale.meta.fontSize, fontWeight: scale.meta.fontWeight, marginHorizontal: -5, maxWidth: '120%' },
         // Mỗi tab cao 56 (vùng chạm tối thiểu) cộng vùng an toàn dưới đáy máy; chiều cao mặc định cắt mất nhãn 14
         tabBarStyle: { height: TOUCH + space[2] + insets.bottom, paddingTop: space[1], paddingBottom: insets.bottom + space[1], backgroundColor: colors.bg, borderTopColor: colors.border },
@@ -73,7 +77,9 @@ export default function AppLayout() {
       {tab('payroll')}
       {tab('warehouse')}
       {tab('lookup')}
+      {tab('packages')}
       {tab('warehouse-payroll')}
+      {tab('dispatcher-payroll')}
       <Tabs.Screen name="account" options={{ title: t('nav.account'), tabBarIcon: ({ color }) => <UserRound color={color} size={24} strokeWidth={1.5} /> }} />
     </Tabs>
   )

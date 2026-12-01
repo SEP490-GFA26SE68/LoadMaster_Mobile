@@ -3,7 +3,7 @@ import { renderRouter } from 'expo-router/testing-library'
 
 import { resetMockDb } from '@/data/mock-db'
 import { DRIVER_EMAIL } from '@/test/driver-flow'
-import { MANAGER_EMAIL } from '@/test/office-flow'
+import { DISPATCHER_EMAIL, MANAGER_EMAIL } from '@/test/office-flow'
 import { clearStored, signInAs } from '@/test/render'
 import { WAREHOUSE_EMAIL } from '@/test/warehouse-flow'
 
@@ -26,6 +26,7 @@ test.each([
   ['tài xế', DRIVER_EMAIL],
   ['nhân viên kho', WAREHOUSE_EMAIL],
   ['quản lý công ty', MANAGER_EMAIL],
+  ['điều phối viên', DISPATCHER_EMAIL],
 ])('%s mở được màn trợ lý', async (_role, email) => {
   await signInAs(email)
   const rendered = renderRouter('src/app', { initialUrl: '/assistant' })

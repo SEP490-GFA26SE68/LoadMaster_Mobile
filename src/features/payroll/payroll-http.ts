@@ -1,5 +1,7 @@
 import { api, type ApiClient } from '@/data/http'
 
+import { mapDispatcherStatement, type DispatcherStatementDto } from './company/company-dispatcher-payroll-http'
+import type { DispatcherPayrollStatement } from './company/company-dispatcher-payroll-model'
 import type { PayrollApi } from './payroll-api'
 import { toNumber, toOptionalNumber, type PayrollStatementDto, type PayrollTripLineDto } from './payroll-http-dto'
 import type { PayrollStatement, PayrollTripLine } from './payroll-model'
@@ -43,6 +45,8 @@ export function mapPayrollStatement(dto: PayrollStatementDto, requestedPeriod: P
   const penaltyVnd = toOptionalNumber(dto.penaltyVnd)
   const penaltyNote = dto.penaltyNote?.trim() ? dto.penaltyNote.trim() : undefined
   const kpiBonusVnd = toOptionalNumber(dto.kpiBonusVnd)
+  const handlingFeeVndPerKg = toOptionalNumber(dto.handlingFeeVndPerKg)
+  const handlingDriverPercent = toOptionalNumber(dto.handlingDriverPercent)
   const handlingAmountVnd = toOptionalNumber(dto.handlingAmountVnd)
   const commissionAmountVnd = toOptionalNumber(dto.commissionAmountVnd)
   return {
@@ -62,6 +66,8 @@ export function mapPayrollStatement(dto: PayrollStatementDto, requestedPeriod: P
     ...(kpiBonusVnd === undefined ? {} : { kpiBonusVnd }),
     ...(penaltyVnd === undefined ? {} : { penaltyVnd }),
     ...(penaltyNote === undefined ? {} : { penaltyNote }),
+    ...(handlingFeeVndPerKg === undefined ? {} : { handlingFeeVndPerKg }),
+    ...(handlingDriverPercent === undefined ? {} : { handlingDriverPercent }),
     ...(handlingAmountVnd === undefined ? {} : { handlingAmountVnd }),
     ...(commissionAmountVnd === undefined ? {} : { commissionAmountVnd }),
     totalSalaryVnd: toNumber(dto.totalSalaryVnd),
@@ -82,6 +88,10 @@ export function httpPayrollApi({ client = api }: HttpPayrollDeps = {}): PayrollA
     async fetchMyWarehousePayroll(period: PayrollPeriodKey): Promise<WarehousePayrollStatement> {
       const dto = await client().get<WarehousePayrollStatementDto>(`/api/warehouse/payroll?period=${encodeURIComponent(period)}`)
       return mapWarehousePayroll(dto, period)
+    },
+    async fetchMyDispatcherPayroll(period: PayrollPeriodKey): Promise<DispatcherPayrollStatement> {
+      const dto = await client().get<DispatcherStatementDto>(`/api/dispatcher/payroll?period=${encodeURIComponent(period)}`)
+      return mapDispatcherStatement(dto, period)
     },
   }
 }

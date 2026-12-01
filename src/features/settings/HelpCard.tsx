@@ -1,12 +1,13 @@
 import { ExternalLink } from 'lucide-react-native'
 import { useState } from 'react'
-import { Linking, Pressable, StyleSheet } from 'react-native'
+import { Linking, Pressable } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Card } from '@/components/Card'
 import { useLocale, useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 /** Đường dẫn của bản web, theo ngôn ngữ đang chọn. Neo của trang đứng sau tham số. */
 const PAGES = [
@@ -17,6 +18,8 @@ const PAGES = [
 
 /** Trang pháp lý và Hỏi đáp nằm ở bản web: app mở trình duyệt, không chép nội dung. */
 export function HelpCard({ webUrl }: { readonly webUrl: string }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { locale } = useLocale()
   const [failed, setFailed] = useState(false)
@@ -48,7 +51,7 @@ export function HelpCard({ webUrl }: { readonly webUrl: string }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -60,4 +63,4 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.surface },
   label: { flex: 1 },
-})
+}))

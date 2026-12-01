@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { z } from 'zod'
 
 import { AppText } from '@/components/AppText'
@@ -10,8 +10,10 @@ import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { TextField } from '@/components/TextField'
 import { useT } from '@/lib/i18n'
-import type { VerifyMethod } from '@/lib/mock-db'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import type { LabelVerifyMethod, VerifyMethod } from '@/lib/mock-db'
+import { scanBuzz } from '@/lib/scan-feedback'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { ManualConfirmForm } from './ManualConfirmForm'
 import { QrScanner } from './QrScanner'
@@ -40,10 +42,12 @@ type PackageVerifySheetProps = {
 /**
  * Tờ đối chiếu kiện ba mức (như `PackageVerify` của web) cho mọi bước có đối chiếu — tài xế dỡ; kho soạn, xếp: (1) quét
  * nhãn QR bằng camera, (2) gõ mã in dưới hình QR hoặc mã của bên gửi, (3) xác nhận tay kèm lý do — chỉ khi `manualAllowed`. Ba mức là ba
- * tab; kết quả lần đối chiếu gần nhất là một vùng đọc được (thành công, cảnh báo, lỗi) thay cho toast. Tờ không biết kiện nào đúng: mã đi
+ * tab; kết quả lần đối chiếu gần nhất là một vùng đọc được (thành công, cảnh báo, lỗi) thay cho toast, kèm rung của máy. Tờ không biết kiện nào đúng: mã đi
  * thẳng tới `verify` của nơi gọi, và nơi gọi quyết khi nào tờ đóng (`VerifyController`).
  */
 export function PackageVerifySheet({ verify, title, description, manualAllowed, codeLabel, codeHint }: PackageVerifySheetProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [level, setLevel] = useState<VerifyMethod>('QR')
   // Mỗi lần tờ mở là một lượt đối chiếu mới, như web (nội dung hộp thoại dựng lại mỗi lần mở): về mức quét QR — kể cả khi chính nơi gọi
@@ -67,6 +71,13 @@ export function PackageVerifySheet({ verify, title, description, manualAllowed, 
     verify.setOpen(false)
   }
 
+  /** Đối chiếu bằng nhãn (quét hay gõ mã): máy rung theo kết quả. */
+  async function verifyLabel(method: LabelVerifyMethod, code: string): Promise<boolean> {
+    const ok = await verify.verify(method, code)
+    void scanBuzz(ok)
+    return ok
+  }
+
   function handleScan(raw: string) {
     const code = raw.trim()
     if (code === '' || sending.current) return
@@ -76,7 +87,7 @@ export function PackageVerifySheet({ verify, title, description, manualAllowed, 
     // Nhãn còn trong khung hình: không gửi lại
     if (last !== null && last.code === code && now - last.at < SCAN_REPEAT_MS) return
     sending.current = true
-    void verify.verify('QR', code).finally(() => {
+    void verifyLabel('QR', code).finally(() => {
       sending.current = false
     })
   }
@@ -112,7 +123,7 @@ export function PackageVerifySheet({ verify, title, description, manualAllowed, 
       </View>
       <VerifyResult result={verify.result} />
       {current === 'QR' ? <QrScanner onDetected={handleScan} /> : null}
-      {current === 'CODE' ? <CodeForm pending={verify.pending} label={codeLabel} hint={codeHint} onSubmit={(code) => verify.verify('CODE', code)} /> : null}
+      {current === 'CODE' ? <CodeForm pending={verify.pending} label={codeLabel} hint={codeHint} onSubmit={(code) => verifyLabel('CODE', code)} /> : null}
       {current === 'MANUAL' ? (
         <ManualConfirmForm
           key={verify.candidates.map((candidate) => candidate.id).join(',')}
@@ -148,6 +159,7 @@ function CodeForm({
   hint?: string
   onSubmit: (code: string) => Promise<boolean>
 }) {
+  const styles = useStyles()
   const t = useT()
   const form = useForm<CodeInput, unknown, CodeValues>({ resolver: zodResolver(codeSchema), defaultValues: { code: '' } })
   const submit = form.handleSubmit(async ({ code }) => {
@@ -178,14 +190,14 @@ function CodeForm({
           />
         )}
       />
-      <Button write loading={pending} onPress={() => void submit()}>
+      <Button write="queued" loading={pending} onPress={() => void submit()}>
         {t('verify.codeSubmit')}
       </Button>
     </View>
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   form: { gap: space[4] },
   tabs: { flexDirection: 'row', gap: space[1], padding: space[1], borderRadius: radius.md, backgroundColor: colors.lineSoft },
@@ -193,4 +205,4 @@ const styles = StyleSheet.create({
   tabSelected: { backgroundColor: colors.bg, borderColor: colors.primary },
   tabPressed: { backgroundColor: colors.surface },
   tabText: { textAlign: 'center' },
-})
+}))

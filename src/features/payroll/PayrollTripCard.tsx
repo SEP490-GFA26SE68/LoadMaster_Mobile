@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router'
 import { ChevronRight, Weight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
-import { driverTripDetailPath } from '@/features/driver/TripCard'
+import { driverTripDetailPath } from '@/features/driver/trip-paths'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { PayrollTripLine } from './payroll-model'
 
@@ -15,6 +16,8 @@ type PayrollTripCardProps = {
 
 /** Thẻ chi tiết thu nhập của một chuyến: ô khối lượng (tiền theo kg) và các khoản thêm của chuyến. Lương không còn tính theo km. */
 export function PayrollTripCard({ line }: PayrollTripCardProps) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -79,6 +82,8 @@ export function PayrollTripCard({ line }: PayrollTripCardProps) {
 }
 
 function ExtraLine({ label, amount }: { readonly label: string; readonly amount: string }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.extraRow}>
       <AppText variant="meta" color={colors.text3}>
@@ -91,7 +96,7 @@ function ExtraLine({ label, amount }: { readonly label: string; readonly amount:
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   card: {
     gap: space[2],
     padding: space[3],
@@ -185,4 +190,4 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space[2],
   },
-})
+}))

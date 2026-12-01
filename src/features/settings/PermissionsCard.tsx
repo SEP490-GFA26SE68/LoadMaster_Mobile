@@ -1,4 +1,4 @@
-import { Linking, StyleSheet, View } from 'react-native'
+import { Linking, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -6,7 +6,8 @@ import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useCan } from '@/features/auth/AuthProvider'
 import { useT } from '@/lib/i18n'
-import { colors, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space, TOUCH } from '@/theme/tokens'
 
 import { useDevicePermissions } from './useDevicePermissions'
 
@@ -36,6 +37,8 @@ function Permissions({ usesLocation }: { readonly usesLocation: boolean }) {
 }
 
 function PermissionRow({ name, use, granted }: { readonly name: string; readonly use: string; readonly granted: boolean | null }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const status = granted === null ? null : t(granted ? 'settings.permissions.granted' : 'settings.permissions.denied')
   return (
@@ -51,7 +54,7 @@ function PermissionRow({ name, use, granted }: { readonly name: string; readonly
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -62,4 +65,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.lineSoft,
   },
   text: { flex: 1, gap: space[1] },
-})
+}))

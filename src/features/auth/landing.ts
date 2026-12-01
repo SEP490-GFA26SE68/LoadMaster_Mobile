@@ -15,7 +15,9 @@ export const WORK_TABS = [
   'payroll',
   'warehouse',
   'lookup',
+  'packages',
   'warehouse-payroll',
+  'dispatcher-payroll',
 ] as const
 
 export type WorkTab = (typeof WORK_TABS)[number]
@@ -23,8 +25,9 @@ export type WorkTab = (typeof WORK_TABS)[number]
 /**
  * Quyền mở từng tab — cổng của route, như `RequirePermission` của bản web.
  * `permissions.ts` được đồng bộ nguyên văn từ web (`web-mirror.json`): phiếu lương kho (`/api/warehouse/payroll`, tab `warehouse-payroll`)
- * theo `payroll.viewOwn` như màn `/phieu-luong` của web; tài xế không có quyền đó nên phiếu lương tài xế (`/api/driver/payroll`) theo
- * `driver.operate`. Bảng lương kho của công ty (tab `company-payroll`) theo `payroll.manage` như màn `/bang-luong` của web.
+ * và phiếu lương điều phối (`/api/dispatcher/payroll`, tab `dispatcher-payroll`) theo `payroll.viewOwn` như màn `/phieu-luong` của web — hai
+ * vai trò cùng quyền nên tab của ai do `ROLE_TABS` quyết; tài xế không có quyền đó nên phiếu lương tài xế (`/api/driver/payroll`) theo
+ * `driver.operate`. Bảng lương của công ty (tab `company-payroll`) theo `payroll.manage` như màn `/bang-luong` của web.
  */
 const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
   overview: 'dashboard.view',
@@ -36,7 +39,9 @@ const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
   payroll: 'driver.operate',
   warehouse: 'warehouse.operate',
   lookup: 'packages.lookup',
+  packages: 'packages.view',
   'warehouse-payroll': 'payroll.viewOwn',
+  'dispatcher-payroll': 'payroll.viewOwn',
 }
 
 /**
@@ -50,8 +55,8 @@ const ROLE_TABS: Readonly<Record<Role, readonly WorkTab[]>> = {
   systemSupporter: [],
   companyAdmin: [],
   companyManager: ['overview', 'trip-list', 'monitoring', 'company-payroll'],
-  dispatcher: ['trip-list', 'monitoring'],
-  warehouse: ['warehouse', 'lookup', 'warehouse-payroll'],
+  dispatcher: ['trip-list', 'monitoring', 'dispatcher-payroll'],
+  warehouse: ['warehouse', 'lookup', 'packages', 'warehouse-payroll'],
   driver: ['trips', 'open-trips', 'payroll'],
 }
 
@@ -83,4 +88,34 @@ export function homeOf(user: User | null): Href {
  */
 export function scopeNote(role: Role): 'webOnly' | null {
   return ROLE_TABS[role].some((tab) => hasTab(role, tab)) ? null : 'webOnly'
+}
+
+/**
+ * Màn chồng xét theo vai trò. Quản lý công ty mở từ lưới lối tắt của tab Tổng quan (`features/manager/shortcuts.ts`) vì thanh tab đáy đã đủ
+ * năm tab; nhân viên kho mở các màn của một kiện từ tab Kho kiện. Tên là đoạn đầu của đường dẫn (`/fleet`, `/fleet/[vehicleId]`).
+ */
+export const WORK_SCREENS = ['company-requirements', 'fleet', 'company-warehouses', 'company-packages'] as const
+
+export type WorkScreen = (typeof WORK_SCREENS)[number]
+
+/** Quyền mở từng màn chồng, như `RequirePermission` của bản web. */
+export const SCREEN_PERMISSION: Readonly<Record<WorkScreen, Permission>> = {
+  'company-requirements': 'requirements.view',
+  fleet: 'fleet.view',
+  'company-warehouses': 'companyWarehouses.manage',
+  'company-packages': 'packages.view',
+}
+
+/**
+ * Màn chồng của từng vai trò theo phạm vi app. Điều phối viên có `requirements.view`, `fleet.view`, `packages.view` nhưng các màn đó của họ
+ * ở bản web: chỉ xét quyền thì route mở cho cả họ.
+ */
+const ROLE_SCREENS: Readonly<Partial<Record<Role, readonly WorkScreen[]>>> = {
+  companyManager: WORK_SCREENS,
+  warehouse: ['company-packages'],
+}
+
+/** Vai trò mở được màn chồng này: màn nằm trong phạm vi app của vai trò và vai trò có quyền của màn. */
+export function hasScreen(role: Role | undefined, screen: WorkScreen): boolean {
+  return role !== undefined && (ROLE_SCREENS[role]?.includes(screen) ?? false) && can(role, SCREEN_PERMISSION[screen])
 }

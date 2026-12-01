@@ -34,7 +34,7 @@ const SCREENS: readonly (readonly [string, ReactElement, string, string])[] = [
   ['Chi tiết chuyến', <TripDetailScreen key="trip" tripId={TRIP} />, `/chuyen/${TRIP}`, TRIP],
   ['Giám sát', <MonitoringScreen key="monitoring" />, '/giam-sat', 'Giám sát'],
   ['Giám sát một chuyến', <LiveTripScreen key="live" tripId={TRIP} />, '/giam-sat', TRIP],
-  ['Bảng lương kho', <CompanyPayrollScreen key="payroll" />, '/bang-luong', 'Bảng lương kho'],
+  ['Bảng lương', <CompanyPayrollScreen key="payroll" />, '/bang-luong', 'Bảng lương'],
 ]
 
 test.each(SCREENS)('%s: quản lý công ty mở trợ lý kèm màn đang xem', async (_name, ui, page, title) => {
@@ -43,8 +43,8 @@ test.each(SCREENS)('%s: quản lý công ty mở trợ lý kèm màn đang xem',
   expect(router.push).toHaveBeenCalledWith({ pathname: '/assistant', params: { page, title } })
 })
 
-test('điều phối viên chưa có trợ lý trên app', async () => {
+test('điều phối viên mở trợ lý kèm màn đang xem', async () => {
   await renderOfficeScreen(<TripListScreen />, { email: DISPATCHER_EMAIL })
-  expect(await screen.findByRole('header', { name: 'Chuyến hàng' })).toBeOnTheScreen()
-  expect(screen.queryByRole('button', { name: 'Trợ lý AI' })).toBeNull()
+  await fireEvent.press(await screen.findByRole('button', { name: 'Trợ lý AI' }))
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/assistant', params: { page: '/chuyen', title: 'Chuyến hàng' } })
 })

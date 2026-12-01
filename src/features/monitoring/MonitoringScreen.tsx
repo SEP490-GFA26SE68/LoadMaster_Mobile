@@ -11,7 +11,8 @@ import { ErrorState, LoadingState } from '@/components/StateView'
 import { useCan } from '@/features/auth/AuthProvider'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { EscalationList } from './EscalationList'
 import { liveTripPath } from './live-routes'
@@ -34,6 +35,7 @@ const pendingEscalations = (fleet: readonly LiveMonitoring[]) =>
  * xử lý" và dải báo khi có sự cố vừa chuyển lên. Màn không có nút chính: các thẻ ngang hàng nhau.
  */
 export function MonitoringScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const can = useCan()
@@ -57,7 +59,7 @@ export function MonitoringScreen() {
     const failed = board.data === undefined && board.isError ? board.error : fleet.data === undefined && fleet.isError ? fleet.error : null
     return (
       <Screen title={t('monitoring.title')} actions={actions}>
-        {failed === null ? <LoadingState label={t('monitoring.loading')} /> : <ErrorState message={dataErrorMessage(failed, t)} onRetry={() => void reload()} />}
+        {failed === null ? <LoadingState label={t('monitoring.loading')} shape="list" fill /> : <ErrorState message={dataErrorMessage(failed, t)} onRetry={() => void reload()} />}
       </Screen>
     )
   }

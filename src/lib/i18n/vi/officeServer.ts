@@ -4,6 +4,8 @@
  */
 export const officeServer = {
   trips: {
+    /** Dải đầu Chi tiết chuyến của máy chủ. */
+    note: 'Chi tiết chuyến đọc từ máy chủ, gồm thông tin chuyến và điểm giao. Từng kiện, tiến độ kho và lịch sử của chuyến chưa có ở đây.',
     /** Chuyến của máy chủ chưa có giờ xuất phát nên chưa có ngày chạy: nhãn ngày của thẻ và tên nhóm cuối danh sách. */
     noDeparture: 'Chưa có giờ xuất phát',
     noVehicle: 'Chưa gán xe',

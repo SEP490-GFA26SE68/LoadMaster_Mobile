@@ -1,11 +1,12 @@
 import { Phone } from 'lucide-react-native'
-import { Linking, StyleSheet, View } from 'react-native'
+import { Linking, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { StopInfo, StopScreen } from './driver-model'
 import { EtaSourceLine, TimingChip, useMoment } from './StopTimingParts'
@@ -15,6 +16,8 @@ import { EtaSourceLine, TimingChip, useMoment } from './StopTimingParts'
  * nút phụ "Gọi" (chỉ khi điểm có số). Chỉ đường nằm trong app (`DriverNavigation`), không mở Google Maps.
  */
 export function StopContactCard({ screen }: { screen: StopScreen }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { stop } = screen
   return (
@@ -33,6 +36,7 @@ export function StopContactCard({ screen }: { screen: StopScreen }) {
 }
 
 function ContactButtons({ stop }: { stop: StopInfo }) {
+  const styles = useStyles()
   const t = useT()
   const { phone } = stop
   if (phone === undefined) return null
@@ -51,6 +55,8 @@ function ContactButtons({ stop }: { stop: StopInfo }) {
 }
 
 function StopEta({ screen }: { screen: StopScreen }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const moment = useMoment()
   const { timing } = screen
@@ -81,6 +87,8 @@ function StopEta({ screen }: { screen: StopScreen }) {
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.fact}>
       <AppText color={colors.text3} style={styles.factLabel}>
@@ -93,7 +101,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   head: { gap: space[1] },
   buttons: { flexDirection: 'row', gap: space[2] },
@@ -102,4 +110,4 @@ const styles = StyleSheet.create({
   factLabel: { width: 112 },
   factValue: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
   time: { fontVariant: ['tabular-nums'] },
-})
+}))

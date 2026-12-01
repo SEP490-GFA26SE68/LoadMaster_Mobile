@@ -1,10 +1,11 @@
 import { Send } from 'lucide-react-native'
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH, type as scale } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH, type as scale } from '@/theme/tokens'
 
 import { LUMO_NAME } from './assistant-model'
 
@@ -21,6 +22,8 @@ type AssistantComposerProps = {
  * nhầm (cùng câu với bản web). Gửi xong ô trống lại; Lumo đang trả lời thì ô vẫn gõ được câu kế tiếp.
  */
 export function AssistantComposer({ pending, onSend }: AssistantComposerProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [draft, setDraft] = useState('')
   const blocked = pending || draft.trim() === ''
@@ -57,7 +60,7 @@ export function AssistantComposer({ pending, onSend }: AssistantComposerProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { gap: space[2] },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: space[2] },
   input: {
@@ -87,4 +90,4 @@ const styles = StyleSheet.create({
   },
   sendPressed: { backgroundColor: colors.primaryFillPressed },
   sendDisabled: { backgroundColor: colors.border, borderColor: colors.border },
-})
+}))

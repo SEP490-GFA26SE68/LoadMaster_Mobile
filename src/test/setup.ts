@@ -7,7 +7,9 @@
  *   kiểm màn đã điều hướng đi đâu;
  * - `expo-task-manager`: việc nền của GPS, test phát vị trí nền bằng `emitBackgroundPosition`;
  * - `expo-local-authentication`: khoá màn hình của máy, test đặt máy xác nhận được hay không;
+ * - `expo-notifications`: thông báo đẩy, test đặt quyền và token (`setPushDevice`) và bấm một thông báo (`tapPush`);
  * - `expo-speech`: TTS chỉ đường, bản giả `speak` / `stop`;
+ * - `expo-file-system`, `expo-print`, `expo-sharing`: ghi, in, chia sẻ tệp PDF nhãn kiện — tệp đã ghi đọc lại bằng `savedFiles()`;
  * - `react-native-webview`: một `View` (Jest không có WebGL);
  * - bản nhúng khung 3D kho (`position-embed.generated`, vài MB chép từ web): hai chuỗi ngắn — test chỉ cần biết trang chèn đúng chuỗi.
  */
@@ -55,7 +57,11 @@ jest.mock('expo-camera', () => jest.requireActual<typeof import('./native-mocks'
 jest.mock('expo-location', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoLocation)
 jest.mock('expo-task-manager', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoTaskManager)
 jest.mock('expo-local-authentication', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoLocalAuthentication)
+jest.mock('expo-notifications', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoNotifications)
 jest.mock('expo-speech', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoSpeech)
+jest.mock('expo-file-system', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoFileSystem)
+jest.mock('expo-print', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoPrint)
+jest.mock('expo-sharing', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoSharing)
 jest.mock('expo-router', () => jest.requireActual<typeof import('./native-mocks')>('./native-mocks').expoRouter)
 // Trạng thái mạng: bản giả của chính gói (luôn có mạng); test mất mạng đặt thẳng `onlineManager.setOnline(false)`
 jest.mock('@react-native-community/netinfo', () => jest.requireActual('@react-native-community/netinfo/jest/netinfo-mock.js'))

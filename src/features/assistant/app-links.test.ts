@@ -17,6 +17,7 @@ describe('appLinksOf: liên kết của trợ lý → màn của app', () => {
       { label: 'Tra cứu', href: '/lookup' },
     ])
     expect(appLinksOf([link('/phieu-luong'), link('/tra-cuu-kien'), link('/kho')], 'driver')).toEqual([{ label: 'Mở', href: '/payroll' }])
+    expect(appLinksOf([link('/phieu-luong'), link('/bang-luong'), link('/tra-cuu-kien')], 'dispatcher')).toEqual([{ label: 'Mở', href: '/dispatcher-payroll' }])
   })
 
   test('quản lý công ty: bốn tab của mình và chi tiết chuyến; màn app không có bị bỏ', () => {

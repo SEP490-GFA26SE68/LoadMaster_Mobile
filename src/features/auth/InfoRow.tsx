@@ -1,12 +1,15 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 /** Dòng nhãn – giá trị của thẻ thông tin. Giá trị chưa có ghi "--"; `readOnly` thêm chip "Chỉ xem" dưới giá trị. */
 export function InfoRow({ label, value, readOnly = false }: { readonly label: string; readonly value: string | undefined; readonly readOnly?: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={styles.row}>
@@ -21,7 +24,7 @@ export function InfoRow({ label, value, readOnly = false }: { readonly label: st
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -33,4 +36,4 @@ const styles = StyleSheet.create({
   },
   value: { flexShrink: 1, alignItems: 'flex-end', gap: space[1] },
   text: { textAlign: 'right' },
-})
+}))

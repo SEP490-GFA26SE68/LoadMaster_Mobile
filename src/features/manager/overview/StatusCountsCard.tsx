@@ -1,18 +1,22 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { TripStatusChip } from '@/components/TripStatus'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
+import { ShareBar } from './ShareBar'
 
 /**
- * "Chuyến theo trạng thái" của kỳ (biểu đồ cột của web thành một danh sách số trên điện thoại): mỗi trạng thái có chuyến trong kỳ một dòng
- * — chip trạng thái, số chuyến và tỷ lệ trên tổng của kỳ, như bảng số đi kèm biểu đồ của web. Trạng thái không có chuyến nào không có dòng.
+ * "Chuyến theo trạng thái" của kỳ (biểu đồ cột của web thành danh sách thanh ngang): mỗi trạng thái có chuyến trong kỳ một dòng — chip
+ * trạng thái, số chuyến và tỷ lệ trên tổng của kỳ, thanh dài đúng tỷ lệ đó. Trạng thái không có chuyến nào không có dòng.
  */
 export function StatusCountsCard({ entries, total }: { entries: DashboardSummary['tripsByStatus']; total: number }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -35,10 +39,13 @@ export function StatusCountsCard({ entries, total }: { entries: DashboardSummary
             accessible
             accessibilityLabel={t('overview.statusRowA11y', { status: t(`status.${entry.status}`), count, share })}
             style={styles.row}>
-            <TripStatusChip status={entry.status} />
-            <AppText variant="label" style={styles.number}>
-              {t('overview.statusRow', { count, share })}
-            </AppText>
+            <View style={styles.line}>
+              <TripStatusChip status={entry.status} />
+              <AppText variant="label" style={styles.number}>
+                {t('overview.statusRow', { count, share })}
+              </AppText>
+            </View>
+            <ShareBar percent={total === 0 ? 0 : (entry.count / total) * 100} testID={`status-bar-${entry.status}`} />
           </View>
         )
       })}
@@ -46,16 +53,9 @@ export function StatusCountsCard({ entries, total }: { entries: DashboardSummary
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: space[3] },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[3],
-    paddingTop: space[3],
-    borderTopWidth: 1,
-    borderTopColor: colors.lineSoft,
-  },
+  row: { gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

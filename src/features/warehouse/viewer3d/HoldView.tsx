@@ -1,11 +1,12 @@
 import { useIsFocused } from 'expo-router'
 import { Box, Map as MapIcon, type LucideIcon } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import type { EmbedCommand, Warehouse3DFailure } from './embed-bridge'
 import { useHoldViewMode, type HoldViewModeName } from './useHoldViewMode'
@@ -38,6 +39,8 @@ type HoldViewProps = {
  * cùng lúc trên Android dính lớp phủ và hai bản nhúng chạy song song trên máy ít bộ nhớ. Gỡ ra không phải lỗi của khung; quay lại thì dựng lại.
  */
 export function HoldView({ tripId, command, sketch }: HoldViewProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const view = useHoldViewMode(tripId)
   const focused = useIsFocused()
@@ -68,6 +71,8 @@ type ModeOptionProps = {
 
 /** Một nút của công tắc: nút đang chọn viền cyan đậm và nền nhạt — không chỉ dựa vào màu, trình đọc màn hình đọc trạng thái chọn. */
 function ModeOption({ mode, icon: Icon, label, selected, disabled, onChoose }: ModeOptionProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const fg = disabled ? colors.textDisabled : selected ? colors.primary : colors.text2
   return (
     <Pressable
@@ -85,7 +90,7 @@ function ModeOption({ mode, icon: Icon, label, selected, disabled, onChoose }: M
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { gap: space[3] },
   covered: { height: DEFAULT_HEIGHT, backgroundColor: colors.canvas },
   switch: { flexDirection: 'row', gap: space[2] },
@@ -104,4 +109,4 @@ const styles = StyleSheet.create({
   },
   selected: { borderColor: colors.focus, borderWidth: 2, backgroundColor: colors.primaryBg },
   disabled: { backgroundColor: colors.border },
-})
+}))

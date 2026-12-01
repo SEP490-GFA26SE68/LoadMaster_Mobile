@@ -30,12 +30,19 @@ export type RequestOptions = {
   readonly timeoutMs?: number
 }
 
+/** `accept`: loại tệp xin máy chủ (mặc định PDF); lỗi luôn xin kèm JSON. */
+export type DownloadOptions = RequestOptions & { readonly method?: 'GET' | 'POST'; readonly accept?: string }
+
 export type ApiClient = {
   get<T>(path: string, options?: Omit<RequestOptions, 'body'>): Promise<T>
   post<T>(path: string, options?: RequestOptions): Promise<T>
   put<T>(path: string, options?: RequestOptions): Promise<T>
   patch<T>(path: string, options?: RequestOptions): Promise<T>
   delete<T>(path: string, options?: RequestOptions): Promise<T>
+  /** Gửi tệp (ảnh, chữ ký) bằng multipart; dựng `form` bằng `proofForm` của `features/proof`. */
+  postForm<T>(path: string, form: FormData, options?: Omit<RequestOptions, 'body'>): Promise<T>
+  /** Tải tệp (PDF nhãn, ảnh) về dạng byte; máy chủ từ chối thì vẫn đọc mã từ phong bì JSON như mọi lượt gọi. */
+  download(path: string, options?: DownloadOptions): Promise<Uint8Array>
 }
 
 /**
@@ -44,9 +51,13 @@ export type ApiClient = {
  */
 export const ACCOUNT_LOCK_CODES: readonly string[] = ['SUBSCRIPTION_EXPIRED', 'ACCOUNT_FLAGGED']
 
-type Envelope ={ success?: unknown; code?: unknown; data?: unknown; errors?: unknown }
+type Envelope = { success?: unknown; code?: unknown; data?: unknown; errors?: unknown }
 
 const DEFAULT_TIMEOUT_MS = 15_000
+/** Gửi ảnh qua mạng yếu, hay máy chủ dựng tệp (nhãn của cả chuyến), lâu hơn trả một bản ghi. */
+const FILE_TIMEOUT_MS = 60_000
+const JSON_ONLY = 'application/json'
+const PDF = 'application/pdf'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -56,6 +67,10 @@ function urlOf(baseUrl: string, path: string, query: RequestOptions['query']): s
   const pairs = Object.entries(query ?? {}).filter((entry): entry is [string, string | number | boolean] => entry[1] !== undefined && entry[1] !== null)
   const search = pairs.map(([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(String(value))}`).join('&')
   return `${baseUrl}${path.startsWith('/') ? path : `/${path}`}${search === '' ? '' : `?${search}`}`
+}
+
+function envelopeOf(payload: unknown): Envelope | null {
+  return isRecord(payload) && 'success' in payload ? payload : null
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -87,9 +102,13 @@ export function createApiClient({
     }
   }
 
-  async function send(method: string, url: string, body: unknown, token: string | null, extra: RequestOptions['headers'], limitMs: number): Promise<Response> {
-    const headers: Record<string, string> = { ...extra, Accept: 'application/json' }
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
+  type Outgoing = { readonly method: string; readonly url: string; readonly accept: string; readonly options: RequestOptions; readonly limitMs: number }
+
+  async function sendOnce({ method, url, accept, options: { body, headers: extra }, limitMs }: Outgoing, token: string | null): Promise<Response> {
+    const headers: Record<string, string> = { ...extra, Accept: accept }
+    const form = body instanceof FormData
+    // multipart: fetch tự đặt Content-Type kèm ranh giới của các phần
+    if (body !== undefined && !form) headers['Content-Type'] = JSON_ONLY
     if (token !== null) headers.Authorization = `Bearer ${token}`
 
     const controller = new AbortController()
@@ -99,7 +118,7 @@ export function createApiClient({
         method,
         headers,
         signal: controller.signal,
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body: form ? body : JSON.stringify(body) }),
       })
     } catch {
       throw new ApiError(controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR')
@@ -108,27 +127,42 @@ export function createApiClient({
     }
   }
 
-  async function request<T>(method: string, path: string, { query, body, headers, timeoutMs: limitMs = timeoutMs }: RequestOptions = {}): Promise<T> {
-    const url = urlOf(baseUrl, path, query)
+  async function send(method: string, path: string, options: RequestOptions, accept: string, limitMs: number): Promise<Response> {
+    const outgoing: Outgoing = { method, url: urlOf(baseUrl, path, options.query), accept, options, limitMs }
     const token = await tokenFrom(accessToken)
-    let response = await send(method, url, body, token, headers, limitMs)
+    const response = await sendOnce(outgoing, token)
     // Backend không nhận token (vừa hết hạn, hoặc phiên vừa được làm mới ở nơi khác): làm mới một lần rồi gọi lại; lần sau vẫn 401 mới
     // là phiên đã hết
     if (response.status === 401 && token !== null && renewAccessToken !== undefined) {
       const renewed = await tokenFrom(() => renewAccessToken(token))
-      if (renewed !== null && renewed !== token) response = await send(method, url, body, renewed, headers, limitMs)
+      if (renewed !== null && renewed !== token) return sendOnce(outgoing, renewed)
     }
+    return response
+  }
 
+  function reject(status: number, envelope: Envelope | null): never {
+    if (status === 401) onUnauthenticated?.()
+    const code = typeof envelope?.code === 'string' && envelope.code !== '' ? envelope.code : codeOfStatus(status)
+    if (status === 403 && ACCOUNT_LOCK_CODES.includes(code)) onAccountLocked?.(code)
+    throw new ApiError(code, { status, params: isRecord(envelope?.errors) ? envelope.errors : {} })
+  }
+
+  async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
+    const response = await send(method, path, options, JSON_ONLY, options.timeoutMs ?? timeoutMs)
     const payload = await readJson(response)
-    const envelope: Envelope | null = isRecord(payload) && 'success' in payload ? payload : null
-
-    if (!response.ok || envelope?.success === false) {
-      if (response.status === 401) onUnauthenticated?.()
-      const code = typeof envelope?.code === 'string' && envelope.code !== '' ? envelope.code : codeOfStatus(response.status)
-      if (response.status === 403 && ACCOUNT_LOCK_CODES.includes(code)) onAccountLocked?.(code)
-      throw new ApiError(code, { status: response.status, params: isRecord(envelope?.errors) ? envelope.errors : {} })
-    }
+    const envelope = envelopeOf(payload)
+    if (!response.ok || envelope?.success === false) reject(response.status, envelope)
     return (envelope === null ? payload : envelope.data) as T
+  }
+
+  async function download(path: string, { method = 'GET', accept = PDF, ...options }: DownloadOptions = {}): Promise<Uint8Array> {
+    const response = await send(method, path, options, `${accept}, ${JSON_ONLY}`, options.timeoutMs ?? FILE_TIMEOUT_MS)
+    if (!response.ok) reject(response.status, envelopeOf(await readJson(response)))
+    try {
+      return new Uint8Array(await response.arrayBuffer())
+    } catch {
+      throw new ApiError('NETWORK_ERROR')
+    }
   }
 
   return {
@@ -137,5 +171,7 @@ export function createApiClient({
     put: (path, options) => request('PUT', path, options),
     patch: (path, options) => request('PATCH', path, options),
     delete: (path, options) => request('DELETE', path, options),
+    postForm: (path, form, options) => request('POST', path, { timeoutMs: FILE_TIMEOUT_MS, ...options, body: form }),
+    download,
   }
 }

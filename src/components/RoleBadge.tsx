@@ -13,7 +13,8 @@ import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 import type { Role } from '@/types/user'
 
 export const ROLE_ICON: Readonly<Record<Role, LucideIcon>> = {
@@ -36,6 +37,7 @@ export type RoleBadgeProps = {
  * Nhãn vai trò (V2.3): nền slate/cyan nhẹ, bo góc, icon thiết bị/nhiệm vụ + tên vai trò.
  */
 export function RoleBadge({ role, size = 'md' }: RoleBadgeProps) {
+  const { colors } = useTheme()
   const t = useT()
   const Icon = ROLE_ICON[role] ?? Monitor
   const iconSize = size === 'sm' ? 12 : 14

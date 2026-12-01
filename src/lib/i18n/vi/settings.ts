@@ -1,6 +1,10 @@
-/** Trang Cài đặt: ngôn ngữ, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản (khoá ứng dụng ở nhánh `appLock`); nguồn dữ liệu chỉ ở bản phát triển. */
+/** Trang Cài đặt: ngôn ngữ, giao diện sáng / tối, quyền app đang có trên máy, trang pháp lý ở bản web, phiên bản (khoá ứng dụng ở nhánh `appLock`); nguồn dữ liệu chỉ ở bản phát triển. */
 export const settings = {
   title: 'Cài đặt',
+  theme: {
+    title: 'Giao diện',
+    options: { light: 'Sáng', dark: 'Tối', system: 'Theo máy' },
+  },
   permissions: {
     title: 'Quyền của máy',
     camera: 'Camera',
@@ -10,6 +14,19 @@ export const settings = {
     granted: 'Đã cho phép',
     denied: 'Chưa cho phép',
     openSettings: 'Mở cài đặt của máy',
+  },
+  scan: {
+    title: 'Quét mã',
+    vibrate: 'Rung khi quét mã',
+    note: 'Một nhịp khi đúng kiện, hai nhịp khi không ghi được.',
+  },
+  push: {
+    title: 'Thông báo đẩy',
+    toggle: 'Nhận thông báo khi app đang đóng',
+    note: 'Máy này nhận cùng những việc có ở chuông thông báo. Đăng xuất là thôi nhận.',
+    denied: 'Máy chưa cho app gửi thông báo. Bật lại trong cài đặt của máy.',
+    unavailable: 'Máy này chưa nhận được thông báo đẩy. Kiểm tra mạng rồi thử lại.',
+    failed: 'Máy chủ chưa ghi được máy này. Thử lại sau.',
   },
   help: {
     title: 'Pháp lý và trợ giúp',

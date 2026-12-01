@@ -2,8 +2,11 @@ import { act, fireEvent, screen } from '@testing-library/react-native'
 import { AppState, Linking } from 'react-native'
 
 import { resetMockDb } from '@/data/mock-db'
+import { loadScanVibration } from '@/lib/scan-feedback'
 import { resetNativeMocks, router, setCameraPermission, setLocation } from '@/test/native-mocks'
 import { clearStored, renderApp, signInAs } from '@/test/render'
+import { themePreference } from '@/theme/preference'
+import { darkTheme, lightTheme, ThemeProvider } from '@/theme/theme'
 
 import { SettingsScreen } from './SettingsScreen'
 
@@ -17,7 +20,11 @@ afterEach(() => jest.restoreAllMocks())
 
 async function open(email = 'taixe@loadmaster.vn', webUrl: string | null = 'https://web.test') {
   await signInAs(email)
-  await renderApp(<SettingsScreen webUrl={webUrl} />)
+  await renderApp(
+    <ThemeProvider>
+      <SettingsScreen webUrl={webUrl} />
+    </ThemeProvider>,
+  )
   expect(await screen.findByRole('header', { name: 'Cài đặt' })).toBeOnTheScreen()
 }
 
@@ -58,6 +65,21 @@ test('nhân viên kho chỉ dùng camera', async () => {
 test('quản lý công ty không dùng quyền nào của máy nên không có thẻ quyền', async () => {
   await open('quanly@loadmaster.vn')
   expect(screen.queryByText('Quyền của máy')).toBeNull()
+})
+
+test.each(['taixe@loadmaster.vn', 'kho@loadmaster.vn'])('%s quét nhãn nên có công tắc rung: mặc định bật, tắt rồi mở lại vẫn tắt', async (email) => {
+  await open(email)
+  const name = 'Rung khi quét mã'
+  expect(await screen.findByRole('switch', { name })).toBeChecked()
+  await fireEvent.press(screen.getByRole('switch', { name }))
+  expect(await screen.findByRole('switch', { name })).not.toBeChecked()
+  expect(await loadScanVibration()).toBe('off')
+})
+
+test('quản lý công ty không quét nhãn nên không có công tắc rung', async () => {
+  await open('quanly@loadmaster.vn')
+  await screen.findByRole('header', { name: 'Khoá ứng dụng' })
+  expect(screen.queryByRole('switch', { name: 'Rung khi quét mã' })).toBeNull()
 })
 
 test('khoá ứng dụng có ở mọi vai trò', async () => {
@@ -104,4 +126,20 @@ test('bản phát hành không hiện nguồn dữ liệu', async () => {
   jest.replaceProperty(globalThis as unknown as { __DEV__: boolean }, '__DEV__', false)
   await open()
   expect(screen.queryByText('Nguồn dữ liệu')).toBeNull()
+})
+
+test.each(['taixe@loadmaster.vn', 'kho@loadmaster.vn', 'quanly@loadmaster.vn'])('%s chọn giao diện: mặc định Sáng, đổi là cả màn đổi màu và nhớ ở máy', async (email) => {
+  await open(email)
+  expect(await screen.findByRole('radio', { name: 'Sáng' })).toBeChecked()
+  expect(screen.getByText('Phiên bản')).toHaveStyle({ color: lightTheme.colors.text2 })
+
+  await fireEvent.press(screen.getByRole('radio', { name: 'Tối' }))
+  expect(await screen.findByRole('radio', { name: 'Tối' })).toBeChecked()
+  expect(screen.getByRole('radio', { name: 'Sáng' })).not.toBeChecked()
+  expect(screen.getByText('Phiên bản')).toHaveStyle({ color: darkTheme.colors.text2 })
+  expect(await themePreference.load()).toBe('dark')
+
+  await fireEvent.press(screen.getByRole('radio', { name: 'Theo máy' }))
+  expect(await screen.findByRole('radio', { name: 'Theo máy' })).toBeChecked()
+  expect(await themePreference.load()).toBe('system')
 })

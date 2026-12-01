@@ -3,6 +3,10 @@ import type { settings as source } from '../vi/settings'
 
 export const settings = {
   title: 'Settings',
+  theme: {
+    title: 'Appearance',
+    options: { light: 'Light', dark: 'Dark', system: 'System' },
+  },
   permissions: {
     title: 'Device permissions',
     camera: 'Camera',
@@ -12,6 +16,19 @@ export const settings = {
     granted: 'Allowed',
     denied: 'Not allowed',
     openSettings: 'Open device settings',
+  },
+  scan: {
+    title: 'Scanning',
+    vibrate: 'Vibrate when scanning',
+    note: 'One buzz for the right package, two when it is not recorded.',
+  },
+  push: {
+    title: 'Push notifications',
+    toggle: 'Notify me when the app is closed',
+    note: 'This phone gets the same items as the bell. Signing out stops them.',
+    denied: 'This phone does not let the app send notifications. Turn them on in the phone settings.',
+    unavailable: 'This phone cannot receive push notifications right now. Check the connection and try again.',
+    failed: 'The server could not save this phone. Try again later.',
   },
   help: {
     title: 'Legal and help',

@@ -1,11 +1,11 @@
-import { OfflineGate } from '@/components/OfflineGate'
 import { MyTripsScreen } from '@/features/driver/MyTripsScreen'
+import { DriverOfflineGate } from '@/features/driver/offline/DriverOfflineGate'
 
-/** Tab Chuyến của tôi (tài xế); mất mạng khi đọc ghi máy chủ thì có dải "Mất kết nối" và nút ghi mờ. */
+/** Tab Chuyến của tôi (tài xế); mất mạng khi đọc ghi máy chủ thì có dải "Mất kết nối", nút ghi mờ và dải việc chờ gửi. */
 export default function MyTripsRoute() {
   return (
-    <OfflineGate feature="driver">
+    <DriverOfflineGate>
       <MyTripsScreen />
-    </OfflineGate>
+    </DriverOfflineGate>
   )
 }

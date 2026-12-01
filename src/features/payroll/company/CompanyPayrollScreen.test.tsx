@@ -21,7 +21,12 @@ function label(period: typeof current) {
 async function open(email = 'quanly@loadmaster.vn') {
   await getMockDb().authenticate(email, SEED_PASSWORD)
   await renderApp(<CompanyPayrollScreen />, { auth: createMockAuth() })
-  expect(await screen.findByRole('header', { name: 'Bảng lương kho' })).toBeOnTheScreen()
+  expect(await screen.findByRole('header', { name: 'Bảng lương' })).toBeOnTheScreen()
+}
+
+async function openWarehouse(email?: string) {
+  await open(email)
+  await fireEvent.press(screen.getByRole('tab', { name: 'Kho' }))
 }
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
@@ -32,7 +37,7 @@ async function openMonth(offset: number) {
   await screen.findByText(label(shiftPayrollPeriod(current, offset)))
 }
 
-describe('màn Bảng lương kho của quản lý công ty', () => {
+describe('màn Bảng lương của quản lý công ty — nhóm Kho', () => {
   beforeEach(() => {
     resetMockDb()
     clearStored()
@@ -40,7 +45,7 @@ describe('màn Bảng lương kho của quản lý công ty', () => {
   })
 
   test('tháng này là bản nháp: tổng của công ty, từng nhân viên, nút chốt là nút chính', async () => {
-    await open()
+    await openWarehouse()
     expect(await screen.findByText('Bản nháp')).toBeOnTheScreen()
     expect(screen.getByText(/^14\.343\.775/)).toBeOnTheScreen()
     expect(screen.getByText('151')).toBeOnTheScreen()
@@ -56,7 +61,7 @@ describe('màn Bảng lương kho của quản lý công ty', () => {
   })
 
   test('chốt kỳ hỏi lại rồi mới ghi; chốt xong chỉ còn đổi về bản nháp', async () => {
-    await open()
+    await openWarehouse()
     await screen.findByText('Bản nháp')
     await press('Chốt bảng lương')
     expect(await screen.findByText(`Chốt bảng lương kỳ ${label(current)}?`)).toBeOnTheScreen()
@@ -72,7 +77,7 @@ describe('màn Bảng lương kho của quản lý công ty', () => {
   })
 
   test('kỳ đã chốt đổi về bản nháp sau khi hỏi lại', async () => {
-    await open()
+    await openWarehouse()
     await screen.findByText('Bản nháp')
     await openMonth(-1)
     expect(await screen.findByText('Đã chốt')).toBeOnTheScreen()
@@ -84,7 +89,7 @@ describe('màn Bảng lương kho của quản lý công ty', () => {
   })
 
   test('kỳ chưa tính: tính bảng lương ra bản nháp, đổi tháng thì lời báo cũ biến mất', async () => {
-    await open()
+    await openWarehouse()
     await screen.findByText('Bản nháp')
     await openMonth(-3)
     expect(await screen.findByText(`Chưa có bảng lương ${label(shiftPayrollPeriod(current, -3))}`)).toBeOnTheScreen()
@@ -97,7 +102,7 @@ describe('màn Bảng lương kho của quản lý công ty', () => {
   })
 
   test('xoá bản nháp sau khi hỏi lại thì kỳ về chưa có bảng lương', async () => {
-    await open()
+    await openWarehouse()
     await screen.findByText('Bản nháp')
     await press('Xóa bản nháp')
     expect(await screen.findByText(`Xóa bảng lương nháp kỳ ${label(current)}?`)).toBeOnTheScreen()
@@ -107,7 +112,7 @@ describe('màn Bảng lương kho của quản lý công ty', () => {
   })
 
   test('máy chủ từ chối: tờ hỏi lại giữ nguyên kèm câu lỗi', async () => {
-    await open()
+    await openWarehouse()
     await screen.findByText('Bản nháp')
     await press('Chốt bảng lương')
     await screen.findByRole('button', { name: 'Chốt kỳ này' })
@@ -119,19 +124,19 @@ describe('màn Bảng lương kho của quản lý công ty', () => {
   })
 
   test('bấm một nhân viên mở phiếu lương của người đó ở đúng kỳ; nút mức lương mở màn mức lương', async () => {
-    await open()
+    await openWarehouse()
     await screen.findByText('Bản nháp')
     await press(/Đỗ Thị Hạnh/)
     expect(router.push).toHaveBeenLastCalledWith({ pathname: '/company-payroll-worker/[workerId]', params: { workerId: 'US-0011', period: current } })
     await press('Mức lương nhân viên kho')
-    expect(router.push).toHaveBeenLastCalledWith('/company-payroll-rates')
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/company-payroll-rates', params: { group: 'warehouse' } })
   })
 
   test('công ty chưa có mức lương: không mời tính, nút chính mở màn mức lương', async () => {
-    await open('quanly@phuongnam.vn')
+    await openWarehouse('quanly@phuongnam.vn')
     expect(await screen.findByText(/^Chưa có mức lương nhân viên kho cho kỳ này/)).toBeOnTheScreen()
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Tính bảng lương' })).toBeNull())
     await press('Mức lương nhân viên kho')
-    expect(router.push).toHaveBeenLastCalledWith('/company-payroll-rates')
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/company-payroll-rates', params: { group: 'warehouse' } })
   })
 })

@@ -92,6 +92,8 @@ export type ServerTripDetail = {
   readonly depot: { readonly name: string; readonly address: string; readonly lat?: number; readonly lng?: number } | null
   readonly packageCount: number
   readonly cancelReason?: string
+  /** Huỷ lúc xe đang chạy: chuyến có báo cáo như chuyến đã giao. */
+  readonly cancelledInTransit?: true
   readonly stops: readonly ServerTripStop[]
 }
 

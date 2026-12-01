@@ -1,13 +1,14 @@
 import { Package, Truck, Wallet } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 import type { CalculatedPayrollStatement, PayrollPeriodStatus } from './payroll-model'
 import { payrollPeriodParts, type PayrollPeriodKey } from './payroll-period'
@@ -34,6 +35,8 @@ type PayrollHeroProps = {
  * chỉ số pastel; kỳ Bản nháp có thêm dải cảnh báo số liệu còn đổi.
  */
 export function PayrollHero({ period, status, name, totalVnd, metrics, totalLabel, draftNotice }: PayrollHeroProps) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const periodLabel = t('payroll.period.label', payrollPeriodParts(period))
@@ -84,6 +87,7 @@ type PayrollSummaryCardProps = {
 
 /** Tổng lương tháng của tài xế: số chuyến, khối lượng (lương không tính theo km). */
 export function PayrollSummaryCard({ statement }: PayrollSummaryCardProps) {
+  const { badgeTones } = useTheme()
   const t = useT()
   const format = useFormat()
   return (
@@ -124,6 +128,8 @@ export function MetricTile({
   readonly label: string
   readonly value: string
 }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const paletteTone = badgeTones[tone]
   return (
     <View testID="payroll-metric" style={[styles.metricTile, { backgroundColor: paletteTone.bg, borderColor: paletteTone.border }]}>
@@ -140,7 +146,7 @@ export function MetricTile({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   wrap: {
     gap: space[3],
   },
@@ -221,4 +227,4 @@ const styles = StyleSheet.create({
   metricValue: {
     fontVariant: ['tabular-nums'],
   },
-})
+}))

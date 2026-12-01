@@ -6,7 +6,11 @@ import { assistant } from './en/assistant'
 import { auth } from './en/auth'
 import { backendErrors } from './en/backendErrors'
 import { common } from './en/common'
+import { companyFleet } from './en/companyFleet'
+import { companyPackages } from './en/companyPackages'
+import { companyRequirements } from './en/companyRequirements'
 import { companyTrips } from './en/companyTrips'
+import { companyWarehouses } from './en/companyWarehouses'
 import { dataErrors } from './en/dataErrors'
 import { driver } from './en/driver'
 import { errors } from './en/errors'
@@ -24,16 +28,22 @@ import { openTrips } from './en/openTrips'
 import { overview } from './en/overview'
 import { packageLookup } from './en/packageLookup'
 import { payroll } from './en/payroll'
+import { driverOffline } from './en/driverOffline'
+import { proof } from './en/proof'
 import { roles } from './en/roles'
 import { serverWarehouse } from './en/serverWarehouse'
 import { settings } from './en/settings'
 import { status } from './en/status'
 import { support } from './en/support'
 import { tripException } from './en/tripException'
+import { tripClaims } from './en/tripClaims'
+import { tripPlan } from './en/tripPlan'
+import { tripReport } from './en/tripReport'
 import { trips } from './en/trips'
 import { verify } from './en/verify'
 import { warehouse } from './en/warehouse'
 import { warehouse3d } from './en/warehouse3d'
+import { warehouseCustomers } from './en/warehouseCustomers'
 import { warehouseFinished } from './en/warehouseFinished'
 import { warehouseLoading } from './en/warehouseLoading'
 import { warehouseSession } from './en/warehouseSession'
@@ -53,7 +63,11 @@ export const en = {
   auth,
   backendErrors,
   common,
+  companyFleet,
+  companyPackages,
+  companyRequirements,
   companyTrips,
+  companyWarehouses,
   dataErrors,
   driver,
   errors,
@@ -71,16 +85,22 @@ export const en = {
   overview,
   packageLookup,
   payroll,
+  driverOffline,
+  proof,
   roles,
   serverWarehouse,
   settings,
   status,
   support,
   tripException,
+  tripClaims,
+  tripPlan,
+  tripReport,
   trips,
   verify,
   warehouse,
   warehouse3d,
+  warehouseCustomers,
   warehouseFinished,
   warehouseLoading,
   warehouseSession,

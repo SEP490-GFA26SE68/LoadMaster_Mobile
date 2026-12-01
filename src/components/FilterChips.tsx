@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react-native'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
 
-import { badgeTones, colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -35,6 +36,8 @@ type FilterChipsProps<T extends string> = {
  * có viền cyan đậm, nền nhạt **và** dấu kiểm — không chỉ dựa vào màu. Số đếm viết theo ngôn ngữ đang chọn, đọc cùng nhãn.
  */
 export function FilterChips<T extends string>({ label, chips, selected, onPress, formatCount }: FilterChipsProps<T>) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const single = !Array.isArray(selected)
   const isOn = (value: T) => (Array.isArray(selected) ? selected.includes(value) : selected === value)
   return (
@@ -81,7 +84,7 @@ export function FilterChips<T extends string>({ label, chips, selected, onPress,
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   row: { gap: space[2], paddingVertical: space[1] },
   chip: {
     flexDirection: 'row',
@@ -97,4 +100,4 @@ const styles = StyleSheet.create({
   on: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
   pressed: { backgroundColor: colors.surface },
   warn: { paddingHorizontal: space[2], borderRadius: radius.pill, backgroundColor: badgeTones.warning.bg },
-})
+}))

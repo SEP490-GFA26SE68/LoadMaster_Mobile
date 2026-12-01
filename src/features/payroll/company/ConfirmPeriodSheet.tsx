@@ -6,11 +6,13 @@ import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { useT } from '@/lib/i18n'
 
-import type { PeriodAction } from './useCompanyWarehousePayroll'
+import type { PayrollGroup } from './payroll-groups'
+import type { PeriodAction } from './useCompanyPayroll'
 
 export type ConfirmAction = Exclude<PeriodAction, 'calculate'>
 
 type ConfirmPeriodSheetProps = {
+  readonly group: PayrollGroup
   readonly action: ConfirmAction
   readonly open: boolean
   readonly periodLabel: string
@@ -21,7 +23,7 @@ type ConfirmPeriodSheetProps = {
 }
 
 /** Tờ hỏi lại trước khi chốt, mở chốt hay xoá bản nháp của một kỳ. Bị từ chối thì câu lỗi hiện trong tờ. Nơi gọi đổi `key` mỗi lần mở. */
-export function ConfirmPeriodSheet({ action, open, periodLabel, pending, onClose, onConfirm }: ConfirmPeriodSheetProps) {
+export function ConfirmPeriodSheet({ group, action, open, periodLabel, pending, onClose, onConfirm }: ConfirmPeriodSheetProps) {
   const t = useT()
   const [failure, setFailure] = useState<string | null>(null)
 
@@ -38,7 +40,7 @@ export function ConfirmPeriodSheet({ action, open, periodLabel, pending, onClose
       onClose={onClose}
       busy={pending}
       title={t(`payroll.company.confirm.${action}.title`, { period: periodLabel })}
-      description={t(`payroll.company.confirm.${action}.description`)}
+      description={t(`payroll.company.${group}.confirm.${action}`)}
       footer={
         <>
           <Button variant="secondary" style={styles.flex} disabled={pending} onPress={onClose}>

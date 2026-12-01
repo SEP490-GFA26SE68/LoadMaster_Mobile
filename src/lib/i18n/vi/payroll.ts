@@ -1,3 +1,5 @@
+import { payrollCompany } from './payrollCompany'
+
 /** Màn Phiếu lương của tài xế (và sẵn sàng mở rộng cho các vai trò khác ở Feat 4). */
 export const payroll = {
   title: 'Phiếu lương',
@@ -35,6 +37,7 @@ export const payroll = {
     penalty: 'Tiền phạt',
     penaltyAmount: '−{amount}',
     handlingAmount: 'Phụ cấp tự bốc xếp',
+    handlingFormula: 'Phí bốc dỡ {fee}/kg, tài xế hưởng {percent}',
     commissionAmount: 'Hoa hồng doanh thu',
     total: 'Tổng thực nhận',
   },
@@ -80,109 +83,13 @@ export const payroll = {
       baseSalary: 'Lương cứng tháng: {amount}',
     },
   },
-  /** Bảng lương kho của công ty (`/api/company/warehouse-payroll/*`): quản lý công ty tính, chốt, đặt mức lương. */
-  company: {
-    title: 'Bảng lương kho',
-    loading: 'Đang tải bảng lương…',
-    totalLabel: 'Tổng lương kho {period}',
-    draftNotice: 'Bản nháp: số liệu còn thay đổi tới khi bạn chốt kỳ. Nhân viên kho chỉ xem được phiếu lương khi kỳ đã chốt.',
-    notCalculated: {
-      title: 'Chưa có bảng lương {period}',
-      description: 'Chọn "Tính bảng lương" để tạo bản nháp từ các chuyến kho đã xếp xong trong tháng.',
-      noRates: 'Chưa có mức lương nhân viên kho cho kỳ này. Hãy đặt mức lương trước khi tính bảng lương.',
-    },
-    totals: {
-      workers: 'Nhân viên kho',
-      packages: 'Kiện đã xếp',
-      loadedKg: 'Kg đã xếp',
-    },
-    workers: {
-      title: 'Nhân viên kho ({count})',
-      empty: 'Tháng này không có nhân viên kho đang hoạt động.',
-      figures: '{packages} kiện · {kg}',
-      openHint: 'Mở phiếu lương của nhân viên này',
-    },
-    actions: {
-      rates: 'Mức lương nhân viên kho',
-      calculate: 'Tính bảng lương',
-      recalculate: 'Tính lại bảng lương',
-      lock: 'Chốt bảng lương',
-      unlock: 'Đổi về bản nháp',
-      deleteDraft: 'Xóa bản nháp',
-    },
-    done: {
-      calculate: 'Đã tính bảng lương.',
-      lock: 'Đã chốt bảng lương.',
-      unlock: 'Đã đổi bảng lương về bản nháp.',
-      deleteDraft: 'Đã xóa bảng lương nháp.',
-    },
-    confirm: {
-      cancel: 'Quay lại',
-      lock: {
-        title: 'Chốt bảng lương kỳ {period}?',
-        description: 'Nhân viên kho xem được phiếu lương của kỳ này. Bạn có thể đổi về bản nháp để tính lại.',
-        submit: 'Chốt kỳ này',
-      },
-      unlock: {
-        title: 'Đổi bảng lương kỳ {period} về bản nháp?',
-        description: 'Nhân viên kho không xem được phiếu lương của kỳ này cho tới khi bạn chốt lại.',
-        submit: 'Đổi về nháp',
-      },
-      deleteDraft: {
-        title: 'Xóa bảng lương nháp kỳ {period}?',
-        description: 'Sau khi xóa, bạn có thể sửa mức lương đã lưu cho tháng này rồi tính lại bảng lương.',
-        submit: 'Xóa',
-      },
-    },
-    worker: {
-      title: 'Phiếu lương kho',
-      tripsEmpty: 'Tháng này chưa có chuyến nào được tính cho nhân viên kho này.',
-      uncalculated: 'Nhân viên kho này chưa có trong bảng lương của kỳ. Hãy tính lại bảng lương.',
-      back: 'Về bảng lương',
-    },
-    baseSalary: {
-      action: 'Điều chỉnh lương cứng',
-      title: 'Lương cứng của {name}',
-      description: 'Áp dụng từ {month} cho riêng nhân viên kho này. Thấp hơn lương cứng chung thì vẫn tính theo lương cứng chung.',
-      field: 'Lương cứng mới (đ)',
-      submit: 'Lưu mức mới',
-      done: 'Đã lưu lương cứng {amount} từ {month}.',
-    },
-    rates: {
-      title: 'Mức lương nhân viên kho',
-      loading: 'Đang tải mức lương…',
-      formTitle: 'Đặt mức lương',
-      effective: 'Áp dụng từ {month}',
-      effectiveHint: 'Mức lương mới áp dụng từ tháng sau. Các tháng trước giữ mức cũ.',
-      effectiveFirst: 'Công ty chưa có mức lương nào nên mức này áp dụng ngay từ tháng này.',
-      replaceHint: 'Đã có phiên bản từ {month}: lưu là thay phiên bản đó.',
-      baseSalary: 'Lương cứng mỗi nhân viên kho (đ)',
-      ratePerKg: 'Tiền mỗi kg đã xếp (đ)',
-      kpiTarget: 'Chỉ tiêu KPI (kg đã xếp/tháng)',
-      kpiTargetHint: 'Để trống nếu công ty không dùng KPI.',
-      kpiBonus: 'Tiền thưởng KPI (đ)',
-      kpiBonusHint: 'Nhân viên kho xếp đủ chỉ tiêu trong tháng được thưởng thêm.',
-      submit: 'Lưu mức lương',
-      done: 'Đã lưu mức lương áp dụng từ {month}.',
-      versions: 'Các phiên bản đã lưu',
-      versionsEmpty: 'Công ty chưa có mức lương nhân viên kho.',
-      versionFrom: 'Từ {month}',
-      inForce: 'Đang áp dụng',
-      upcoming: 'Sắp áp dụng',
-      edit: 'Sửa phiên bản {month}',
-      versionLocked: 'Bảng lương tháng này đã chốt nên phiên bản không sửa được.',
-      base: 'Lương cứng',
-      perKg: 'Mỗi kg đã xếp',
-      perKgValue: '{amount}/kg',
-      kpi: 'KPI',
-      kpiValue: '{target} → thưởng {bonus}',
-      kpiNone: 'Không dùng KPI',
-    },
-    errors: {
-      amountInvalid: 'Nhập số tiền không âm, tối đa hai chữ số thập phân, không dùng dấu ngăn hàng nghìn.',
-      targetInvalid: 'Nhập số kg lớn hơn 0, tối đa hai chữ số thập phân.',
-      bonusRequired: 'Đã nhập chỉ tiêu KPI thì phải nhập tiền thưởng.',
-      bonusInvalid: 'Nhập tiền thưởng lớn hơn 0, tối đa hai chữ số thập phân.',
+  /** Phiếu lương của điều phối viên (`/api/dispatcher/payroll`): máy chủ cho xem cả bản nháp. */
+  dispatcher: {
+    uncalculated: {
+      DRAFT: 'Kỳ lương đang được tính nhưng chưa có bản ghi lương của bạn.',
+      LOCKED: 'Kỳ lương đã chốt nhưng bạn không có bản ghi lương trong tháng này.',
+      none: 'Quản lý chưa tính lương điều phối cho kỳ này.',
     },
   },
+  company: payrollCompany,
 } as const
