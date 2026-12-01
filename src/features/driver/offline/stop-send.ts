@@ -55,7 +55,7 @@ async function post({ client, driverId }: Sender, { stop }: StopTarget, command:
   }
 }
 
-const DONE = Symbol('đã ghi từ trước')
+const DONE = Symbol('done')
 
 function translated(error: unknown, { notInTransit }: Sender, { tripId, stopName }: StopTarget, command: StopCommand): unknown {
   switch (command.kind) {
