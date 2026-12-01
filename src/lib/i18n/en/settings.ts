@@ -3,6 +3,10 @@ import type { settings as source } from '../vi/settings'
 
 export const settings = {
   title: 'Settings',
+  theme: {
+    title: 'Appearance',
+    options: { light: 'Light', dark: 'Dark', system: 'System' },
+  },
   permissions: {
     title: 'Device permissions',
     camera: 'Camera',

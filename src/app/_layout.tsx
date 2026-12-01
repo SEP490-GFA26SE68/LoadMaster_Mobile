@@ -8,6 +8,8 @@ import { useEffect } from 'react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { stopStaleBackgroundLocation } from '@/features/driver/background-location'
 import { Providers } from '@/providers/Providers'
+import { useAppReady } from '@/providers/useAppReady'
+import { useTheme } from '@/theme/theme'
 
 void SplashScreen.preventAutoHideAsync()
 // Việc nền của GPS khai lúc tải module; lượt theo dõi còn lại từ lần mở app trước thì dừng
@@ -27,18 +29,20 @@ export default function RootLayout() {
  * nhóm đều mở (chưa quyết gì), để địa chỉ mở app vẫn còn khi phiên mở lại xong.
  */
 function RootNavigator() {
+  const { colors } = useTheme()
   const { status } = useAuth()
+  const ready = useAppReady()
 
   useEffect(() => {
-    if (status !== 'restoring') SplashScreen.hide()
-  }, [status])
+    if (ready) SplashScreen.hide()
+  }, [ready])
 
   // Luôn gắn Stack ngay từ frame đầu: trả `null` lúc mở lại phiên trì hoãn commit, Expo Router trên Android gọi
   // `onUnhandledLinking` từ Promise `getInitialURL` trước khi NavigationContainer mount (expo/expo#49378). Chặn `(app)` lúc đang mở
   // lại phiên thì liên kết sâu — thông báo, phiên của một chuyến — bị đẩy sang `sign-in` rồi mất; nên lúc đó `(app)` vẫn mở được
   // (nó chờ, không vẽ gì, dưới splash), chỉ khi chắc chắn chưa đăng nhập mới chặn.
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.app } }}>
       <Stack.Protected guard={status !== 'signedOut'}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
