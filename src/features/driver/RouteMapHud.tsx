@@ -1,11 +1,12 @@
 import { LocateFixed, Volume2, VolumeX } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 export type RouteMapHud = {
   readonly next: string
@@ -17,6 +18,8 @@ export type RouteMapHud = {
 }
 
 export function NavHud({ hud }: { readonly hud: RouteMapHud }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={styles.hud}>
@@ -50,6 +53,7 @@ export function NavHud({ hud }: { readonly hud: RouteMapHud }) {
 }
 
 export function NavFooter({ hud, detached, onRecenter }: { readonly hud?: RouteMapHud; readonly detached: boolean; readonly onRecenter: () => void }) {
+  const styles = useStyles()
   const t = useT()
   if (hud?.speed === undefined && !detached) return null
   return (
@@ -70,7 +74,7 @@ export function NavFooter({ hud, detached, onRecenter }: { readonly hud?: RouteM
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   hud: { paddingHorizontal: space[2], paddingTop: space[2], paddingBottom: space[2] },
   hudCard: {
     gap: space[1],
@@ -101,4 +105,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-})
+}))

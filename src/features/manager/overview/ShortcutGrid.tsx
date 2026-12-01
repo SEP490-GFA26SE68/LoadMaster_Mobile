@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useCan } from '@/features/auth/AuthProvider'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, shadow, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 
 import { visibleShortcuts, type Shortcut } from '../shortcuts'
 
@@ -14,6 +15,8 @@ import { visibleShortcuts, type Shortcut } from '../shortcuts'
  * riêng khi chữ lớn làm hai ô không vừa một hàng.
  */
 export function ShortcutGrid({ shortcuts }: { readonly shortcuts: readonly Shortcut[] }) {
+  const { badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const router = useRouter()
   const tiles = visibleShortcuts(shortcuts, useCan())
@@ -42,7 +45,7 @@ export function ShortcutGrid({ shortcuts }: { readonly shortcuts: readonly Short
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   tile: {
     flexGrow: 1,
@@ -68,4 +71,4 @@ const styles = StyleSheet.create({
     backgroundColor: badgeTones.cyan.bg,
   },
   text: { flex: 1 },
-})
+}))

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { ArrowLeft, ChevronRight, MessageSquarePlus } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -9,13 +9,15 @@ import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import type { SupportTicket } from '@/lib/mock-db'
-import { colors, radius, shadow, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 
 import { TicketKindChip, TicketStatusChip } from './TicketChips'
 import { useMySupportTickets } from './useSupportQueries'
 
 /** Yêu cầu hỗ trợ do chính người dùng gửi (mở từ Tài khoản và từ chuông). Nút chính: gửi yêu cầu mới. */
 export function SupportListScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const query = useMySupportTickets()
@@ -48,6 +50,8 @@ export function SupportListScreen() {
 
 /** Cả thẻ là một nút: tên đọc gom tiêu đề, trạng thái, loại, mã, lần cập nhật — trình đọc màn hình không đọc chữ bên trong nút. */
 function TicketRow({ ticket, onOpen }: { readonly ticket: SupportTicket; readonly onOpen: () => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const code = ticket.code ?? ticket.id
@@ -71,7 +75,7 @@ function TicketRow({ ticket, onOpen }: { readonly ticket: SupportTicket; readonl
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     minHeight: TOUCH,
     flexDirection: 'row',
@@ -87,4 +91,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surface },
   main: { flex: 1, minWidth: 0, gap: space[1] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-})
+}))

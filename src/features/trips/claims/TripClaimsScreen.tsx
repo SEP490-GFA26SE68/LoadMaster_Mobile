@@ -8,7 +8,8 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { TRIP_LIST } from '../trip-routes'
 import type { PendingTripClaim } from './trip-claims-model'
@@ -20,6 +21,7 @@ import { usePendingTripClaims } from './useTripClaimsQueries'
  * là việc của điều phối viên trên web, màn nói rõ. Đọc lại bị lỗi khi đã có danh sách thì giữ danh sách kèm dải lỗi ở đầu.
  */
 export function TripClaimsScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const query = usePendingTripClaims()

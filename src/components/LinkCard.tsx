@@ -1,8 +1,9 @@
 import { ChevronRight } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
-import { colors, radius, shadow, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 
 type LinkCardProps = {
   /** Câu đọc của cả thẻ: đủ mọi ý đang hiện. */
@@ -16,6 +17,8 @@ type LinkCardProps = {
 
 /** Thẻ mở một màn chi tiết: cả thẻ là một nút, mũi tên bên phải. */
 export function LinkCard({ label, hint, onPress, flat = false, children }: LinkCardProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,7 +32,7 @@ export function LinkCard({ label, hint, onPress, flat = false, children }: LinkC
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   base: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   card: {
     padding: space[4],
@@ -43,4 +46,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surface, borderColor: colors.lineStrong },
   flatPressed: { backgroundColor: colors.surface },
   body: { flex: 1, gap: space[2] },
-})
+}))

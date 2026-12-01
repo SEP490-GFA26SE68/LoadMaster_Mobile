@@ -9,7 +9,7 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { TRIP_LIST } from '../trip-routes'
 import { TripPlanView } from './TripPlanView'
@@ -20,6 +20,7 @@ import { useTripPlan } from './useTripPlanQuery'
  * đọc phương án qua endpoint của quản lý công ty và không có tiến độ xếp. Phương án lỗi thời thì không vẽ.
  */
 export function TripPlanScreen({ tripId }: { tripId: string }) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const query = useTripPlan(tripId)

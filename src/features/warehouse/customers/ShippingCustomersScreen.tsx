@@ -10,7 +10,7 @@ import { WorkActions } from '@/features/assistant/WorkActions'
 import { useBackToPackages } from '@/features/packages/useBackToPackages'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 import { useManualRefresh } from '@/lib/useManualRefresh'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { ShippingCustomerCard } from './ShippingCustomerCard'
 import { useShippingCustomers } from './useShippingCustomersQueries'
@@ -20,6 +20,7 @@ import { useShippingCustomers } from './useShippingCustomersQueries'
  * Mỗi lúc mở một khách.
  */
 export function ShippingCustomersScreen() {
+  const { colors } = useTheme()
   const t = useT()
   const query = useShippingCustomers()
   const refresh = useManualRefresh(() => query.refetch())

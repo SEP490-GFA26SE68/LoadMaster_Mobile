@@ -2,14 +2,15 @@ import { type LucideIcon } from 'lucide-react-native'
 import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
-import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 export function LeftFact({
   icon: Icon,
   iconColor,
   label,
   value,
-  valueColor = colors.text,
+  valueColor,
 }: {
   readonly icon: LucideIcon
   readonly iconColor: string
@@ -17,6 +18,7 @@ export function LeftFact({
   readonly value: string
   readonly valueColor?: string
 }) {
+  const { colors } = useTheme()
   return (
     <View style={styles.leftFactRow}>
       <Icon size={15} color={iconColor} strokeWidth={1.75} style={styles.factIcon} />
@@ -24,7 +26,7 @@ export function LeftFact({
         <AppText color={colors.text3} variant="meta">
           {label}:{' '}
         </AppText>
-        <AppText variant="label" color={valueColor} style={styles.tabularValue}>
+        <AppText variant="label" color={valueColor ?? colors.text} style={styles.tabularValue}>
           {value}
         </AppText>
       </View>
@@ -45,6 +47,7 @@ export function RightMetric({
   readonly label: string
   readonly value: string
 }) {
+  const { colors, badgeTones } = useTheme()
   const paletteTone = badgeTones[tone]
   if (compact) {
     return (

@@ -1,7 +1,7 @@
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 import type { User } from '@/types/user'
 
 import { InfoRow } from './InfoRow'
@@ -12,6 +12,7 @@ const COMPANY_STATUSES = ['ACTIVE', 'SUSPENDED', 'EXPIRED'] as const
 
 /** Công ty của người đang đăng nhập: chỉ xem, quản trị công ty sửa ở bản web. */
 export function CompanyCard({ user }: { readonly user: User }) {
+  const { colors } = useTheme()
   const t = useT()
   const status = COMPANY_STATUSES.find((code) => code === user.companyStatus)
   return (

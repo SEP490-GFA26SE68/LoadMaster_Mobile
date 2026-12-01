@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Table2 } from 'lucide-react-native'
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -10,7 +10,8 @@ import { IconButton } from '@/components/IconButton'
 import { Sheet } from '@/components/Sheet'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 import { lastFilled, nextFilled } from './fill-chart'
@@ -27,6 +28,8 @@ type FillByDayCardProps = {
  * ở dòng dưới hình — chạm vào hình, hoặc hai nút lùi / tiến giữa các ngày có số — và bảng số đủ mọi ngày nằm trong một tờ.
  */
 export function FillByDayCard({ days, mock }: FillByDayCardProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [date, setDate] = useState<string | null>(null)
   const [table, setTable] = useState(false)
@@ -79,6 +82,8 @@ export function FillByDayCard({ days, mock }: FillByDayCardProps) {
 
 /** Số của ngày đang chọn; đổi ngày thì trình đọc màn hình đọc số mới. */
 function Readout({ day }: { day: FillByDayCardProps['days'][number] | undefined }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   if (day === undefined || day.averagePercent === null) return null
@@ -95,6 +100,7 @@ function Readout({ day }: { day: FillByDayCardProps['days'][number] | undefined 
 }
 
 function FillTable({ days }: Pick<FillByDayCardProps, 'days'>) {
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return days.map(({ date, averagePercent, planCount }) => {
@@ -111,7 +117,7 @@ function FillTable({ days }: Pick<FillByDayCardProps, 'days'>) {
   })
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
   readout: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
@@ -126,4 +132,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.lineSoft,
   },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

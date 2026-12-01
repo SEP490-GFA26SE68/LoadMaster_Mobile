@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { LinkCard } from '@/components/LinkCard'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { vehiclePath } from './fleet-routes'
 import type { VehicleItem } from './fleet-model'
@@ -15,6 +16,7 @@ import { VehicleStatusChip, vehicleStatusLabel } from './VehicleStatusChip'
  * thẻ là một nút mở thông số xe; tên đọc của nút gồm đủ các ý trên.
  */
 export function VehicleCard({ item }: { item: VehicleItem }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const router = useRouter()

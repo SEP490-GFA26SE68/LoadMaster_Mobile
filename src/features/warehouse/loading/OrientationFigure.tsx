@@ -7,7 +7,8 @@ import type { ScenePlacement } from '@/features/viewer3d/scene-input'
 import { useT } from '@/lib/i18n'
 import { boxFaces, createProjector } from '@/lib/isometric'
 import { stopColor } from '@/lib/stops'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { orientationHint } from '../describe-step'
 
@@ -30,7 +31,7 @@ type Point = [number, number, number]
 type FigureInput = Pick<ScenePlacement, 'lengthCm' | 'widthCm' | 'heightCm' | 'stop' | 'orientation'>
 
 /** Hình học của minh hoạ (chuỗi điểm SVG), tính một lần cho mỗi kiện. */
-function figureOf(placement: FigureInput) {
+function figureOf(placement: FigureInput, stroke: string) {
   const project = createProjector(SCALE)
   const k = Math.min(UNITS_PER_CM, MAX_EDGE_UNITS / Math.max(placement.lengthCm, placement.widthCm, placement.heightCm))
   const l = placement.lengthCm * k
@@ -40,7 +41,7 @@ function figureOf(placement: FigureInput) {
 
   const floor = [at([-0.6, -0.6, 0]), at([l + 1.6, -0.6, 0]), at([l + 1.6, w + 0.6, 0]), at([-0.6, w + 0.6, 0])].join(' ')
   const faces = boxFaces({ x: 0, y: 0, z: 0, length: l, width: w, height: h, color: stopColor(placement.stop) }, project, {
-    stroke: colors.text,
+    stroke,
     strokeWidth: 0.8,
     topTint: 0.08,
   })
@@ -67,8 +68,9 @@ function figureOf(placement: FigureInput) {
  * Trình đọc màn hình đọc cả khối là một hình kèm câu mô tả; danh sách bên dưới nói lại từng ý bằng chữ.
  */
 export function OrientationFigure({ placement }: { placement: FigureInput }) {
+  const { colors } = useTheme()
   const t = useT()
-  const figure = useMemo(() => figureOf(placement), [placement])
+  const figure = useMemo(() => figureOf(placement, colors.text), [placement, colors.text])
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={t('warehouse.figure.label', { code: placement.orientation })} style={styles.root}>
       <View style={styles.row}>

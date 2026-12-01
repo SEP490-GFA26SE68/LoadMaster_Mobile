@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
-import { StyleSheet, View, type ViewStyle } from 'react-native'
+import { View, type ViewStyle } from 'react-native'
 import Svg, { Rect } from 'react-native-svg'
 
 import { AppText } from '@/components/AppText'
 import type { ScenePlacement, ViewerSceneModel } from '@/features/viewer3d/scene-input'
 import { useT } from '@/lib/i18n'
-import { colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { colors as fixed, palette, radius, space } from '@/theme/tokens'
 
 import { holdSketch, type SketchRect } from './hold-sketch'
 
@@ -13,7 +14,7 @@ import { holdSketch, type SketchRect } from './hold-sketch'
  * Kiện đang xếp: màu kiện "Hiện tại" trên nền 3D của web (`colors.highlight`). Không chữ nào nằm trên màu này. Viền trắng tách kiện khỏi
  * kiện đã lên xe và nền tối bên cạnh (4,1:1 với viền, 12:1 với thân kiện đã lên xe); ô chú giải viền tối (11,6:1).
  */
-const CURRENT_FILL = colors.highlight
+const CURRENT_FILL = fixed.highlight
 /** Vật cản trong thùng: xám trung tính, không trùng màu điểm giao (web: `--obstacle`). */
 const OBSTACLE_FILL = palette.neutral[500]
 /** Nét viền theo cm của hình: 1/300 chiều dài thùng — khoảng 1 dp khi thùng chiếm bề ngang điện thoại. */
@@ -34,6 +35,8 @@ type HoldSketchProps = {
  * đi kèm số, mà số không đọc được trên hình nhỏ.
  */
 export function HoldSketch({ vehicle, placements, loadedIds, currentId }: HoldSketchProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const sketch = useMemo(() => holdSketch(vehicle, placements, loadedIds, currentId), [vehicle, placements, loadedIds, currentId])
   const line = sketch.lengthCm * LINE_RATIO
@@ -64,6 +67,8 @@ export function HoldSketch({ vehicle, placements, loadedIds, currentId }: HoldSk
 }
 
 function Key({ swatch, label }: { swatch: ViewStyle; label: string }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.key}>
       <View style={[styles.swatch, swatch]} />
@@ -72,7 +77,7 @@ function Key({ swatch, label }: { swatch: ViewStyle; label: string }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { gap: space[2] },
   ends: { flexDirection: 'row', justifyContent: 'space-between', gap: space[2] },
   frame: { width: '100%', borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.sky },
@@ -82,4 +87,4 @@ const styles = StyleSheet.create({
   current: { backgroundColor: CURRENT_FILL, borderColor: colors.text },
   loaded: { backgroundColor: colors.skySolid, borderColor: colors.skySolidBorder },
   obstacle: { backgroundColor: OBSTACLE_FILL, borderColor: OBSTACLE_FILL },
-})
+}))

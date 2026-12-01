@@ -7,7 +7,8 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { checkInBlocker, isHere, presenceLabel, presenceTone } from './presence-label'
 import type { PresenceVehicle } from './presence-model'
@@ -25,6 +26,7 @@ type PresenceVehicleCardProps = {
  * khi máy chủ sẽ từ chối) và "Lịch sử".
  */
 export const PresenceVehicleCard = memo(function PresenceVehicleCard({ vehicle, warehouseId, onCheckIn, onHistory }: PresenceVehicleCardProps) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const here = isHere(vehicle, warehouseId)

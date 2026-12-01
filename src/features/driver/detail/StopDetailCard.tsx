@@ -1,19 +1,22 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, MapPin } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DriverTripDetailStop } from '../driver-model'
 import { StopPackages } from './StopPackages'
 import { StopRecipient, StopTimes } from './StopRecipient'
 
 export function StopDetailCard({ stop }: { readonly stop: DriverTripDetailStop }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [stopOpen, setStopOpen] = useState(false)
 
@@ -84,7 +87,7 @@ export function StopDetailCard({ stop }: { readonly stop: DriverTripDetailStop }
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   chevronWrap: {
     width: 28,
     height: 28,
@@ -141,4 +144,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.lineSoft,
   },
-})
+}))

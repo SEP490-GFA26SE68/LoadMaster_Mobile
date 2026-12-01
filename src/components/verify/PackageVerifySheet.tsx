@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { z } from 'zod'
 
 import { AppText } from '@/components/AppText'
@@ -12,7 +12,8 @@ import { TextField } from '@/components/TextField'
 import { useT } from '@/lib/i18n'
 import type { LabelVerifyMethod, VerifyMethod } from '@/lib/mock-db'
 import { scanBuzz } from '@/lib/scan-feedback'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import { ManualConfirmForm } from './ManualConfirmForm'
 import { QrScanner } from './QrScanner'
@@ -45,6 +46,8 @@ type PackageVerifySheetProps = {
  * thẳng tới `verify` của nơi gọi, và nơi gọi quyết khi nào tờ đóng (`VerifyController`).
  */
 export function PackageVerifySheet({ verify, title, description, manualAllowed, codeLabel, codeHint }: PackageVerifySheetProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const [level, setLevel] = useState<VerifyMethod>('QR')
   // Mỗi lần tờ mở là một lượt đối chiếu mới, như web (nội dung hộp thoại dựng lại mỗi lần mở): về mức quét QR — kể cả khi chính nơi gọi
@@ -156,6 +159,7 @@ function CodeForm({
   hint?: string
   onSubmit: (code: string) => Promise<boolean>
 }) {
+  const styles = useStyles()
   const t = useT()
   const form = useForm<CodeInput, unknown, CodeValues>({ resolver: zodResolver(codeSchema), defaultValues: { code: '' } })
   const submit = form.handleSubmit(async ({ code }) => {
@@ -193,7 +197,7 @@ function CodeForm({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   form: { gap: space[4] },
   tabs: { flexDirection: 'row', gap: space[1], padding: space[1], borderRadius: radius.md, backgroundColor: colors.lineSoft },
@@ -201,4 +205,4 @@ const styles = StyleSheet.create({
   tabSelected: { backgroundColor: colors.bg, borderColor: colors.primary },
   tabPressed: { backgroundColor: colors.surface },
   tabText: { textAlign: 'center' },
-})
+}))

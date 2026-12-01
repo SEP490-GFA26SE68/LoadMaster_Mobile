@@ -1,15 +1,18 @@
 import { Truck } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripDetail } from '../driver-model'
 import { DetailAccordion } from './DetailAccordion'
 
 export function VehicleDetailCard({ detail }: { readonly detail: DriverTripDetail }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
 
   const payloadUtilization =
@@ -90,7 +93,7 @@ export function VehicleDetailCard({ detail }: { readonly detail: DriverTripDetai
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   vehicleGrid: {
     gap: space[2],
   },
@@ -119,4 +122,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
-})
+}))

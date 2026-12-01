@@ -1,5 +1,5 @@
 import { Package, TriangleAlert } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
@@ -7,7 +7,8 @@ import { StopDot } from '@/components/StopDot'
 import type { VehicleObstacle } from '@/domain/models'
 import type { ScenePlacement, ViewerSceneModel } from '@/features/viewer3d/scene-input'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { measureStep, nearestObstacle, stepNote, zonePlace, type StepMeasurements } from '../describe-step'
 import type { EmbedCommand } from '../viewer3d/embed-bridge'
@@ -33,6 +34,8 @@ type InstructionCardProps = {
  * và vật cản gần nhất (trong `ADJACENT_OBSTACLE_CM`). Mọi số cm, kg theo ngôn ngữ đang chọn.
  */
 export function InstructionCard({ tripId, placement, model, loadedIds, command }: InstructionCardProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const stopName = model.stops.find((stop) => stop.number === placement.stop)?.name ?? ''
@@ -81,6 +84,8 @@ export function InstructionCard({ tripId, placement, model, loadedIds, command }
 
 /** Một ô số: nhãn và giá trị đọc liền một lượt với trình đọc màn hình. */
 function Tile({ label, value, grow, code = false }: { label: string; value: string; grow: number; code?: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View accessible accessibilityLabel={`${label}, ${value}`} style={[styles.tile, { flexGrow: grow }]}>
       <AppText color={colors.text3}>{label}</AppText>
@@ -93,6 +98,8 @@ function Tile({ label, value, grow, code = false }: { label: string; value: stri
 
 /** Ghi chú của bước: dễ vỡ (hổ phách, kèm icon cảnh báo), nặng, đặt nằm hoặc lời nhắc mặc định. */
 function StepNote({ placement, placements }: { placement: ScenePlacement; placements: readonly ScenePlacement[] }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const note = stepNote(placement, placements)
   const warning = note.tone === 'warning'
@@ -110,6 +117,8 @@ function StepNote({ placement, placements }: { placement: ScenePlacement; placem
 
 /** Khoảng cách cm tới vách, cửa, sàn; kiện ngay phía dưới; vật cản sát bên khi có. Mỗi dòng một lượt đọc "nhãn, giá trị". */
 function Distances({ placement, measured, obstacles }: { placement: ScenePlacement; measured: StepMeasurements; obstacles: readonly VehicleObstacle[] }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const obstacle = nearestObstacle(placement, obstacles)
@@ -147,7 +156,7 @@ function Distances({ placement, measured, obstacles }: { placement: ScenePlaceme
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   identity: { gap: space[1] },
   code: { fontVariant: ['tabular-nums'] },
   stop: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[1] },
@@ -162,4 +171,4 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
   rowLabel: { flexShrink: 1 },
   rowValue: { flexShrink: 1, textAlign: 'right', fontVariant: ['tabular-nums'] },
-})
+}))

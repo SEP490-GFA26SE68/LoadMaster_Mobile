@@ -7,7 +7,8 @@ import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { badgeTones, colors, space, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space, type BadgeTone } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import { driverTripDetailPath } from './trip-paths'
@@ -31,6 +32,7 @@ function cardAccentOf(trip: DriverTripRow): BadgeTone {
  * - Dải nhấn cuối thẻ: Thời gian dự kiến hoàn thành (hoặc Hoàn thành lúc với chuyến đã giao).
  */
 export function TripCard({ trip }: { readonly trip: DriverTripRow; readonly primary?: boolean }) {
+  const { colors, badgeTones } = useTheme()
   const t = useT()
   const router = useRouter()
   const start = useStartDeliveryMutation(trip.id)

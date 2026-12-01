@@ -150,7 +150,7 @@ test('Theo máy: đi theo chế độ của máy, trả quyền chọn cho hệ 
 })
 
 test('kho của máy từ chối thì vẫn là Sáng', async () => {
-  failStored(['read'])
+  failStored('read')
   await open()
   expect(await screen.findByText('light')).toBeOnTheScreen()
 })

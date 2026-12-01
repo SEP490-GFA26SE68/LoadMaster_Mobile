@@ -2,13 +2,14 @@ import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { ReportCard, ReportRow, reportStyles } from './report-ui'
 import type { ReportVerification, TripReport } from './trip-report-model'
 
 /** Cách đối chiếu kiện ở từng bước. Bước chưa đối chiếu kiện nào thì không có dòng; không còn dòng nào thì không có thẻ. */
 export function ReportVerifyCard({ verifications }: { verifications: TripReport['verifications'] }) {
+  const { colors } = useTheme()
   const t = useT()
   const shown = verifications.filter((row) => row.label + row.manual > 0)
   if (shown.length === 0) return null

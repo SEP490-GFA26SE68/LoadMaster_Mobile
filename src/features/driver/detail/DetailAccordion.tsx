@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
-import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 interface DetailAccordionProps {
   readonly icon: LucideIcon
@@ -17,6 +18,7 @@ interface DetailAccordionProps {
 
 /** Thẻ thu gọn của màn Chi tiết chuyến: bấm đầu thẻ để mở hoặc đóng. */
 export function DetailAccordion({ icon: Icon, tone, title, summary, children }: DetailAccordionProps) {
+  const { colors, badgeTones } = useTheme()
   const [open, setOpen] = useState(false)
   const accent = badgeTones[tone]
 

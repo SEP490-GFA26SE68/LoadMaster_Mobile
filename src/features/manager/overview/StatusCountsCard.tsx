@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { TripStatusChip } from '@/components/TripStatus'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 import { ShareBar } from './ShareBar'
@@ -14,6 +15,8 @@ import { ShareBar } from './ShareBar'
  * trạng thái, số chuyến và tỷ lệ trên tổng của kỳ, thanh dài đúng tỷ lệ đó. Trạng thái không có chuyến nào không có dòng.
  */
 export function StatusCountsCard({ entries, total }: { entries: DashboardSummary['tripsByStatus']; total: number }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -50,9 +53,9 @@ export function StatusCountsCard({ entries, total }: { entries: DashboardSummary
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: space[3] },
   row: { gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

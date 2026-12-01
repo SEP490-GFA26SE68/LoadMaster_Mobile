@@ -5,11 +5,13 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripDetail } from '../driver-model'
 
 export function DepotCard({ detail }: { readonly detail: DriverTripDetail }) {
+  const { colors, badgeTones } = useTheme()
   const t = useT()
 
   const handleNavToDepot = () => {

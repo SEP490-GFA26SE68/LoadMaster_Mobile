@@ -1,12 +1,13 @@
 import { memo, type ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space, type BadgeTone } from '@/theme/tokens'
 
 import type { ServerLoadingRow, ServerPlacementState } from '../server-loading'
 import type { ServerPlacement } from '../warehouse-server-model'
@@ -18,6 +19,8 @@ import { serverStopText } from './ServerPackageSummary'
  * chối xác nhận tay) truyền làm `children`. App không có khung 3D: hình chỗ đặt là sơ đồ 2D `ServerHoldSketch` ngay dưới thẻ.
  */
 export function ServerPlacementCard({ placement, step, total, children }: { placement: ServerPlacement; step: number; total: number; children: ReactNode }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const cm = (value: number) => format.lengthValue(value)
@@ -72,7 +75,7 @@ export function ServerPlacementCard({ placement, step, total, children }: { plac
 
 export const OUTCOME_TONE = { confirmed: 'success', deviation: 'warning', damaged: 'danger', current: 'azure', pending: 'neutral' } as const satisfies Record<
   ServerPlacementState,
-  keyof typeof badgeTones
+  BadgeTone
 >
 
 /** Thứ tự xếp của phiên kèm trạng thái từng kiện bằng chữ (không chỉ màu); kiện đang xếp in đậm. */
@@ -97,6 +100,8 @@ type PlacementRowProps = { name: string; step: number; state: ServerPlacementSta
 
 /** Một dòng của thứ tự xếp. `memo` theo giá trị: mỗi lần đối chiếu một kiện chỉ dòng của kiện đó (và kiện kế tiếp) vẽ lại. */
 const PlacementRow = memo(function PlacementRow({ name, step, state, manualPending, last }: PlacementRowProps) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={[styles.row, last && styles.lastRow]}>
@@ -119,6 +124,8 @@ const PlacementRow = memo(function PlacementRow({ name, step, state, manualPendi
 })
 
 function Fact({ label, code = false, children }: { label: string; code?: boolean; children: ReactNode }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.fact}>
       <AppText color={colors.text3}>{label}</AppText>
@@ -129,7 +136,7 @@ function Fact({ label, code = false, children }: { label: string; code?: boolean
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   pair: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[3] },
   fact: { flexGrow: 1, flexBasis: '40%', minWidth: 0, gap: 2 },
   stop: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
@@ -138,4 +145,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2], borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
   lastRow: { borderBottomWidth: 0 },
   step: { width: 64 },
-})
+}))

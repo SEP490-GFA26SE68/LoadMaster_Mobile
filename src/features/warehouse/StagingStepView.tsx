@@ -10,7 +10,8 @@ import { Screen } from '@/components/Screen'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { useT } from '@/lib/i18n'
 import type { Revision, Trip } from '@/lib/mock-db'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { ConfirmNotices } from './ConfirmNotices'
 import { stagingProgress } from './loading-session'
@@ -40,6 +41,7 @@ export type StagingStepViewProps = {
  * bước Xếp — màn này và các tờ của nó rời đi cùng lúc. Kéo danh sách xuống để đọc lại chuyến (máy khác có thể vừa soạn).
  */
 export function StagingStepView({ trip, plan }: StagingStepViewProps) {
+  const { colors } = useTheme()
   const t = useT()
   const capabilities = useWarehouseCapabilities()
   const model = useSessionScene(trip, plan)

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock, LogIn, Mail } from 'lucide-react-native'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -11,7 +11,8 @@ import { Lumo } from '@/components/Lumo'
 import { TextField } from '@/components/TextField'
 import { dataConfig } from '@/data/config'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { isPasswordChangeRequired } from './auth-adapter'
 import { AuthCard } from './AuthLayout'
@@ -41,6 +42,8 @@ type SignInFormProps = {
  * - Nút chính Đăng nhập nổi bật chuẩn nhận diện Cyan kính
  */
 export function SignInForm({ initialEmail, afterReset, onForgot }: SignInFormProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const auth = useAuth()
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -162,7 +165,7 @@ export function SignInForm({ initialEmail, afterReset, onForgot }: SignInFormPro
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   greetingCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -190,4 +193,4 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: space[1],
   },
-})
+}))

@@ -1,13 +1,14 @@
 import { ArrowRight, CircleCheck, Flag, PackageOpen, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { StopScreen } from './driver-model'
 
@@ -28,6 +29,8 @@ type CompleteStopSheetProps = {
  * giữa: còn điểm thì quay lại chuyến, hết thì hoàn thành chuyến.
  */
 export function CompleteStopSheet({ open, onClose, screen, pending, failure, onConfirm }: CompleteStopSheetProps) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { delivered, returned, issues, next, nextKnown } = screen.completion
   const nothing = delivered + returned.length === 0
@@ -97,6 +100,8 @@ export function CompleteStopSheet({ open, onClose, screen, pending, failure, onC
 
 /** Một dòng của tờ hỏi lại; `done` tô icon xanh lá — chữ vẫn nói đủ. */
 function Line({ icon: Icon, done = false, children }: { icon: LucideIcon; done?: boolean; children: ReactNode }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   return (
     <View style={styles.line}>
       <Icon color={done ? badgeTones.success.fg : colors.text3} size={20} strokeWidth={1.5} />
@@ -107,7 +112,7 @@ function Line({ icon: Icon, done = false, children }: { icon: LucideIcon; done?:
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   flex: { flex: 1 },
   lines: { gap: space[3] },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
@@ -122,4 +127,4 @@ const styles = StyleSheet.create({
   },
   returnedItem: { paddingLeft: space[6] + space[1] },
   code: { fontVariant: ['tabular-nums'] },
-})
+}))

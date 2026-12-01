@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { REQUIREMENT_STATUS_TONE } from '@/features/trips/detail/looks'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { receivedPercent, receivingState, type ReceivingRequirement } from './customers-model'
 
@@ -13,6 +14,8 @@ import { receivedPercent, receivingState, type ReceivingRequirement } from './cu
  * không thanh tiến độ.
  */
 export function RequirementProgress({ requirement }: { requirement: ReceivingRequirement }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { id, destination, status, received, expected } = requirement
@@ -55,10 +58,10 @@ export function RequirementProgress({ requirement }: { requirement: ReceivingReq
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   requirement: { gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
   number: { fontVariant: ['tabular-nums'] },
   track: { height: 10, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.lineSoft },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primaryFill },
-})
+}))

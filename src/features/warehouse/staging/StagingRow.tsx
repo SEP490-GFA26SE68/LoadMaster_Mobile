@@ -1,13 +1,14 @@
 import { Hourglass, PackageX } from 'lucide-react-native'
 import { memo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { StopDot } from '@/components/StopDot'
 import type { ScenePlacement } from '@/features/viewer3d/scene-input'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 /** Phần của một kiện mà bước Soạn hàng cần: mã instance (in trên nhãn), tên, số điểm giao hiện tại. */
 export type StagingItem = Pick<ScenePlacement, 'id' | 'name' | 'stop'>
@@ -31,6 +32,8 @@ type StagingRowProps = {
  * `memo`: danh sách tới vài trăm dòng, mỗi lần ghi chỉ dòng đổi mới vẽ lại.
  */
 export const StagingRow = memo(function StagingRow({ item, reported, first, last, onReport }: StagingRowProps) {
+  const { badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={[styles.row, first && styles.first, last && styles.last, reported && styles.reportedRow]}>
@@ -64,6 +67,8 @@ export const StagingRow = memo(function StagingRow({ item, reported, first, last
  * cho dòng danh sách và tờ báo thiếu.
  */
 export function PackageSummary({ item }: { item: StagingItem }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <View style={styles.summary}>
@@ -83,7 +88,7 @@ export function PackageSummary({ item }: { item: StagingItem }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   row: {
     minHeight: 80,
     flexDirection: 'row',
@@ -112,4 +117,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   icon: { marginTop: 2 },
   flex: { flex: 1 },
-})
+}))

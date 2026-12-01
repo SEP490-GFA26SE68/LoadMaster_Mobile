@@ -1,12 +1,13 @@
 import { Clock, Navigation, Warehouse, type LucideIcon } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, palette, radius, space, type BadgeTone } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 import type { ServerTripDetail, ServerTripStop } from '../trips-model'
 
@@ -19,6 +20,8 @@ const STATUS_TONE: Readonly<Record<ServerTripStop['status'], BadgeTone>> = { PEN
  * của máy chủ, không mang MOCK RESULT. Máy chủ không trả kiện của từng điểm nên không có số kiện, khối lượng. Chỉ đọc.
  */
 export function ServerRouteCard({ detail }: { detail: ServerTripDetail }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { stops, depot } = detail
   return (
@@ -52,6 +55,8 @@ export function ServerRouteCard({ detail }: { detail: ServerTripDetail }) {
 }
 
 function StopRow({ stop, total }: { stop: ServerTripStop; total: number }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const at = (iso: string) => ({ time: format.time(iso), date: format.dayMonth(iso) })
@@ -89,7 +94,7 @@ function StopRow({ stop, total }: { stop: ServerTripStop; total: number }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   header: { gap: space[1] },
   list: { gap: space[4] },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
@@ -104,6 +109,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: palette.neutral[50],
+    backgroundColor: colors.surface,
   },
-})
+}))

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Switch, View } from 'react-native'
 
-import { colors, palette, space, TOUCH } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space, TOUCH } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -13,6 +14,7 @@ type SwitchRowProps = {
 
 /** Một dòng bật / tắt: cả dòng cao 56 là công tắc, nhãn bên trái. Công tắc hình chỉ để nhìn, trình đọc màn hình đọc đúng một mục. */
 export function SwitchRow({ label, value, onChange, disabled = false }: SwitchRowProps) {
+  const { colors } = useTheme()
   const toggle = () => onChange(!value)
   return (
     <Pressable
@@ -28,9 +30,9 @@ export function SwitchRow({ label, value, onChange, disabled = false }: SwitchRo
           value={value}
           disabled={disabled}
           onValueChange={toggle}
-          trackColor={{ false: palette.neutral[500], true: colors.primary }}
-          thumbColor={colors.bg}
-          ios_backgroundColor={palette.neutral[500]}
+          trackColor={{ false: colors.switchOff, true: colors.switchOn }}
+          thumbColor={colors.switchThumb}
+          ios_backgroundColor={colors.switchOff}
         />
       </View>
     </Pressable>

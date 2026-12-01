@@ -3,7 +3,8 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'r
 
 import { dataErrorMessage, useT } from '@/lib/i18n'
 import type { InfiniteList } from '@/lib/useInfiniteList'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { Banner } from './Banner'
 import { Button } from './Button'
@@ -38,6 +39,7 @@ export function PagedList<T extends { readonly id: string }>({
   loadingLabel,
   empty,
 }: PagedListProps<T>) {
+  const { colors } = useTheme()
   const t = useT()
   const [refreshing, setRefreshing] = useState(false)
   const { items, error, moreError, loadingMore } = list

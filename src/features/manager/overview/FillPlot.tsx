@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import { useReduceMotion } from '@/lib/useReduceMotion'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 import { barWidth, columnAt, columnWidth, labelStep } from './fill-chart'
@@ -26,6 +27,8 @@ type FillPlotProps = {
  * tay —, chạm đâu chọn ngày có số gần nhất. Kỳ dài hơn bề rộng thẻ thì cuộn ngang. Ẩn với trình đọc màn hình: số đọc ở dưới hình.
  */
 export function FillPlot({ days, selected, onSelect }: FillPlotProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const reduceMotion = useReduceMotion()
@@ -81,7 +84,7 @@ export function FillPlot({ days, selected, onSelect }: FillPlotProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   chart: { flexDirection: 'row', paddingTop: space[2] },
   axis: { width: AXIS_WIDTH, height: PLOT_HEIGHT + LABEL_HEIGHT },
   tick: { position: 'absolute', right: space[2], lineHeight: 20, fontVariant: ['tabular-nums'] },
@@ -93,4 +96,4 @@ const styles = StyleSheet.create({
   bar: { borderTopLeftRadius: 4, borderTopRightRadius: 4, backgroundColor: colors.primary },
   labels: { height: LABEL_HEIGHT },
   label: { position: 'absolute', top: 4, lineHeight: 20, fontVariant: ['tabular-nums'] },
-})
+}))

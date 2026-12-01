@@ -7,7 +7,8 @@ import { hasTab, type WorkTab } from '@/features/auth/landing'
 import { useDriverCapabilities } from '@/features/driver/useDriverQueries'
 import { useLookupCapabilities } from '@/features/lookup/useLookupQueries'
 import { useT } from '@/lib/i18n'
-import { colors, space, TOUCH, type as scale } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space, TOUCH, type as scale } from '@/theme/tokens'
 
 type TabLabel = `nav.${'overview' | 'tripList' | 'monitoring' | 'trips' | 'openTrips' | 'payroll' | 'warehouse' | 'lookup' | 'packages'}`
 
@@ -34,6 +35,7 @@ const TAB_LOOK: Readonly<Record<WorkTab, { readonly label: TabLabel; readonly ic
  * `useLookupCapabilities().available`). Màn mới thêm tên vào `WORK_TABS` / `ROLE_TABS` và một `Tabs.Screen` ở đây, trong issue của màn đó.
  */
 export default function AppLayout() {
+  const { colors } = useTheme()
   const t = useT()
   const { user } = useAuth()
   const insets = useSafeAreaInsets()

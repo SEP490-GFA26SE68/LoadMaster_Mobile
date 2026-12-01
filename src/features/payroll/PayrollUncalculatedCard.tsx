@@ -1,13 +1,14 @@
 import { CalendarOff } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 type PayrollUncalculatedCardProps = {
   readonly periodLabel: string
@@ -19,6 +20,8 @@ type PayrollUncalculatedCardProps = {
 
 /** Thẻ "Chưa có phiếu lương" của kỳ chưa tính (hoặc chưa chốt): chip Chưa tính, câu giải thích, nút "Xem tháng trước". */
 export function PayrollUncalculatedCard({ periodLabel, description, onPrevious, children }: PayrollUncalculatedCardProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   return (
     <Card style={styles.card}>
@@ -42,7 +45,7 @@ export function PayrollUncalculatedCard({ periodLabel, description, onPrevious, 
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   card: {
     alignItems: 'center',
     paddingVertical: space[6],
@@ -65,4 +68,4 @@ const styles = StyleSheet.create({
     marginTop: space[2],
     alignSelf: 'stretch',
   },
-})
+}))

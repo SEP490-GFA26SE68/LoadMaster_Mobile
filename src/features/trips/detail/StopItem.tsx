@@ -1,12 +1,13 @@
 import { Check, Clock, Navigation } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
 import type { TripEtaStop } from '@/lib/mock-db'
-import { colors, palette, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { palette, space } from '@/theme/tokens'
 
 import type { StopRow } from '../trip-summary'
 import { DEADLINE_TONE, PRIORITY_TONE } from './looks'
@@ -26,6 +27,8 @@ export function StopItem({ stop, total, state, eta, missingCoordinates }: {
   eta?: TripEtaStop
   missingCoordinates: boolean
 }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const packages = t('companyTrips.packageCount', { count: stop.packageCount })
@@ -92,6 +95,8 @@ export function StopItem({ stop, total, state, eta, missingCoordinates }: {
 
 /** Trạng thái giao của điểm: đã giao (giờ, xanh lá), đang giao (chấm xanh lam, số kiện đã dỡ), chưa giao; kèm số sự cố tại điểm. */
 function StateLine({ state, unloaded, issues }: { state: StopState; unloaded: string | null; issues: string | null }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -99,11 +104,11 @@ function StateLine({ state, unloaded, issues }: { state: StopState; unloaded: st
       {state.kind === 'current' ? <View style={styles.currentDot} /> : null}
       {state.kind === 'pending' ? <View style={styles.pendingDot} /> : null}
       {state.kind === 'done' ? (
-        <AppText variant="label" color={palette.green[700]} style={styles.number}>
+        <AppText variant="label" color={colors.success} style={styles.number}>
           {t('trips.route.state.done', { time: format.time(state.at) })}
         </AppText>
       ) : (
-        <AppText variant={state.kind === 'current' ? 'label' : 'body'} color={state.kind === 'current' ? palette.azure[700] : colors.text3}>
+        <AppText variant={state.kind === 'current' ? 'label' : 'body'} color={state.kind === 'current' ? badgeTones.azure.fg : colors.text3}>
           {t(`trips.route.state.${state.kind}`)}
         </AppText>
       )}
@@ -117,7 +122,7 @@ function StateLine({ state, unloaded, issues }: { state: StopState; unloaded: st
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
   body: { flex: 1, gap: space[1] },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
@@ -137,4 +142,4 @@ const styles = StyleSheet.create({
   },
   currentDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.azure[500] },
   pendingDot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: palette.neutral[500] },
-})
+}))

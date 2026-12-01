@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -7,13 +7,15 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { historyActor, historyDetailText, historyText } from './package-history-text'
 import type { PackageHistoryLine } from './packages-model'
 
 /** Lịch sử của kiện, mới nhất trước. Đọc lỗi thì nói tại thẻ này kèm nút thử lại, thông tin kiện không mất. */
 export function PackageHistoryCard({ history }: { history: UseQueryResult<readonly PackageHistoryLine[]> }) {
+  const { colors } = useTheme()
   const t = useT()
   const { data } = history
 
@@ -46,6 +48,8 @@ export function PackageHistoryCard({ history }: { history: UseQueryResult<readon
 }
 
 function HistoryRow({ line }: { line: PackageHistoryLine }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const actor = historyActor(line, t)
@@ -68,7 +72,7 @@ function HistoryRow({ line }: { line: PackageHistoryLine }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: { gap: space[1], paddingVertical: space[2], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   when: { fontVariant: ['tabular-nums'] },
-})
+}))

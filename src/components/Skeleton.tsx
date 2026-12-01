@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Animated, Easing, StyleSheet, View, type DimensionValue } from 'react-native'
+import { Animated, Easing, View, type DimensionValue } from 'react-native'
 
 import { useReduceMotion } from '@/lib/useReduceMotion'
-import { colors, radius, space } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { Card } from './Card'
 
@@ -20,6 +21,7 @@ const DETAIL_LINES = [4, 3, 5]
  * `LoadingState` giữ tên cho trình đọc màn hình. Mờ nhẹ theo nhịp; máy bật giảm chuyển động thì đứng yên.
  */
 export function Skeleton({ shape }: { shape: SkeletonShape }) {
+  const styles = useStyles()
   const reduceMotion = useReduceMotion()
   const [opacity] = useState(() => new Animated.Value(1))
 
@@ -47,6 +49,7 @@ export function Skeleton({ shape }: { shape: SkeletonShape }) {
 const LINE_WIDTHS: readonly DimensionValue[] = ['82%', '64%', '73%', '55%', '68%']
 
 function SkeletonCard({ lines, chip }: { lines: number; chip: boolean }) {
+  const styles = useStyles()
   return (
     <Card>
       <View style={styles.head}>
@@ -60,11 +63,11 @@ function SkeletonCard({ lines, chip }: { lines: number; chip: boolean }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   stack: { gap: space[3] },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[4] },
   bar: { borderRadius: radius.sm, backgroundColor: colors.lineSoft },
   title: { width: '48%', height: 20 },
   chip: { width: 84, height: 26, borderRadius: radius.pill },
   line: { height: 14 },
-})
+}))

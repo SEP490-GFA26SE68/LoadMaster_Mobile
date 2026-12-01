@@ -7,7 +7,8 @@ import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { ServerLoadingSession, ServerVehiclePresence } from '../warehouse-server-model'
 import { isHere, presenceLabel } from './presence-label'
@@ -113,6 +114,7 @@ type PresenceCardProps = {
 
 /** Thẻ của khối: dòng xác nhận, câu kèm nút "Xác nhận xe có ở kho", hoặc dải cảnh báo. Xác nhận xong là dải thành công. */
 function PresenceCard({ tripId, warehouseId, vehicleId, names, state }: PresenceCardProps) {
+  const { colors } = useTheme()
   const t = useT()
   const confirm = useConfirmLoadingPresence(tripId)
   const [failure, setFailure] = useState<string | null>(null)

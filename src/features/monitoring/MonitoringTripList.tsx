@@ -7,7 +7,8 @@ import { Button } from '@/components/Button'
 import { FilterChips } from '@/components/FilterChips'
 import { EmptyState } from '@/components/StateView'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import type { LiveMonitoring, MonitoringTrip } from './monitoring-api'
 import { matchesFilter, tripSummary, type MonitoringFilter } from './monitoring-view'
@@ -31,6 +32,7 @@ type MonitoringTripListProps = {
  * khớp thì nói vậy kèm nút "Bỏ lọc". Không chuyến nào đang chạy thì chỉ còn câu rỗng như web, vẫn kéo xuống để đọc lại được.
  */
 export function MonitoringTripList({ trips, fleet, header, refresh, onOpen }: MonitoringTripListProps) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const [active, setActive] = useState<readonly FilterName[]>([])

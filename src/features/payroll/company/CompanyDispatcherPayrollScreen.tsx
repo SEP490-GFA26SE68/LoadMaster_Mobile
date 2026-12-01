@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { Button } from '@/components/Button'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { decimalText } from '../payroll-number'
 import type { PayrollPeriodKey } from '../payroll-period'
@@ -48,6 +48,7 @@ export function CompanyDispatcherPayrollScreen({ dispatcherId, period }: Company
 }
 
 function DispatcherStatement({ statement }: { readonly statement: CalculatedDispatcherPayroll }) {
+  const { badgeTones } = useTheme()
   const t = useT()
   const format = useFormat()
   const kpiAchieved = statement.kpiAmountVnd > 0

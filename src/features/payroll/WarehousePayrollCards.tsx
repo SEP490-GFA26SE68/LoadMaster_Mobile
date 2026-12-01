@@ -1,9 +1,10 @@
 import { Award, Briefcase, Package, Truck, Weight } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { BreakdownRow, PayrollBreakdownShell } from './PayrollBreakdownCard'
 import { MetricTile, PayrollHero } from './PayrollSummaryCard'
@@ -16,6 +17,7 @@ type CardProps = {
 
 /** Tổng lương tháng của nhân viên kho: số chuyến, số kiện, khối lượng đã xếp. */
 export function WarehousePayrollSummaryCard({ statement }: CardProps) {
+  const { badgeTones } = useTheme()
   const t = useT()
   const format = useFormat()
   return (
@@ -107,6 +109,8 @@ export function WarehousePayrollTripList({ trips, empty }: { readonly trips: rea
 }
 
 function WarehousePayrollTripRow({ line }: { readonly line: WarehousePayrollTripLine }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -132,7 +136,7 @@ function WarehousePayrollTripRow({ line }: { readonly line: WarehousePayrollTrip
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   row: {
     gap: space[1],
     paddingVertical: space[3],
@@ -163,4 +167,4 @@ const styles = StyleSheet.create({
   tabular: {
     fontVariant: ['tabular-nums'],
   },
-})
+}))

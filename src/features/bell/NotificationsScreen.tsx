@@ -1,7 +1,7 @@
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import { useRouter, type Href } from 'expo-router'
 import { ArrowLeft, ChevronRight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -29,7 +29,8 @@ import {
 } from '@/features/warehouse/useWarehouseQueries'
 import type { Formatter } from '@/lib/format'
 import { dataErrorMessage, useFormat, useT, type TFunction } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import { driverRow, warehouseRow, type BellRow } from './bell-rows'
 import { markNotificationsRead, useReadNotifications } from './notification-read'
@@ -101,6 +102,8 @@ type ListProps<Entry> = {
 }
 
 function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -169,6 +172,8 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
 }
 
 function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolean; onOpen: (href: Href) => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const at = t('notifications.dateTime', { time: format.time(row.at), date: format.date(row.at) })
@@ -211,7 +216,7 @@ function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolea
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[3] },
   flex: { flex: 1 },
   flexColumn: { flex: 1, gap: space[1] },
@@ -220,4 +225,4 @@ const styles = StyleSheet.create({
   pressable: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56 },
   pressed: { backgroundColor: colors.surface },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-})
+}))

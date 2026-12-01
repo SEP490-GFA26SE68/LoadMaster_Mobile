@@ -7,7 +7,8 @@ import { EmptyState } from '@/components/StateView'
 import { tripDetailPath } from '@/features/trips/trip-routes'
 import { useT } from '@/lib/i18n'
 import { ESCALATE_AFTER_MINUTES } from '@/lib/mock-db'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { EscalationItem } from './EscalationItem'
 import type { EscalationRow } from './monitoring-view'
@@ -29,6 +30,7 @@ type EscalationListProps = {
  * và đầu danh sách nói hạn mới đã ghi (bản web báo bằng toast).
  */
 export function EscalationList({ rows, userNames, header, refresh }: EscalationListProps) {
+  const { colors } = useTheme()
   const t = useT()
   const router = useRouter()
   const sheet = useSheetTurn<EscalationRow>()

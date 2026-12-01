@@ -6,7 +6,8 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { comparePayrollPeriod, payrollPeriodParts, type PayrollPeriodKey } from '../payroll-period'
 import type { CompanyPayrollRate } from './company-payroll-sources'
@@ -23,6 +24,7 @@ type RateVersionListProps = {
 
 /** Các phiên bản mức lương đã lưu: phiên bản đang áp dụng là phiên bản mới nhất không quá tháng này. */
 export function RateVersionList({ group, rates, current, onEdit }: RateVersionListProps) {
+  const { colors } = useTheme()
   const t = useT()
   const inForce = rates.find((rate) => comparePayrollPeriod(rate.period, current) <= 0)
   return (
@@ -50,6 +52,7 @@ type RateVersionCardProps = {
 }
 
 function RateVersionCard({ rate, state, onEdit }: RateVersionCardProps) {
+  const { colors } = useTheme()
   const t = useT()
   const month = t('payroll.period.label', payrollPeriodParts(rate.period))
   // Máy chủ khoá phiên bản của tháng đã chốt với tài xế và kho; phiên bản của điều phối vẫn sửa được.

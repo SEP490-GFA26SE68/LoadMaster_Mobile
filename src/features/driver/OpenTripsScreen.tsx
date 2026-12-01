@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { Calendar, Info, MapPin, Send, Warehouse, X } from 'lucide-react-native'
 import { useState } from 'react'
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native'
+import { FlatList, RefreshControl, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -10,7 +10,8 @@ import { Chip } from '@/components/Chip'
 import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { CardActionMenu, type CardMenuItem } from './CardActionMenu'
 import type { OpenTrip } from './driver-model'
@@ -23,6 +24,8 @@ import { useCancelClaimMutation, useClaimTripMutation, useOpenTripsQuery } from 
  * Phiếu bị từ chối thì chỉ xem lý do, không xin lại.
  */
 export function OpenTripsScreen() {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -181,10 +184,11 @@ export function OpenTripsScreen() {
 }
 
 function Separator() {
+  const styles = useStyles()
   return <View style={styles.separator} />
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   list: { padding: space[4], gap: space[3] },
   card: { gap: space[3], padding: space[4] },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: space[3] },
@@ -193,4 +197,4 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   bannerWrap: { marginBottom: space[3] },
   separator: { height: space[2] },
-})
+}))

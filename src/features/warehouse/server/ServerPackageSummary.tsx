@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { StopDot } from '@/components/StopDot'
 import { useT, type TFunction } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { placementLabel } from '../server-loading'
 import type { ServerPlacement } from '../warehouse-server-model'
@@ -22,6 +23,7 @@ export function serverStopText(placement: ServerPlacement, t: TFunction): string
  * điểm (trình đọc màn hình bỏ qua, chữ bên cạnh đã nói). Máy chủ không trả số điểm thì không có chấm; không trả gì thì không có dòng điểm.
  */
 export function ServerPackageSummary({ placement }: { placement: ServerPlacement }) {
+  const { colors } = useTheme()
   const t = useT()
   const stop = serverStopText(placement, t)
   return (

@@ -3,7 +3,8 @@ import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } 
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useReduceMotion } from '@/lib/useReduceMotion'
-import { colors, CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -25,6 +26,8 @@ type SheetProps = {
  * chừa vùng an toàn. Bàn phím ảo đẩy tờ lên để không che ô đang nhập. Hiện bằng mờ dần ngắn; máy bật giảm chuyển động thì hiện ngay.
  */
 export function Sheet({ open, onClose, title, description, busy = false, footer, children }: SheetProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const insets = useSafeAreaInsets()
   const reduceMotion = useReduceMotion()
   const close = () => {
@@ -53,7 +56,7 @@ export function Sheet({ open, onClose, title, description, busy = false, footer,
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   root: { flex: 1, justifyContent: 'flex-end' },
   scrim: { backgroundColor: colors.scrim },
   sheet: {
@@ -70,4 +73,4 @@ const styles = StyleSheet.create({
   body: { gap: space[4], paddingHorizontal: space[4], paddingTop: space[3], paddingBottom: space[4] },
   head: { gap: space[1] },
   footer: { flexDirection: 'row', gap: space[2], paddingHorizontal: space[4], paddingVertical: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft, backgroundColor: colors.surface },
-})
+}))

@@ -3,7 +3,7 @@ import { AppState, Modal, Platform, StyleSheet, View } from 'react-native'
 import { FullWindowOverlay } from 'react-native-screens'
 
 import { useAuth } from '@/features/auth/AuthProvider'
-import { colors } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
 
 import { RELOCK_AFTER_MS } from './app-lock'
 import { useAppLock } from './app-lock-store'
@@ -18,6 +18,7 @@ type Phase = 'checking' | 'locked' | 'open'
  * nhập bằng mật khẩu thì không hỏi. Màn bên dưới **giữ nguyên, chỉ bị che**: gỡ ra là phiên GPS của tài xế dừng, form đang nhập mất chữ.
  */
 export function AppLockGate({ children }: { children: ReactNode }) {
+  const styles = useStyles()
   const { user, restored } = useAuth()
   const enabled = useAppLock(user?.id)
   const [phase, setPhase] = useState<Phase>(restored && supportsDeviceLock() ? 'checking' : 'open')
@@ -61,6 +62,7 @@ function useRelock(enabled: boolean, setPhase: (phase: Phase) => void) {
 
 /** Phủ cả tờ trượt và hộp thoại đang mở: iOS là cửa sổ riêng trên cùng, Android là hộp thoại mở sau cùng (nút quay lại không đóng nó). */
 function Overlay({ children }: { children: ReactNode }) {
+  const styles = useStyles()
   if (Platform.OS === 'ios') {
     return (
       <FullWindowOverlay>
@@ -75,8 +77,8 @@ function Overlay({ children }: { children: ReactNode }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   fill: { flex: 1 },
   cover: { ...StyleSheet.absoluteFill, backgroundColor: colors.app },
   window: { flex: 1, backgroundColor: colors.app },
-})
+}))

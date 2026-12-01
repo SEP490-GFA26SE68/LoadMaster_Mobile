@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
@@ -7,7 +7,8 @@ import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useFormat, useT, type TFunction } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { PresenceStatus, PresenceVehicle, PresenceWarehouse } from './presence-model'
 import { useCheckInVehicle, usePresenceEvents } from './usePresenceQueries'
@@ -26,6 +27,7 @@ type CheckInSheetProps = {
  * cùng `Idempotency-Key` (máy chủ không ghi hai lần).
  */
 export function CheckInSheet({ warehouse, vehicle, onClose, onDone }: CheckInSheetProps) {
+  const styles = useStyles()
   const t = useT()
   const checkIn = useCheckInVehicle(warehouse.id)
   const [failure, setFailure] = useState<string | null>(null)
@@ -80,6 +82,8 @@ type EventsSheetProps = {
 
 /** Tờ lịch sử ghi nhận của một xe ở kho đang xem, mới nhất trước. Máy chủ không trả người ghi của từng lần, nên dòng không có tên người. */
 export function PresenceEventsSheet({ warehouse, vehicle, onClose }: EventsSheetProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const events = usePresenceEvents(warehouse.id, vehicle?.id ?? null)
@@ -121,7 +125,7 @@ export function PresenceEventsSheet({ warehouse, vehicle, onClose }: EventsSheet
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   event: { gap: space[1], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: colors.border },
-})
+}))

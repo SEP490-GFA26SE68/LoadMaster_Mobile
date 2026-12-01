@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { History } from 'lucide-react-native'
-import { Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native'
+import { Pressable, RefreshControl, SectionList, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -8,7 +8,8 @@ import { Screen } from '@/components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import type { MyTripGroup } from './my-trips'
@@ -23,6 +24,8 @@ const ACTIVE_TRIP_GROUPS: readonly MyTripGroup[] = ['inTransit', 'loaded', 'prep
  * Chuyến đã giao được tách sang màn Lịch sử giao hàng (`/driver-history`) qua nút "Lịch sử giao" trên đầu màn.
  */
 export function MyTripsScreen() {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -98,10 +101,11 @@ export function MyTripsScreen() {
 }
 
 function Separator() {
+  const styles = useStyles()
   return <View style={styles.separator} />
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   belowRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -128,4 +132,4 @@ const styles = StyleSheet.create({
   separator: { height: space[3] },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[2] },
   emptyHistoryBtn: { marginBottom: space[6] },
-})
+}))

@@ -7,7 +7,7 @@ import { Card } from '@/components/Card'
 import { LoadingState } from '@/components/StateView'
 import { PackageCard } from '@/features/packages/PackageCard'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { useRequirementPackages } from './useRequirementsQueries'
 
@@ -15,6 +15,7 @@ type Props = { requirementId: string; packageIds: readonly string[] }
 
 /** Kiện của yêu cầu, đọc từng lô khi người xem bấm "Xem thêm kiện"; chạm một kiện mở chi tiết kiện. */
 export function RequirementPackagesCard({ requirementId, packageIds }: Props) {
+  const { colors } = useTheme()
   const t = useT()
   return (
     <Card>
@@ -31,6 +32,7 @@ export function RequirementPackagesCard({ requirementId, packageIds }: Props) {
 }
 
 function Packages({ requirementId, packageIds }: Props) {
+  const { colors } = useTheme()
   const t = useT()
   const { items, error, moreError, loadingMore, hasMore, loadMore, refetch } = useRequirementPackages(requirementId, packageIds)
   const problem = error ?? moreError

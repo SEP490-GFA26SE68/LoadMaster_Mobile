@@ -4,7 +4,8 @@ import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { DEADLINE_TONE } from '../detail/looks'
 import { ReportCard, ReportRow, reportStyles, useReportMoment } from './report-ui'
@@ -25,6 +26,7 @@ export function ReportStopsCard({ stops }: { stops: TripReport['stops'] }) {
 }
 
 function StopItem({ stop }: { stop: ReportStop }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const moment = useReportMoment()

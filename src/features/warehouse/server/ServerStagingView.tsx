@@ -9,7 +9,8 @@ import { Screen } from '@/components/Screen'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { AssistantButton } from '@/features/assistant/AssistantButton'
 import { useT } from '@/lib/i18n'
-import { colors, CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { serverStagingView, type ServerStagingRow as Row } from '../server-loading'
 import { SessionExitButton } from '../SessionExitButton'
@@ -27,6 +28,7 @@ import { useServerStagingVerify } from './useServerStagingVerify'
  * duy nhất "Đối chiếu kiện" mở tờ đối chiếu ba mức. Soạn đủ thì máy chủ cho xếp và phiên tự sang bước Xếp. Kéo xuống để đọc lại phiên.
  */
 export function ServerStagingView({ tripId, session }: { tripId: string; session: ServerLoadingSession }) {
+  const { colors } = useTheme()
   const t = useT()
   const view = useMemo(() => serverStagingView(session), [session])
   const verify = useServerStagingVerify(tripId, session, view)

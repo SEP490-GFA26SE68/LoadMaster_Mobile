@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, palette, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { palette, radius, space } from '@/theme/tokens'
 
 import { cargoSummary } from '../trip-summary'
 import type { FullTripDetail } from '../trips-model'
@@ -15,6 +16,8 @@ import type { FullTripDetail } from '../trips-model'
  * chữ. Mọi số tính từ kiện của chuyến và thông số xe. Chuyến đang giao hoặc đã giao thì thẻ nhường chỗ cho tiến độ giao (như web).
  */
 export function CargoCard({ detail }: { detail: FullTripDetail }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { trip, vehicle } = detail
@@ -64,6 +67,8 @@ export function CargoCard({ detail }: { detail: FullTripDetail }) {
 }
 
 function UsageTile({ label, percent, of, over }: { label: string; percent: number; of: string; over: boolean }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const format = useFormat()
   const value = format.percent(percent)
   const clamped = Math.min(100, Math.max(0, percent))
@@ -83,7 +88,7 @@ function UsageTile({ label, percent, of, over }: { label: string; percent: numbe
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   totals: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[2] },
   total: { flexGrow: 1, flexBasis: 88, gap: 2 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
@@ -100,4 +105,4 @@ const styles = StyleSheet.create({
   meter: { height: 6, marginTop: space[1], overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.lineSoft },
   meterFill: { height: '100%', borderRadius: radius.pill },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

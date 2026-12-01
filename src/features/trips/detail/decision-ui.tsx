@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
-import { colors, palette, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 /**
  * Kết quả của lần quyết gần nhất trên một thẻ chờ duyệt: câu thành công, hoặc câu lỗi của kho kèm dòng người dùng đã bấm. Màn không có
@@ -37,6 +38,8 @@ export function DecisionCard({ title, count, description, readOnly, notice, rowI
   loadError: string | null
   children: ReactNode
 }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const top = notice && (notice.tone === 'success' || !rowIds.includes(notice.rowId)) ? notice : null
   const hasRows = rowIds.length > 0
   return (
@@ -73,6 +76,7 @@ export function DecisionRow({ label, actions, error, onDismissError, children }:
   onDismissError: () => void
   children: ReactNode
 }) {
+  const styles = useStyles()
   return (
     <View style={styles.row}>
       <View accessible accessibilityLabel={label} style={styles.info}>
@@ -88,12 +92,12 @@ export function DecisionRow({ label, actions, error, onDismissError, children }:
   )
 }
 
-const styles = StyleSheet.create({
-  card: { borderColor: palette.amber[200] },
+const useStyles = createStyles(({ colors, badgeTones }) => ({
+  card: { borderColor: badgeTones.warning.border },
   header: { gap: space[1] },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
   title: { flexShrink: 1 },
   row: { gap: space[3], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
   info: { gap: 2 },
   actions: { flexDirection: 'row', gap: space[3] },
-})
+}))

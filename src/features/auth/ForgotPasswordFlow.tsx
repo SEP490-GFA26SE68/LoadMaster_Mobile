@@ -4,7 +4,7 @@ import { BackHandler } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { isApiError } from '@/data/http'
 import { dataErrorMessage, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { AuthCard } from './AuthLayout'
 import { ResetCodeStep, ResetEmailStep, ResetPasswordStep } from './ForgotPasswordSteps'
@@ -35,6 +35,7 @@ type ForgotPasswordFlowProps = {
  * quay về bước đầu kèm lý do. Nút quay lại của Android lùi về bước đầu, rồi về màn đăng nhập.
  */
 export function ForgotPasswordFlow({ api, initialEmail, onDone, onCancel, cancelLabel }: ForgotPasswordFlowProps) {
+  const { colors } = useTheme()
   const t = useT()
   const { request, verify, reset } = usePasswordResetSteps(api)
   const [email, setEmail] = useState(initialEmail)

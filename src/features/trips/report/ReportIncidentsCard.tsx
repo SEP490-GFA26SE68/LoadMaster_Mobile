@@ -5,13 +5,14 @@ import { MockResultTag } from '@/components/Chip'
 import { ExceptionStatusChip } from '@/features/monitoring/monitoring-chips'
 import { useMoment } from '@/features/monitoring/useMoment'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { ReportCard, reportStyles } from './report-ui'
 import type { ReportException, ReportReroute, TripReport } from './trip-report-model'
 
 /** Sự cố cấp chuyến và các lần đổi tuyến. Quãng đường, thời gian của tuyến khác là ước lượng theo hệ số nên mang MOCK RESULT. */
 export function ReportIncidentsCard({ exceptions, reroutes }: Pick<TripReport, 'exceptions' | 'reroutes'>) {
+  const { colors } = useTheme()
   const t = useT()
   return (
     <ReportCard title={t('tripReport.incidents.title')}>
@@ -38,6 +39,7 @@ export function ReportIncidentsCard({ exceptions, reroutes }: Pick<TripReport, '
 }
 
 function ExceptionItem({ exception }: { exception: ReportException }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const moment = useMoment()
@@ -63,6 +65,7 @@ function ExceptionItem({ exception }: { exception: ReportException }) {
 }
 
 function RerouteLine({ reroute }: { reroute: ReportReroute }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const moment = useMoment()

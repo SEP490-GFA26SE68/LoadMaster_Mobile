@@ -3,7 +3,7 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Screen } from '@/components/Screen'
 import { useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import { VehiclePresenceCheck } from '../presence/VehiclePresenceCheck'
 import { SessionExitButton } from '../SessionExitButton'
@@ -17,6 +17,7 @@ import type { ServerLoadingSession } from '../warehouse-server-model'
  * các phần đó.
  */
 export function ServerFinishedView({ session }: { session: ServerLoadingSession }) {
+  const { colors } = useTheme()
   const t = useT()
   const leave = useLeaveSession()
   const damaged = Object.values(session.outcomes).filter((outcome) => outcome === 'damaged').length

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { TriangleAlert } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -9,7 +9,8 @@ import { Card } from '@/components/Card'
 import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import { loadingPath } from '../session-routes'
 import type { WarehouseTripRow } from '../warehouse-trips'
@@ -22,6 +23,8 @@ import type { WarehouseTripRow } from '../warehouse-trips'
  * Điều phối viên từ chối xác nhận tay mà kiện chưa được kiểm lại thì thẻ nhắc mở chuyến để kiểm lại.
  */
 export function WarehouseTripCard({ row, primary }: { row: WarehouseTripRow; primary: boolean }) {
+  const { badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -86,6 +89,8 @@ export function WarehouseTripCard({ row, primary }: { row: WarehouseTripRow; pri
  * trăm hiện cạnh thanh chỉ để nhìn — thanh mang tên và giá trị cho trình đọc màn hình.
  */
 function ProgressMeter({ row }: { row: WarehouseTripRow }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const percent = row.total === 0 ? 0 : Math.round((row.recorded / row.total) * 100)
@@ -108,6 +113,8 @@ function ProgressMeter({ row }: { row: WarehouseTripRow }) {
 
 /** Một thông tin của chuyến: nhãn trên, giá trị dưới. `wide` chiếm cả hàng (tiến độ kèm kiện hỏng, tên xe). Thẻ bản máy chủ dùng lại. */
 export function Fact({ label, code = false, wide = false, children }: { label: string; code?: boolean; wide?: boolean; children: ReactNode }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={[styles.fact, wide && styles.wide]}>
       <AppText color={colors.text3}>{label}</AppText>
@@ -120,6 +127,8 @@ export function Fact({ label, code = false, wide = false, children }: { label: s
 
 /** Khung nhấn của thẻ: icon cảnh báo kèm câu — màu chỉ nhấn, chữ nói đủ. Thẻ bản máy chủ dùng lại. */
 export function Warning({ tone, children }: { tone: 'warning' | 'danger'; children: ReactNode }) {
+  const { badgeTones } = useTheme()
+  const styles = useStyles()
   const { bg, fg, border } = badgeTones[tone]
   return (
     <View style={[styles.box, { backgroundColor: bg, borderColor: border }]}>
@@ -131,7 +140,7 @@ export function Warning({ tone, children }: { tone: 'warning' | 'danger'; childr
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[3], rowGap: space[2] },
   code: { fontVariant: ['tabular-nums'] },
   facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[3] },
@@ -144,4 +153,4 @@ const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2], paddingHorizontal: space[3], paddingVertical: space[2], borderRadius: radius.md, borderWidth: 1 },
   boxIcon: { marginTop: 2 },
   boxText: { flex: 1 },
-})
+}))

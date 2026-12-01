@@ -1,11 +1,12 @@
 import { Award, Briefcase, CircleMinus, Package, ReceiptText, TrendingUp, Weight, type LucideIcon } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space, type BadgeTone } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 import type { CalculatedPayrollStatement } from './payroll-model'
 import { decimalText, percentText } from './payroll-number'
@@ -116,6 +117,8 @@ export function PayrollBreakdownCard({ statement }: PayrollBreakdownCardProps) {
 
 /** Khung "Chi tiết thu nhập" dùng chung: tiêu đề, các dòng khoản (`BreakdownRow`) và khung Tổng thực nhận. */
 export function PayrollBreakdownShell({ totalVnd, children }: { readonly totalVnd: number; readonly children: ReactNode }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   return (
@@ -157,6 +160,8 @@ export function BreakdownRow({
   readonly hint?: string
   readonly amount?: string
 }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const paletteTone = badgeTones[tone]
   return (
     <View style={styles.row}>
@@ -178,7 +183,7 @@ export function BreakdownRow({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   card: {
     borderLeftWidth: 4,
     borderLeftColor: badgeTones.cyan.fg,
@@ -238,4 +243,4 @@ const styles = StyleSheet.create({
   tabular: {
     fontVariant: ['tabular-nums'],
   },
-})
+}))

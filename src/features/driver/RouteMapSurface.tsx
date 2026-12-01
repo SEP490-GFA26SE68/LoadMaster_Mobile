@@ -1,8 +1,9 @@
 import { createElement, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { WebView } from 'react-native-webview'
 
-import { colors, radius } from '@/theme/tokens'
+import { createStyles } from '@/theme/theme'
+import { radius } from '@/theme/tokens'
 
 import { type RouteMapView } from './route-map-html'
 
@@ -36,6 +37,7 @@ export const RouteMapSurface = forwardRef<SurfaceHandle, SurfaceProps>(function 
   { label, html, fill = false, onUnavailable, onUnfollowed, vehicle },
   ref,
 ) {
+  const styles = useStyles()
   const webRef = useRef<WebView>(null)
   // Khung iframe của bản web, nhận qua ref callback (giữ trong state để hiệu ứng chạy lại khi khung gắn vào)
   const [frame, setFrame] = useState<WebMapFrame | null>(null)
@@ -127,8 +129,8 @@ export const RouteMapSurface = forwardRef<SurfaceHandle, SurfaceProps>(function 
   )
 })
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   frame: { height: HEIGHT, overflow: 'hidden', borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.lineSoft },
   fillFrame: { flex: 1, overflow: 'hidden', backgroundColor: colors.lineSoft },
   web: { flex: 1, backgroundColor: 'transparent' },
-})
+}))

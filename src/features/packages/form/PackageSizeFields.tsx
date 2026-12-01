@@ -4,7 +4,7 @@ import { AppText } from '@/components/AppText'
 import { PickerField } from '@/components/PickerField'
 import { decimalText } from '@/lib/decimal-input'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
 
 import type { PackageFormInput } from '../package-form'
 import { usePackageTypeOptions } from '../usePackagesQueries'
@@ -17,6 +17,7 @@ const NO_TYPE = ''
 
 /** Loại kiện, kích thước, khối lượng. Có loại thì kích thước theo loại, không nhập; khối lượng điền theo loại tới khi người dùng tự gõ. */
 export function PackageSizeFields() {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   const query = usePackageTypeOptions()

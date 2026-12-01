@@ -1,9 +1,10 @@
 import { ChevronRight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { colors, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import type { PackageLookup } from './lookup-api'
 import { PackageFlagTag, PackageStatusChip } from './package-look'
@@ -13,6 +14,8 @@ import { PackageFlagTag, PackageStatusChip } from './package-look'
  * — đủ để chọn đúng kiện. Cả dòng là một nút cao từ 56; tên đọc được mở đầu bằng "Xem kiện <mã>" rồi các mục trên dòng.
  */
 export function PackageLookupRow({ item, onPress }: { item: PackageLookup; onPress: () => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const { package: pkg, trip } = item
   const spoken = [
@@ -49,7 +52,7 @@ export function PackageLookupRow({ item, onPress }: { item: PackageLookup; onPre
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     minHeight: TOUCH,
     flexDirection: 'row',
@@ -67,4 +70,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[3], rowGap: space[1] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   code: { fontVariant: ['tabular-nums'] },
-})
+}))

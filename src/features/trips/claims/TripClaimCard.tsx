@@ -1,16 +1,19 @@
 import { useRouter } from 'expo-router'
 import { ChevronRight } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import { tripDetailPath } from '../trip-routes'
 import type { PendingTripClaim } from './trip-claims-model'
 
 /** Một phiếu xin chuyến: chuyến được xin, tài xế xin, lời nhắn và giờ gửi. Cả thẻ là một nút mở chi tiết chuyến đó. */
 export function TripClaimCard({ claim }: { readonly claim: PendingTripClaim }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const router = useRouter()
@@ -56,7 +59,7 @@ export function TripClaimCard({ claim }: { readonly claim: PendingTripClaim }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -71,4 +74,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surface, borderColor: colors.lineStrong },
   body: { flex: 1, gap: space[3] },
   code: { fontVariant: ['tabular-nums'] },
-})
+}))

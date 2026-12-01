@@ -1,15 +1,18 @@
 import { Phone, User as UserIcon } from 'lucide-react-native'
-import { Linking, StyleSheet, View } from 'react-native'
+import { Linking, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
-import { badgeTones, colors, radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space } from '@/theme/tokens'
 
 import type { DriverTripDetail } from '../driver-model'
 import { DetailAccordion } from './DetailAccordion'
 
 export function DispatcherCard({ dispatcher }: { readonly dispatcher: NonNullable<DriverTripDetail['dispatcher']> }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
 
   const handleCall = () => {
@@ -39,7 +42,7 @@ export function DispatcherCard({ dispatcher }: { readonly dispatcher: NonNullabl
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   recipientCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -61,4 +64,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[3],
     paddingVertical: space[1],
   },
-})
+}))

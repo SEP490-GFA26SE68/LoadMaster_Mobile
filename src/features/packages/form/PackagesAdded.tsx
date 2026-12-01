@@ -7,7 +7,8 @@ import { Card } from '@/components/Card'
 import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { useT } from '@/lib/i18n'
-import { colors, space } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import { LabelButton } from '../labels/LabelButton'
 import { useCanPrintLabels } from '../labels/useLabelPdf'
@@ -23,6 +24,7 @@ type PackagesAddedProps = { items: readonly PackageItem[]; onAgain: () => void; 
  * nhãn của một lần in thì không có nút in, màn nói in từng phần ở kho kiện.
  */
 export function PackagesAdded({ items, onAgain, back }: PackagesAddedProps) {
+  const { colors } = useTheme()
   const t = useT()
   const canPrint = useCanPrintLabels()
   const printable = canPrint && items.length <= MAX_LABELS

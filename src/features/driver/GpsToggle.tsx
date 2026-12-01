@@ -1,11 +1,12 @@
-import { Linking, Pressable, StyleSheet, Switch, View } from 'react-native'
+import { Linking, Pressable, Switch, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
-import { badgeTones, colors, palette, radius, space, TOUCH } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 import type { DeviceLocationState } from './gps-session'
 
@@ -28,6 +29,8 @@ export function GpsToggle({
   background: boolean
   toggle: (next: boolean) => void
 }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const active = state.status === 'active'
   const sending = active || state.status === 'retrying'
@@ -47,9 +50,9 @@ export function GpsToggle({
           <Switch
             value={enabled}
             onValueChange={toggle}
-            trackColor={{ false: palette.neutral[500], true: colors.primary }}
-            thumbColor={colors.bg}
-            ios_backgroundColor={palette.neutral[500]}
+            trackColor={{ false: colors.switchOff, true: colors.switchOn }}
+            thumbColor={colors.switchThumb}
+            ios_backgroundColor={colors.switchOff}
           />
         </View>
       </Pressable>
@@ -62,6 +65,8 @@ export function GpsToggle({
 
 /** Dòng trạng thái của GPS thật; chưa bật lần nào thì không có dòng nào. Đổi trạng thái thì trình đọc màn hình đọc. */
 function GpsStatus({ state, localOnly }: { state: DeviceLocationState; localOnly: boolean }) {
+  const { colors, badgeTones } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   if (state.status === 'off' && state.reason === undefined) return null
@@ -100,7 +105,7 @@ function GpsStatus({ state, localOnly }: { state: DeviceLocationState; localOnly
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   card: { gap: space[1], paddingTop: 0 },
   row: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   flex: { flex: 1 },
@@ -113,4 +118,4 @@ const styles = StyleSheet.create({
     borderColor: badgeTones.warning.border,
     backgroundColor: badgeTones.warning.bg,
   },
-})
+}))

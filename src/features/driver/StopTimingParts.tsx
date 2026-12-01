@@ -4,7 +4,8 @@ import { AppText } from '@/components/AppText'
 import { Chip, MockResultTag } from '@/components/Chip'
 import type { DeadlineStatus } from '@/domain/routing'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, space, type BadgeTone } from '@/theme/tokens'
+import { useTheme } from '@/theme/theme'
+import { space, type BadgeTone } from '@/theme/tokens'
 
 import type { EtaSource, StopTiming } from './stop-timing'
 
@@ -43,6 +44,7 @@ export function TimingChip({ timing }: { timing: Pick<StopTiming, 'arrival' | 'e
  * không (`mock={false}`).
  */
 export function EtaSourceLine({ sources, mock = true }: { sources: readonly EtaSource[]; mock?: boolean }) {
+  const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
   if (sources.length === 0) return null
@@ -56,6 +58,7 @@ export function EtaSourceLine({ sources, mock = true }: { sources: readonly EtaS
 
 /** Dòng giờ của một điểm trong danh sách điểm: "Dự kiến 08:15" (chưa đến) hoặc "Đã đến 08:50", kèm chip mức hạn khi điểm có hạn. */
 export function StopListTime({ timing }: { timing: StopTiming }) {
+  const { colors } = useTheme()
   const t = useT()
   const moment = useMoment()
   const at = timing.arrival?.at ?? timing.expected?.eta

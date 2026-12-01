@@ -1,11 +1,12 @@
 import { ChevronRight } from 'lucide-react-native'
 import { memo } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip, MockResultTag } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
-import { colors, radius, shadow, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, shadow, space } from '@/theme/tokens'
 
 import type { LiveMonitoring, MonitoringTrip } from './monitoring-api'
 import { DeadlineChip, SourceTag } from './monitoring-chips'
@@ -25,6 +26,8 @@ type MonitoringTripCardProps = {
  * ở dòng vị trí trên bản đồ). Cả thẻ là một nút mở màn giám sát chuyến. `memo`: lần đọc mới chỉ vẽ lại thẻ của chuyến có điều gì đổi.
  */
 export const MonitoringTripCard = memo(function MonitoringTripCard({ trip, live, onOpen }: MonitoringTripCardProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const { next, worst, activeExceptions } = tripSummary(trip, live)
@@ -89,7 +92,7 @@ export const MonitoringTripCard = memo(function MonitoringTripCard({ trip, live,
   )
 })
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -106,4 +109,4 @@ const styles = StyleSheet.create({
   code: { fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space[2] },
   shrink: { flexShrink: 1 },
-})
+}))

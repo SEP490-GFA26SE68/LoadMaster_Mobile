@@ -67,3 +67,8 @@ test('follow: camera bám xe, kéo / pinch / nút zoom gửi unfollowed, __lmFol
   expect(html).toContain('function afterResize(){ map.resize(); }')
   expect(html).not.toContain('function afterResize(){ map.resize(); if(!following) fit(); }')
 })
+
+test('số của điểm là mã màu trang bản đồ hiểu: trắng ở điểm 5 và 8, tối ở điểm khác', () => {
+  const numbered = [1, 5, 8].map((number) => ({ id: `s${number}`, number, name: `Điểm ${number}`, lat: 10.9, lng: 106.8 }))
+  expect(routeMapPayload({ depot, stops: numbered }, undefined).stops.map((stop) => stop.fg)).toEqual([colors.onStopDark, colors.onStopLight, colors.onStopLight])
+})
