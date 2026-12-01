@@ -28,6 +28,8 @@ const state = {
   sharing: true,
   focused: true,
   focusListeners: new Set<() => void>(),
+  params: {} as Record<string, string>,
+  push: pushDevice(),
 }
 
 export function resetNativeMocks(): void {
@@ -43,16 +45,22 @@ export function resetNativeMocks(): void {
   state.saveFails = false
   state.sharing = true
   state.focused = true
+  state.params = {}
+  state.push = pushDevice()
+  expoNotifications.requestPermissionsAsync.mockClear()
+  expoNotifications.setNotificationChannelAsync.mockClear()
+  expoNotifications.unregisterForNotificationsAsync.mockClear()
   expoPrint.printAsync.mockReset()
   expoPrint.printToFileAsync.mockClear()
   expoSharing.shareAsync.mockReset()
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
   expoLocalAuthentication.authenticateAsync.mockClear()
-  const reset = globalThis as { resetGpsForTest?: () => void; resetAppLockForTest?: () => void; resetPreferencesForTest?: () => void }
+  const reset = globalThis as Partial<Record<'resetGpsForTest' | 'resetAppLockForTest' | 'resetPreferencesForTest' | 'resetPushForTest', () => void>>
   reset.resetGpsForTest?.()
   reset.resetAppLockForTest?.()
   reset.resetPreferencesForTest?.()
+  reset.resetPushForTest?.()
 }
 
 /** Quyền camera lúc màn mở; `null` là máy chưa trả lời. */
@@ -134,6 +142,68 @@ export const expoLocalAuthentication = {
   SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
   getEnrolledLevelAsync: async () => state.deviceLock,
   authenticateAsync: jest.fn(async (_options?: object) => state.authResult),
+}
+
+type PushTap = { notification: { request: { identifier: string; content: { data: Record<string, unknown> } } }; actionIdentifier: string }
+
+function pushDevice() {
+  return {
+    granted: false,
+    allows: true,
+    canAskAgain: true,
+    token: 'ExponentPushToken[abcdefghij0123456789]' as string | null,
+    last: null as PushTap | null,
+    listeners: new Set<(tap: PushTap) => void>(),
+  }
+}
+
+/** Máy với thông báo đẩy: đã cấp quyền chưa, hỏi thì có cấp không, và token máy nhận được (`null` là không lấy được). */
+export function setPushDevice(device: Partial<Pick<ReturnType<typeof pushDevice>, 'granted' | 'allows' | 'canAskAgain' | 'token'>>): void {
+  Object.assign(state.push, device)
+}
+
+let taps = 0
+const tapOf = (data: Record<string, unknown>): PushTap => ({
+  notification: { request: { identifier: `tap-${(taps += 1)}`, content: { data } } },
+  actionIdentifier: 'default',
+})
+
+/** Người dùng bấm một thông báo đẩy khi app đang chạy; `launch` là bấm lúc app còn tắt, trước khi app mở. */
+export function tapPush(data: Record<string, unknown>, launch = false): void {
+  if (launch) state.push.last = tapOf(data)
+  else for (const listener of [...state.push.listeners]) listener(tapOf(data))
+}
+
+const pushPermission = () => ({ granted: state.push.granted, canAskAgain: state.push.canAskAgain })
+
+export const expoNotifications = {
+  DEFAULT_ACTION_IDENTIFIER: 'default',
+  AndroidImportance: { HIGH: 6 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async (_id: string, _channel: object) => null),
+  getPermissionsAsync: async () => pushPermission(),
+  requestPermissionsAsync: jest.fn(async () => {
+    state.push.granted = state.push.allows
+    return pushPermission()
+  }),
+  getExpoPushTokenAsync: async (_options: object) => {
+    if (state.push.token === null) throw new Error('FIS_AUTH_ERROR')
+    return { data: state.push.token, type: 'expo' }
+  },
+  unregisterForNotificationsAsync: jest.fn(async () => undefined),
+  getLastNotificationResponse: () => state.push.last,
+  clearLastNotificationResponse: () => {
+    state.push.last = null
+  },
+  addNotificationResponseReceivedListener: (listener: (tap: PushTap) => void) => {
+    state.push.listeners.add(listener)
+    return { remove: () => state.push.listeners.delete(listener) }
+  },
+}
+
+/** Tham số của route đang mở (`useLocalSearchParams`). */
+export function setRouteParams(params: Record<string, string>): void {
+  state.params = params
 }
 
 export const expoCamera = {
@@ -291,7 +361,7 @@ export const router = {
 export const expoRouter = {
   router,
   useRouter: () => router,
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => state.params,
   useIsFocused,
   Redirect: () => null,
 }

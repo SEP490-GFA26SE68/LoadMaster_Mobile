@@ -7,6 +7,7 @@ import { useEffect, type ReactNode } from 'react'
 
 import { useAuth } from '@/features/auth/AuthProvider'
 import { stopStaleBackgroundLocation } from '@/features/driver/background-location'
+import { showPushInForeground } from '@/features/push/push-device'
 import { Providers } from '@/providers/Providers'
 import { useAppReady } from '@/providers/useAppReady'
 import { useTheme } from '@/theme/theme'
@@ -14,6 +15,7 @@ import { useTheme } from '@/theme/theme'
 void SplashScreen.preventAutoHideAsync()
 // Việc nền của GPS khai lúc tải module; lượt theo dõi còn lại từ lần mở app trước thì dừng
 void stopStaleBackgroundLocation()
+showPushInForeground()
 
 export default function RootLayout() {
   return (

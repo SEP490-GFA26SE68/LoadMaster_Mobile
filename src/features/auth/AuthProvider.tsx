@@ -4,6 +4,7 @@ import { Alert } from 'react-native'
 
 import { ApiError, connectAuth } from '@/data/http'
 import { clearReadCopies } from '@/features/driver/offline/read-copies'
+import { leavePush } from '@/features/push/push-session'
 import { useT } from '@/lib/i18n'
 import { isMobileRole, type User } from '@/types/user'
 
@@ -58,6 +59,8 @@ export function AuthProvider({ children, adapter: injected }: { children: ReactN
   )
 
   const signOut = useCallback(async () => {
+    // Lệnh bỏ máy khỏi thông báo đẩy mang token của phiên này, nên gửi trước khi adapter đóng phiên
+    const leaving = leavePush()
     setState({ status: 'signedOut' })
     queryClient.clear()
     clearReadCopies()
@@ -66,6 +69,7 @@ export function AuthProvider({ children, adapter: injected }: { children: ReactN
     await clearSession()
     // Phiên phía nguồn dữ liệu đóng sau cùng: người dùng đã ra khỏi app dù lượt gọi này có lỗi.
     await closing
+    await leaving
   }, [adapter, queryClient])
 
   useEffect(() => {

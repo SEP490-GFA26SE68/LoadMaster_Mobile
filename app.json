@@ -66,6 +66,14 @@
         {
           "faceIDPermission": "LoadMaster dùng Face ID để mở khoá ứng dụng khi bạn bật khoá ứng dụng trong Cài đặt."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#006F81",
+          "defaultChannel": "default"
+        }
       ]
     ],
     "experiments": {

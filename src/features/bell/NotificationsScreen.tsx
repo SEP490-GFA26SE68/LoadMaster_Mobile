@@ -1,6 +1,7 @@
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
-import { useRouter, type Href } from 'expo-router'
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { ArrowLeft, ChevronRight } from 'lucide-react-native'
+import { useEffect, useRef } from 'react'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -41,8 +42,8 @@ import { officeRow } from './office-rows'
  * nhân viên kho đọc việc của kho, điều phối viên và quản lý công ty đọc việc của văn phòng — sự kiện trong `NOTIFICATION_WINDOW_DAYS` ngày
  * gần nhất, mới nhất trước. Dòng chưa đọc có nhãn "Chưa đọc" bằng chữ. Thông báo về một chuyến mở chuyến đó ở màn của vai trò (với văn
  * phòng: Chi tiết chuyến, hoặc màn giám sát chuyến khi việc phải làm nằm ở đó); mở là đã đọc. Nút "Đánh dấu đã đọc" đọc hết một lần —
- * nguồn là máy chủ thì "đã đọc" ghi ở máy chủ (theo người, mọi máy), kho mẫu thì giữ trong bộ nhớ của lần mở app. Vai
- * trò không có thông báo, hoặc nguồn dữ liệu của vai trò chưa có, thì màn nói không hỗ trợ.
+ * nguồn là máy chủ thì "đã đọc" ghi ở máy chủ (theo người, mọi máy), kho mẫu thì giữ trong bộ nhớ của lần mở app. Mở từ một thông báo
+ * đẩy (`?open=<mã>`) thì màn đi tiếp tới việc của thông báo đó, một lần. Vai trò không có thông báo, hoặc nguồn dữ liệu của vai trò chưa có, thì màn nói không hỗ trợ.
  */
 export function NotificationsScreen() {
   const can = useCan()
@@ -119,6 +120,19 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
     if (local.length > 0) markNotificationsRead(user, local)
     if (server.length > 0) mark?.mutate(server)
   }
+  const openRow = (row: BellRow, href: Href) => {
+    if (!isRead(row)) markRead([row])
+    router.push(href)
+  }
+
+  const { open } = useLocalSearchParams<{ open?: string }>()
+  const followed = useRef<string | undefined>(undefined)
+  const pushed = rows.find((row) => row.id === open)
+  useEffect(() => {
+    if (pushed?.open === undefined || followed.current === pushed.id) return
+    followed.current = pushed.id
+    openRow(pushed, pushed.open.href)
+  })
 
   return (
     <Screen
@@ -156,10 +170,7 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
                   key={row.id}
                   row={row}
                   unread={!isRead(row)}
-                  onOpen={(href) => {
-                    if (!isRead(row)) markRead([row])
-                    router.push(href)
-                  }}
+                  onOpen={(href) => openRow(row, href)}
                 />
               ))}
             </View>
