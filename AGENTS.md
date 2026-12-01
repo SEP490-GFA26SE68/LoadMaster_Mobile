@@ -106,7 +106,8 @@ expo-location, expo-task-manager — vị trí xe khi chuyến đang giao (tự 
 expo-speech                 — TTS đọc bước chỉ đường trên HUD (giọng máy, không bằng Google Maps). Module native:
                               chỉ `require` khi `requireOptionalNativeModule('ExpoSpeech')` có (tránh LogBox dù try/catch).
                               bản dev-client cũ: HUD chạy, nút loa ẩn; `pnpm android` lại thì có giọng.
-expo-file-system, expo-print, expo-sharing — tệp PDF nhãn kiện máy chủ dựng: ghi vào bộ nhớ đệm, mở hộp in, hộp chia sẻ của máy (chỉ qua
+expo-file-system, expo-print, expo-sharing — tệp PDF: nhãn kiện máy chủ dựng, báo cáo của Tổng quan máy dựng từ HTML
+                              (`htmlToPdf`); ghi vào bộ nhớ đệm, mở hộp in, hộp chia sẻ của máy (chỉ qua
                               `src/lib/pdf-file.ts`, `require` khi bản cài có module; dev client cũ thì nút in ẩn — module native, cần dựng lại
                               development build)
 expo-local-authentication   — khoá ứng dụng: hỏi vân tay, khuôn mặt hoặc mã của máy (mục 6; module native — cần dựng lại development build)
@@ -228,8 +229,8 @@ src/
                        tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts.
                        Chỉ nguồn máy chủ: `claims/` (phiếu xin chuyến), `report/` (báo cáo chuyến), `plan/` (phương án 3D, dùng
                        lại khung `Warehouse3D` và thẻ kiện của `warehouse/viewer3d/`)
-    manager/           Tổng quan của quản lý (`overview/`: lối tắt, kỳ, ô số liệu kèm nguồn, chuyến theo trạng thái, đội xe, chuyến gần
-                       đây); danh sách lối tắt `shortcuts.ts`; adapter dashboard-mock.ts
+    manager/           Tổng quan của quản lý (`overview/`: lối tắt, kỳ kèm kỳ tuỳ chọn, ô số liệu kèm nguồn, ba biểu đồ, đội xe, chuyến
+                       gần đây, xuất báo cáo PDF); danh sách lối tắt `shortcuts.ts`; adapter dashboard-mock.ts
     requirements/      Yêu cầu giao (danh sách cuộn, chi tiết), chỉ xem; adapter requirements-mock.ts, requirements-http.ts
     fleet/             Đội xe (danh sách, thông số và trạng thái một xe), chỉ xem; adapter fleet-mock.ts, fleet-http.ts
     company-warehouses/ Kho bãi và nhân viên kho được phân công, chỉ xem; chỉ nguồn máy chủ
@@ -586,9 +587,14 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
   (`loading_trip_id`); chỉ xe chưa ghi nhận có nút, trạng thái khác là cảnh báo nhờ điều phối viên. Màn "Xe ở kho" cho ghi nhận xe của
   chuyến Đang xếp hàng xuất phát từ kho đang xem (máy chủ coi là xác nhận xe ở kho xuất phát); xe ở chuyến khác vẫn mờ kèm lý do.
   Lệnh ghi có mặt gửi header `Idempotency-Key` (một khoá mỗi việc, giữ nguyên khi bấm lại sau lỗi, bỏ khi ghi xong).
+- **Biểu đồ và báo cáo của Tổng quan** (`features/manager/overview`; cùng số với bảng điều khiển của web, không số nghĩ ra): kỳ tuỳ chọn là
+  tờ hai ô ngày `dd/mm/yyyy` (tối đa `MAX_PERIOD_DAYS` ngày). Biểu đồ một chuỗi một màu `--primary`, không chú giải, vẽ bằng `View` (không
+  thư viện): lấp đầy theo ngày là cột, ngày không có số để trống; chạm cột hay bấm hai nút để đọc từng ngày, kèm bảng số mở được; số của kho
+  mẫu mang MOCK RESULT. "Xuất báo cáo" (`reports.export`, bản cài có `supportsPdf`) là nút phụ cuối màn: máy dựng HTML A4 ngang
+  (`reportHtml`, mọi chữ qua `escapeHtml`) thành PDF, không gọi mạng, rồi mở tờ `PdfSheet` — nút chính Chia sẻ, máy không có hộp chia sẻ thì In.
 - **In nhãn** (`features/packages/labels`, quyền `labels.print`): app không vẽ nhãn — tải đúng tệp PDF máy chủ dựng
   (`POST /api/packages/export/labels`, tối đa 200 kiện một lần; cả chuyến `GET /api/packages/export/labels/trip/{tripId}`) rồi mở hộp in hoặc
-  hộp chia sẻ của máy (`LabelButton` → `LabelSheet`). Nút chỉ có khi nguồn dựng được nhãn (`capabilities.labels`: kho mẫu thì không) và
+  hộp chia sẻ của máy (`LabelButton` → `LabelSheet` → `PdfSheet`). Nút chỉ có khi nguồn dựng được nhãn (`capabilities.labels`: kho mẫu thì không) và
   bản cài có module in (`supportsPdf`). Lối vào: chân chi tiết kiện, chế độ "Chọn để in nhãn" của Kho kiện, sau khi thêm kiện, và thẻ
   chuyến ở tab Kho (trừ chuyến chờ tối ưu lại). Mã QR không đổi khi in lại.
 - App không ghi số seal niêm phong thùng: màn Xếp xong chỉ báo kết quả và đưa về danh sách.

@@ -113,7 +113,7 @@ test('máy chủ từ chối hay máy không ghi được tệp thì nói rõ, k
   jest.mocked(fetchLabels).mockResolvedValueOnce(PDF)
   failNextSave()
   await fireEvent.press(button)
-  expect(await screen.findByText(/^Không lưu được tệp nhãn vào máy/)).toBeOnTheScreen()
+  expect(await screen.findByText(/^Không lưu được tệp PDF vào máy/)).toBeOnTheScreen()
   expect(screen.queryByRole('header', { name: 'Nhãn đã sẵn sàng' })).toBeNull()
 })
 

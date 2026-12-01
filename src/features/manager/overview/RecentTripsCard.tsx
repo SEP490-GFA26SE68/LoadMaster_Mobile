@@ -7,11 +7,11 @@ import { Card } from '@/components/Card'
 import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { tripDetailPath } from '@/features/trips/trip-routes'
 import { calendarDate } from '@/lib/calendar-date'
-import { useFormat, useT, type TFunction } from '@/lib/i18n'
+import { useFormat, useT } from '@/lib/i18n'
 import { colors, radius, space } from '@/theme/tokens'
-import type { TripSubStatus } from '@/types/trip'
 
 import type { DashboardTripView } from '../dashboard-summary'
+import { subLabel } from './sub-label'
 
 /** Số chuyến hiện trong thẻ, như bảng của web. */
 export const RECENT_TRIP_LIMIT = 10
@@ -109,13 +109,6 @@ function RecentTrip({ trip, linked }: { trip: DashboardTripView; linked: boolean
       <ChevronRight color={colors.text3} size={20} strokeWidth={1.5} />
     </Pressable>
   )
-}
-
-/** Chữ của dòng phụ, như `TripSubStatusTag` vẽ — để ghép vào tên đọc của dòng. */
-function subLabel(sub: TripSubStatus, t: TFunction): string {
-  if (sub.kind === 'staging' || sub.kind === 'loading') return t(`status.sub.${sub.kind}`, { recorded: sub.recorded, total: sub.total })
-  if (sub.kind === 'manualPending') return t('status.sub.manualPending', { count: sub.count })
-  return t(`status.sub.${sub.kind}`)
 }
 
 const styles = StyleSheet.create({

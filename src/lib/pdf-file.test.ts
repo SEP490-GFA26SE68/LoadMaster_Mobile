@@ -1,7 +1,7 @@
 import { hasNativeModule } from '@/lib/native-module'
 import { expoPrint, expoSharing, failNextSave, resetNativeMocks, savedFiles, setSharing } from '@/test/native-mocks'
 
-import { canSharePdf, printPdf, savePdf, sharePdf, supportsPdf } from './pdf-file'
+import { canSharePdf, htmlToPdf, printPdf, savePdf, sharePdf, supportsPdf } from './pdf-file'
 
 jest.mock('@/lib/native-module', () => ({ hasNativeModule: jest.fn(() => true) }))
 
@@ -26,6 +26,18 @@ test('ghi tệp PDF vào bộ nhớ đệm của app, ghi lại thì đè tệp 
 test('máy hết chỗ, không ghi được tệp thì báo lỗi', () => {
   failNextSave()
   expect(() => savePdf('nhan-kien.pdf', BYTES)).toThrow(expect.objectContaining({ code: 'PDF_SAVE_FAILED' }))
+})
+
+test('dựng PDF từ HTML, khổ A4 ngang', async () => {
+  expect([...(await htmlToPdf('<h1>Báo cáo</h1>'))]).toEqual([0x25, 0x50, 0x44, 0x46])
+  expect(expoPrint.printToFileAsync).toHaveBeenCalledWith({ html: '<h1>Báo cáo</h1>', width: 842, height: 595, base64: true })
+})
+
+test('máy không dựng được PDF, hay trả tệp rỗng, thì báo lỗi', async () => {
+  expoPrint.printToFileAsync.mockRejectedValueOnce(new Error('webview'))
+  await expect(htmlToPdf('<p></p>')).rejects.toMatchObject({ code: 'PDF_BUILD_FAILED' })
+  expoPrint.printToFileAsync.mockResolvedValueOnce({ uri: 'file:///cache/print.pdf', numberOfPages: 0 })
+  await expect(htmlToPdf('<p></p>')).rejects.toMatchObject({ code: 'PDF_BUILD_FAILED' })
 })
 
 test('in đúng tệp đã ghi', async () => {

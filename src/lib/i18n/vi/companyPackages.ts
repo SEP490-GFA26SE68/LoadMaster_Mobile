@@ -97,8 +97,6 @@ export const companyPackages = {
     printCount: { one: 'In nhãn ({count})', other: 'In nhãn ({count})' },
     ready: 'Nhãn đã sẵn sàng',
     readyDescription: 'Tệp {file}, mỗi kiện một nhãn kèm mã QR.',
-    send: 'In',
-    share: 'Chia sẻ PDF',
     /** Một chuyến ở màn kho. */
     trip: 'In nhãn của chuyến',
     tripLabel: 'In nhãn các kiện của chuyến {trip}',

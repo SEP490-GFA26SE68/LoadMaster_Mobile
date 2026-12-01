@@ -44,6 +44,7 @@ export function resetNativeMocks(): void {
   state.sharing = true
   state.focused = true
   expoPrint.printAsync.mockReset()
+  expoPrint.printToFileAsync.mockClear()
   expoSharing.shareAsync.mockReset()
   expoSpeech.speak.mockReset()
   expoSpeech.stop.mockReset()
@@ -181,7 +182,15 @@ class FakeFile {
 
 export const expoFileSystem = { File: FakeFile, Paths: { cache: 'file:///cache' } }
 
-export const expoPrint = { printAsync: jest.fn(async (_options: object) => {}) }
+export const expoPrint = {
+  printAsync: jest.fn(async (_options: object) => {}),
+  /** Máy dựng PDF từ HTML: bốn byte đầu của mọi tệp PDF ("%PDF"). */
+  printToFileAsync: jest.fn(async (_options: object): Promise<{ uri: string; numberOfPages: number; base64?: string }> => ({
+    uri: 'file:///cache/print.pdf',
+    numberOfPages: 1,
+    base64: 'JVBERg==',
+  })),
+}
 
 export const expoSharing = {
   isAvailableAsync: async () => state.sharing,
