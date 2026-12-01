@@ -13,6 +13,7 @@ import { CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import type { MyTripGroup } from './my-trips'
+import { SavedAt } from './offline/SavedAt'
 import { TripCard } from './TripCard'
 import { useMyTripsQuery } from './useDriverQueries'
 
@@ -78,7 +79,10 @@ export function MyTripsScreen() {
             </AppText>
           )}
           ListHeaderComponent={
-            sections.length > 0 && primaryId === undefined ? <AppText color={colors.text2}>{t('driver.myTrips.noReady')}</AppText> : null
+            <>
+              <SavedAt at={query.data?.savedAt} />
+              {sections.length > 0 && primaryId === undefined ? <AppText color={colors.text2}>{t('driver.myTrips.noReady')}</AppText> : null}
+            </>
           }
           ItemSeparatorComponent={Separator}
           stickySectionHeadersEnabled={false}

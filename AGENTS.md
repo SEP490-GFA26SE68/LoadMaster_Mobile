@@ -225,7 +225,7 @@ src/
                        đường), tổng kết; chi tiết chuyến `detail/` (mỗi thẻ một file). Adapter driver-mock.ts (kho mẫu; chuyến, chi tiết, thông
                        báo ở `driver-mock-*.ts`) và driver-http.ts (backend; phần đọc và lần đọc gần nhất ở `driver-http-session.ts`, lệnh
                        ghi ở điểm giao ở `driver-http-stop-writes.ts`); kiểu ở `driver-model.ts` + `driver-model-trip.ts`,
-                       `driver-model-stop.ts`
+                       `driver-model-stop.ts`; làm việc khi mất mạng `offline/` (luật 18)
     proof/             bằng chứng giao hàng: tài xế lưu ảnh, chữ ký, tên người nhận ở điểm đang giao (`ProofAction` → `ProofSheet`,
                        ô ký `SignaturePad`, ảnh PNG của chữ ký dựng bằng JS `signature-png.ts`), văn phòng xem ở Chi tiết chuyến
                        (`ProofCard`); adapter proof-mock.ts, proof-http.ts
@@ -394,7 +394,8 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
    tiết chuyến, việc chờ duyệt), `['monitoring', …]` (giám sát, sự cố, thông báo của hai vai trò), `['dashboard', …]`
    (số liệu). Một lệnh ghi ở màn này đổi thứ màn kia đang hiện, nên lệnh ghi của hai vai trò **chờ** khoá của chính màn đang hiện (cả
    khi lỗi) và làm mới **không chờ** các gốc còn lại.
-10. Không thêm store phía client cho dữ liệu nghiệp vụ. Không lưu dữ liệu nghiệp vụ vào `expo-secure-store`.
+10. Không thêm store phía client cho dữ liệu nghiệp vụ. Không lưu dữ liệu nghiệp vụ vào `expo-secure-store`. Cất dữ liệu nghiệp vụ xuống
+    máy chỉ có ở một chỗ: hàng chờ và bản sao để xem lúc mất mạng của tài xế (luật 18), qua `data/device-files.ts`.
 11. **Hợp đồng nói nguồn làm được gì** (`capabilities`: `DriverCapabilities`, `WarehouseCapabilities`, `LookupCapabilities`, `TripsCapabilities`,
     `MonitoringCapabilities`, `DashboardCapabilities`;
     màn đọc qua hook `use…Capabilities`). Việc nguồn chưa làm được (backend chưa có
@@ -408,7 +409,7 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
     `backendUserId()` của adapter đăng nhập — **không** đọc từ state React: query của màn con chạy trước effect của `AuthProvider`.
 14. Tiến độ (giờ đến, kiện đã dỡ, xác nhận tay, sự cố) đọc lại từ backend sau mỗi lệnh ghi — adapter `http` không tự giữ tiến độ.
     Nó chỉ giữ lần đọc gần nhất (để đổi mã quét được thành mã kiện) trong bộ nhớ của lần mở app, theo người đang đăng nhập — đổi người
-    là xoá; không cất xuống máy. Máy chủ không báo nhịp đọc lại, nên màn điểm giao và "Chuyến của tôi" (khi còn chuyến đang soạn, xếp
+    là xoá; chỉ cất xuống máy khi máy chủ nhận được việc gửi lại sau (luật 18). Máy chủ không báo nhịp đọc lại, nên màn điểm giao và "Chuyến của tôi" (khi còn chuyến đang soạn, xếp
     hoặc giao) tự đọc lại mỗi 30 giây (`SERVER_REFRESH_MS`) để thấy việc ghi từ nơi khác.
 15. GPS thật: gửi vị trí lỗi vì mất mạng, hết giờ hay máy chủ lỗi (`isTransientGpsError`) thì giữ bật, báo "đang thử lại" và gửi lại
     giãn dần 30 → 60 → 120 giây; lỗi khác (chuyến không còn chạy, nguồn từ chối) mới tắt kèm lý do.
@@ -421,7 +422,7 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
     (máy chủ có thể nằm trong mạng nội bộ không ra Internet). Truy vấn đọc gặp lỗi tạm thời (`isTransientError`: mất mạng, hết giờ, 5xx,
     408, 429) thử lại tối đa 2 lần; lỗi nghiệp vụ, phiên, quyền thì không. Khoá của feature đọc backend chạy `networkMode: 'online'` —
     mất mạng thì truy vấn dừng, giữ dữ liệu đã tải, có mạng lại thì đọc lại; khoá của kho mẫu chạy `always`. **Lệnh ghi không thử lại
-    và không có hàng đợi ghi khi mất mạng.** Màn làm việc của tài xế, kho, Tra cứu kiện và Kho kiện bọc trong `OfflineGate` (ở file route): feature
+    và không có hàng đợi ghi khi mất mạng** — trừ việc ở điểm giao của tài xế (luật 18). Màn làm việc của tài xế, kho, Tra cứu kiện và Kho kiện bọc trong `OfflineGate` (ở file route): feature
     đọc ghi backend mà máy mất mạng thì `Screen` hiện dải "Mất kết nối" dưới dải trời và mọi `Button write` (nút gửi lệnh ghi hoặc mở
     bước ghi, kể cả trong tờ trượt) mờ, gợi ý cho trình đọc màn hình nói lý do. Nút ghi mới ở các màn đó phải mang `write`. Chống ghi
     trùng giữ như cũ: nút khoá trong lúc gửi, và 409 "đã làm rồi" (đã đến, đã dỡ, đã nhận) tính là xong.
@@ -430,6 +431,18 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
     (`POST /api/driver/stops/{id}/proof`, multipart: tối đa ba ảnh, một chữ ký, tên người nhận), chỉ khi xe đã tới và điểm chưa hoàn tất;
     **không bắt buộc** — hộp hoàn tất chỉ nhắc khi điểm chưa có gì. Ảnh thu nhỏ trên máy trước khi gửi (`lib/pick-images.ts`); đọc
     ảnh qua `GET /api/trips/{id}/proofs/files/{fileId}` kèm token, không có URL công khai.
+18. **Tài xế mất mạng ở điểm giao** (`driver/offline/`; chỉ nguồn `http`, chỉ khi `useDriverSupport().offlineReplay` — máy chủ cũ thì mọi
+    thứ như luật 16). Hai phần trên máy, theo người đăng nhập (`desk.ts`): **bản sao** lần đọc gần nhất (`read-copies.ts`: danh sách
+    chuyến, điểm đang giao, giờ các điểm, phương án; màn nói "Dữ liệu đọc lúc …" — `SavedAt`) và **hàng chờ** (`outbox.ts`: đến, dỡ, xác
+    nhận tay, sự cố của kiện, bằng chứng, hoàn tất — không gồm Xuất phát, sự cố cấp chuyến, GPS). Việc vào hàng chờ khi không tới được
+    máy chủ (`connection.ts`: mất mạng, hết giờ, máy chủ không trả lời) hoặc khi chuyến còn việc chờ trước nó; máy chủ từ chối ngay thì
+    báo lỗi như thường. Mỗi việc mang `Idempotency-Key` và `X-Occurred-At` (giờ tài xế làm) **giữ nguyên qua mọi lần gửi**, kể cả lần
+    gửi đầu bị mất phản hồi. Màn dựng từ bản sao cộng việc đang chờ (`overlaid`); việc máy chủ đã từ chối thì không cộng. Gửi lại
+    (`flush.ts`, `OfflineSync` ở layout): đúng thứ tự trong từng chuyến, khi có mạng lại, khi có việc mới, hoặc sau 30 → 120 giây; một
+    việc bị từ chối thì các việc sau của chuyến đó đứng lại chờ tài xế "Gửi lại" hoặc "Bỏ việc này" (`OutboxSheet`). Xác nhận tay chờ
+    gửi vẫn chặn hoàn tất điểm. Màn có hàng chờ bọc `DriverOfflineGate`; nút của việc vào được hàng chờ mang `write="queued"`, nút ghi khác
+    vẫn `write`. Đăng xuất xoá bản sao, **giữ** hàng chờ. Thêm một việc vào hàng chờ: `StopCommand`, `stop-send.ts`, `applied`, nhãn
+    `driverOffline.commands` — và máy chủ phải nhận khoá chống ghi trùng ở endpoint đó.
 
 **Trợ lý AI** (`assistant`; `assistant-http.ts`, DTO ở `assistant-http-dto.ts`): `POST /api/assistant/messages` gửi `message`,
 `locale`, `conversationId` (giữ trong bộ nhớ của lần mở app, theo người đăng nhập — đổi người hay "Bắt đầu lại" là hội thoại mới; không

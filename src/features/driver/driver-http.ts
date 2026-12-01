@@ -9,6 +9,7 @@ import { deliveredHistoryOf, myTripsOf, tripDetailOf } from './driver-http-mappi
 import { payrollStatementOf, type DriverPayrollStatementDto } from './driver-http-payroll'
 import { driverSession, type HttpDriverDeps } from './driver-http-session'
 import { stopWrites } from './driver-http-stop-writes'
+import { driverOffline } from './offline/driver-offline'
 import { coded, HTTP_DRIVER_CAPABILITIES, refused, SERVER_REFRESH_MS, supportOf } from './driver-http-support'
 import type { DriverTripClaim, DriverTripDetail, DriverTripException, OpenTrip } from './driver-model'
 
@@ -17,8 +18,9 @@ export { ROUTE_REUSE_MS } from './driver-http-session'
 /*
  * Nguồn backend của màn tài xế (như `driver-backend-api.ts` của web): "Chuyến của tôi", xuất phát ở thẻ chuyến, "Đã đến", dỡ (quét / gõ mã
  * hoặc xác nhận tay), sự cố theo kiện, sự cố trên đường, hoàn tất điểm, vị trí điện thoại. Giờ đến và tiến
- * độ từng kiện đọc lại từ `current-stop` sau mỗi lệnh ghi; adapter chỉ giữ lần đọc gần nhất (để đổi mã quét được thành mã kiện), theo người
- * đang đăng nhập. Thông báo đọc chuông của máy chủ (máy chủ giữ "đã đọc").
+ * độ từng kiện đọc lại từ `current-stop` sau mỗi lệnh ghi; adapter giữ lần đọc gần nhất (để đổi mã quét được thành mã kiện), theo người
+ * đang đăng nhập. Máy chủ nhận được việc gửi lại sau (`offlineReplay`) thì lần đọc gần nhất còn nằm trên máy và việc ở điểm giao lúc mất
+ * mạng vào hàng chờ (`offline/`). Thông báo đọc chuông của máy chủ (máy chủ giữ "đã đọc").
  *
  * Lỗi ném bằng `AppException` mang tên `ErrorCode` trong phong bì: mã có câu ở `backendErrors` thì giữ nguyên; vài mã đổi sang câu nêu mã
  * kiện hay tên điểm. Backend cũ trả lỗi không kèm mã: mỗi lệnh đọc theo mã HTTP.
@@ -26,24 +28,25 @@ export { ROUTE_REUSE_MS } from './driver-http-session'
 
 export function httpDriverApi(deps: HttpDriverDeps = {}): DriverApi {
   const session = driverSession(deps)
-  const { client, userId, driverId, notInTransit, listTrips, activePlan, withStops, fetchTripScreen } = session
+  const { client, userId, desk, driverId, notInTransit, listTrips, activePlan, withStops, fetchTripScreen } = session
 
   return {
     capabilities: HTTP_DRIVER_CAPABILITIES,
     ...stopWrites(session),
+    offline: driverOffline(session, desk()),
 
     // GET /api/driver/capabilities
-    fetchSupport: () => supportOf(client()),
+    fetchSupport: () => desk().support(() => supportOf(client())),
 
     async fetchMyTrips() {
-      const dtos = await listTrips()
+      const { value: dtos, savedAt } = await listTrips()
       const all = myTripsOf(dtos)
       // Chuyến đang chạy và chuyến xếp xong chờ xuất phát có danh sách điểm (như web); nhóm khác chưa có việc ở từng điểm
       const [inTransit, loaded] = await Promise.all([Promise.all(all.inTransit.map(withStops)), Promise.all(all.loaded.map(withStops))])
       const groups = { ...all, inTransit, loaded }
       const history = deliveredHistoryOf(dtos)
       const active = groups.inTransit.length + groups.loaded.length + groups.preparing.length > 0
-      return { groups, history, refreshMs: active ? SERVER_REFRESH_MS : null }
+      return { groups, history, refreshMs: active ? SERVER_REFRESH_MS : null, ...(savedAt === undefined ? {} : { savedAt }) }
     },
 
     // GET /api/driver/trips/{id}/detail

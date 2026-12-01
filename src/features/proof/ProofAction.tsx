@@ -1,4 +1,4 @@
-import { Camera, CircleCheck } from 'lucide-react-native'
+import { Camera, CircleCheck, CloudUpload } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 
@@ -34,7 +34,7 @@ function summaryOf({ photoIds, signatureId, recipientName }: TripProof, t: TFunc
  * Nút "Ảnh và chữ ký" của điểm đang giao và dòng nói đã lưu gì. Bản nháp sống cùng nút: đóng tờ mở lại vẫn còn, sang điểm khác là bản mới
  * (nơi gọi đặt `key` theo điểm). Không bắt buộc — hoàn tất điểm không chờ nó.
  */
-export function ProofAction({ tripId, stop, saved }: { tripId: string; stop: StopKey; saved: TripProof | undefined }) {
+export function ProofAction({ tripId, stop, saved, queued }: { tripId: string; stop: StopKey; saved: TripProof | undefined; queued: boolean }) {
   const { colors, badgeTones } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -53,7 +53,14 @@ export function ProofAction({ tripId, stop, saved }: { tripId: string; stop: Sto
         }}>
         {t('proof.open')}
       </Button>
-      {saved === undefined ? null : (
+      {queued ? (
+        <View style={styles.saved}>
+          <CloudUpload color={colors.text2} size={20} strokeWidth={1.5} />
+          <AppText color={colors.text2} style={styles.flex} accessibilityLiveRegion="polite">
+            {t('driverOffline.proofQueued')}
+          </AppText>
+        </View>
+      ) : saved === undefined ? null : (
         <View style={styles.saved}>
           <CircleCheck color={badgeTones.success.fg} size={20} strokeWidth={1.5} />
           <AppText color={colors.text2} style={styles.flex} accessibilityLiveRegion="polite">
@@ -67,7 +74,7 @@ export function ProofAction({ tripId, stop, saved }: { tripId: string; stop: Sto
         stopNumber={stop.number}
         form={form}
         onChange={setForm}
-        replaces={saved !== undefined}
+        replaces={saved !== undefined || queued}
         pending={save.isPending}
         failure={save.error === null ? null : dataErrorMessage(save.error, t)}
         onSave={() =>

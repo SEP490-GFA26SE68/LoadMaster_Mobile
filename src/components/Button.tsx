@@ -31,8 +31,11 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   icon?: LucideIcon
   /** Icon sau chữ: mũi tên "đi tiếp". */
   trailingIcon?: LucideIcon
-  /** Nút gửi lệnh ghi (hoặc mở bước ghi): màn trong `OfflineGate` mà máy mất mạng thì nút mờ, gợi ý nói lý do. */
-  write?: boolean
+  /**
+   * Nút gửi lệnh ghi (hoặc mở bước ghi): màn trong `OfflineGate` mà máy mất mạng thì nút mờ, gợi ý nói lý do. `queued`: lệnh vào được hàng
+   * chờ của máy, nên màn có hàng chờ thì nút vẫn bấm được.
+   */
+  write?: boolean | 'queued'
 }
 
 /** Nút cao 56 (vùng chạm tối thiểu của app). Nhấn chỉ đổi màu nền: không phóng to, không nhấc lên. */
@@ -40,7 +43,8 @@ export function Button({ children, variant = 'primary', loading = false, disable
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
-  const offline = useWritesBlocked() && write
+  const blockedOffline = useWritesBlocked(write === 'queued')
+  const offline = blockedOffline && write !== false
   const disabled = Boolean(disabledProp) || offline
   const look = looksOf(colors)[variant]
   const blocked = disabled || loading

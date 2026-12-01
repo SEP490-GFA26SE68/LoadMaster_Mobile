@@ -162,25 +162,66 @@ export function setSharing(available: boolean): void {
   state.sharing = available
 }
 
+type PathPart = string | { readonly uri: string }
+
+const uriOf = (parts: readonly PathPart[]) => parts.map((part) => (typeof part === 'string' ? part : part.uri)).join('/')
+
 class FakeFile {
   readonly uri: string
-  constructor(folder: string, name: string) {
-    this.uri = `${folder}/${name}`
+  constructor(...parts: readonly PathPart[]) {
+    this.uri = uriOf(parts)
+  }
+  get name(): string {
+    return this.uri.slice(this.uri.lastIndexOf('/') + 1)
+  }
+  get exists(): boolean {
+    return state.files.has(this.uri)
   }
   create({ overwrite = false }: { overwrite?: boolean } = {}): void {
     if (!overwrite && state.files.has(this.uri)) throw new Error('tệp đã có')
     state.files.set(this.uri, [])
   }
-  write(bytes: Uint8Array): void {
+  write(content: string | Uint8Array): void {
     if (state.saveFails) {
       state.saveFails = false
       throw new Error('hết chỗ')
     }
-    state.files.set(this.uri, [...bytes])
+    state.files.set(this.uri, [...(typeof content === 'string' ? new TextEncoder().encode(content) : content)])
+  }
+  textSync(): string {
+    const bytes = state.files.get(this.uri)
+    if (bytes === undefined) throw new Error('không có tệp')
+    return new TextDecoder().decode(Uint8Array.from(bytes))
+  }
+  delete(): void {
+    if (!state.files.delete(this.uri)) throw new Error('không có tệp')
   }
 }
 
-export const expoFileSystem = { File: FakeFile, Paths: { cache: 'file:///cache' } }
+/** Thư mục giả: có khi còn tệp bên trong. */
+class FakeDirectory {
+  readonly uri: string
+  constructor(...parts: readonly PathPart[]) {
+    this.uri = uriOf(parts)
+  }
+  private paths(): string[] {
+    return [...state.files.keys()].filter((path) => path.startsWith(`${this.uri}/`))
+  }
+  get exists(): boolean {
+    return this.paths().length > 0
+  }
+  create(): void {}
+  list(): FakeFile[] {
+    return this.paths()
+      .filter((path) => !path.slice(this.uri.length + 1).includes('/'))
+      .map((path) => new FakeFile(path))
+  }
+  delete(): void {
+    for (const path of this.paths()) state.files.delete(path)
+  }
+}
+
+export const expoFileSystem = { File: FakeFile, Directory: FakeDirectory, Paths: { cache: 'file:///cache', document: 'file:///document' } }
 
 export const expoPrint = {
   printAsync: jest.fn(async (_options: object) => {}),

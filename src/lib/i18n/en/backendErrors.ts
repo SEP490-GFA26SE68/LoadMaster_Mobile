@@ -116,4 +116,7 @@ export const backendErrors = {
   ASSISTANT_RATE_LIMITED: 'You have asked the assistant too many times this hour. Try again later.',
   ASSISTANT_BUDGET_EXCEEDED: 'The AI assistant has used up today’s allowance. Try again tomorrow.',
   ASSISTANT_MESSAGE_TOO_LONG: 'The question is too long. Shorten it and send again.',
+  REQUEST_IN_PROGRESS: 'The server is still handling the previous request. Try again in a few seconds.',
+  IDEMPOTENCY_KEY_REUSED: 'The server already received a different action with the same key. Discard it and redo it on the screen.',
+  DEVICE_STORAGE_FULL: 'There is no room on this phone to keep this action. Free up some space, or try again once you are online.',
 } satisfies Dictionary<typeof source>

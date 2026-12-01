@@ -1,4 +1,4 @@
-import { CircleCheck, Package, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react-native'
+import { CircleCheck, CloudUpload, Package, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react-native'
 import { memo } from 'react'
 import { View } from 'react-native'
 
@@ -134,6 +134,11 @@ export const DeliveryItemRow = memo(function DeliveryItemRow({
       {item.returned ? (
         <Line icon={Undo2} color={badgeTones.warning.fg} strong>
           {t('driver.item.returned')}
+        </Line>
+      ) : null}
+      {item.queued ? (
+        <Line icon={CloudUpload} color={colors.text2}>
+          {t('driverOffline.itemQueued')}
         </Line>
       ) : null}
     </View>

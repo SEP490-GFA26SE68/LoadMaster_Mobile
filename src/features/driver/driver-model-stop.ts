@@ -33,6 +33,8 @@ export type StopItem = {
   readonly issueKind: DeliveryIssueKind | undefined
   /** Luồng tài xế hiện không đánh dấu hoàn trả trên xe: sự cố vẫn giao cho bên nhận. */
   readonly returned: boolean
+  /** Việc vừa làm với kiện này còn nằm trên máy, chờ gửi. */
+  readonly queued?: boolean
 }
 
 /** Khoá của một điểm cho lệnh ghi: số điểm (kho mẫu) và mã điểm của nguồn (backend). */
@@ -77,6 +79,8 @@ export type StopCompletionInfo = {
 export type CompleteStopResult = {
   readonly tripCompleted: boolean
   readonly hasNext: boolean
+  /** Mất mạng: việc hoàn tất nằm trên máy; còn điểm kế tiếp hay không chỉ biết khi máy chủ đã nhận. */
+  readonly queued?: boolean
 }
 
 /** Màn xen giữa sau khi hoàn tất một điểm: còn điểm thì quay lại chuyến; hết thì về Chuyến của tôi. */
@@ -152,7 +156,10 @@ export type DriverTripScreen =
   | { readonly kind: 'planning'; readonly trip: TripHead; readonly replan: 'DAMAGED' | 'SHORTAGE' | undefined }
   | { readonly kind: 'noStops'; readonly trip: TripHead }
   | { readonly kind: 'completed'; readonly trip: TripHead; readonly summary: TripSummaryModel | undefined }
-  | { readonly kind: 'stop'; readonly trip: TripHead; readonly screen: StopScreen }
+  /** Điểm hiện tại đã hoàn tất trên máy, chờ gửi: điểm kế tiếp mở khi máy chủ đã nhận. */
+  | { readonly kind: 'queuedStop'; readonly trip: TripHead; readonly stopName: string }
+  /** `savedAt`: mất mạng, màn là lần đọc lúc này (mốc ms). */
+  | { readonly kind: 'stop'; readonly trip: TripHead; readonly screen: StopScreen; readonly savedAt?: number }
 
 /** Đối chiếu một kiện bằng nhãn: quét (`QR`) hoặc gõ mã in trên nhãn (`CODE`). */
 export type VerifyCodeInput = { readonly stop: StopKey; readonly method: LabelVerifyMethod; readonly code: string }

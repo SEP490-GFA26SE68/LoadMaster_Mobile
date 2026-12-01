@@ -1,6 +1,8 @@
+import { memoryFiles } from '@/data/device-files'
 import { ApiError, createApiClient, type ApiClient } from '@/data/http'
 import { httpDriverApi } from '@/features/driver/driver-http'
 import type { DriverTripScreen, StopScreen } from '@/features/driver/driver-model'
+import { createDesk } from '@/features/driver/offline/desk'
 
 /*
  * Máy chủ giả cho test màn tài xế nối backend: trả theo `PHƯƠNG_THỨC đường-dẫn`, ghi lại mọi lượt gọi. Bảng `routes` đọc lúc gọi, nên test
@@ -77,11 +79,15 @@ export function fakeDriverBackend(routes: Routes) {
   return { calls, client, routes }
 }
 
-/** Nguồn backend của tài xế trên máy chủ giả; `user.id` đổi được để giả đổi người đăng nhập. */
-export function backend(routes: Routes, user: { id: string | null } = { id: '15' }) {
+/**
+ * Nguồn backend của tài xế trên máy chủ giả; `user.id` đổi được để giả đổi người đăng nhập. `device.online` là tình trạng mạng của máy,
+ * `device.files` là bộ nhớ máy — dựng hai nguồn trên cùng một `files` là giả mở lại app.
+ */
+export function backend(routes: Routes, user: { id: string | null } = { id: '15' }, device: { online: boolean; files?: ReturnType<typeof memoryFiles> } = { online: true }) {
   const { calls, client } = fakeDriverBackend(routes)
-  const driver = httpDriverApi({ client: () => client, userId: () => user.id })
-  return { calls, driver, user }
+  const desk = createDesk({ files: device.files ?? memoryFiles(), userId: () => user.id, online: () => device.online })
+  const driver = httpDriverApi({ client: () => client, userId: () => user.id, desk: () => desk })
+  return { calls, driver, user, device, desk }
 }
 
 /** Chuyến 41 đang vận chuyển (điểm 2 là điểm hiện tại), chuyến 42 đã giao. */

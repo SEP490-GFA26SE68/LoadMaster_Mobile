@@ -1,3 +1,5 @@
+import { memoryFiles } from '@/data/device-files'
+import { createDesk } from '@/features/driver/offline/desk'
 import { fail, failure, fakeDriverBackend, file, ok, type Routes } from '@/test/driver-backend'
 
 import { httpProofApi } from './proof-http'
@@ -40,6 +42,15 @@ describe('bằng chứng giao hàng — máy chủ', () => {
     expect(await failure(() => coded.proof.saveProof('41', stop, draft))).toMatchObject({ code: 'DELIVERY_PROOF_FILE_INVALID' })
     const large = server({ 'POST /api/driver/stops/902/proof': () => fail(413) })
     expect(await failure(() => large.proof.saveProof('41', stop, draft))).toMatchObject({ code: 'DELIVERY_PROOF_FILE_TOO_LARGE' })
+  })
+
+  test('mất mạng: bằng chứng nằm trên máy, sau việc khác ở điểm', async () => {
+    const { calls, client } = fakeDriverBackend({})
+    const desk = createDesk({ files: memoryFiles(), userId: () => '15', online: () => false })
+    await desk.support(async () => ({ deliveryProof: true, offlineReplay: true }))
+    await httpProofApi({ client: () => client, desk: () => desk }).saveProof('41', stop, draft)
+    expect(calls).toEqual([])
+    expect(desk.outbox.list()).toMatchObject([{ tripId: '41', stop, command: { kind: 'proof', draft } }])
   })
 
   test('đọc bằng chứng của chuyến: tách ảnh và chữ ký, giờ của máy chủ thành ISO', async () => {

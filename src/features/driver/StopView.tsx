@@ -20,6 +20,7 @@ import { palette, radius, shadow, space } from '@/theme/tokens'
 import type { StopOutcome, StopScreen, TripHead } from './driver-model'
 import { DriverNavigation } from './DriverNavigation'
 import { GpsToggle } from './GpsToggle'
+import { SavedAt } from './offline/SavedAt'
 import { ReportIssueSheet } from './ReportIssueSheet'
 import { StopContactCard } from './StopContactCard'
 import { footerStep, StopFooter } from './StopFooter'
@@ -40,10 +41,16 @@ const CLOSED: SheetTurn = { open: false, key: 0 }
 const opened = (turn: SheetTurn): SheetTurn => ({ open: true, key: turn.key + 1 })
 const closed = (turn: SheetTurn): SheetTurn => ({ ...turn, open: false })
 
-/**
- * Màn tài xế tại điểm giao (như `DeliveryStopView` của web) — điện thoại, một tay, ngoài trời.
- */
-export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen: StopScreen; onCompleted: (outcome: StopOutcome) => void }) {
+type StopViewProps = {
+  trip: TripHead
+  screen: StopScreen
+  /** Mất mạng: màn là lần đọc lúc này (mốc ms). */
+  savedAt?: number
+  onCompleted: (outcome: StopOutcome) => void
+}
+
+/** Màn tài xế tại điểm giao (như `DeliveryStopView` của web) — điện thoại, một tay, ngoài trời. */
+export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -87,6 +94,7 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
       below={<ProgressStrip screen={screen} />}
       scroll
       footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending} proofMissing={proof.missing} onCompleted={onCompleted} /> : undefined}>
+      <SavedAt at={savedAt} />
       <StopNotices screen={screen} />
       {delivering && exceptions.length > 0 ? (
         <TripExceptionsBanner exceptions={exceptions} onOpen={() => setHistorySignal((n) => n + 1)} />
@@ -100,16 +108,16 @@ export function StopView({ trip, screen, onCompleted }: { trip: TripHead; screen
 
       <View style={styles.actions}>
         {arrived && screen.verifiable > 0 ? (
-          <Button write variant="secondary" icon={ScanLine} onPress={() => verify.setOpen(true)}>
+          <Button write="queued" variant="secondary" icon={ScanLine} onPress={() => verify.setOpen(true)}>
             {t('driver.scan.open')}
           </Button>
         ) : null}
         {arrived && capabilities.deliveryIssues && items.length > 0 ? (
-          <Button write variant="secondary" icon={TriangleAlert} onPress={() => setIssue(opened)}>
+          <Button write="queued" variant="secondary" icon={TriangleAlert} onPress={() => setIssue(opened)}>
             {t('driver.issue.report')}
           </Button>
         ) : null}
-        {proof.available ? <ProofAction key={stop.ref} tripId={trip.id} stop={stop} saved={proof.saved} /> : null}
+        {proof.available ? <ProofAction key={stop.ref} tripId={trip.id} stop={stop} saved={proof.saved} queued={proof.queued} /> : null}
         <StopMoreActions
           trip={trip}
           delivering={delivering}

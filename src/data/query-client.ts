@@ -16,8 +16,9 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
  * - Đọc: lỗi tạm thời thì thử lại có giới hạn. Khoá của feature đọc backend (gốc khoá trùng tên feature: `['driver', …]`, `['packages', …]`…)
  *   chạy `online`: mất mạng thì truy vấn tạm dừng, giữ dữ liệu đang có, có mạng lại thì đọc lại ngay (`onlineManager`, nối NetInfo ở
  *   `data/network.ts`). Khoá của kho mẫu chạy `always`: kho nằm ngay trong máy, mất mạng vẫn đọc được.
- * - Ghi (`always`, không thử lại): **không có hàng đợi ghi khi mất mạng** — lệnh ghi chạy ngay, mất mạng thì báo lỗi; màn khoá nút ghi
- *   khi máy mất mạng (`OfflineGate`). Thử lại ngầm một lệnh ghi có thể ghi hai lần.
+ * - Ghi (`always`, không thử lại): lệnh ghi chạy ngay, mất mạng thì báo lỗi; màn khoá nút ghi khi máy mất mạng (`OfflineGate`) — thử lại
+ *   ngầm một lệnh ghi có thể ghi hai lần. Chỉ việc ở điểm giao của tài xế có hàng chờ trên máy (`features/driver/offline`): mỗi việc mang
+ *   khoá chống ghi trùng của máy chủ.
  */
 export function createQueryClient(sources: Readonly<Record<Feature, DataSource>> = dataConfig.sources): QueryClient {
   const client = new QueryClient({

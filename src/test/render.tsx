@@ -21,7 +21,13 @@ export type RenderAppOptions = {
 
 /** Vẽ một màn trong đủ provider của app (vùng an toàn của điện thoại 390 × 844, cache truy vấn mới, ngôn ngữ cố định, phiên). */
 export function renderApp(ui: ReactElement, { locale = 'vi', auth }: RenderAppOptions = {}) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } })
+  // Chế độ mạng như `createQueryClient` của app
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { networkMode: 'offlineFirst', retry: false, gcTime: Infinity },
+      mutations: { networkMode: 'always', retry: false, gcTime: Infinity },
+    },
+  })
   return render(
     <SafeAreaProvider initialMetrics={FRAME}>
       <QueryClientProvider client={queryClient}>

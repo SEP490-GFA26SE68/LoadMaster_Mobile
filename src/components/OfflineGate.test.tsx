@@ -3,6 +3,7 @@ import { act, screen } from '@testing-library/react-native'
 
 import { renderApp } from '@/test/render'
 
+import { AppText } from './AppText'
 import { Button } from './Button'
 import { OfflineGate } from './OfflineGate'
 import { Screen } from './Screen'
@@ -55,6 +56,41 @@ describe('OfflineGate', () => {
     await act(async () => onlineManager.setOnline(false))
     expect(screen.queryByText(/Mất kết nối/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Hoàn tất điểm giao' })).toBeEnabled()
+  })
+
+  it('màn có hàng chờ trên máy: nút vào được hàng chờ vẫn bấm được, nút ghi khác vẫn mờ; dải của hàng chờ hiện cả khi còn mạng', async () => {
+    await renderApp(
+      <OfflineGate feature="driver" queue notice={<AppText>2 việc chờ gửi</AppText>}>
+        <Screen title="Điểm giao">
+          <Button write="queued" onPress={() => undefined}>
+            Hoàn tất điểm giao
+          </Button>
+          <Button write variant="secondary" onPress={() => undefined}>
+            Sự cố trên đường
+          </Button>
+        </Screen>
+      </OfflineGate>,
+    )
+    expect(screen.getByText('2 việc chờ gửi')).toBeOnTheScreen()
+
+    await act(async () => onlineManager.setOnline(false))
+    expect(screen.getByText(/Việc bạn ghi ở điểm giao được giữ trên máy/)).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Hoàn tất điểm giao' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Sự cố trên đường' })).toBeDisabled()
+  })
+
+  it('màn không có hàng chờ: nút vào được hàng chờ cũng mờ như nút ghi thường', async () => {
+    await renderApp(
+      <OfflineGate feature="driver">
+        <Screen title="Điểm giao">
+          <Button write="queued" onPress={() => undefined}>
+            Hoàn tất điểm giao
+          </Button>
+        </Screen>
+      </OfflineGate>,
+    )
+    await act(async () => onlineManager.setOnline(false))
+    expect(screen.getByRole('button', { name: 'Hoàn tất điểm giao' })).toBeDisabled()
   })
 
   it('nói bằng tiếng Anh khi chọn en', async () => {

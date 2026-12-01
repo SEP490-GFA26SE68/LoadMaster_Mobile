@@ -9,32 +9,51 @@ import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import { Banner } from './Banner'
 
-const OfflineContext = createContext(false)
+type Offline = { readonly offline: boolean; readonly queue: boolean; readonly notice: ReactNode }
+
+const OfflineContext = createContext<Offline>({ offline: false, queue: false, notice: null })
+
+type OfflineGateProps = {
+  feature: Feature
+  /** Màn có hàng chờ ghi trên máy: nút `write="queued"` vẫn bấm được khi mất mạng. */
+  queue?: boolean
+  /** Dải của màn về hàng chờ, nằm dưới dải "Mất kết nối"; còn mạng vẫn vẽ. */
+  notice?: ReactNode
+  children: ReactNode
+}
 
 /**
  * Bọc các màn làm việc của một feature đọc ghi backend (tài xế, kho, tra cứu kiện): máy mất mạng thì `Screen` hiện dải "Mất kết nối" dưới
- * dải trời và mọi `Button write` trong màn (kể cả trong tờ trượt) mờ kèm lý do. Không có hàng đợi ghi: có mạng lại thì người dùng bấm lại.
+ * dải trời và mọi `Button write` trong màn (kể cả trong tờ trượt) mờ kèm lý do — có mạng lại thì người dùng bấm lại. Riêng điểm giao của
+ * tài xế có hàng chờ ghi (`queue`, `DriverOfflineGate`): nút `write="queued"` ghi lên máy rồi tự gửi sau.
  * Feature chạy trên kho mẫu thì không chặn gì — kho nằm ngay trong máy.
  */
-export function OfflineGate({ feature, children }: { feature: Feature; children: ReactNode }) {
-  return <OfflineContext value={useOfflineFor(feature)}>{children}</OfflineContext>
+export function OfflineGate({ feature, queue = false, notice = null, children }: OfflineGateProps) {
+  const offline = useOfflineFor(feature)
+  return <OfflineContext value={{ offline, queue, notice }}>{children}</OfflineContext>
 }
 
-/** Màn đang trong `OfflineGate` và máy mất mạng: lệnh ghi không đi được. */
-export function useWritesBlocked(): boolean {
-  return use(OfflineContext)
+/** Màn đang trong `OfflineGate` và máy mất mạng: lệnh ghi không đi được. `queued`: lệnh này vào được hàng chờ của máy. */
+export function useWritesBlocked(queued = false): boolean {
+  const { offline, queue } = use(OfflineContext)
+  return offline && !(queued && queue)
 }
 
-/** Dải "Mất kết nối" của `Screen`; không vẽ gì khi còn mạng hay màn không nằm trong `OfflineGate`. */
+/** Dải "Mất kết nối" và dải hàng chờ của `Screen`; không vẽ gì khi màn không nằm trong `OfflineGate`. */
 export function OfflineStrip() {
   const t = useT()
-  if (!useWritesBlocked()) return null
+  const { offline, queue, notice } = use(OfflineContext)
   return (
-    <View style={styles.strip}>
-      <Banner tone="warning" icon={WifiOff}>
-        {t('common.offline.banner')}
-      </Banner>
-    </View>
+    <>
+      {offline ? (
+        <View style={styles.strip}>
+          <Banner tone="warning" icon={WifiOff}>
+            {t(queue ? 'common.offline.queueBanner' : 'common.offline.banner')}
+          </Banner>
+        </View>
+      ) : null}
+      {notice}
+    </>
   )
 }
 
