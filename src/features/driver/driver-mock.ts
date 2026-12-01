@@ -15,6 +15,7 @@ import { fetchMyTrips, fetchTripScreen } from './driver-mock-trips'
 export function mockDriverApi(): DriverApi {
   const db = () => getMockDb()
   return {
+    offline: null,
     capabilities: {
       depart: true,
       departFromList: false,

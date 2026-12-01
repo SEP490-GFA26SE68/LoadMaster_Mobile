@@ -1,13 +1,17 @@
 import { api, isApiError, type ApiClient } from '@/data/http'
-import { isoFromBackend, withStatusCode } from '@/lib/office-backend'
+import type { CurrentStopDto } from '@/features/driver/driver-http-dto'
+import { copyNames, offlineDesk, type OfflineDesk } from '@/features/driver/offline/desk'
+import { isoFromBackend } from '@/lib/office-backend'
 
 import { dataUrlOfBytes } from './data-url'
 import type { ProofApi } from './proof-api'
-import { proofForm, type TripProof } from './proof-model'
+import type { TripProof } from './proof-model'
+import { sendProof } from './proof-send'
 
 /*
  * Nguồn máy chủ của bằng chứng giao hàng. Máy chủ cũ (404 không kèm mã) hoặc chưa có nơi lưu (`DELIVERY_PROOF_UNAVAILABLE`) là "chưa có
- * bằng chứng nào" — người đọc không phải thấy lỗi của một phần máy chủ chưa bật.
+ * bằng chứng nào" — người đọc không phải thấy lỗi của một phần máy chủ chưa bật. Lưu lúc mất mạng thì nằm trong hàng chờ của tài xế, cùng
+ * thứ tự với việc khác ở điểm.
  */
 
 type ProofFileDto = { readonly id: number; readonly kind: string }
@@ -49,11 +53,13 @@ const mimeOfBytes = (bytes: Uint8Array): string => (bytes[0] === 0x89 && bytes[1
 
 const proofsPath = (tripId: string) => `/api/trips/${encodeURIComponent(tripId)}/proofs`
 
-export function httpProofApi({ client = api }: { readonly client?: () => ApiClient } = {}): ProofApi {
+type HttpProofDeps = { readonly client?: () => ApiClient; readonly desk?: () => OfflineDesk }
+
+export function httpProofApi({ client = api, desk = offlineDesk }: HttpProofDeps = {}): ProofApi {
   return {
-    async saveProof(_tripId, stop, draft) {
-      const path = `/api/driver/stops/${encodeURIComponent(stop.ref)}/proof`
-      await withStatusCode(client().postForm<ProofDto>(path, proofForm(draft)), { 413: 'DELIVERY_PROOF_FILE_TOO_LARGE' })
+    async saveProof(tripId, stop, draft) {
+      const stopName = desk().copies.peek<CurrentStopDto>(copyNames.stop(tripId))?.stopName ?? String(stop.number)
+      await desk().submit({ tripId, stop, stopName }, { kind: 'proof', draft }, (headers) => sendProof(client(), stop.ref, draft, headers))
     },
     async fetchTripProofs(tripId) {
       try {

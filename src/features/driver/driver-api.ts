@@ -40,6 +40,7 @@ import type {
 } from './driver-model'
 import { httpDriverApi } from './driver-http'
 import { mockDriverApi } from './driver-mock'
+import type { DriverOffline } from './offline/driver-offline'
 
 /**
  * Hợp đồng dữ liệu của màn tài xế. Màn và hook chỉ biết hợp đồng này, không biết nguồn. Việc nguồn chưa làm được thì `capabilities` nói
@@ -47,6 +48,8 @@ import { mockDriverApi } from './driver-mock'
  */
 export type DriverApi = {
   readonly capabilities: DriverCapabilities
+  /** Hàng chờ lúc mất mạng; `null`: nguồn nằm trên máy, không có gì để chờ. */
+  readonly offline: DriverOffline | null
   /** Việc máy chủ đã bật; máy chủ cũ là chưa bật việc nào. */
   fetchSupport(): Promise<DriverSupport>
   fetchMyTrips(): Promise<DriverTrips>
@@ -76,6 +79,11 @@ const adapter = createAdapter<DriverApi>('driver', { mock: mockDriverApi, http: 
 /** Việc tài xế làm được với nguồn đang dùng. */
 export function driverCapabilities(): DriverCapabilities {
   return adapter().capabilities
+}
+
+/** Hàng chờ lúc mất mạng của nguồn đang dùng; `null` khi nguồn không có. */
+export function driverOffline(): DriverOffline | null {
+  return adapter().offline
 }
 
 // GET /api/driver/capabilities

@@ -55,6 +55,8 @@ export type DriverTrips = {
   readonly history?: readonly DriverTripRow[]
   /** Bao lâu nữa nên đọc lại giờ đến dự kiến của chuyến đang chạy; `null` khi không cần. */
   readonly refreshMs: number | null
+  /** Mất mạng: danh sách là lần đọc lúc này (mốc ms). */
+  readonly savedAt?: number
 }
 
 export type TripHead = { readonly id: string; readonly code: string; readonly name: string | undefined }

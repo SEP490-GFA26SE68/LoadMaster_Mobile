@@ -3,11 +3,17 @@ import { api, ApiError, currentUserId, type ApiClient } from '@/data/http'
 import type { CurrentStopDto, DriverTripDto, DriverTripExceptionDto, RoutePlanDetailDto } from './driver-http-dto'
 import { shownStatusOf, tripRowOf } from './driver-http-mapping'
 import { stopScreenOf } from './driver-http-stop'
+import { copyNames, offlineDesk, type OfflineDesk } from './offline/desk'
+import { completing, overlaid, type OutboxItem } from './offline/outbox-model'
+import type { Copied } from './offline/read-copies'
 import { serverEtaSources, serverTripStops, tripStopsOf, type DriverTripStopsDto, type ServerTripStops } from './driver-http-stop-times'
 import { coded, refused } from './driver-http-support'
 import type { DriverTripRow, DriverTripScreen, StopKey, TripHead } from './driver-model'
 
-/* Phần đọc của nguồn backend (`driver-http.ts`): giữ lần đọc gần nhất theo người đang đăng nhập và dựng màn của một chuyến. */
+/*
+ * Phần đọc của nguồn backend (`driver-http.ts`): giữ lần đọc gần nhất theo người đang đăng nhập và dựng màn của một chuyến. Mọi lần đọc màn
+ * cần lúc mất mạng đi qua bản sao trên máy (`offline/read-copies.ts`); điểm giao hiện ra là lần đọc đó cộng các việc còn chờ gửi.
+ */
 
 type Memory = {
   /** Chuyến của lần đọc danh sách gần nhất, theo mã dùng trên route. */
@@ -31,11 +37,12 @@ const REROUTE_EXCEPTION_TYPES = new Set(['TRAFFIC', 'ACCIDENT', 'ROAD_CONSTRUCTI
 export type HttpDriverDeps = {
   readonly client?: () => ApiClient
   readonly userId?: () => string | null
+  readonly desk?: () => OfflineDesk
 }
 
 export type DriverSession = ReturnType<typeof driverSession>
 
-export function driverSession({ client = api, userId = currentUserId }: HttpDriverDeps) {
+export function driverSession({ client = api, userId = currentUserId, desk = offlineDesk }: HttpDriverDeps) {
   let owner: string | null = null
   let memory = emptyMemory()
 
@@ -62,35 +69,55 @@ export function driverSession({ client = api, userId = currentUserId }: HttpDriv
 
   const notInTransit = (tripId: string, status?: number) => new ApiError('TRIP_NOT_IN_TRANSIT', { status, params: { tripId: headOf(tripId).code } })
 
+  /** Bỏ bản sao của những chuyến không còn chạy; danh sách chuyến và việc máy chủ làm được thì giữ. */
+  function keepCopiesOf(dtos: readonly DriverTripDto[]) {
+    const running = new Set(dtos.filter((dto) => dto.status !== 'DELIVERED').map((dto) => String(dto.tripId)))
+    const always: readonly string[] = [copyNames.trips, copyNames.support]
+    desk().copies.keep((name) => always.includes(name) || running.has(name.slice(name.indexOf('-') + 1)))
+  }
+
   // GET /api/driver/trips
-  async function listTrips(): Promise<DriverTripDto[]> {
-    const dtos = (await client().get<readonly DriverTripDto[] | null>('/api/driver/trips', { query: { driverId: driverId() } })) ?? []
+  async function listTrips(): Promise<Copied<readonly DriverTripDto[]>> {
+    const read = await desk().copies.through(
+      copyNames.trips,
+      async () => (await client().get<readonly DriverTripDto[] | null>('/api/driver/trips', { query: { driverId: driverId() } })) ?? [],
+    )
+    const dtos = read.value
+    if (read.savedAt === undefined) keepCopiesOf(dtos)
     const { trips } = mine()
     trips.clear()
     for (const dto of dtos) {
       const status = shownStatusOf(dto)
       if (status !== undefined) trips.set(String(dto.tripId), tripRowOf(dto, status))
     }
-    return [...dtos]
+    return read
   }
 
   // GET /api/driver/trips/{id}/current-stop
-  async function currentStop(tripId: string): Promise<CurrentStopDto> {
-    const dto = await client().get<CurrentStopDto>(`/api/driver/trips/${encodeURIComponent(tripId)}/current-stop`)
-    mine().stops.set(tripId, dto)
-    return dto
+  async function currentStop(tripId: string): Promise<Copied<CurrentStopDto>> {
+    const read = await desk().copies.through(copyNames.stop(tripId), () =>
+      client().get<CurrentStopDto>(`/api/driver/trips/${encodeURIComponent(tripId)}/current-stop`),
+    )
+    mine().stops.set(tripId, read.value)
+    return read
   }
 
-  /** Điểm `stop` theo lần đọc gần nhất; đọc lại khi chưa có hoặc điểm hiện tại đã khác. */
+  const pendingOf = (tripId: string): readonly OutboxItem[] => desk().outbox.list().filter((item) => item.tripId === tripId)
+
+  /** Điểm `stop` theo lần đọc gần nhất, kể cả việc còn chờ gửi; đọc lại khi chưa có hoặc điểm hiện tại đã khác. */
   async function stopOf(tripId: string, stop: StopKey): Promise<CurrentStopDto> {
     const cached = mine().stops.get(tripId)
-    return cached !== undefined && String(cached.stopId) === stop.ref ? cached : currentStop(tripId)
+    const dto = cached !== undefined && String(cached.stopId) === stop.ref ? cached : (await currentStop(tripId)).value
+    return overlaid(dto, pendingOf(tripId)).dto
   }
 
   // GET /api/trips/{id}/route-plans/active — bản đồ / chỉ dẫn; không có thì màn điểm giao vẫn mở, không vẽ tuyến
   async function activePlan(tripId: string): Promise<RoutePlanDetailDto | null> {
     try {
-      return await client().get<RoutePlanDetailDto>(`/api/trips/${encodeURIComponent(tripId)}/route-plans/active`)
+      const read = await desk().copies.through(copyNames.plan(tripId), () =>
+        client().get<RoutePlanDetailDto>(`/api/trips/${encodeURIComponent(tripId)}/route-plans/active`),
+      )
+      return read.value
     } catch {
       return null
     }
@@ -99,7 +126,10 @@ export function driverSession({ client = api, userId = currentUserId }: HttpDriv
   // GET /api/driver/trips/{id}/stops — giờ đến và hạn giao; không đọc được thì màn không có phần giờ
   async function stopTimes(tripId: string): Promise<ServerTripStops | null> {
     try {
-      return tripStopsOf(await client().get<DriverTripStopsDto>(`/api/driver/trips/${encodeURIComponent(tripId)}/stops`))
+      const read = await desk().copies.through(copyNames.times(tripId), () =>
+        client().get<DriverTripStopsDto>(`/api/driver/trips/${encodeURIComponent(tripId)}/stops`),
+      )
+      return tripStopsOf(read.value)
     } catch {
       return null
     }
@@ -114,6 +144,7 @@ export function driverSession({ client = api, userId = currentUserId }: HttpDriv
   }
 
   async function openRerouteException(tripId: string): Promise<boolean> {
+    if (desk().enabled() && !desk().copies.reachable()) return false
     try {
       const list = await client().get<readonly DriverTripExceptionDto[]>(`/api/driver/trips/${encodeURIComponent(tripId)}/exceptions`)
       return (list ?? []).some(
@@ -149,7 +180,8 @@ export function driverSession({ client = api, userId = currentUserId }: HttpDriv
    * đã giao mở màn tổng kết (backend chưa có số liệu tổng kết); chuyến chưa rời kho, đã huỷ hay không còn của mình thì không mở.
    */
   async function fetchTripScreen(tripId: string): Promise<DriverTripScreen> {
-    const dto = (await listTrips()).find((entry) => String(entry.tripId) === tripId)
+    const list = await listTrips()
+    const dto = list.value.find((entry) => String(entry.tripId) === tripId)
     const trip = headOf(tripId)
     if (dto?.status === 'DELIVERED') return { kind: 'completed', trip, summary: undefined }
     if (dto?.status !== 'IN_TRANSIT') throw notInTransit(tripId)
@@ -159,7 +191,8 @@ export function driverSession({ client = api, userId = currentUserId }: HttpDriv
     // Chưa chắc reusable (TRAFFIC / đổi điểm): bắt đầu đọc tuyến song song với điểm hiện tại khi cache đã hết hạn.
     const started = withinWindow ? null : activePlan(tripId)
     const times = stopTimes(tripId)
-    let stop: CurrentStopDto
+    const before = pendingOf(tripId)
+    let stop: Copied<CurrentStopDto>
     try {
       stop = await currentStop(tripId)
     } catch (error) {
@@ -169,13 +202,20 @@ export function driverSession({ client = api, userId = currentUserId }: HttpDriv
       if (refused(error, 404, 'NO_PENDING_DELIVERY_STOP')) return { kind: 'noStops', trip }
       throw error
     }
+    // Việc gửi xong giữa lúc đọc vẫn áp: điểm vừa đọc có thể là của trước khi máy chủ nhận việc đó
+    const pending = [...new Map([...before, ...pendingOf(tripId)].map((item) => [item.id, item])).values()]
+    if (completing(pending, String(stop.value.stopId))) return { kind: 'queuedStop', trip, stopName: stop.value.stopName ?? '' }
+    const shown = overlaid(stop.value, pending)
     const forceFresh = await trafficOpen
     const reusable =
-      !forceFresh && cached !== undefined && cached.stopId === stop.stopId && withinWindow
+      !forceFresh && cached !== undefined && cached.stopId === stop.value.stopId && withinWindow
     // TRAFFIC/ACCIDENT/ROAD_CONSTRUCTION mở, đổi điểm, hoặc hết hạn: GET lại để polyline khớp planVersion dispatcher vừa confirm.
     const early = reusable ? null : (started ?? activePlan(tripId))
-    return { kind: 'stop', trip, screen: stopScreenOf(stop, dto.stopCount ?? 0, await routeOf(tripId, stop, early), await times) }
+    const plan = await routeOf(tripId, stop.value, early)
+    const screen = stopScreenOf(shown.dto, dto.stopCount ?? 0, plan, await times, shown.queued)
+    const savedAt = stop.savedAt ?? list.savedAt
+    return { kind: 'stop', trip, screen, ...(savedAt === undefined ? {} : { savedAt }) }
   }
 
-  return { client, userId, mine, driverId, notInTransit, listTrips, stopOf, activePlan, withStops, fetchTripScreen }
+  return { client, userId, desk, mine, driverId, notInTransit, listTrips, stopOf, activePlan, withStops, fetchTripScreen }
 }
