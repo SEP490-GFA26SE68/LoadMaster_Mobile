@@ -11,6 +11,7 @@ import { TextField } from '@/components/TextField'
 import { QrScanner } from '@/components/verify/QrScanner'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 import { normalizeQrToken } from '@/lib/mock-db'
+import { scanBuzz } from '@/lib/scan-feedback'
 import { space } from '@/theme/tokens'
 
 import { isUnknownPackage, type PackageLookup } from './lookup-api'
@@ -56,8 +57,10 @@ export function ScanPackageSheet({ open, onClose, onScanned }: ScanPackageSheetP
       const item = await scan.mutateAsync(token)
       const cleared = lookupActions(item.package, capabilities).confirmFound
       if (cleared) await found.mutateAsync(item.package.qrToken)
+      void scanBuzz(true)
       onScanned(item, cleared)
     } catch (caught) {
+      void scanBuzz(false)
       setError(isUnknownPackage(caught) ? t('lookup.notFound.description', { code: token }) : dataErrorMessage(caught, t))
     } finally {
       sending.current = false

@@ -142,7 +142,7 @@ export function OpenTripsScreen() {
   return (
     <Screen title={t('openTrips.title')}>
       {query.isPending ? (
-        <LoadingState label={t('openTrips.loading')} />
+        <LoadingState label={t('openTrips.loading')} shape="list" fill />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (

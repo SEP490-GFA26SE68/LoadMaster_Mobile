@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native'
 import { AppState, Linking } from 'react-native'
 
 import { resetMockDb } from '@/data/mock-db'
+import { loadScanVibration } from '@/lib/scan-feedback'
 import { resetNativeMocks, router, setCameraPermission, setLocation } from '@/test/native-mocks'
 import { clearStored, renderApp, signInAs } from '@/test/render'
 
@@ -58,6 +59,21 @@ test('nhân viên kho chỉ dùng camera', async () => {
 test('quản lý công ty không dùng quyền nào của máy nên không có thẻ quyền', async () => {
   await open('quanly@loadmaster.vn')
   expect(screen.queryByText('Quyền của máy')).toBeNull()
+})
+
+test.each(['taixe@loadmaster.vn', 'kho@loadmaster.vn'])('%s quét nhãn nên có công tắc rung: mặc định bật, tắt rồi mở lại vẫn tắt', async (email) => {
+  await open(email)
+  const name = 'Rung khi quét mã'
+  expect(await screen.findByRole('switch', { name })).toBeChecked()
+  await fireEvent.press(screen.getByRole('switch', { name }))
+  expect(await screen.findByRole('switch', { name })).not.toBeChecked()
+  expect(await loadScanVibration()).toBe('off')
+})
+
+test('quản lý công ty không quét nhãn nên không có công tắc rung', async () => {
+  await open('quanly@loadmaster.vn')
+  await screen.findByRole('header', { name: 'Khoá ứng dụng' })
+  expect(screen.queryByRole('switch', { name: 'Rung khi quét mã' })).toBeNull()
 })
 
 test('khoá ứng dụng có ở mọi vai trò', async () => {

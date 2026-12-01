@@ -56,7 +56,7 @@ export function DriverPayrollScreen() {
       scroll
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState shape="detail" />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : query.data.kind === 'notCalculated' ? (

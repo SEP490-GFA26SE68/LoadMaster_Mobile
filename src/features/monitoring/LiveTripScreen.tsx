@@ -94,7 +94,7 @@ export function LiveTripScreen({ tripId }: { readonly tripId: string }) {
         {query.isError ? (
           <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
         ) : (
-          <LoadingState label={t('monitoring.loading')} />
+          <LoadingState label={t('monitoring.loading')} shape="detail" fill />
         )}
       </Screen>
     )

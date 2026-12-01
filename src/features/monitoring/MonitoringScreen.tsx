@@ -57,7 +57,7 @@ export function MonitoringScreen() {
     const failed = board.data === undefined && board.isError ? board.error : fleet.data === undefined && fleet.isError ? fleet.error : null
     return (
       <Screen title={t('monitoring.title')} actions={actions}>
-        {failed === null ? <LoadingState label={t('monitoring.loading')} /> : <ErrorState message={dataErrorMessage(failed, t)} onRetry={() => void reload()} />}
+        {failed === null ? <LoadingState label={t('monitoring.loading')} shape="list" fill /> : <ErrorState message={dataErrorMessage(failed, t)} onRetry={() => void reload()} />}
       </Screen>
     )
   }

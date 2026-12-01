@@ -38,7 +38,7 @@ export function TripClaimsScreen() {
         query.isError ? (
           <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
         ) : (
-          <LoadingState label={t('tripClaims.loading')} />
+          <LoadingState label={t('tripClaims.loading')} shape="list" fill />
         )
       ) : (
         <FlatList<PendingTripClaim>

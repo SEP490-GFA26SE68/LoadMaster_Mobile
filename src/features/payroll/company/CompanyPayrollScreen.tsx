@@ -115,7 +115,7 @@ export function CompanyPayrollScreen() {
       />
       {shown === null ? null : <Banner tone={shown.tone}>{shown.text}</Banner>}
       {query.isPending ? (
-        <LoadingState label={t('payroll.company.loading')} />
+        <LoadingState label={t('payroll.company.loading')} shape="list" />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : board === null ? (

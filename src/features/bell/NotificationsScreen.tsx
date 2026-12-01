@@ -124,7 +124,7 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
       scroll={query.isSuccess}
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState shape="list" fill />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (

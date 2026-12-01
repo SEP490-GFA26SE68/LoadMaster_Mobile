@@ -70,7 +70,7 @@ export function DriverTripDetailScreen({ tripId }: { readonly tripId: string }) 
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('driver.detail.loading')} />
+        <LoadingState label={t('driver.detail.loading')} shape="detail" fill />
       )}
     </Screen>
   )

@@ -11,6 +11,11 @@ export const settings = {
     denied: 'Chưa cho phép',
     openSettings: 'Mở cài đặt của máy',
   },
+  scan: {
+    title: 'Quét mã',
+    vibrate: 'Rung khi quét mã',
+    note: 'Một nhịp khi đúng kiện, hai nhịp khi không ghi được.',
+  },
   help: {
     title: 'Pháp lý và trợ giúp',
     privacy: 'Chính sách bảo mật',

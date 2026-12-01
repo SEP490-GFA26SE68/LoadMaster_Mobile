@@ -56,7 +56,7 @@ export function ShippingCustomersScreen() {
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (
-        <LoadingState label={t('warehouseCustomers.loading')} />
+        <LoadingState label={t('warehouseCustomers.loading')} shape="list" fill />
       )}
     </Screen>
   )

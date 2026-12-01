@@ -32,7 +32,7 @@ export function DriverTripHistoryScreen() {
         ) : undefined
       }>
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState shape="list" fill />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : (

@@ -47,7 +47,7 @@ export function PackageEditScreen({ packageId }: { packageId: string }) {
       ) : query.data !== undefined && query.isFetchedAfterMount ? (
         <Banner tone="info">{t('companyPackages.form.notEditable', { status: t(`common.packageStatuses.${query.data.status}`) })}</Banner>
       ) : (
-        <LoadingState label={t('companyPackages.detail.loading')} />
+        <LoadingState label={t('companyPackages.detail.loading')} shape="detail" fill />
       )}
     </Screen>
   )

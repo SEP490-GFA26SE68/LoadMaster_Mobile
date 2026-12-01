@@ -47,7 +47,7 @@ export function ServerWarehouseTripsScreen() {
         query.isError ? (
           <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
         ) : (
-          <LoadingState />
+          <LoadingState shape="list" fill />
         )
       ) : (
         <SectionList<ServerWarehouseTrip, TripSection>

@@ -13,6 +13,11 @@ export const settings = {
     denied: 'Not allowed',
     openSettings: 'Open device settings',
   },
+  scan: {
+    title: 'Scanning',
+    vibrate: 'Vibrate when scanning',
+    note: 'One buzz for the right package, two when it is not recorded.',
+  },
   help: {
     title: 'Legal and help',
     privacy: 'Privacy policy',

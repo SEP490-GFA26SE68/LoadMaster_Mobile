@@ -28,7 +28,7 @@ export function WarehousePayrollScreen() {
       scroll
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (
-        <LoadingState label={t('payroll.loading')} />
+        <LoadingState label={t('payroll.loading')} shape="detail" />
       ) : query.isError ? (
         <ErrorState message={dataErrorMessage(query.error, t)} onRetry={() => void query.refetch()} />
       ) : !query.data.calculated ? (

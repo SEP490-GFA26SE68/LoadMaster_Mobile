@@ -73,7 +73,7 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
       ) : detail.isError ? (
         <ErrorState message={dataErrorMessage(detail.error, t)} onRetry={() => void detail.refetch()} />
       ) : (
-        <LoadingState label={t('trips.detail.loading')} />
+        <LoadingState label={t('trips.detail.loading')} shape="detail" fill />
       )}
     </Screen>
   )
