@@ -285,7 +285,7 @@ describe('điều phối viên trên app', () => {
 
     expect(await screen.findByRole('header', { name: 'Chuyến hàng' })).toBeOnTheScreen()
     expect(pathname()).toBe('/trip-list')
-    expect(tabScreens()).toEqual(['index', 'trip-list', 'monitoring', 'account'])
+    expect(tabScreens()).toEqual(['index', 'trip-list', 'monitoring', 'dispatcher-payroll', 'account'])
     expect(screen.queryByRole('button', { name: tabNamed('Tra cứu') })).toBeNull()
   })
 })

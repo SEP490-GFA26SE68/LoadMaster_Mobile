@@ -17,13 +17,13 @@ App không ôm hết việc bàn giấy. Phạm vi theo vai trò (tám vai trò,
 |---|---|---|
 | Tài xế (`driver`) | Đầy đủ | Điện thoại ngoài trời: nắng, một tay, mạng yếu |
 | Nhân viên kho (`warehouse`) | Đầy đủ | Điện thoại tại kho (máy tính bảng dùng cùng bố cục): đeo găng, nhìn xa, một thao tác mỗi màn. Kho kiện: thêm, sửa, in nhãn, loại kiện, xem khách gửi hàng; nhập file và gỡ cờ ở lại web |
-| Điều phối viên (`dispatcher`) | Chuyến, giám sát, duyệt, thông báo, xem 3D | Lập chuyến, nhập file, chỉnh tay phương án ở lại web |
+| Điều phối viên (`dispatcher`) | Chuyến, giám sát, duyệt xác nhận tay và kiện báo thiếu, thông báo, xem 3D, phiếu lương của mình, trợ lý Lumo | Lập chuyến, nhập file, chỉnh tay phương án ở lại web |
 | Quản lý công ty (`manager`) | Chuyến, giám sát, số liệu, thông báo, xem 3D, yêu cầu giao, đội xe, kho bãi, kho kiện, bảng lương (tài xế, điều phối, kho) | Chỉ đọc (cả quyền ghi có ở web như thêm kho, phân công nhân viên kho cũng không có ở app), trừ bảng lương (chủ sản phẩm duyệt kho 29/11/2026, tài xế và điều phối 30/11/2026): đặt mức lương, tính, chốt, mở chốt, xoá bản nháp, lương cứng riêng; tài xế thêm tiền phạt, điều phối thêm chấm ngày tăng ca và KPI. Chia tài xế cho chuyến ở lại web |
 | Quản trị công ty, ba vai trò nền tảng | Chỉ Tài khoản, Thông tin cá nhân, Cài đặt | Việc của họ ở web |
 
-Màn nào đã có, màn nào chưa: xem `docs/progress.md`. **Đăng nhập được ở app: tài xế, nhân viên kho, quản lý công ty** (`MOBILE_ROLES` ở
-`src/types/user.ts`, file chép từ web — sửa ở web rồi `pnpm sync:web`; quản lý công ty mở 29/11/2026). Vai trò khác — kể cả điều phối
-viên, dù màn của họ còn trong code — bị từ chối `ROLE_NOT_SUPPORTED` ở cả kho mẫu lẫn Keycloak.
+Màn nào đã có, màn nào chưa: xem `docs/progress.md`. **Đăng nhập được ở app: tài xế, nhân viên kho, quản lý công ty, điều phối viên** (`MOBILE_ROLES` ở
+`src/types/user.ts`, file chép từ web — sửa ở web rồi `pnpm sync:web`; quản lý công ty mở 29/11/2026, điều phối viên 01/12/2026). Vai trò
+khác — quản trị công ty, ba vai trò nền tảng — bị từ chối `ROLE_NOT_SUPPORTED` ở cả kho mẫu lẫn Keycloak.
 
 **Trạng thái dữ liệu:** mặc định app chạy trên **kho dữ liệu mẫu trong máy** (cùng logic và seed với bản web). Kho mẫu không thay
 backend: bản web và máy khác không thấy gì trong đó. Mỗi feature nối backend riêng, khi backend có phần đó (mục 5). Đã nối được:
@@ -39,7 +39,8 @@ phụ "Xem 3D" ở thẻ chuyến (trừ chuyến chờ tối ưu lại) và ở
 `/plan-3d/[tripId]` — `GET /api/warehouse/tasks/{tripId}/plan`, đọc lại mỗi 10 giây trong 20 phút, chọn kiện trên khung hay ở danh
 sách, không ghi gì lên máy chủ; kho mẫu không có màn đó; phiên và màn Xếp xong hỏi xe của chuyến có ở kho xuất phát không và cho xác nhận khi máy chủ chưa biết; màn **Xe ở
 kho** `/vehicle-presence` — `/api/warehouse/vehicle-presence`: xe của kho được phân công, ghi nhận có ở kho, lịch sử; tab **Lương** —
-`GET /api/warehouse/payroll`, cùng bố cục với phiếu lương tài xế);
+`GET /api/warehouse/payroll`, cùng bố cục với phiếu lương tài xế); phiếu lương của chính điều phối viên (tab **Lương**,
+`GET /api/dispatcher/payroll`, có cả bản nháp);
 bảng lương của quản lý công ty (`payroll`, tài xế `/api/company/payroll/*`, điều phối `/api/company/dispatcher-payroll/*`, kho
 `/api/company/warehouse-payroll/*` — mục 3 `payroll/company/`);
 chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`trips`, `monitoring`, `dashboard`). Ba màn chỉ đọc mở từ chuyến, chỉ có khi
@@ -67,8 +68,8 @@ công ty (`GET /api/delivery-requirements`) gom theo khách, hạn gần nhất 
 Việc backend chưa có thì màn ẩn theo bảng
 `capabilities` của từng feature (mục 5, luật 11), không lấy kho mẫu điền vào: yêu cầu giao và dòng phụ phương án của chuyến; của tài xế: số liệu
 tổng kết — màn ẩn phần đó. Chuông và "đã đọc" của mọi vai trò đọc máy chủ (`GET /api/notifications`, `POST /api/notifications/read`).
-**Trợ lý AI Lumo** (`features/assistant`, tài xế, nhân viên kho và quản lý công ty, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
-"Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp của phiên kho máy chủ, và các màn của quản lý (Tổng quan, Chuyến hàng, Chi tiết
+**Trợ lý AI Lumo** (`features/assistant`, cả bốn vai trò đăng nhập được app, chỉ khi đăng nhập bằng máy chủ): nút 56 px trên dải trời của
+"Chuyến của tôi", danh sách chuyến của kho, hai bước soạn / xếp của phiên kho máy chủ, và các màn của quản lý, điều phối viên (Tổng quan, Chuyến hàng, Chi tiết
 chuyến, Giám sát, giám sát một chuyến, Bảng lương); màn điểm giao không có — thanh đã đủ bốn điều khiển ở 360 px. Nút mở màn trò chuyện toàn màn hình `/assistant` — `POST /api/assistant/messages` như bản web (mục 5). Câu trả lời hiện sau
 2–6 giây tính từ lúc gửi, theo độ dài câu hỏi và câu trả lời (`thinkingDelayMs`, chép từ web; đặt ở `sendQuestion` của
 `assistant-session.ts`), để "Lumo đang trả lời…" chạy đủ; câu về muộn hơn đích thì hiện ngay, lỗi báo ngay; test đặt nhịp 0 ở
@@ -196,7 +197,7 @@ src/
                        `warehouse-customers` của nhân viên kho, `notifications`,
                        `assistant` — trò chuyện với Lumo, `support`, `support/new`, `support/[ticketId]` — yêu cầu hỗ trợ), sau quyền; `profile` và `settings` thì ai đăng nhập cũng mở được; export `ErrorBoundary` cho cả nhóm (`sign-in.tsx`, `+not-found.tsx` cũng export)
     (app)/(tabs)/      thanh tab đáy; mỗi tab nằm sau `hasTab` (mục 6): tài xế Chuyến của tôi; kho Kho, Tra cứu kiện, Kho kiện, Lương; quản lý Tổng
-                       quan, Chuyến hàng, Giám sát, Bảng lương; điều phối viên Chuyến hàng, Giám sát; ai cũng có Tài khoản
+                       quan, Chuyến hàng, Giám sát, Bảng lương; điều phối viên Chuyến hàng, Giám sát, Lương; ai cũng có Tài khoản
   features/<tên>/      màn, component, hook, <tên>-api.ts của một feature
     auth/              đăng nhập (kho mẫu, Keycloak), phiên, quyền; màn Tài khoản `AccountScreen` (ai đang dùng máy, lối vào hai
                        trang dưới, đăng xuất có hỏi lại), Thông tin cá nhân `ProfileScreen` (liên hệ, công ty, mật khẩu; luật form ở
@@ -207,7 +208,7 @@ src/
                        (`ScanCard`: tài xế, nhân viên kho), trang pháp lý và
                        Hỏi đáp mở ở bản web (`EXPO_PUBLIC_WEB_URL`, `src/lib/web-url.ts`; trống thì không có thẻ), phiên bản; nguồn
                        dữ liệu chỉ ở bản phát triển
-    assistant/         trợ lý AI Lumo của tài xế, kho, quản lý công ty: nút `AssistantButton` (dải trời; cùng chuông ở `WorkActions`), màn
+    assistant/         trợ lý AI Lumo của cả bốn vai trò đăng nhập được app: nút `AssistantButton` (dải trời; cùng chuông ở `WorkActions`), màn
                        `AssistantScreen` (cuộc trò chuyện `AssistantLog`, câu trả lời `AssistantAnswer`, bản tin `AssistantBriefing`,
                        nút mở màn `AssistantLinks`, ô gõ `AssistantComposer`), cuộc trò chuyện trong bộ nhớ
                        `assistant-session.ts`, điều kiện hiện nút `assistant-visibility.ts`, liên kết → màn của app `app-links.ts`;
@@ -248,8 +249,8 @@ src/
                        theo `useWarehouseCapabilities().backend`; `customers/`: khách gửi hàng (chỉ xem, chỉ nguồn máy chủ); ← chép từ web: `warehouse-trips.ts`, `loading-session.ts`,
                        `describe-step.ts`, `server-loading.ts`. `presence/`: xe có ở kho (chỉ nguồn máy chủ) — màn
                        `VehiclePresenceScreen` và khối `VehiclePresenceCheck` của phiên
-    payroll/           phiếu lương: tài xế (`PayrollScreen`, `/api/driver/payroll`) và nhân viên kho (`WarehousePayrollScreen`,
-                       `/api/warehouse/payroll`) dùng chung bộ chọn tháng `usePayrollPeriod`, khung tổng `PayrollHero`, khung chi tiết
+    payroll/           phiếu lương: tài xế (`PayrollScreen`, `/api/driver/payroll`), nhân viên kho (`WarehousePayrollScreen`,
+                       `/api/warehouse/payroll`) và điều phối viên (`DispatcherPayrollScreen`, `/api/dispatcher/payroll`) dùng chung bộ chọn tháng `usePayrollPeriod`, khung tổng `PayrollHero`, khung chi tiết
                        `PayrollBreakdownShell`, danh sách chuyến `PayrollLineList`, thẻ "Chưa có phiếu lương"; adapter payroll-mock.ts,
                        payroll-http.ts. `company/`: bảng lương của quản lý công ty (như `/bang-luong` web) — tab `CompanyPayrollScreen`
                        (ba nhóm Tài xế · Điều phối · Kho; chọn kỳ, tính, tính lại, xoá bản nháp, chốt, đổi về bản nháp; ba việc sau hỏi
@@ -260,8 +261,8 @@ src/
                        một tháng điều phối đã chốt), `CompanyWorkerPayrollScreen`; lương cứng riêng từ tháng sau, `BaseSalarySheet`. Nút
                        của tờ ẩn khi kỳ đã chốt nhưng tờ đang mở ở lại: lần lưu bị từ chối giữ nguyên số đã nhập kèm câu lỗi. Hàm của
                        từng nhóm ghép ở `company-payroll-sources.ts`; luật số của form `rate-form.ts`, `rate-forms.ts`, `person-forms.ts`; adapter company-{driver,dispatcher,warehouse}-payroll-{mock,http}.ts;
-                       chữ ở nhánh `payrollCompany`. Phiếu của chính nhân viên kho và phiếu quản lý xem dùng chung
-                       `WarehousePayrollCards`; kho mẫu giữ trạng thái kỳ ở `{driver,dispatcher,warehouse}-payroll-state.ts`
+                       chữ ở nhánh `payrollCompany`. Phiếu của chính người đó và phiếu quản lý xem dùng chung
+                       `WarehousePayrollCards`, `DispatcherPayrollCards`; kho mẫu giữ trạng thái kỳ ở `{driver,dispatcher,warehouse}-payroll-state.ts`
     lookup/            Tra cứu kiện: quét hoặc gõ mã, thẻ kiện, báo đã tìm thấy kiện; adapter lookup-mock.ts, lookup-http.ts (máy chủ)
     errors/            màn lỗi chung `RouteErrorScreen` (là `ErrorBoundary` của route) và màn không tìm thấy `NotFoundScreen`
     notifications/     ← chép từ web: sự kiện nào báo cho ai
@@ -427,9 +428,9 @@ màn / component  →  hook Query của feature  →  features/<tên>/<tên>-api
 cất xuống máy) và `page` (route web của màn đã mở trợ lý — `/tai-xe`, `/kho`, `/tong-quan`, `/chuyen/<mã>`… — kèm tên màn). Hội thoại máy chủ không còn (404 khi gửi kèm
 `conversationId`) thì gửi lại một lần không kèm mã; 404 khác là `ASSISTANT_UNAVAILABLE`. Lỗi `ASSISTANT_*` hiện bằng câu của nhánh
 `backendErrors` ngay trong cuộc trò chuyện. Kho mẫu không có trợ lý (`capabilities.available` sai): không có nút. Nút chỉ hiện khi
-nguồn có trợ lý, người đăng nhập là tài xế, nhân viên kho hoặc quản lý công ty và tài khoản không bị khoá (`accountLockOf`: không gắn cờ, công ty còn
+nguồn có trợ lý, vai trò đăng nhập được app (`isMobileRole`) và tài khoản không bị khoá (`accountLockOf`: không gắn cờ, công ty còn
 gói). `links` của câu trả lời thành nút mở màn của app (`appLinksOf`: `/tai-xe` → `/trips`, `/kho` → `/warehouse`, `/tra-cuu-kien` →
-`/lookup`, `/phieu-luong` → tab Lương của vai trò, `/tong-quan`, `/chuyen`, `/giam-sat`, `/bang-luong` → tab của quản lý, `/chuyen/<mã>` → Chi tiết
+`/lookup`, `/phieu-luong` → tab Lương của vai trò, `/tong-quan`, `/chuyen`, `/giam-sat`, `/bang-luong` → tab của quản lý, điều phối viên, `/chuyen/<mã>` → Chi tiết
 chuyến, `/ho-so` → `/profile`, chỉ tab vai trò có — `hasTab`); route web khác bị bỏ, không mở trình duyệt. Bản tin: `GET
 /api/assistant/briefing?locale=` trả `generatedAt`, `bullets`, `links` (cùng luật liên kết); lỗi hiện trong cuộc trò chuyện. `handoff.ticketCode` hiện mã yêu cầu hỗ trợ đã tạo; `uiActions` (lệnh cho khung 3D của web) bị bỏ qua.
 
@@ -460,7 +461,7 @@ liệu. Backend lệch với hợp đồng của app thì ghi vào issue và h�
 - **Tab theo vai trò** (`features/auth/landing.ts`, như `NAV_ITEMS` của web): `ROLE_TABS` là phạm vi app của từng vai trò, theo thứ tự
   trên thanh, màn chính đứng đầu — tài xế Chuyến của tôi `/trips` · Chuyến đang mở `/open-trips` · Lương `/payroll`; nhân viên kho Kho
   `/warehouse` · Tra cứu kiện `/lookup` · Kho kiện `/packages` · Lương `/warehouse-payroll`; quản lý công
-  ty Tổng quan `/overview` · Chuyến hàng `/trip-list` (nhãn tab "Chuyến": năm tab phải vừa màn 360) · Giám sát `/monitoring` · Bảng lương `/company-payroll`; điều phối viên Chuyến hàng · Giám sát; ai cũng có Tài
+  ty Tổng quan `/overview` · Chuyến hàng `/trip-list` (nhãn tab "Chuyến": năm tab phải vừa màn 360) · Giám sát `/monitoring` · Bảng lương `/company-payroll`; điều phối viên Chuyến hàng · Giám sát · Lương `/dispatcher-payroll`; ai cũng có Tài
   khoản. `hasTab` đòi cả hai: tab nằm trong `ROLE_TABS` của vai trò **và** vai trò có quyền của màn (`TAB_PERMISSION`). Có quyền mà màn
   của vai trò đó ở web thì không có tab: điều phối viên có `dashboard.view`, `packages.lookup` nhưng bảng điều khiển và tra cứu kiện của
   họ ở web. Tab mà nguồn dữ liệu chưa làm được việc của nó thì ẩn ở `(tabs)/_layout.tsx`: Tra cứu kiện khi

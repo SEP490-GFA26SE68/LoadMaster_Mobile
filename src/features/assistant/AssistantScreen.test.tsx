@@ -97,10 +97,10 @@ describe('nút trợ lý trên dải trời', () => {
     expect(screen.queryByRole('button', { name: 'Trợ lý AI' })).toBeNull()
   })
 
-  test('điều phối viên (không có màn cảm ứng): không có nút', async () => {
+  test('điều phối viên có nút như quản lý công ty', async () => {
     await signInAs('dieuphoi@loadmaster.vn')
     await renderApp(<AssistantButton page="/chuyen" title="Chuyến hàng" />, { auth: authWith() })
-    expect(screen.queryByRole('button', { name: 'Trợ lý AI' })).toBeNull()
+    expect(await screen.findByRole('button', { name: 'Trợ lý AI' })).toBeOnTheScreen()
   })
 })
 

@@ -12,6 +12,13 @@ export type AppLink = { readonly label: string; readonly href: Href }
 /** Tối đa ba nút dưới mỗi câu trả lời, như bản web. */
 const MAX_LINKS = 3
 
+/** Phiếu lương của chính người đang hỏi: mỗi vai trò một tab. */
+const PAYSLIP_TAB: Readonly<Partial<Record<Role, WorkTab>>> = {
+  driver: 'payroll',
+  warehouse: 'warehouse-payroll',
+  dispatcher: 'dispatcher-payroll',
+}
+
 /**
  * Route của bản web (đường dẫn máy chủ gợi ý) → tab của app cho vai trò này. Route nào app không có màn tương ứng (bảng giá, yêu cầu giao,
  * kho kiện…) thì không có ở đây: liên kết đó bị bỏ, không bao giờ mở trình duyệt sang bản web.
@@ -20,7 +27,7 @@ const WEB_TO_TAB: Readonly<Record<string, (role: Role) => WorkTab | null>> = {
   '/tai-xe': () => 'trips',
   '/kho': () => 'warehouse',
   '/tra-cuu-kien': () => 'lookup',
-  '/phieu-luong': (role) => (role === 'warehouse' ? 'warehouse-payroll' : role === 'driver' ? 'payroll' : null),
+  '/phieu-luong': (role) => PAYSLIP_TAB[role] ?? null,
   '/tong-quan': () => 'overview',
   '/chuyen': () => 'trip-list',
   '/giam-sat': () => 'monitoring',

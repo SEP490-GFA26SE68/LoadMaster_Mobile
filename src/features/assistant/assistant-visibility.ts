@@ -1,18 +1,18 @@
 import { accountLockOf } from '@/features/auth/account-lock'
-import type { Role, User } from '@/types/user'
+import { isMobileRole, type Role, type User } from '@/types/user'
 
 import { assistantCapabilities } from './assistant-api'
 
 /**
- * Người này có nút trợ lý AI không — cùng điều kiện với `appAssistantShown` của bản web, thu về ba vai trò đăng nhập được app:
+ * Người này có nút trợ lý AI không — cùng điều kiện với `appAssistantShown` của bản web, thu về bốn vai trò đăng nhập được app:
  * - nguồn `assistant` là máy chủ (đăng nhập bằng Keycloak); kho mẫu không có trợ lý nên không có nút;
  * - tài khoản không bị gắn cờ và công ty còn gói hiệu lực (`accountLockOf`): máy chủ từ chối trợ lý với họ như mọi API nghiệp vụ;
- * - tài xế, nhân viên kho hoặc quản lý công ty.
+ * - vai trò đăng nhập được app (`isMobileRole`): tài xế, nhân viên kho, quản lý công ty, điều phối viên.
  */
 export function assistantShown(user: User | null): boolean {
   if (user === null || !assistantCapabilities().available) return false
   if (accountLockOf(user) !== null) return false
-  return user.role === 'driver' || user.role === 'warehouse' || user.role === 'companyManager'
+  return isMobileRole(user.role)
 }
 
 /** Vai trò có bản tin "Tóm tắt hôm nay" — máy chủ chỉ lập cho điều phối viên và quản lý công ty, như bản web. */

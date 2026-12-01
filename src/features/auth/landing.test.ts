@@ -9,7 +9,7 @@ const EXPECTED: Readonly<Record<Role, readonly WorkTab[]>> = {
   systemSupporter: [],
   companyAdmin: [],
   companyManager: ['overview', 'trip-list', 'monitoring', 'company-payroll'],
-  dispatcher: ['trip-list', 'monitoring'],
+  dispatcher: ['trip-list', 'monitoring', 'dispatcher-payroll'],
   warehouse: ['warehouse', 'lookup', 'packages', 'warehouse-payroll'],
   driver: ['trips', 'open-trips', 'payroll'],
 }
@@ -35,10 +35,11 @@ describe('tab làm việc theo vai trò', () => {
     expect(hasTab('dispatcher', 'lookup')).toBe(false)
   })
 
-  test('phiếu lương kho chỉ của nhân viên kho, phiếu lương tài xế chỉ của tài xế, bảng lương công ty chỉ của quản lý công ty', () => {
+  test('phiếu lương của ai chỉ người đó có tab, bảng lương công ty chỉ của quản lý công ty', () => {
     for (const role of ROLES) {
       expect(hasTab(role, 'warehouse-payroll')).toBe(role === 'warehouse')
       expect(hasTab(role, 'payroll')).toBe(role === 'driver')
+      expect(hasTab(role, 'dispatcher-payroll')).toBe(role === 'dispatcher')
       expect(hasTab(role, 'company-payroll')).toBe(role === 'companyManager')
     }
   })

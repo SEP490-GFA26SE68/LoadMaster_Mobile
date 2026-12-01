@@ -17,6 +17,7 @@ export const WORK_TABS = [
   'lookup',
   'packages',
   'warehouse-payroll',
+  'dispatcher-payroll',
 ] as const
 
 export type WorkTab = (typeof WORK_TABS)[number]
@@ -24,7 +25,8 @@ export type WorkTab = (typeof WORK_TABS)[number]
 /**
  * Quyền mở từng tab — cổng của route, như `RequirePermission` của bản web.
  * `permissions.ts` được đồng bộ nguyên văn từ web (`web-mirror.json`): phiếu lương kho (`/api/warehouse/payroll`, tab `warehouse-payroll`)
- * theo `payroll.viewOwn` như màn `/phieu-luong` của web; tài xế không có quyền đó nên phiếu lương tài xế (`/api/driver/payroll`) theo
+ * và phiếu lương điều phối (`/api/dispatcher/payroll`, tab `dispatcher-payroll`) theo `payroll.viewOwn` như màn `/phieu-luong` của web — hai
+ * vai trò cùng quyền nên tab của ai do `ROLE_TABS` quyết; tài xế không có quyền đó nên phiếu lương tài xế (`/api/driver/payroll`) theo
  * `driver.operate`. Bảng lương của công ty (tab `company-payroll`) theo `payroll.manage` như màn `/bang-luong` của web.
  */
 const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
@@ -39,6 +41,7 @@ const TAB_PERMISSION: Readonly<Record<WorkTab, Permission>> = {
   lookup: 'packages.lookup',
   packages: 'packages.view',
   'warehouse-payroll': 'payroll.viewOwn',
+  'dispatcher-payroll': 'payroll.viewOwn',
 }
 
 /**
@@ -52,7 +55,7 @@ const ROLE_TABS: Readonly<Record<Role, readonly WorkTab[]>> = {
   systemSupporter: [],
   companyAdmin: [],
   companyManager: ['overview', 'trip-list', 'monitoring', 'company-payroll'],
-  dispatcher: ['trip-list', 'monitoring'],
+  dispatcher: ['trip-list', 'monitoring', 'dispatcher-payroll'],
   warehouse: ['warehouse', 'lookup', 'packages', 'warehouse-payroll'],
   driver: ['trips', 'open-trips', 'payroll'],
 }
