@@ -60,8 +60,8 @@ export function createDesk({
   now = Date.now,
   newId = randomUuid,
 }: DeskDeps = {}): OfflineDesk {
-  let learned: { readonly user: string | null; readonly support: DriverSupport } | undefined
-  const known = (): DriverSupport | undefined => (learned?.user === userId() ? learned?.support : copies.peek<DriverSupport>(copyNames.support))
+  let learned: { readonly user: string; readonly support: DriverSupport } | undefined
+  const known = (): DriverSupport | undefined => (learned !== undefined && learned.user === userId() ? learned.support : copies.peek<DriverSupport>(copyNames.support))
   const enabled = () => known()?.offlineReplay === true
 
   const outbox = createOutbox({ files, userId })
@@ -89,7 +89,7 @@ export function createDesk({
       if (saved !== undefined && !copies.reachable()) return saved
       try {
         const support = await read()
-        if (userId() === user) {
+        if (user !== null && userId() === user) {
           learned = { user, support }
           copies.put(copyNames.support, support)
         }
