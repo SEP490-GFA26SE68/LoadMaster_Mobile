@@ -3,7 +3,7 @@ import { ChevronRight, Weight } from 'lucide-react-native'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
-import { driverTripDetailPath } from '@/features/driver/TripCard'
+import { driverTripDetailPath } from '@/features/driver/trip-paths'
 import { useFormat, useT } from '@/lib/i18n'
 import { badgeTones, colors, radius, space } from '@/theme/tokens'
 

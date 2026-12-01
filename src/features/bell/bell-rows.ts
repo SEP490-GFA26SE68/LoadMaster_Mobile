@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router'
 
 import type { DriverNotification } from '@/features/driver/driver-model'
-import { tripPath } from '@/features/driver/TripCard'
+import { tripPath } from '@/features/driver/trip-paths'
 import type { WarehouseNotification } from '@/features/warehouse/warehouse-model'
 import type { Formatter } from '@/lib/format'
 import type { TFunction } from '@/lib/i18n'
