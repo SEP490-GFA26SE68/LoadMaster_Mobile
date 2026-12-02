@@ -25,6 +25,8 @@ describe('httpPayrollApi.fetchMyDispatcherPayroll', () => {
           overtimeDays: 4,
           overtimeAmountVnd: '600000',
           kpiAmountVnd: 1000000,
+          penaltyVnd: 0,
+          penaltyNote: null,
           totalSalaryVnd: '10600000',
         }),
     })
@@ -43,6 +45,8 @@ describe('httpPayrollApi.fetchMyDispatcherPayroll', () => {
       overtimeDays: 4,
       overtimeAmountVnd: 600_000,
       kpiAmountVnd: 1_000_000,
+      penaltyVnd: 0,
+      penaltyNote: null,
       totalSalaryVnd: 10_600_000,
     })
   })

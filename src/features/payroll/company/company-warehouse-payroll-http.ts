@@ -24,6 +24,8 @@ type WorkerDto = {
   readonly loadedAmountVnd?: NumericDto
   readonly kpiAchieved?: boolean | null
   readonly kpiBonusVnd?: NumericDto
+  readonly penaltyVnd?: NumericDto
+  readonly penaltyNote?: string | null
   readonly totalSalaryVnd?: NumericDto
 }
 
@@ -52,6 +54,8 @@ function mapWorker(dto: WorkerDto): WarehousePayrollWorkerRow {
     loadedAmountVnd: toNumber(dto.loadedAmountVnd),
     kpiAchieved: dto.kpiAchieved ?? null,
     kpiBonusVnd: toNumber(dto.kpiBonusVnd),
+    penaltyVnd: toNumber(dto.penaltyVnd),
+    penaltyNote: dto.penaltyNote?.trim() ? dto.penaltyNote.trim() : null,
     totalSalaryVnd: toNumber(dto.totalSalaryVnd),
   }
 }

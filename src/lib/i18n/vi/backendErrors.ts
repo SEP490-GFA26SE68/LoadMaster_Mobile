@@ -36,7 +36,7 @@ export const backendErrors = {
   PAYROLL_INVALID_DRIVER_ASSIGNMENT: 'Phân công tài xế nhận lương năng suất không hợp lệ.',
   PAYROLL_INVALID_AMOUNT: 'Khối lượng, quãng đường và đơn giá phải là số không âm.',
   PAYROLL_PENALTY_NOTE_REQUIRED: 'Có tiền phạt thì phải ghi lý do phạt.',
-  PAYROLL_PENALTY_EXCEEDS_SALARY: 'Tiền phạt không được lớn hơn tổng lương tháng của tài xế này.',
+  PAYROLL_PENALTY_EXCEEDS_SALARY: 'Tiền phạt không được lớn hơn tổng lương tháng của nhân viên này.',
   PAYROLL_INVALID_OVERTIME_DAYS: 'Số ngày tăng ca phải từ 0 đến số ngày của tháng.',
   TRIP_EXCEPTION_NOT_FOUND: 'Sự cố này không còn trên chuyến. Kéo xuống để đọc lại.',
   GPS_TRIP_NOT_IN_TRANSIT: 'Chuyến không còn đang vận chuyển.',

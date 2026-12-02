@@ -1,4 +1,4 @@
-import { Award, Briefcase, Clock } from 'lucide-react-native'
+import { Award, Briefcase, CircleMinus, Clock } from 'lucide-react-native'
 
 import { useFormat, useT } from '@/lib/i18n'
 import { useTheme } from '@/theme/theme'
@@ -65,6 +65,15 @@ export function DispatcherPayrollCards({ statement, draftNotice }: DispatcherPay
           label={t('payroll.company.dispatcher.statement.kpi')}
           amount={format.currency(statement.kpiAmountVnd)}
         />
+        {statement.penaltyVnd > 0 ? (
+          <BreakdownRow
+            icon={CircleMinus}
+            tone="danger"
+            label={t('payroll.breakdown.penalty')}
+            hint={statement.penaltyNote ?? undefined}
+            amount={t('payroll.breakdown.penaltyAmount', { amount: format.currency(statement.penaltyVnd) })}
+          />
+        ) : null}
       </PayrollBreakdownShell>
     </>
   )

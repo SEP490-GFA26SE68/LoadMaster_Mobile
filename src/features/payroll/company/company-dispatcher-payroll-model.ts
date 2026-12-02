@@ -22,6 +22,8 @@ export type DispatcherPayrollRow = {
   readonly overtimeDays: number
   readonly overtimeAmountVnd: number
   readonly kpiAmountVnd: number
+  readonly penaltyVnd: number
+  readonly penaltyNote: string | null
   readonly totalSalaryVnd: number
 }
 

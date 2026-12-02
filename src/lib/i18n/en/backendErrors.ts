@@ -30,7 +30,7 @@ export const backendErrors = {
   PAYROLL_INVALID_DRIVER_ASSIGNMENT: 'The drivers assigned to productivity pay are not valid.',
   PAYROLL_INVALID_AMOUNT: 'Weight, distance and pay rates must be non-negative numbers.',
   PAYROLL_PENALTY_NOTE_REQUIRED: 'A penalty needs a reason.',
-  PAYROLL_PENALTY_EXCEEDS_SALARY: 'The penalty cannot be larger than this driver’s total pay for the month.',
+  PAYROLL_PENALTY_EXCEEDS_SALARY: 'The penalty cannot be larger than this employee’s total pay for the month.',
   PAYROLL_INVALID_OVERTIME_DAYS: 'Overtime days must be between 0 and the days in the month.',
   TRIP_EXCEPTION_NOT_FOUND: 'This issue is no longer on the trip. Pull down to reload.',
   GPS_TRIP_NOT_IN_TRANSIT: 'The trip is no longer in transit.',

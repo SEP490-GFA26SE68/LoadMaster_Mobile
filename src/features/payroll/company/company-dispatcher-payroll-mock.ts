@@ -29,6 +29,8 @@ function periodOf(
       overtimeDays: statement.overtimeDays,
       overtimeAmountVnd: statement.overtimeAmountVnd,
       kpiAmountVnd: statement.kpiAmountVnd,
+      penaltyVnd: statement.penaltyVnd,
+      penaltyNote: statement.penaltyNote,
       totalSalaryVnd: statement.totalSalaryVnd,
     })),
   }

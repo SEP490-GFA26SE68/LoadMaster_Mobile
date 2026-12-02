@@ -37,6 +37,8 @@ const PERIOD_MODEL = {
       loadedAmountVnd: 430_025,
       kpiAchieved: true,
       kpiBonusVnd: 500_000,
+      penaltyVnd: 0,
+      penaltyNote: null,
       totalSalaryVnd: 7_930_025,
     },
     {
@@ -48,6 +50,8 @@ const PERIOD_MODEL = {
       loadedAmountVnd: 0,
       kpiAchieved: null,
       kpiBonusVnd: 0,
+      penaltyVnd: 0,
+      penaltyNote: null,
       totalSalaryVnd: 7_000_000,
     },
   ],

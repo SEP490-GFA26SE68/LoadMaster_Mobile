@@ -38,21 +38,17 @@ export function boardPeople(
     }
     case 'dispatcher': {
       const hasKpi = board.kpiAmountVnd > 0 || board.dispatchers.some((row) => row.kpiAmountVnd > 0)
-      return board.dispatchers.map((row) => ({
-        id: row.dispatcherId,
-        name: row.dispatcherName,
-        totalVnd: row.totalSalaryVnd,
-        lines: [t('payroll.company.dispatcher.figures', { days: format.integer(row.overtimeDays), amount: format.currency(row.overtimeAmountVnd) })],
-        kpiAchieved: hasKpi ? row.kpiAmountVnd > 0 : null,
-      }))
+      return board.dispatchers.map((row) => {
+        const lines = [t('payroll.company.dispatcher.figures', { days: format.integer(row.overtimeDays), amount: format.currency(row.overtimeAmountVnd) })]
+        if (row.penaltyVnd > 0) lines.push(t('payroll.company.penaltyLine', { amount: format.currency(row.penaltyVnd), note: row.penaltyNote ?? '' }))
+        return { id: row.dispatcherId, name: row.dispatcherName, totalVnd: row.totalSalaryVnd, lines, kpiAchieved: hasKpi ? row.kpiAmountVnd > 0 : null }
+      })
     }
     case 'warehouse':
-      return board.workers.map((row) => ({
-        id: row.workerId,
-        name: row.workerName,
-        totalVnd: row.totalSalaryVnd,
-        lines: [t('payroll.company.warehouse.figures', { packages: format.integer(row.loadedPackages), kg: format.weight(row.loadedKg) })],
-        kpiAchieved: row.kpiAchieved,
-      }))
+      return board.workers.map((row) => {
+        const lines = [t('payroll.company.warehouse.figures', { packages: format.integer(row.loadedPackages), kg: format.weight(row.loadedKg) })]
+        if (row.penaltyVnd > 0) lines.push(t('payroll.company.penaltyLine', { amount: format.currency(row.penaltyVnd), note: row.penaltyNote ?? '' }))
+        return { id: row.workerId, name: row.workerName, totalVnd: row.totalSalaryVnd, lines, kpiAchieved: row.kpiAchieved }
+      })
   }
 }
