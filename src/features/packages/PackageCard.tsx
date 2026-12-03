@@ -41,7 +41,7 @@ export function PackageCard({ item, flat = false, selection }: PackageCardProps)
   const summary = (
     <>
       <View style={styles.row}>
-        <AppText variant="label" style={styles.number}>
+        <AppText variant="label" font="mono" style={styles.number}>
           {item.packageCode}
         </AppText>
         <PackageStatusChip status={item.status} />

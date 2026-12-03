@@ -30,11 +30,11 @@ export function PackageLookupRow({ item, onPress }: { item: PackageLookup; onPre
     <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={styles.body}>
         <View style={styles.line}>
-          <AppText variant="label" style={styles.code}>
+          <AppText variant="label" font="mono" style={styles.code}>
             {pkg.id}
           </AppText>
           {trip === undefined ? null : (
-            <AppText color={colors.text2} style={styles.code}>
+            <AppText color={colors.text2} font="mono" style={styles.code}>
               {trip.id}
             </AppText>
           )}

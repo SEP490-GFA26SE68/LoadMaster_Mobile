@@ -2,11 +2,11 @@ import { ChevronRight } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
-import { RoleBadge } from '@/components/RoleBadge'
+import { ROLE_ICON } from '@/components/RoleBadge'
 import { useT } from '@/lib/i18n'
 import { QUICK_LOGIN_ACCOUNTS, SEED_COMPANIES, SEED_PASSWORD, type DemoAccount } from '@/lib/mock-db'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space, TOUCH } from '@/theme/tokens'
+import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 
 type Group = { readonly key: string; readonly name: string | null; readonly accounts: readonly DemoAccount[] }
 
@@ -21,7 +21,11 @@ function groups(): Group[] {
   return [{ key: 'platform', name: null, accounts: platform }, ...companies].filter((group) => group.accounts.length > 0)
 }
 
-/** Danh sách tài khoản của dữ liệu mẫu; chạm một dòng để điền form (chuẩn Web V2.3). */
+/**
+ * Danh sách tài khoản của dữ liệu mẫu (mockup `AppDangNhap`): một thẻ viền liền, tiêu đề và mật khẩu mẫu (mono), rồi từng nhóm — tên nhóm
+ * viết thường — và mỗi tài khoản một dòng 56: icon vai trò nhỏ (không ô màu), tên vai trò, email mono bên dưới, mũi tên; các dòng ngăn
+ * bằng đường mảnh. Chạm một dòng để điền form.
+ */
 export function DemoAccounts({ onPick }: { onPick: (email: string, password: string) => void }) {
   const { colors } = useTheme()
   const styles = useStyles()
@@ -30,45 +34,43 @@ export function DemoAccounts({ onPick }: { onPick: (email: string, password: str
   return (
     <View style={styles.box}>
       <View style={styles.header}>
-        <AppText variant="heading" color={colors.text} style={styles.title}>
+        <AppText variant="heading" accessibilityRole="header" style={styles.title}>
           {t('auth.demo.title')}
         </AppText>
-        <View style={styles.passwordPill}>
-          <AppText variant="meta" color={colors.primary} style={styles.passwordText}>
-            {t('auth.demo.password', { password: SEED_PASSWORD })}
-          </AppText>
-        </View>
+        <AppText font="mono" color={colors.text2} style={styles.password}>
+          {t('auth.demo.password', { password: SEED_PASSWORD })}
+        </AppText>
       </View>
 
-      <AppText variant="meta" color={colors.text2}>
-        {t('auth.demo.hint')}
-      </AppText>
+      <AppText color={colors.text2}>{t('auth.demo.hint')}</AppText>
 
       {groups().map((group) => (
         <View key={group.key} style={styles.group}>
-          <AppText variant="label" color={colors.text3} style={styles.groupLabel}>
+          <AppText variant="label" color={colors.text3}>
             {group.name ?? t('auth.demo.platform')}
           </AppText>
 
-          <View style={styles.accountList}>
-            {group.accounts.map((account) => (
-              <Pressable
-                key={account.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${t(`roles.${account.role}`)}, ${account.email}`}
-                onPress={() => onPick(account.email, SEED_PASSWORD)}
-                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
-                <View style={styles.badgeWrapper}>
-                  <RoleBadge role={account.role} />
-                </View>
-                <View style={styles.emailWrapper}>
-                  <AppText variant="body" font="mono" color={colors.text2} style={styles.emailText} numberOfLines={1}>
-                    {account.email}
-                  </AppText>
-                  <ChevronRight size={18} color={colors.text3} />
-                </View>
-              </Pressable>
-            ))}
+          <View>
+            {group.accounts.map((account) => {
+              const Icon = ROLE_ICON[account.role]
+              return (
+                <Pressable
+                  key={account.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t(`roles.${account.role}`)}, ${account.email}`}
+                  onPress={() => onPick(account.email, SEED_PASSWORD)}
+                  style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+                  <Icon size={20} color={colors.text2} strokeWidth={1.5} />
+                  <View style={styles.account}>
+                    <AppText variant="label">{t(`roles.${account.role}`)}</AppText>
+                    <AppText font="mono" color={colors.text2} numberOfLines={1}>
+                      {account.email}
+                    </AppText>
+                  </View>
+                  <ChevronRight size={20} color={colors.text3} strokeWidth={1.5} />
+                </Pressable>
+              )
+            })}
           </View>
         </View>
       ))}
@@ -78,78 +80,27 @@ export function DemoAccounts({ onPick }: { onPick: (email: string, password: str
 
 const useStyles = createStyles(({ colors }) => ({
   box: {
-    gap: 10,
+    gap: space[3],
     padding: space[4],
-    borderRadius: radius.xl,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(0, 195, 212, 0.35)',
-    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg,
+    ...shadow.card,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: space[2],
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  passwordPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(0, 195, 212, 0.12)',
-  },
-  passwordText: {
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
-  },
-  group: {
-    gap: 6,
-    marginTop: 6,
-  },
-  groupLabel: {
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    fontSize: 11,
-    fontWeight: '700',
-    paddingHorizontal: space[1],
-  },
-  accountList: {
-    gap: 6,
-  },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: space[3], rowGap: space[1] },
+  title: { flexShrink: 1 },
+  password: { fontVariant: ['tabular-nums'] },
+  group: { gap: space[1] },
   row: {
     minHeight: TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: space[3],
+    gap: space[3],
     paddingVertical: space[2],
-    borderRadius: radius.md,
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 195, 212, 0.15)',
-    gap: space[2],
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
   },
-  rowPressed: {
-    backgroundColor: 'rgba(0, 195, 212, 0.08)',
-    borderColor: colors.primary,
-  },
-  badgeWrapper: {
-    flexShrink: 0,
-  },
-  emailWrapper: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 6,
-  },
-  emailText: {
-    fontSize: 13,
-    flexShrink: 1,
-  },
+  rowPressed: { backgroundColor: colors.surface },
+  account: { flex: 1, minWidth: 0, gap: 2 },
 }))

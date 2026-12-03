@@ -5,12 +5,15 @@ import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
 import type { SupportTicket, TicketReply } from '@/lib/mock-db'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import { AttachmentStrip } from './AttachmentStrip'
 import { TicketKindChip, TicketStatusChip } from './TicketChips'
 
-/** Nội dung yêu cầu, ghi chú của đội hỗ trợ và các lần trả lời theo thứ tự; lời của đội hỗ trợ trên nền cyan và luôn kèm tên vai trò. */
+/**
+ * Nội dung yêu cầu, ghi chú của đội hỗ trợ và các lần trả lời theo thứ tự. Mỗi lời là một dòng ngăn bằng đường mảnh (không bong bóng nền
+ * màu); lời của đội hỗ trợ nhận ra bằng tên vai trò luôn đi kèm tên người. Mã yêu cầu vẽ JetBrains Mono.
+ */
 export function TicketThread({ ticket }: { readonly ticket: SupportTicket }) {
   const { colors } = useTheme()
   const styles = useStyles()
@@ -23,7 +26,9 @@ export function TicketThread({ ticket }: { readonly ticket: SupportTicket }) {
           <TicketStatusChip status={ticket.status} />
           <TicketKindChip kind={ticket.kind} />
         </View>
-        <AppText color={colors.text2}>{ticket.code ?? ticket.id}</AppText>
+        <AppText color={colors.text2} font="mono" style={styles.code}>
+          {ticket.code ?? ticket.id}
+        </AppText>
         <AppText variant="heading" accessibilityRole="header">
           {ticket.title}
         </AppText>
@@ -37,7 +42,7 @@ export function TicketThread({ ticket }: { readonly ticket: SupportTicket }) {
           <AttachmentStrip images={ticket.attachments} />
         </View>
         {ticket.resolutionNote === undefined ? null : (
-          <View style={[styles.bubble, styles.fromSupport]}>
+          <View style={styles.entry}>
             <AppText variant="label">{t('support.thread.supportNote')}</AppText>
             <AppText>{ticket.resolutionNote}</AppText>
           </View>
@@ -63,7 +68,7 @@ function Reply({ reply }: { readonly reply: TicketReply }) {
   const t = useT()
   const time = useDateTime()
   return (
-    <View style={[styles.bubble, reply.authorRole === 'systemSupporter' ? styles.fromSupport : styles.fromUser]}>
+    <View style={styles.entry}>
       <AppText variant="label">{t('support.thread.author', { name: reply.authorName, role: t(`roles.${reply.authorRole}`) })}</AppText>
       <AppText color={colors.text2}>{time(reply.at)}</AppText>
       <AppText>{reply.text}</AppText>
@@ -77,10 +82,9 @@ function useDateTime() {
   return (iso: string) => `${format.date(iso)} ${format.time(iso)}`
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(({ colors }) => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  code: { fontVariant: ['tabular-nums'] },
   body: { gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
-  bubble: { gap: space[1], padding: space[3], borderRadius: radius.md, borderWidth: 1 },
-  fromSupport: { backgroundColor: badgeTones.cyan.bg, borderColor: badgeTones.cyan.border },
-  fromUser: { backgroundColor: colors.surface, borderColor: colors.border },
+  entry: { gap: space[1], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
 }))
