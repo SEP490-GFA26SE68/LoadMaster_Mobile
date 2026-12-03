@@ -6,7 +6,7 @@ import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import type { StopItem } from './driver-model'
 
@@ -27,9 +27,9 @@ function handlingChipInfo(handlingClass: string | undefined, fragile: boolean | 
 }
 
 /**
- * Một dòng kiện cần dỡ, cao tối thiểu 80 (như `DeliveryItemRow` của web), đầy đủ thông tin như màn Chi tiết chuyến đi:
- * tên kiện, mã kiện, thứ tự dỡ nổi bật (highlight kiện cần dỡ tiếp theo theo quy tắc LIFO), phân loại hàng hóa,
- * kích thước, khối lượng, loại thùng, ghi chú, vị trí trên thùng xe và trạng thái đối chiếu / sự cố.
+ * Một dòng kiện cần dỡ, cao tối thiểu 80 (như `DeliveryItemRow` của web): dòng ngăn bằng đường mảnh, không nền màu, không vạch nhấn. Dòng đầu
+ * là mã in trên nhãn (JetBrains Mono) và thứ tự dỡ, kiện cần dỡ kế tiếp có thêm chip "Dỡ tiếp theo"; dưới là tên, khối lượng, loại hàng,
+ * kích thước, loại thùng, ghi chú, vị trí trên thùng xe và trạng thái đối chiếu / sự cố (icon + chữ).
  */
 export const DeliveryItemRow = memo(function DeliveryItemRow({
   item,
@@ -53,38 +53,24 @@ export const DeliveryItemRow = memo(function DeliveryItemRow({
       ? `${Math.round(item.lengthCm)} × ${Math.round(item.widthCm)} × ${Math.round(item.heightCm)} cm`
       : undefined
   const showType = item.packageTypeName && item.packageTypeName !== item.name
+  const next = isNext && !item.unloaded && issue === undefined
 
   return (
-    <View
-      style={[
-        styles.row,
-        last && styles.last,
-        item.unloaded ? styles.done : issue !== undefined ? styles.issue : isNext ? styles.nextRow : null,
-      ]}>
+    <View style={[styles.row, last && styles.last]}>
       <View style={styles.head}>
-        <View style={styles.headLeft}>
-          <AppText variant="label" style={styles.flexShrink}>
-            {item.name}
+        <View style={styles.codeGroup}>
+          <AppText variant="label" font="mono" style={styles.codeText}>
+            {item.label}
+          </AppText>
+          <AppText variant="meta" color={colors.text3} style={styles.code}>
+            {t('driver.item.order', { order: item.unloadingOrder })}
           </AppText>
         </View>
-        <View style={styles.orderGroup}>
-          {isNext && !item.unloaded && issue === undefined ? (
-            <Chip tone="warning" label={t('driver.item.next')} />
-          ) : null}
-          <View style={[styles.orderPill, isNext && !item.unloaded ? styles.orderPillNext : null]}>
-            <AppText
-              variant="label"
-              color={isNext && !item.unloaded ? colors.warning : colors.primary}
-              style={styles.orderText}>
-              {t('driver.item.order', { order: item.unloadingOrder })}
-            </AppText>
-          </View>
-        </View>
+        {next ? <Chip tone="cyan" label={t('driver.item.next')} /> : null}
       </View>
 
-      <View style={styles.chipsRow}>
-        <Chip tone={handling.tone} label={handling.label} />
-        {extraFragile ? <Chip tone="danger" label={t('driver.detail.handling.FRAGILE')} /> : null}
+      <View style={styles.nameRow}>
+        <AppText style={styles.flexShrink}>{item.name}</AppText>
         {item.weightKg !== undefined ? (
           <AppText variant="label" color={colors.text2} style={styles.code}>
             {format.weight(item.weightKg)}
@@ -92,16 +78,16 @@ export const DeliveryItemRow = memo(function DeliveryItemRow({
         ) : null}
       </View>
 
-      <View style={styles.metaRow}>
-        <AppText variant="meta" color={colors.text3} style={styles.code}>
-          {item.label}
-        </AppText>
-        {dims ? (
-          <AppText variant="meta" color={colors.text2} style={styles.code}>
-            {t('driver.detail.packageDimensions', { dims })}
-          </AppText>
-        ) : null}
+      <View style={styles.chipsRow}>
+        <Chip tone={handling.tone} label={handling.label} />
+        {extraFragile ? <Chip tone="danger" label={t('driver.detail.handling.FRAGILE')} /> : null}
       </View>
+
+      {dims ? (
+        <AppText variant="meta" color={colors.text2} style={styles.code}>
+          {t('driver.detail.packageDimensions', { dims })}
+        </AppText>
+      ) : null}
 
       {showType ? (
         <AppText variant="meta" color={colors.text2}>
@@ -170,7 +156,7 @@ function Line({ icon: Icon, color, strong = false, children }: { icon: LucideIco
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     minHeight: 80,
     justifyContent: 'center',
@@ -179,64 +165,15 @@ const useStyles = createStyles(({ colors, badgeTones }) => ({
     paddingHorizontal: space[4],
     borderBottomWidth: 1,
     borderBottomColor: colors.lineSoft,
-    backgroundColor: colors.bg,
   },
   last: { borderBottomWidth: 0 },
-  done: { backgroundColor: badgeTones.success.bg },
-  issue: { backgroundColor: badgeTones.warning.bg },
-  nextRow: {
-    borderLeftWidth: 4,
-    borderLeftColor: colors.warning,
-    backgroundColor: badgeTones.warning.bg,
-  },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
-  headLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  orderGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-  },
-  orderPill: {
-    backgroundColor: badgeTones.cyan.bg,
-    borderWidth: 1,
-    borderColor: badgeTones.cyan.border,
-    paddingHorizontal: space[2],
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  orderPillNext: {
-    backgroundColor: badgeTones.warning.border,
-    borderColor: colors.warning,
-  },
-  orderText: {
-    fontSize: 12,
-    fontVariant: ['tabular-nums'],
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: space[2],
-    marginTop: 2,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
+  codeGroup: { flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space[2] },
+  nameRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space[3] },
+  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   flexShrink: { flexShrink: 1 },
-  code: { fontVariant: ['tabular-nums'] },
+  codeText: { flexShrink: 1, fontVariant: ['tabular-nums'] },
+  code: { flexShrink: 0, fontVariant: ['tabular-nums'] },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   icon: { marginTop: 4 },
   flex: { flex: 1 },

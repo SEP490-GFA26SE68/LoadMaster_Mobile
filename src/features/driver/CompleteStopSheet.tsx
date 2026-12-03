@@ -8,7 +8,7 @@ import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import type { StopScreen } from './driver-model'
 
@@ -61,17 +61,17 @@ export function CompleteStopSheet({ open, onClose, screen, proofMissing, pending
           </Line>
         ) : null}
         {returned.length > 0 ? (
-          // Hoàn trả nói bằng chữ và mã kiện; nền hổ phách chỉ để nhấn
+          // Hoàn trả nói bằng chữ và mã kiện (JetBrains Mono); icon hổ phách để nhấn, không ô màu
           <View style={styles.returned}>
             <View style={styles.line}>
               <Undo2 color={badgeTones.warning.fg} size={20} strokeWidth={1.5} />
-              <AppText variant="label" color={badgeTones.warning.fg} style={styles.flex}>
+              <AppText variant="label" style={styles.flex}>
                 {t('driver.completeConfirm.returned', { count: returned.length })}
               </AppText>
             </View>
             {returned.map((item) => (
-              <AppText key={item.id} style={styles.returnedItem}>
-                <AppText variant="label" style={styles.code}>
+              <AppText key={item.id} color={colors.text2} style={styles.returnedItem}>
+                <AppText font="mono" color={colors.text}>
                   {item.label}
                 </AppText>
                 {` · ${item.name}`}
@@ -115,19 +115,11 @@ function Line({ icon: Icon, done = false, children }: { icon: LucideIcon; done?:
   )
 }
 
-const useStyles = createStyles(({ badgeTones }) => ({
+const useStyles = createStyles(() => ({
   flex: { flex: 1 },
   lines: { gap: space[3] },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
-  returned: {
-    gap: space[1],
-    paddingHorizontal: space[3],
-    paddingVertical: space[2],
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: badgeTones.warning.border,
-    backgroundColor: badgeTones.warning.bg,
-  },
-  returnedItem: { paddingLeft: space[6] + space[1] },
-  code: { fontVariant: ['tabular-nums'] },
+  returned: { gap: space[1] },
+  // Thụt bằng icon 20 + khe 8 để mã kiện thẳng cột với chữ của dòng
+  returnedItem: { paddingLeft: 20 + space[2] },
 }))

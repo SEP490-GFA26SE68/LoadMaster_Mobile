@@ -91,7 +91,7 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
           <NotificationBell />
         </View>
       }
-      below={<ProgressStrip screen={screen} />}
+      below={<StopBelow trip={trip} screen={screen} />}
       scroll
       footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending} proofMissing={proof.missing} onCompleted={onCompleted} /> : undefined}>
       <SavedAt at={savedAt} />
@@ -129,9 +129,9 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
       </View>
 
       {items.length > 0 ? (
-        <View style={styles.section}>
+        <View style={styles.list}>
           <UnloadingRuleCallout />
-          <View accessibilityLabel={t('driver.itemsTitle')} style={styles.list}>
+          <View accessibilityLabel={t('driver.itemsTitle')}>
             {items.map((item, index) => (
               <DeliveryItemRow key={item.id} item={item} last={index === items.length - 1} isNext={item.id === nextItemId} />
             ))}
@@ -170,25 +170,47 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
   )
 }
 
-/** Khối nhấn mạnh quy tắc dỡ hàng bắt buộc (LIFO) đặt ngay trên danh sách kiện cần dỡ. */
+/**
+ * Đầu thẻ kiện cần dỡ: quy tắc dỡ hàng bắt buộc (LIFO) — icon hổ phách, chữ thường; nằm trong cùng thẻ với danh sách, ngăn bằng đường mảnh,
+ * không ô màu.
+ */
 function UnloadingRuleCallout() {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   return (
-    <View style={styles.ruleCard}>
+    <View style={styles.rule}>
       <View style={styles.ruleHeader}>
-        <ListOrdered size={20} color={colors.warning} strokeWidth={2.2} />
-        <AppText variant="heading" color={colors.warning} style={styles.ruleTitle}>
+        <ListOrdered size={20} color={colors.warning} strokeWidth={1.5} style={styles.ruleIcon} />
+        <AppText variant="heading" accessibilityRole="header" style={styles.flex}>
           {t('driver.unloadingRule.title')}
         </AppText>
       </View>
-      <AppText variant="label" color={colors.text} style={styles.ruleBody}>
-        {t('driver.unloadingRule.rule')}
-      </AppText>
-      <AppText variant="meta" color={colors.warning} style={styles.ruleNote}>
+      <AppText variant="label">{t('driver.unloadingRule.rule')}</AppText>
+      <AppText variant="meta" color={colors.text2}>
         {t('driver.unloadingRule.note')}
       </AppText>
+    </View>
+  )
+}
+
+/** Phần dưới tiêu đề trên dải trời: mã chuyến (JetBrains Mono) và tên chuyến, rồi dải tiến độ theo điểm. */
+function StopBelow({ trip, screen }: { trip: TripHead; screen: StopScreen }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
+  return (
+    <View style={styles.below}>
+      <View style={styles.tripLine}>
+        <AppText variant="meta" font="mono" color={colors.skyText2} style={styles.code}>
+          {trip.code}
+        </AppText>
+        {trip.name === undefined || trip.name === '' ? null : (
+          <AppText variant="meta" color={colors.skyText2} numberOfLines={1} style={styles.flex}>
+            {trip.name}
+          </AppText>
+        )}
+      </View>
+      <ProgressStrip screen={screen} />
     </View>
   )
 }
@@ -209,41 +231,20 @@ function ProgressStrip({ screen }: { screen: StopScreen }) {
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(({ colors }) => ({
   leading: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   headActions: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   actions: { gap: space[2] },
   list: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, ...shadow.card },
   empty: { padding: space[4] },
-  section: { gap: space[2] },
   center: { textAlign: 'center' },
   strip: { flexDirection: 'row', gap: space[1] },
   segment: { flex: 1, height: 8, borderRadius: radius.pill },
-  ruleCard: {
-    backgroundColor: badgeTones.warning.bg,
-    borderWidth: 1.5,
-    borderColor: palette.amber[500],
-    borderLeftWidth: 5,
-    borderLeftColor: colors.warning,
-    borderRadius: radius.md,
-    padding: space[3],
-    gap: space[1],
-  },
-  ruleHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-  },
-  ruleTitle: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  ruleBody: {
-    fontWeight: '700',
-  },
-  ruleNote: {
-    fontWeight: '600',
-    marginTop: 2,
-  },
+  rule: { gap: space[1], padding: space[4], borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
+  ruleHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  ruleIcon: { marginTop: 2, flexShrink: 0 },
+  flex: { flex: 1, minWidth: 0 },
+  below: { gap: space[2] },
+  tripLine: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
+  code: { flexShrink: 0, fontVariant: ['tabular-nums'] },
 }))

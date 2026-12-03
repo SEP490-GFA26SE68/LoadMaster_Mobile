@@ -1,4 +1,4 @@
-import { ChevronRight, Clock, TrafficCone } from 'lucide-react-native'
+import { ChevronRight, CircleCheck, Clock, TrafficCone } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -6,7 +6,7 @@ import { Button } from '@/components/Button'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { palette, radius, space } from '@/theme/tokens'
+import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 
 import type { DriverTripException, SheetView } from './driver-model'
 
@@ -17,8 +17,8 @@ function statusTone(status: DriverTripException['status']) {
 }
 
 /**
- * Thẻ tóm tắt ngay trên màn điểm giao khi chuyến đã có sự cố trên đường:
- * hiển thị số lượng, sự cố mới nhất và cho phép bấm để mở danh sách chi tiết.
+ * Dòng tóm tắt ngay trên màn điểm giao khi chuyến đã có sự cố trên đường: một thẻ bấm được (cao tối thiểu 56, nền đổi nhẹ khi nhấn) nói số sự
+ * cố, sự cố mới nhất và trạng thái của nó; bấm để mở danh sách. Không dải màu, không nền hổ phách — icon và chip nói mức độ.
  */
 export function TripExceptionsBanner({
   exceptions,
@@ -41,8 +41,8 @@ export function TripExceptionsBanner({
       onPress={onOpen}>
       <View style={styles.bannerTop}>
         <View style={styles.bannerTitleRow}>
-          <TrafficCone size={18} color={badgeTones.warning.fg} strokeWidth={2} />
-          <AppText variant="label" color={badgeTones.warning.fg} style={styles.flex}>
+          <TrafficCone size={20} color={badgeTones.warning.fg} strokeWidth={1.5} />
+          <AppText variant="label" style={styles.flex}>
             {t('tripException.history.bannerTitle', { count: exceptions.length })}
           </AppText>
         </View>
@@ -50,7 +50,7 @@ export function TripExceptionsBanner({
           <AppText variant="meta" color={colors.primary}>
             {t('tripException.history.viewAll')}
           </AppText>
-          <ChevronRight size={16} color={colors.primary} />
+          <ChevronRight size={18} color={colors.primary} strokeWidth={1.5} />
         </View>
       </View>
       <View style={styles.bannerPreview}>
@@ -64,8 +64,8 @@ export function TripExceptionsBanner({
 }
 
 /**
- * Nội dung tờ "Xem sự cố trên đường đã báo":
- * hiển thị toàn bộ danh sách sự cố của chuyến kèm loại, thời gian báo, số phút chậm, mô tả, trạng thái và ghi chú xử lý.
+ * Nội dung tờ "Xem sự cố trên đường đã báo": mọi sự cố của chuyến, mỗi sự cố một dòng ngăn bằng đường mảnh (không thẻ lồng) — mã (JetBrains
+ * Mono) và loại, trạng thái, số phút chậm, điểm, mô tả, giờ báo và ghi chú xử lý.
  */
 export function useTripExceptionHistoryView({
   tripCode,
@@ -113,16 +113,19 @@ export function useTripExceptionHistoryView({
         </AppText>
       </View>
     ) : (
-      <View style={styles.list}>
-        {exceptions.map((item) => {
+      <View>
+        {exceptions.map((item, index) => {
           const reportedLabel = item.reportedAt
             ? `${format.time(item.reportedAt)} · ${format.date(item.reportedAt)}`
             : undefined
           return (
-            <View key={item.id} style={styles.itemCard}>
+            <View key={item.id} style={[styles.item, index > 0 && styles.divided]}>
               <View style={styles.itemHead}>
                 <AppText variant="label" style={styles.flex}>
-                  {`${item.id} · ${t(`common.tripExceptionTypes.${item.type}`)}`}
+                  <AppText variant="label" font="mono">
+                    {item.id}
+                  </AppText>
+                  {` · ${t(`common.tripExceptionTypes.${item.type}`)}`}
                 </AppText>
                 <Chip tone={statusTone(item.status)} label={t(`tripException.history.status.${item.status}`)} />
               </View>
@@ -143,7 +146,7 @@ export function useTripExceptionHistoryView({
 
               {reportedLabel ? (
                 <View style={styles.timeRow}>
-                  <Clock size={14} color={colors.text3} />
+                  <Clock size={16} color={colors.text3} strokeWidth={1.5} />
                   <AppText variant="meta" color={colors.text3}>
                     {t('tripException.history.reportedAt', { time: reportedLabel })}
                   </AppText>
@@ -151,8 +154,9 @@ export function useTripExceptionHistoryView({
               ) : null}
 
               {item.resolutionNote ? (
-                <View style={styles.resolutionBox}>
-                  <AppText variant="meta" color={badgeTones.success.fg}>
+                <View style={styles.resolution}>
+                  <CircleCheck size={16} color={badgeTones.success.fg} strokeWidth={1.5} style={styles.resolutionIcon} />
+                  <AppText variant="meta" color={colors.text2} style={styles.flex}>
                     {t('tripException.history.resolutionNote', { note: item.resolutionNote })}
                   </AppText>
                 </View>
@@ -165,83 +169,30 @@ export function useTripExceptionHistoryView({
   }
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
   banner: {
-    backgroundColor: badgeTones.warning.bg,
-    borderWidth: 1,
-    borderColor: badgeTones.warning.border,
-    borderLeftWidth: 4,
-    borderLeftColor: palette.amber[500],
-    borderRadius: radius.md,
-    padding: space[3],
+    minHeight: TOUCH,
     gap: space[2],
-  },
-  bannerPressed: {
-    opacity: 0.9,
-  },
-  bannerTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
-  bannerTitleRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-  },
-  bannerLinkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  bannerPreview: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
-  emptyBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: space[5],
-    gap: space[2],
-  },
-  emptyText: {
-    textAlign: 'center',
-  },
-  list: {
-    gap: space[3],
-  },
-  itemCard: {
-    backgroundColor: colors.surface,
+    padding: space[4],
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: space[3],
-    gap: space[2],
+    backgroundColor: colors.bg,
+    ...shadow.card,
   },
-  itemHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
-  metaChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space[2],
-  },
-  timeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-  },
-  resolutionBox: {
-    backgroundColor: badgeTones.success.bg,
-    borderRadius: radius.sm,
-    padding: space[2],
-  },
+  bannerPressed: { backgroundColor: colors.surface },
+  bannerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
+  bannerTitleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  bannerLinkRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  bannerPreview: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
+  emptyBox: { alignItems: 'center', justifyContent: 'center', paddingVertical: space[5], gap: space[2] },
+  emptyText: { textAlign: 'center' },
+  item: { gap: space[2], paddingVertical: space[3] },
+  divided: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  itemHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
+  metaChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+  resolution: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  resolutionIcon: { marginTop: 1, flexShrink: 0 },
 }))
