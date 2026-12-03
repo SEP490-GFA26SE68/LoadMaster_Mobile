@@ -36,7 +36,7 @@ export function PayrollTripCard({ line }: PayrollTripCardProps) {
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={styles.body}>
         <View style={styles.line}>
-          <AppText variant="label" numberOfLines={1} style={styles.code}>
+          <AppText variant="label" font="mono" numberOfLines={1} style={styles.code}>
             {line.tripCode}
           </AppText>
           <AppText variant="label" style={styles.tabular}>

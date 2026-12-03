@@ -113,7 +113,7 @@ function WarehousePayrollTripRow({ line }: { readonly line: WarehousePayrollTrip
   return (
     <View style={styles.row}>
       <View style={styles.line}>
-        <AppText variant="label" style={styles.code}>
+        <AppText variant="label" font="mono" style={styles.code}>
           {line.tripCode}
         </AppText>
         <AppText variant="label" style={styles.tabular}>

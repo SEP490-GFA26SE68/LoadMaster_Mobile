@@ -8,6 +8,7 @@ import { hasTab, type WorkTab } from '@/features/auth/landing'
 import { useDriverCapabilities } from '@/features/driver/useDriverQueries'
 import { useLookupCapabilities } from '@/features/lookup/useLookupQueries'
 import { useT } from '@/lib/i18n'
+import { useFontFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 import { space, TOUCH, type as scale } from '@/theme/tokens'
 
@@ -41,6 +42,7 @@ export default function AppLayout() {
   const t = useT()
   const { user } = useAuth()
   const insets = useSafeAreaInsets()
+  const labelFont = useFontFamily('text', scale.meta.fontWeight)
   const lookup = useLookupCapabilities()
   const driver = useDriverCapabilities()
   // Tab mà nguồn dữ liệu đang dùng làm được; tab khác luôn có nguồn
@@ -64,7 +66,13 @@ export default function AppLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.text3,
         // Thanh tab của thư viện chừa 5 mỗi bên trong từng tab; năm tab (quản lý công ty, nhân viên kho) ở màn 360 cần cả phần đó để nhãn không bị cắt
-        tabBarLabelStyle: { fontSize: scale.meta.fontSize, fontWeight: scale.meta.fontWeight, marginHorizontal: -5, maxWidth: '120%' },
+        tabBarLabelStyle: {
+          fontSize: scale.meta.fontSize,
+          // Nhãn tab không qua AppText: tự chọn file Be Vietnam Pro 500 khi font đã nạp, chưa nạp thì font hệ thống cùng độ đậm
+          ...(labelFont === undefined ? { fontWeight: scale.meta.fontWeight } : { fontFamily: labelFont, fontWeight: 'normal' }),
+          marginHorizontal: -5,
+          maxWidth: '120%',
+        },
         // Mỗi tab cao 56 (vùng chạm tối thiểu) cộng vùng an toàn dưới đáy máy; chiều cao mặc định cắt mất nhãn 14
         // Ô icon rộng hơn icon để viên chỉ báo của tab đang mở có chỗ (`TabIcon`)
         tabBarIconStyle: { width: TAB_PILL.width, height: TAB_PILL.height },

@@ -30,7 +30,7 @@ function TripRow({ trip }: { readonly trip: DriverPayrollTrip }) {
   return (
     <View style={styles.row}>
       <View style={styles.line}>
-        <AppText variant="label" style={styles.label}>
+        <AppText variant="label" font="mono" style={styles.label}>
           {trip.tripCode}
         </AppText>
         <AppText color={colors.text3}>{t('payroll.company.driver.trip.share', { percent: percentText(format, trip.sharePercent) })}</AppText>

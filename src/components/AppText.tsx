@@ -8,11 +8,12 @@ export type AppTextProps = TextProps & {
   variant?: TextVariant
   /** Vắng là màu chữ chính của bảng màu đang dùng. */
   color?: string
-  /** Họ font: vắng thì theo `variant` — tiêu đề (`display`, `title`, `heading`) là Archivo, còn lại Be Vietnam Pro. Mã dùng `mono`. */
+  /** Họ font: vắng thì theo `variant` — tiêu đề và số lớn (`figure`, `display`, `title`, `heading`) là Archivo, còn lại Be Vietnam Pro. Mã dùng `mono`. */
   font?: FontRole
 }
 
 const VARIANT_FONT: Readonly<Record<TextVariant, FontRole>> = {
+  figure: 'display',
   display: 'display',
   title: 'display',
   heading: 'display',
