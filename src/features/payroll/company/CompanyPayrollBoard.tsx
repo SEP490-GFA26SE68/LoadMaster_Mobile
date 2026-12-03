@@ -1,4 +1,4 @@
-import { Award, CalendarOff, Clock, HandCoins, Package, Users, Weight, type LucideIcon } from 'lucide-react-native'
+import { CalendarOff } from 'lucide-react-native'
 import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -6,7 +6,7 @@ import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space, type BadgeTone } from '@/theme/tokens'
+import { radius, space } from '@/theme/tokens'
 
 import { MetricTile, PayrollHero } from '../PayrollSummaryCard'
 import { dispatcherPayrollTotals } from './company-dispatcher-payroll-model'
@@ -15,11 +15,10 @@ import type { CompanyPayrollBoard } from './company-payroll-sources'
 import { payrollTotals } from './company-warehouse-payroll-model'
 import type { PayrollGroup } from './payroll-groups'
 
-type Tile = { readonly tone: BadgeTone; readonly icon: LucideIcon; readonly label: string; readonly value: string }
+type Tile = { readonly label: string; readonly value: string }
 
 /** Tổng của một nhóm trong kỳ: tiền, số người và hai chỉ số của nhóm. */
 export function CompanyPayrollTotals({ board, periodLabel }: { readonly board: CompanyPayrollBoard; readonly periodLabel: string }) {
-  const { badgeTones } = useTheme()
   const t = useT()
   const { totalVnd, tiles } = useBoardTotals(board)
   return (
@@ -30,8 +29,8 @@ export function CompanyPayrollTotals({ board, periodLabel }: { readonly board: C
       totalLabel={t(`payroll.company.${board.group}.totalLabel`, { period: periodLabel })}
       draftNotice={t(`payroll.company.${board.group}.draftNotice`)}
       totalVnd={totalVnd}
-      metrics={tiles.map(({ tone, icon: Icon, label, value }) => (
-        <MetricTile key={label} tone={tone} icon={<Icon color={badgeTones[tone].fg} size={15} strokeWidth={1.75} />} label={label} value={value} />
+      metrics={tiles.map(({ label, value }) => (
+        <MetricTile key={label} label={label} value={value} />
       ))}
     />
   )
@@ -41,8 +40,6 @@ function useBoardTotals(board: CompanyPayrollBoard): { readonly totalVnd: number
   const t = useT()
   const format = useFormat()
   const people = (count: number): Tile => ({
-    tone: 'azure',
-    icon: Users,
     label: t(`payroll.company.${board.group}.totals.people`),
     value: format.integer(count),
   })
@@ -53,8 +50,8 @@ function useBoardTotals(board: CompanyPayrollBoard): { readonly totalVnd: number
         totalVnd: totals.totalSalaryVnd,
         tiles: [
           people(totals.people),
-          { tone: 'warning', icon: Weight, label: t('payroll.company.driver.totals.totalKg'), value: format.weight(totals.totalKg) },
-          { tone: 'success', icon: HandCoins, label: t('payroll.company.driver.totals.kgAmount'), value: format.currency(totals.kgAmountVnd) },
+          { label: t('payroll.company.driver.totals.totalKg'), value: format.weight(totals.totalKg) },
+          { label: t('payroll.company.driver.totals.kgAmount'), value: format.currency(totals.kgAmountVnd) },
         ],
       }
     }
@@ -64,8 +61,8 @@ function useBoardTotals(board: CompanyPayrollBoard): { readonly totalVnd: number
         totalVnd: totals.totalSalaryVnd,
         tiles: [
           people(totals.people),
-          { tone: 'warning', icon: Clock, label: t('payroll.company.dispatcher.totals.overtime'), value: format.currency(totals.overtimeAmountVnd) },
-          { tone: 'success', icon: Award, label: t('payroll.company.dispatcher.totals.kpi'), value: format.currency(totals.kpiAmountVnd) },
+          { label: t('payroll.company.dispatcher.totals.overtime'), value: format.currency(totals.overtimeAmountVnd) },
+          { label: t('payroll.company.dispatcher.totals.kpi'), value: format.currency(totals.kpiAmountVnd) },
         ],
       }
     }
@@ -75,8 +72,8 @@ function useBoardTotals(board: CompanyPayrollBoard): { readonly totalVnd: number
         totalVnd: totals.totalSalaryVnd,
         tiles: [
           people(totals.workers),
-          { tone: 'success', icon: Package, label: t('payroll.company.warehouse.totals.packages'), value: format.integer(totals.loadedPackages) },
-          { tone: 'warning', icon: Weight, label: t('payroll.company.warehouse.totals.loadedKg'), value: format.weight(totals.loadedKg) },
+          { label: t('payroll.company.warehouse.totals.packages'), value: format.integer(totals.loadedPackages) },
+          { label: t('payroll.company.warehouse.totals.loadedKg'), value: format.weight(totals.loadedKg) },
         ],
       }
     }

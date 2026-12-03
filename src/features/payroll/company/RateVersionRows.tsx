@@ -1,5 +1,3 @@
-import { Award, Boxes, Briefcase, Clock, HandCoins, Weight } from 'lucide-react-native'
-
 import { useFormat, useT } from '@/lib/i18n'
 
 import { BreakdownRow } from '../PayrollBreakdownCard'
@@ -12,7 +10,7 @@ export function RateVersionRows({ rate }: { readonly rate: CompanyPayrollRate })
   const format = useFormat()
   return (
     <>
-      <BreakdownRow icon={Briefcase} tone="azure" label={t('payroll.company.rates.base')} amount={format.currency(rate.baseSalaryVnd)} />
+      <BreakdownRow label={t('payroll.company.rates.base')} amount={format.currency(rate.baseSalaryVnd)} />
       {rate.group === 'dispatcher' ? <DispatcherRows rate={rate} /> : <WeightRows rate={rate} />}
     </>
   )
@@ -26,18 +24,14 @@ function WeightRows({ rate }: { readonly rate: DriverOrWarehouseRate }) {
   const perKg = (amount: number) => t('payroll.company.rates.perKgValue', { amount: format.currency(amount) })
   return (
     <>
-      <BreakdownRow icon={Weight} tone="warning" label={t(`payroll.company.${rate.group}.rateRows.perKg`)} amount={perKg(rate.rateVndPerKg)} />
+      <BreakdownRow label={t(`payroll.company.${rate.group}.rateRows.perKg`)} amount={perKg(rate.rateVndPerKg)} />
       {rate.group === 'driver' ? (
         <>
           <BreakdownRow
-            icon={HandCoins}
-            tone="success"
             label={t('payroll.company.driver.rateRows.commission')}
             amount={percentText(format, rate.commissionPercent)}
           />
           <BreakdownRow
-            icon={Boxes}
-            tone="azure"
             label={t('payroll.company.driver.rateRows.handling')}
             hint={t('payroll.company.driver.rateRows.handlingShare', { percent: percentText(format, rate.handlingDriverPercent) })}
             amount={perKg(rate.handlingFeeVndPerKg)}
@@ -45,8 +39,6 @@ function WeightRows({ rate }: { readonly rate: DriverOrWarehouseRate }) {
         </>
       ) : null}
       <BreakdownRow
-        icon={Award}
-        tone="neutral"
         label={t('payroll.company.rates.kpi')}
         hint={
           rate.kpiTargetKg === null
@@ -65,8 +57,6 @@ function DispatcherRows({ rate }: { readonly rate: Extract<CompanyPayrollRate, {
   return (
     <>
       <BreakdownRow
-        icon={Clock}
-        tone="warning"
         label={t('payroll.company.dispatcher.rateRows.overtime')}
         hint={t('payroll.company.dispatcher.rateRows.overtimeHint', {
           hours: decimalText(format, rate.overtimeHoursPerDay),
@@ -75,8 +65,6 @@ function DispatcherRows({ rate }: { readonly rate: Extract<CompanyPayrollRate, {
         amount={t('payroll.company.dispatcher.rateRows.overtimeValue', { amount: format.currency(rate.overtimeVndPerHour) })}
       />
       <BreakdownRow
-        icon={Award}
-        tone="neutral"
         label={t('payroll.company.dispatcher.rateRows.kpi')}
         amount={rate.kpiAmountVnd === 0 ? t('payroll.company.rates.kpiNone') : format.currency(rate.kpiAmountVnd)}
       />

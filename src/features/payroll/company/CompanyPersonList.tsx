@@ -1,4 +1,4 @@
-import { ChevronRight, Users } from 'lucide-react-native'
+import { ChevronRight } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -6,7 +6,7 @@ import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space, TOUCH } from '@/theme/tokens'
+import { space, TOUCH } from '@/theme/tokens'
 
 import { boardPeople, type BoardPerson } from './board-people'
 import type { CompanyPayrollBoard, CompanyPayrollRate } from './company-payroll-sources'
@@ -17,27 +17,30 @@ type CompanyPersonListProps = {
   readonly onOpen: (personId: string) => void
 }
 
-/** Những người trong bảng lương của kỳ; chạm một người mở phiếu lương của người đó. */
+/** Những người trong bảng lương của kỳ, mỗi người một dòng ngăn bằng đường mảnh; chạm một người mở phiếu lương của người đó. */
 export function CompanyPersonList({ board, rates, onOpen }: CompanyPersonListProps) {
-  const { colors, badgeTones } = useTheme()
+  const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const people = boardPeople(board, rates, t, format)
   return (
     <Card style={styles.card}>
-      <View style={styles.header}>
-        <View style={styles.headerBadge}>
-          <Users color={badgeTones.azure.fg} size={18} strokeWidth={1.5} />
-        </View>
-        <AppText variant="heading" accessibilityRole="header" style={styles.headerText}>
-          {t(`payroll.company.${board.group}.peopleTitle`, { count: format.integer(people.length) })}
+      <AppText variant="heading" accessibilityRole="header" style={styles.inset}>
+        {t(`payroll.company.${board.group}.peopleTitle`, { count: format.integer(people.length) })}
+      </AppText>
+      {people.length === 0 ? (
+        <AppText color={colors.text3} style={[styles.inset, styles.empty]}>
+          {t(`payroll.company.${board.group}.peopleEmpty`)}
         </AppText>
+      ) : null}
+      <View>
+        {people.map((person, index) => (
+          <View key={person.id} style={index === 0 ? undefined : styles.divided}>
+            <PersonRow person={person} onPress={() => onOpen(person.id)} />
+          </View>
+        ))}
       </View>
-      {people.length === 0 ? <AppText color={colors.text3}>{t(`payroll.company.${board.group}.peopleEmpty`)}</AppText> : null}
-      {people.map((person) => (
-        <PersonRow key={person.id} person={person} onPress={() => onOpen(person.id)} />
-      ))}
     </Card>
   )
 }
@@ -58,7 +61,7 @@ function PersonRow({ person, onPress }: { readonly person: BoardPerson; readonly
           <AppText variant="label" style={styles.name}>
             {person.name}
           </AppText>
-          <AppText variant="label" color={colors.primary} style={styles.tabular}>
+          <AppText variant="label" style={styles.tabular}>
             {format.currency(person.totalVnd)}
           </AppText>
         </View>
@@ -81,21 +84,19 @@ function PersonRow({ person, onPress }: { readonly person: BoardPerson; readonly
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
-  card: { gap: space[3] },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  headerBadge: { width: 32, height: 32, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: badgeTones.azure.bg },
-  headerText: { flexShrink: 1 },
+const useStyles = createStyles(({ colors }) => ({
+  // Dòng người chạm sát hai mép trong của thẻ để đường kẻ và nền khi nhấn chạy hết bề ngang
+  card: { gap: space[1], paddingHorizontal: 0, paddingBottom: space[1] },
+  inset: { paddingHorizontal: space[4] },
+  empty: { paddingBottom: space[3] },
+  divided: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
   row: {
     minHeight: TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],
-    padding: space[3],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.lineSoft,
-    backgroundColor: colors.bg,
+    paddingVertical: space[3],
+    paddingHorizontal: space[4],
   },
   rowPressed: { backgroundColor: colors.surface },
   rowBody: { flex: 1, minWidth: 0, gap: space[1] },

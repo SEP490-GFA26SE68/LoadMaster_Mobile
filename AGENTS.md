@@ -573,6 +573,15 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
 - **Dải trời** đầu màn (`Screen`): nền tối đặc, tiêu đề là header của màn và chỉ chứa chữ tiêu đề. Điều khiển trên dải trời nền
   đặc — **không kính, không blur** (chưa đo tương phản ngoài nắng). Không gradient.
 - Card nền `bg` (trắng ở bảng sáng), viền 1 px, bóng rất nhẹ (`shadow.card`); không nâng card khi nhấn.
+- **Không dải màu nhấn** (viền trái dày hơn 1 px, thanh màu dọc mép thẻ) để phân loại thẻ hay dòng: thẻ nào cũng như nhau, trạng thái
+  nằm ở chip có chữ. Ngoại lệ duy nhất là màu điểm giao kèm số điểm.
+- **Số cùng một màu chữ** (`text`): tiền, khối lượng, số đếm không tô màu theo loại khoản — màu không nói số tốt hay xấu (như `KpiTile`
+  của web). Màu ngữ nghĩa (`success`, `warning`, `danger`) chỉ cho chữ là một trạng thái hay một khoản trừ ("Đạt chỉ tiêu", tiền phạt),
+  luôn kèm chữ. Hổ phách nghĩa là cần chú ý — không dùng để trang trí.
+- **Không lồng hộp**: trong thẻ, nhóm bằng tiêu đề, khoảng trắng và đường kẻ mảnh (`lineSoft`); không đặt ô tô nền pastel hay khung viền
+  con trong thẻ chỉ để trang trí. Danh sách trong thẻ là các dòng ngăn bằng đường mảnh, dòng không có khung riêng. Ô tô nền chỉ cho
+  cảnh báo (`Banner`) và chip.
+- Icon cạnh nhãn chỉ khi nó giúp nhận ra việc (nút, mục điều hướng, cảnh báo); không đặt icon trong ô màu ở đầu mỗi dòng dữ liệu.
 - Màu luôn đi kèm chữ hoặc icon: chip trạng thái có chữ, điểm giao có số. Tám màu điểm giao chỉ dùng cho điểm giao.
 - Không emoji, không viết hoa toàn bộ, không giãn chữ trang trí. Độ đậm chữ: 400, 500, 600 (tiêu đề được 700).
 - **Điện thoại trước:** bố cục thiết kế cho điện thoại một tay; chưa có bố cục riêng cho máy tính bảng. Trên máy rộng, nội dung dừng ở
