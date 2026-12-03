@@ -275,7 +275,8 @@ src/
     viewer3d/          ← chép từ web: phần thuần (kiện theo điểm giao, thứ tự dỡ) — không có Three.js
   components/          component dùng từ hai feature trở lên: AppText, Button, IconButton, TextField, Screen, Card, Chip,
                        ChoiceGroup, FilterChips (hàng tab / công tắc lọc cuộn ngang), Sheet, Banner, StateView, Skeleton (khung xương), LanguageSwitch,
-                       TripStatus, StopDot, SkyActions (hàng điều khiển bên phải dải trời)
+                       TripStatus, StopDot, SkyActions (hàng điều khiển bên phải dải trời), SkyBackdrop (nền dải trời), SkyStat (ô số trên
+                       dải trời), Amount (số kèm đơn vị nhỏ), ShareBar (thanh tỷ trọng)
     map/               ← chép từ web: phần thuần của ô chọn toạ độ (`coordinates.ts`, `place-search.ts`)
     verify/            đối chiếu kiện ba mức của tài xế và kho (mục 7): `PackageVerifySheet`, `QrScanner`, `ManualConfirmForm`,
                        `CandidatePicker`
@@ -569,9 +570,20 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
 - **Vùng chạm tối thiểu 56** (`TOUCH`) cho mọi nút, ô nhập, dòng bấm được, tab.
 - **Chữ nội dung tối thiểu 16.** Cỡ 14 (`meta`) chỉ cho chip, nhãn tab, mốc thời gian. Chữ dùng `AppText` với `variant`.
 - **Mỗi màn đúng một nút `primary`.** Việc khác dùng `secondary`; trên dải trời dùng `skySolid`.
-- Nút chính nền đặc cyan, chữ tối (`onPrimary`). Nhấn chỉ đổi màu nền: không phóng to, không nhấc lên.
-- **Dải trời** đầu màn (`Screen`): nền tối đặc, tiêu đề là header của màn và chỉ chứa chữ tiêu đề. Điều khiển trên dải trời nền
-  đặc — **không kính, không blur** (chưa đo tương phản ngoài nắng). Không gradient.
+- Nút chính: gradient dọc cyan như web (`primaryFillFrom → primaryFillTo`, vẽ bằng `react-native-svg` trong `Button`, vệt sáng 1 px ở mép
+  trên, quầng cyan rất nhẹ), chữ tối (`onPrimary`); nút mờ không gradient. Nhấn chỉ trượt gradient xuống một bậc: không phóng to, không
+  nhấc lên.
+- **Dải trời** đầu màn (`Screen`): tiêu đề là header của màn và chỉ chứa chữ tiêu đề. Nền là chất liệu của web `--sky` (`SkyBackdrop`,
+  SVG): gradient `sky → skyEnd`, hai vệt sáng cyan ở mép trên, lưới chấm như sàn kho mờ dần về đáy — gradient chỉ ở đây và ở nút chính.
+  Điều khiển trên dải trời nền đặc — **không kính, không blur** (Liquid Glass chỉ có ở iOS 26, Apple cấm ở lớp nội dung, chưa đo ngoài nắng).
+- **Phần tổng trên dải trời** (`Screen hero`, chỉ khi `scroll`): màn có một con số chính (phiếu lương) đặt nó trên nền `skyEnd` nối liền dải
+  trời, cuộn cùng nội dung: nhãn `skyText2`, số `Amount variant="figure"` trắng, các ô `SkyStat` nền đặc `skySolid`, chip `onSky`. Cảnh
+  báo (`Banner`) vẫn nằm ở nội dung bên dưới. Màn danh sách giữ dải trời thấp, không đặt số lên đó.
+- **Số kèm đơn vị** dùng `Amount`: số đều cột, ký hiệu tiền / đơn vị nhỏ và nhạt hơn số (`splitAffix` tách chuỗi đã định dạng, không tự
+  ghép đơn vị).
+- **Thanh tỷ trọng** (`ShareBar`, `useShareColors`): các khoản cộng của một tổng (cơ cấu thu nhập) theo thứ tự dòng, màu `share1…4` (thang
+  cyan), khe 2 px; dòng chú thích bên dưới có ô màu khớp thanh, tên và số — thanh ẩn với trình đọc màn hình. Dưới hai khoản dương thì không vẽ.
+- Thanh tab dưới: tab đang mở có viên nền `primaryBg` sau icon (`TabIcon`), ngoài màu chữ.
 - Card nền `bg` (trắng ở bảng sáng), viền 1 px, bóng rất nhẹ (`shadow.card`); không nâng card khi nhấn.
 - **Không dải màu nhấn** (viền trái dày hơn 1 px, thanh màu dọc mép thẻ) để phân loại thẻ hay dòng: thẻ nào cũng như nhau, trạng thái
   nằm ở chip có chữ. Ngoại lệ duy nhất là màu điểm giao kèm số điểm.

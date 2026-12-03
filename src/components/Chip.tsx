@@ -1,15 +1,19 @@
 import { View } from 'react-native'
 
+import { darkBadgeTones } from '@/theme/dark'
 import { createStyles, useTheme } from '@/theme/theme'
 import { radius, space, type BadgeTone } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
-/** Chip trạng thái: nền tint, chấm cùng màu chữ, chữ 14 (`meta`). Màu luôn đi kèm chữ — chip không bao giờ chỉ là một chấm màu. */
-export function Chip({ tone, label }: { tone: BadgeTone; label: string }) {
+/**
+ * Chip trạng thái: nền tint, chấm cùng màu chữ, chữ 14 (`meta`). Màu luôn đi kèm chữ — chip không bao giờ chỉ là một chấm màu. `onSky`: chip
+ * đặt trên dải trời (luôn tối) dùng tông của bảng tối ở mọi chế độ màu.
+ */
+export function Chip({ tone, label, onSky = false }: { tone: BadgeTone; label: string; onSky?: boolean }) {
   const { badgeTones } = useTheme()
   const styles = useStyles()
-  const { bg, fg } = badgeTones[tone]
+  const { bg, fg } = (onSky ? darkBadgeTones : badgeTones)[tone]
   return (
     <View style={[styles.chip, { backgroundColor: bg }]}>
       <View style={[styles.dot, { backgroundColor: fg }]} />

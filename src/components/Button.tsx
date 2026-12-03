@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native'
-import type { ReactNode } from 'react'
-import { ActivityIndicator, Pressable, type PressableProps, type ViewStyle } from 'react-native'
+import { useId, type ReactNode } from 'react'
+import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from 'react-native'
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 
 import { useT } from '@/lib/i18n'
 import { createStyles, useTheme, type Theme } from '@/theme/theme'
@@ -56,18 +57,54 @@ export function Button({ children, variant = 'primary', loading = false, disable
       disabled={blocked}
       accessibilityHint={offline ? t('common.offline.writeBlocked') : accessibilityHint}
       {...rest}
-      style={({ pressed }) => [styles.base, look.rest, pressed && look.pressed, disabled && styles.disabled, style]}>
-      {loading ? <ActivityIndicator color={look.text} /> : Icon === undefined ? null : <Icon color={color} size={20} strokeWidth={1.5} />}
-      <AppText variant="label" color={color} style={styles.label}>
-        {children}
-      </AppText>
-      {TrailingIcon === undefined ? null : <TrailingIcon color={color} size={20} strokeWidth={1.5} />}
+      style={({ pressed }) => [styles.base, look.rest, pressed && look.pressed, variant === 'primary' && !disabled && styles.primaryLift, disabled && styles.disabled, style]}>
+      {({ pressed }) => (
+        <>
+          {variant === 'primary' && !disabled ? <PrimaryFill pressed={pressed} /> : null}
+          {loading ? <ActivityIndicator color={look.text} /> : Icon === undefined ? null : <Icon color={color} size={20} strokeWidth={1.5} />}
+          <AppText variant="label" color={color} style={styles.label}>
+            {children}
+          </AppText>
+          {TrailingIcon === undefined ? null : <TrailingIcon color={color} size={20} strokeWidth={1.5} />}
+        </>
+      )}
     </Pressable>
+  )
+}
+
+/**
+ * Nền gradient dọc của nút chính như bản web (`--primary-fill-from → --primary-fill-to`), kèm vệt sáng mảnh ở mép trên; lúc nhấn trượt xuống
+ * một bậc cyan. Màu đặc `primaryFill` của nút vẫn nằm dưới làm nền dự phòng. Nút mờ không có gradient.
+ */
+function PrimaryFill({ pressed }: { readonly pressed: boolean }) {
+  const { colors } = useTheme()
+  const id = `primaryFill${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  // Nền nằm trong viền 1 px của nút: bo góc nhỏ hơn bo của nút một điểm để khớp mép trong
+  const corner = radius.md - 1
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg width="100%" height="100%">
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={pressed ? colors.primaryFillPressedFrom : colors.primaryFillFrom} />
+          <Stop offset="1" stopColor={pressed ? colors.primaryFillPressedTo : colors.primaryFillTo} />
+        </LinearGradient>
+        <LinearGradient id={`${id}Shine`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={colors.onPrimaryHighlight} />
+          <Stop offset="0.06" stopColor={colors.onPrimaryHighlight} stopOpacity="0" />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" rx={corner} ry={corner} fill={`url(#${id})`} />
+      <Rect width="100%" height="100%" rx={corner} ry={corner} fill={`url(#${id}Shine)`} />
+    </Svg>
+    </View>
   )
 }
 
 const useStyles = createStyles(({ colors }) => ({
   base: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2], paddingHorizontal: space[4], borderRadius: radius.md, borderWidth: 1 },
+  // Quầng cyan rất nhẹ dưới nút chính (web `--primary-fill-shadow`); Android dùng độ nổi thay bóng
+  primaryLift: { shadowColor: colors.primaryFill, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
   // Chữ dài (cỡ chữ lớn của máy) co lại nhường chỗ cho icon rồi xuống dòng, các dòng căn giữa — không tràn vào lề của nút
   label: { flexShrink: 1, textAlign: 'center' },
   disabled: { backgroundColor: colors.border, borderColor: colors.border },

@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router'
 import { ClipboardList, LayoutDashboard, MapPinned, Package, PackageSearch, Truck, UserRound, Wallet, Warehouse, type LucideIcon } from 'lucide-react-native'
+import { View, type ColorValue } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -52,7 +53,7 @@ export default function AppLayout() {
     const { label, icon: Icon } = TAB_LOOK[name]
     return (
       <Tabs.Protected key={name} guard={hasTab(user?.role, name) && sourced(name)}>
-        <Tabs.Screen name={name} options={{ title: t(label), tabBarIcon: ({ color }) => <Icon color={color} size={24} strokeWidth={1.5} /> }} />
+        <Tabs.Screen name={name} options={{ title: t(label), tabBarIcon: ({ color, focused }) => <TabIcon icon={Icon} color={color} focused={focused} /> }} />
       </Tabs.Protected>
     )
   }
@@ -65,6 +66,8 @@ export default function AppLayout() {
         // Thanh tab của thư viện chừa 5 mỗi bên trong từng tab; năm tab (quản lý công ty, nhân viên kho) ở màn 360 cần cả phần đó để nhãn không bị cắt
         tabBarLabelStyle: { fontSize: scale.meta.fontSize, fontWeight: scale.meta.fontWeight, marginHorizontal: -5, maxWidth: '120%' },
         // Mỗi tab cao 56 (vùng chạm tối thiểu) cộng vùng an toàn dưới đáy máy; chiều cao mặc định cắt mất nhãn 14
+        // Ô icon rộng hơn icon để viên chỉ báo của tab đang mở có chỗ (`TabIcon`)
+        tabBarIconStyle: { width: TAB_PILL.width, height: TAB_PILL.height },
         tabBarStyle: { height: TOUCH + space[2] + insets.bottom, paddingTop: space[1], paddingBottom: insets.bottom + space[1], backgroundColor: colors.bg, borderTopColor: colors.border },
       }}>
       <Tabs.Screen name="index" options={{ href: null }} />
@@ -80,7 +83,20 @@ export default function AppLayout() {
       {tab('packages')}
       {tab('warehouse-payroll')}
       {tab('dispatcher-payroll')}
-      <Tabs.Screen name="account" options={{ title: t('nav.account'), tabBarIcon: ({ color }) => <UserRound color={color} size={24} strokeWidth={1.5} /> }} />
+      <Tabs.Screen name="account" options={{ title: t('nav.account'), tabBarIcon: ({ color, focused }) => <TabIcon icon={UserRound} color={color} focused={focused} /> }} />
     </Tabs>
+  )
+}
+
+/** Viên chỉ báo sau icon của tab đang mở (như thanh tab của mockup app V2.3): nền cyan nhạt, cùng cỡ cho mọi tab. */
+const TAB_PILL = { width: 52, height: 28 } as const
+
+/** Icon của một tab: tab đang mở có viên nền `primaryBg` sau icon, ngoài màu chữ — trạng thái không chỉ nằm ở màu. */
+function TabIcon({ icon: Icon, color, focused }: { readonly icon: LucideIcon; readonly color: ColorValue; readonly focused: boolean }) {
+  const { colors } = useTheme()
+  return (
+    <View style={{ ...TAB_PILL, borderRadius: TAB_PILL.height / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? colors.primaryBg : 'transparent' }}>
+      <Icon color={color} size={24} strokeWidth={1.5} />
+    </View>
   )
 }

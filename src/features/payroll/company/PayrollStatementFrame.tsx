@@ -24,10 +24,12 @@ type PayrollStatementFrameProps<T> = {
   /** Câu của lần lưu vừa xong trên phiếu này. */
   readonly saved: string | null
   readonly children: (statement: T) => ReactNode
+  /** Phần tổng của phiếu đặt trên dải trời (`hero` của `Screen`); trả `undefined` khi phiếu chưa tính. */
+  readonly hero?: (statement: T) => ReactNode
 }
 
 /** Khung phiếu lương của một người, quản lý công ty mở từ bảng lương: thanh đầu, tải, lỗi, câu đã lưu. */
-export function PayrollStatementFrame<T>({ group, query, saved, children }: PayrollStatementFrameProps<T>) {
+export function PayrollStatementFrame<T>({ group, query, saved, children, hero }: PayrollStatementFrameProps<T>) {
   const t = useT()
   const router = useRouter()
 
@@ -40,6 +42,7 @@ export function PayrollStatementFrame<T>({ group, query, saved, children }: Payr
     <Screen
       title={t(`payroll.company.${group}.statementTitle`)}
       leading={<IconButton icon={ArrowLeft} label={t('common.back')} tone="sky" onPress={handleBack} />}
+      hero={query.data === undefined || hero === undefined ? undefined : hero(query.data)}
       scroll
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {saved === null ? null : <Banner tone="success">{saved}</Banner>}

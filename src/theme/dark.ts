@@ -31,6 +31,12 @@ export const darkColors: Record<keyof typeof colors, string> = {
   switchOff: neutral[500],
   switchOn: cyan[600],
 
+  // Thanh tỷ trọng trên thẻ tối: bậc sáng trước, phần sau tối dần nhưng vẫn tách khỏi nền thẻ
+  share1: cyan[200],
+  share2: cyan[500],
+  share3: cyan[700],
+  share4: neutral[500],
+
   focus: cyan[400],
   scrim: 'rgba(0, 8, 12, 0.7)',
 }

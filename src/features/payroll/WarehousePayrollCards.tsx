@@ -1,12 +1,14 @@
 import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
+import { useShareColors } from '@/components/ShareBar'
+import { SkyStat } from '@/components/SkyStat'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space, TOUCH } from '@/theme/tokens'
 
 import { BreakdownRow, PayrollBreakdownShell } from './PayrollBreakdownCard'
-import { MetricTile, PayrollHero } from './PayrollSummaryCard'
+import { PayrollDraftNotice, PayrollSkyHero } from './PayrollSummaryCard'
 import { PayrollLineList } from './PayrollTripList'
 import type { CalculatedWarehousePayroll, WarehousePayrollTripLine } from './warehouse-payroll-model'
 
@@ -14,21 +16,21 @@ type CardProps = {
   readonly statement: CalculatedWarehousePayroll
 }
 
-/** Tổng lương tháng của nhân viên kho: số chuyến, số kiện, khối lượng đã xếp. */
-export function WarehousePayrollSummaryCard({ statement }: CardProps) {
+/** Tổng lương tháng của nhân viên kho trên dải trời (`hero` của `Screen`): số chuyến, số kiện, khối lượng đã xếp. */
+export function WarehousePayrollSummaryHero({ statement }: CardProps) {
   const t = useT()
   const format = useFormat()
   return (
-    <PayrollHero
+    <PayrollSkyHero
       period={statement.period}
       status={statement.status}
       name={statement.workerName}
       totalVnd={statement.totalSalaryVnd}
-      metrics={
+      stats={
         <>
-          <MetricTile label={t('payroll.warehouse.summary.trips')} value={format.integer(statement.trips.length)} />
-          <MetricTile label={t('payroll.warehouse.summary.packages')} value={format.integer(statement.loadedPackages)} />
-          <MetricTile label={t('payroll.warehouse.summary.loadedKg')} value={format.weight(statement.loadedKg)} />
+          <SkyStat testID="payroll-metric" label={t('payroll.warehouse.summary.trips')} value={format.integer(statement.trips.length)} />
+          <SkyStat testID="payroll-metric" label={t('payroll.warehouse.summary.packages')} value={format.integer(statement.loadedPackages)} />
+          <SkyStat testID="payroll-metric" label={t('payroll.warehouse.summary.loadedKg')} value={format.weight(statement.loadedKg)} />
         </>
       }
     />
@@ -40,17 +42,24 @@ export function WarehousePayrollBreakdownCard({ statement }: CardProps) {
   const t = useT()
   const format = useFormat()
   const kpiTargetKg = statement.kpiTargetKg
+  const parts = [statement.baseSalaryVnd, statement.loadedAmountVnd, statement.kpiBonusVnd]
+  const swatches = useShareColors(parts)
+  const [baseColor, loadedColor, bonusColor] = swatches
   return (
-    <PayrollBreakdownShell totalVnd={statement.totalSalaryVnd}>
+    <>
+    <PayrollDraftNotice status={statement.status} />
+    <PayrollBreakdownShell totalVnd={statement.totalSalaryVnd} shares={parts.map((value, index) => ({ value, color: swatches[index] }))}>
       <BreakdownRow
         label={t('payroll.breakdown.baseSalary')}
         hint={statement.baseSalaryVnd === 0 ? t('payroll.breakdown.baseSalaryInactiveHint') : undefined}
         amount={format.currency(statement.baseSalaryVnd)}
+        swatch={baseColor}
       />
       <BreakdownRow
         label={t('payroll.warehouse.breakdown.loadedAmount')}
         hint={t('payroll.breakdown.kgFormula', { kg: format.weight(statement.loadedKg), rate: format.currency(statement.rateVndPerKg) })}
         amount={format.currency(statement.loadedAmountVnd)}
+        swatch={loadedColor}
       />
       {kpiTargetKg === undefined ? null : (
         <BreakdownRow
@@ -67,7 +76,7 @@ export function WarehousePayrollBreakdownCard({ statement }: CardProps) {
         />
       )}
       {statement.kpiBonusVnd !== undefined && statement.kpiBonusVnd > 0 ? (
-        <BreakdownRow label={t('payroll.breakdown.kpiBonus')} amount={format.currency(statement.kpiBonusVnd)} />
+        <BreakdownRow label={t('payroll.breakdown.kpiBonus')} amount={format.currency(statement.kpiBonusVnd)} swatch={bonusColor} />
       ) : null}
       {statement.penaltyVnd !== undefined && statement.penaltyVnd > 0 ? (
         <BreakdownRow
@@ -78,6 +87,7 @@ export function WarehousePayrollBreakdownCard({ statement }: CardProps) {
         />
       ) : null}
     </PayrollBreakdownShell>
+    </>
   )
 }
 

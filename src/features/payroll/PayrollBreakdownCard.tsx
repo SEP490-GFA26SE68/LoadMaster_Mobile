@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 import { View } from 'react-native'
 
+import { Amount } from '@/components/Amount'
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
+import { ShareBar, ShareSwatch, useShareColors } from '@/components/ShareBar'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
@@ -36,15 +38,21 @@ export function PayrollBreakdownCard({ statement }: PayrollBreakdownCardProps) {
           fee: format.currency(statement.handlingFeeVndPerKg),
           percent: percentText(format, statement.handlingDriverPercent),
         })
+  // Các khoản cộng theo đúng thứ tự dòng: thanh tỷ trọng và ô màu đầu dòng dùng chung một màu cho mỗi khoản
+  const parts = [statement.baseSalaryVnd, statement.kgAmountVnd, statement.kpiBonusVnd, statement.handlingAmountVnd, statement.commissionAmountVnd]
+  const swatches = useShareColors(parts)
+  const shares = parts.map((value, index) => ({ value, color: swatches[index] }))
+  const [baseColor, kgColor, bonusColor, handlingColor, commissionColor] = swatches
 
   return (
-    <PayrollBreakdownShell totalVnd={statement.totalSalaryVnd}>
+    <PayrollBreakdownShell totalVnd={statement.totalSalaryVnd} shares={shares}>
       <BreakdownRow
         label={t('payroll.breakdown.baseSalary')}
         hint={statement.baseSalaryVnd === 0 ? t('payroll.breakdown.baseSalaryInactiveHint') : undefined}
         amount={format.currency(statement.baseSalaryVnd)}
+        swatch={baseColor}
       />
-      <BreakdownRow label={t('payroll.breakdown.kgAmount')} hint={kgFormula} amount={format.currency(statement.kgAmountVnd)} />
+      <BreakdownRow label={t('payroll.breakdown.kgAmount')} hint={kgFormula} amount={format.currency(statement.kgAmountVnd)} swatch={kgColor} />
 
       {statement.kpiTargetKg === undefined ? null : (
         <BreakdownRow
@@ -65,7 +73,7 @@ export function PayrollBreakdownCard({ statement }: PayrollBreakdownCardProps) {
       )}
 
       {statement.kpiBonusVnd !== undefined && statement.kpiBonusVnd > 0 ? (
-        <BreakdownRow label={t('payroll.breakdown.kpiBonus')} amount={format.currency(statement.kpiBonusVnd)} />
+        <BreakdownRow label={t('payroll.breakdown.kpiBonus')} amount={format.currency(statement.kpiBonusVnd)} swatch={bonusColor} />
       ) : null}
 
       {statement.handlingAmountVnd !== undefined && statement.handlingAmountVnd > 0 ? (
@@ -73,11 +81,12 @@ export function PayrollBreakdownCard({ statement }: PayrollBreakdownCardProps) {
           label={t('payroll.breakdown.handlingAmount')}
           hint={handlingFormula}
           amount={format.currency(statement.handlingAmountVnd)}
+          swatch={handlingColor}
         />
       ) : null}
 
       {statement.commissionAmountVnd !== undefined && statement.commissionAmountVnd > 0 ? (
-        <BreakdownRow label={t('payroll.breakdown.commissionAmount')} amount={format.currency(statement.commissionAmountVnd)} />
+        <BreakdownRow label={t('payroll.breakdown.commissionAmount')} amount={format.currency(statement.commissionAmountVnd)} swatch={commissionColor} />
       ) : null}
 
       {statement.penaltyVnd !== undefined && statement.penaltyVnd > 0 ? (
@@ -92,24 +101,40 @@ export function PayrollBreakdownCard({ statement }: PayrollBreakdownCardProps) {
   )
 }
 
-/** Khung "Chi tiết thu nhập" dùng chung: tiêu đề, các dòng khoản (`BreakdownRow`), đường kẻ và dòng Tổng thực nhận. */
-export function PayrollBreakdownShell({ totalVnd, children }: { readonly totalVnd: number; readonly children: ReactNode }) {
+/** Khung đang vẽ thanh tỷ trọng: mọi dòng chừa cột ô màu để tên khoản thẳng một mép, kể cả dòng không có trên thanh. */
+const SwatchColumn = createContext(false)
+
+type BreakdownShellProps = {
+  readonly totalVnd: number
+  /** Các khoản cộng theo thứ tự dòng, kèm màu (`useShareColors`): vẽ thanh tỷ trọng dưới tiêu đề khi có từ hai khoản dương. */
+  readonly shares?: readonly { readonly value: number | undefined; readonly color: string | undefined }[]
+  readonly children: ReactNode
+}
+
+/**
+ * Khung "Chi tiết thu nhập" dùng chung: tiêu đề, thanh tỷ trọng các khoản cộng (khi có), các dòng khoản (`BreakdownRow`, khoản cộng có ô
+ * màu khớp thanh), đường kẻ và dòng Tổng thực nhận. Khoản trừ không nằm trên thanh.
+ */
+export function PayrollBreakdownShell({ totalVnd, shares, children }: BreakdownShellProps) {
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
+  const barDrawn = (shares ?? []).filter((part) => part.value !== undefined && part.value > 0 && part.color !== undefined).length >= 2
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
         {t('payroll.breakdown.title')}
       </AppText>
 
-      <View style={styles.rows}>{children}</View>
+      {shares === undefined ? null : <ShareBar parts={shares} />}
+
+      <SwatchColumn.Provider value={barDrawn}>
+        <View style={styles.rows}>{children}</View>
+      </SwatchColumn.Provider>
 
       <View style={styles.totalRow}>
         <AppText variant="label">{t('payroll.breakdown.total')}</AppText>
-        <AppText variant="heading" style={styles.tabular}>
-          {format.currency(totalVnd)}
-        </AppText>
+        <Amount value={format.currency(totalVnd)} variant="title" />
       </View>
     </Card>
   )
@@ -124,16 +149,21 @@ export function BreakdownRow({
   hint,
   amount,
   tone,
+  swatch,
 }: {
   readonly label: string
   readonly hint?: string
   readonly amount?: string
   readonly tone?: 'success' | 'danger'
+  /** Màu của khoản trên thanh tỷ trọng; vắng là khoản không nằm trên thanh. */
+  readonly swatch?: string
 }) {
   const { colors, badgeTones } = useTheme()
   const styles = useStyles()
+  const swatchColumn = useContext(SwatchColumn)
   return (
     <View style={styles.row}>
+      {!swatchColumn ? null : swatch === undefined ? <View style={styles.swatchSpace} /> : <ShareSwatch color={swatch} />}
       <View style={styles.rowLeft}>
         <AppText>{label}</AppText>
         {hint === undefined ? null : <AppText color={colors.text3}>{hint}</AppText>}
@@ -157,6 +187,9 @@ const useStyles = createStyles(({ colors }) => ({
     justifyContent: 'space-between',
     gap: space[3],
   },
+  swatchSpace: {
+    width: 12,
+  },
   rowLeft: {
     flex: 1,
     minWidth: 0,
@@ -176,8 +209,5 @@ const useStyles = createStyles(({ colors }) => ({
     paddingTop: space[3],
     borderTopWidth: 1,
     borderTopColor: colors.border,
-  },
-  tabular: {
-    fontVariant: ['tabular-nums'],
   },
 }))

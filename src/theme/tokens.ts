@@ -59,10 +59,17 @@ export const colors = {
   /** Chữ và đường: liên kết, ô đang chọn. Không tô nền nút bằng màu này. */
   primary: cyan[700],
   primaryBg: cyan[50],
-  /** Nền nút chính (web dùng gradient 2ED6E4 → cyan-400; app dùng màu đặc) */
+  /** Nền nút chính: màu đặc dự phòng của gradient bên dưới (nút mờ, chỗ không vẽ được gradient) */
   primaryFill: cyan[400],
   primaryFillPressed: cyan[500],
+  /** Gradient dọc của nút chính như bản web (`--primary-fill-from → --primary-fill-to`); lúc nhấn trượt xuống một bậc cyan */
+  primaryFillFrom: '#2ed6e4',
+  primaryFillTo: cyan[400],
+  primaryFillPressedFrom: cyan[400],
+  primaryFillPressedTo: cyan[500],
   primaryFillBorder: '#00b5c6',
+  /** Vệt sáng 1 px ở mép trên nút chính (web: `inset 0 1px 0 rgba(255,255,255,.45)`) */
+  onPrimaryHighlight: 'rgba(255, 255, 255, 0.45)',
   onPrimary: cyan[950],
 
   success: green[700],
@@ -91,6 +98,18 @@ export const colors = {
   skyFocus: cyan[300],
   /** Ô chưa tới của dải tiến độ theo điểm trong dải trời (web: `bg-white/20`) */
   skyTrack: 'rgba(255, 255, 255, 0.2)',
+  /** Chất liệu của dải trời (web `--sky`, `--sky-dots`): hai vệt sáng cyan ở mép trên và lưới chấm như sàn kho */
+  skyGlow: 'rgba(0, 195, 212, 0.42)',
+  skyGlow2: 'rgba(0, 138, 157, 0.45)',
+  skyDot: 'rgba(155, 237, 242, 0.13)',
+  /** Viền mảnh của ô số liệu nền đặc trên dải trời — trang trí, không phải viền điều khiển */
+  skyTileBorder: 'rgba(155, 237, 242, 0.18)',
+
+  /** Thanh tỷ trọng (cơ cấu thu nhập…): các phần theo thứ tự, luôn kèm chú thích tên và số */
+  share1: cyan[800],
+  share2: cyan[400],
+  share3: cyan[200],
+  share4: neutral[400],
 
   focus: cyan[500],
 
@@ -138,6 +157,8 @@ export const CONTENT_MAX_WIDTH = 720
  * Thang chữ. Chữ nội dung tối thiểu 16; `meta` 14 chỉ cho chip, nhãn tab và mốc thời gian. Ba độ đậm: 400, 500, 600 (tiêu đề được 700).
  */
 export const type = {
+  /** Số tổng lớn nhất của màn (tổng lương trên dải trời) — số là hình khối, không phải chữ đọc */
+  figure: { fontSize: 40, lineHeight: 48, fontWeight: '700' },
   display: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
   heading: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
