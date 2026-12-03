@@ -53,7 +53,8 @@ export function TripDetailScreen({ tripId }: { readonly tripId: string }) {
       title={tripId}
       leading={<IconButton icon={ArrowLeft} tone="sky" label={t('common.back')} onPress={back} />}
       actions={<WorkActions page={`/chuyen/${tripId}`} title={tripId} />}
-      below={data === undefined ? undefined : data.kind === 'full' ? <TripSummaryBand detail={data} /> : <ServerSummaryBand detail={data} />}
+      // Một chuyến là một đối tượng chính: tên, trạng thái và dòng xe nằm trên dải trời và cuộn đi cùng nội dung (hero), không chiếm chỗ cố định
+      hero={data === undefined ? undefined : data.kind === 'full' ? <TripSummaryBand detail={data} /> : <ServerSummaryBand detail={data} />}
       scroll={data !== undefined}
       refresh={refresh}
       footer={
