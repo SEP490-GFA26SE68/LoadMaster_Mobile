@@ -105,7 +105,6 @@ export const driver = {
     dispatcherCall: 'Gọi điều phối',
     navigate: 'Chỉ đường',
     navToDepot: 'Chỉ đường tới kho',
-    distance: 'Tổng quãng đường: {dist} km',
     duration: 'Thời gian dự kiến: {dur}',
     payloadUtilization: 'Tải trọng sử dụng: {percent}%',
     /** Giờ xuất phát của chuyến (phần đầu trên dải trời). */
@@ -126,7 +125,6 @@ export const driver = {
     customerInfo: 'Thông tin khách nhận',
     viewMorePackages: 'Xem thêm ({count} kiện)',
     collapsePackages: 'Thu gọn',
-    packageCode: 'Mã: {code}',
     packageDimensions: 'Kích thước: {dims}',
     packageType: 'Loại thùng: {type}',
     packageNote: 'Ghi chú: {note}',

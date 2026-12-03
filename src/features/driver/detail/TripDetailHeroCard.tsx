@@ -4,26 +4,13 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { SkyStat } from '@/components/SkyStat'
+import { TripStatusChip } from '@/components/TripStatus'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { space, type BadgeTone } from '@/theme/tokens'
-import type { TripStatus } from '@/types/trip'
+import { space } from '@/theme/tokens'
 
 import type { DriverTripDetail } from '../driver-model'
 import { durationText } from '../duration'
-
-/**
- * Màu của chip trạng thái chuyến — như `TripStatusChip` (`@/components/TripStatus`), chép ở đây vì chip đó chưa có bản `onSky` cho dải trời.
- * Đổi màu ở đó thì đổi cả ở đây.
- */
-const STATUS_TONE: Readonly<Record<TripStatus, BadgeTone>> = {
-  DRAFT: 'neutral',
-  PLANNED: 'cyan',
-  LOADING: 'azure',
-  IN_TRANSIT: 'azure',
-  DELIVERED: 'success',
-  CANCELLED: 'danger',
-}
 
 /**
  * Phần đầu của Chi tiết chuyến, đặt trên dải trời (`Screen hero`): chip trạng thái (và tiến độ kho khi đang xếp), tên tuyến, giờ xuất phát, các
@@ -39,7 +26,7 @@ export function TripDetailHero({ detail }: { readonly detail: DriverTripDetail }
   return (
     <View style={styles.hero}>
       <View style={styles.chips}>
-        <Chip onSky tone={STATUS_TONE[status]} label={status === 'DRAFT' ? t('driver.myTrips.draftStatus') : t(`status.${status}`)} />
+        <TripStatusChip status={status} onSky label={status === 'DRAFT' ? t('driver.myTrips.draftStatus') : undefined} />
         {status === 'LOADING' ? (
           <Chip
             onSky

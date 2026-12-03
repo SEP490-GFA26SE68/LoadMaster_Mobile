@@ -1,9 +1,10 @@
 import { Truck } from 'lucide-react-native'
 import { View } from 'react-native'
 
-import { AppText } from './AppText'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
+
+import { AppText } from './AppText'
 
 /**
  * Tên xe dạng "Tên · biển số" (như `splitVehicleName` của web): phần sau dấu " · " cuối cùng là biển số. Tên không theo dạng đó thì cả chuỗi
