@@ -5,6 +5,7 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { StopDot } from '@/components/StopDot'
 import type { VehicleObstacle } from '@/domain/models'
+import { FigureRow } from '@/features/trips/FigureRow'
 import type { ScenePlacement, ViewerSceneModel } from '@/features/viewer3d/scene-input'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
@@ -28,10 +29,11 @@ type InstructionCardProps = {
 }
 
 /**
- * Thẻ hướng dẫn xếp một kiện (như `PackageInstructionCard` của web, bố cục điện thoại một cột): mã kiện thật lớn, tên, vùng của kiện
- * trong thùng ("Vùng <điểm giao> — sát cửa"; phương án không chia vùng thì không có dòng này), điểm giao (số trên màu điểm kèm tên);
- * khung 3D của cả xe (mặc định) hoặc sơ đồ thùng nhìn từ trên (`HoldView`); vị trí và khối lượng; hướng đặt kèm hình; ghi chú; khoảng cách tới vách, sàn, kiện phía dưới
- * và vật cản gần nhất (trong `ADJACENT_OBSTACLE_CM`). Mọi số cm, kg theo ngôn ngữ đang chọn.
+ * Thẻ hướng dẫn xếp một kiện (như `PackageInstructionCard` của web, bố cục điện thoại một cột): mã kiện thật lớn (JetBrains Mono), tên,
+ * vùng của kiện trong thùng ("Vùng <điểm giao> — sát cửa"; phương án không chia vùng thì không có dòng này), điểm giao (số trên màu điểm
+ * kèm tên); khung 3D của cả xe (mặc định) hoặc sơ đồ thùng nhìn từ trên (`HoldView`); vị trí và khối lượng trên một hàng kẻ mảnh; hướng
+ * đặt kèm hình; ghi chú; khoảng cách tới vách, sàn, kiện phía dưới và vật cản gần nhất (trong `ADJACENT_OBSTACLE_CM`). Các phần ngăn nhau
+ * bằng đường mảnh, không khung con trong thẻ; chỉ ghi chú cảnh báo (dễ vỡ) có nền hổ phách. Mọi số cm, kg theo ngôn ngữ đang chọn.
  */
 export function InstructionCard({ tripId, placement, model, loadedIds, command }: InstructionCardProps) {
   const { colors } = useTheme()
@@ -44,11 +46,13 @@ export function InstructionCard({ tripId, placement, model, loadedIds, command }
   const position = t('warehouse.layer', { layer: format.integer(measured.layer), rear: format.length(measured.rearCm) })
   const weight = format.weight(placement.weightKg)
   const stop = t('warehouse.card.stop', { number: placement.stop, name: stopName })
+  const positionLabel = t('warehouse.tiles.position')
+  const weightLabel = t('warehouse.tiles.weight')
   return (
     <Card>
       <View style={styles.identity}>
         <AppText color={colors.text3}>{t('warehouse.card.title')}</AppText>
-        <AppText variant="display" accessibilityRole="header" style={styles.code}>
+        <AppText variant="display" font="mono" accessibilityRole="header" style={styles.code}>
           {placement.id}
         </AppText>
         <AppText color={colors.text2}>{placement.name}</AppText>
@@ -70,10 +74,12 @@ export function InstructionCard({ tripId, placement, model, loadedIds, command }
         sketch={<HoldSketch vehicle={model.vehicle} placements={model.placements} loadedIds={loadedIds} currentId={placement.id} />}
       />
 
-      <View style={styles.tiles}>
-        <Tile label={t('warehouse.tiles.position')} value={position} grow={1.7} />
-        <Tile label={t('warehouse.tiles.weight')} value={weight} grow={1} code />
-      </View>
+      <FigureRow
+        figures={[
+          { key: 'position', label: positionLabel, value: position, plain: true, wrap: true, grow: 1.7, spoken: `${positionLabel}, ${position}` },
+          { key: 'weight', label: weightLabel, value: weight, spoken: `${weightLabel}, ${weight}` },
+        ]}
+      />
 
       <OrientationBlock placement={placement} />
       <StepNote placement={placement} placements={model.placements} />
@@ -82,21 +88,10 @@ export function InstructionCard({ tripId, placement, model, loadedIds, command }
   )
 }
 
-/** Một ô số: nhãn và giá trị đọc liền một lượt với trình đọc màn hình. */
-function Tile({ label, value, grow, code = false }: { label: string; value: string; grow: number; code?: boolean }) {
-  const { colors } = useTheme()
-  const styles = useStyles()
-  return (
-    <View accessible accessibilityLabel={`${label}, ${value}`} style={[styles.tile, { flexGrow: grow }]}>
-      <AppText color={colors.text3}>{label}</AppText>
-      <AppText variant="heading" style={code ? styles.code : undefined}>
-        {value}
-      </AppText>
-    </View>
-  )
-}
-
-/** Ghi chú của bước: dễ vỡ (hổ phách, kèm icon cảnh báo), nặng, đặt nằm hoặc lời nhắc mặc định. */
+/**
+ * Ghi chú của bước. Dễ vỡ là cảnh báo: nền hổ phách kèm icon (ô tô nền chỉ dành cho cảnh báo). Nặng, đặt nằm hoặc lời nhắc mặc định là
+ * một dòng chữ lớn có icon nhỏ, không khung.
+ */
 function StepNote({ placement, placements }: { placement: ScenePlacement; placements: readonly ScenePlacement[] }) {
   const { colors, badgeTones } = useTheme()
   const styles = useStyles()
@@ -106,7 +101,7 @@ function StepNote({ placement, placements }: { placement: ScenePlacement; placem
   const fg = warning ? badgeTones.warning.fg : colors.text2
   const Icon = warning ? TriangleAlert : Package
   return (
-    <View style={[styles.note, warning ? styles.noteWarning : styles.noteNeutral]}>
+    <View style={warning ? [styles.note, styles.noteWarning] : styles.noteLine}>
       <Icon color={fg} size={24} strokeWidth={1.5} />
       <AppText variant="heading" color={warning ? badgeTones.warning.fg : colors.text} style={styles.flex}>
         {t(`warehouse.notes.${note.code}`)}
@@ -141,9 +136,9 @@ function Distances({ placement, measured, obstacles }: { placement: ScenePlaceme
     ])
   }
   return (
-    <View style={styles.distances}>
-      {rows.map(([label, value], index) => (
-        <View key={label} accessible accessibilityLabel={`${label}, ${value}`} style={[styles.row, index > 0 && styles.divider]}>
+    <View>
+      {rows.map(([label, value]) => (
+        <View key={label} accessible accessibilityLabel={`${label}, ${value}`} style={styles.row}>
           <AppText color={colors.text3} style={styles.rowLabel}>
             {label}
           </AppText>
@@ -161,14 +156,18 @@ const useStyles = createStyles(({ colors, badgeTones }) => ({
   code: { fontVariant: ['tabular-nums'] },
   stop: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[1] },
   flex: { flex: 1 },
-  tiles: { flexDirection: 'row', gap: space[3] },
-  tile: { flexBasis: 0, gap: space[1], padding: space[3], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.lineSoft, backgroundColor: colors.surface },
   note: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[3], borderRadius: radius.lg, borderWidth: 1 },
   noteWarning: { backgroundColor: badgeTones.warning.bg, borderColor: badgeTones.warning.border },
-  noteNeutral: { backgroundColor: colors.surface, borderColor: colors.lineSoft },
-  distances: { paddingHorizontal: space[4], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.lineSoft },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space[3], paddingVertical: space[3] },
-  divider: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  noteLine: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: space[3],
+    paddingVertical: space[3],
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
+  },
   rowLabel: { flexShrink: 1 },
   rowValue: { flexShrink: 1, textAlign: 'right', fontVariant: ['tabular-nums'] },
 }))

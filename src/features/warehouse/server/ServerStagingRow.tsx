@@ -31,7 +31,7 @@ export const ServerStagingRow = memo(function ServerStagingRow({ row, first, las
   const t = useT()
   const waiting = row.manualPending ? t('serverWarehouse.staging.manualPending') : row.shortage === 'open' ? t('warehouse.staging.reported') : null
   return (
-    <View style={[styles.row, first && styles.first, last && styles.last, waiting !== null && styles.waitingRow]}>
+    <View style={[styles.row, first && styles.first, last && styles.last]}>
       <View style={styles.text}>
         <ServerPackageSummary placement={row.placement} />
         {row.rejectReason === null ? null : (
@@ -63,7 +63,7 @@ export const ServerStagingRow = memo(function ServerStagingRow({ row, first, las
   )
 })
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     minHeight: 80,
     flexDirection: 'row',
@@ -82,7 +82,7 @@ const useStyles = createStyles(({ colors, badgeTones }) => ({
   },
   first: { borderTopWidth: 1, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   last: { borderBottomColor: colors.border, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
-  waitingRow: { backgroundColor: badgeTones.warning.bg },
+
   // Nền 140: ở 360 dp chữ và nút tiếng Việt chung một hàng; hẹp hơn thì nút xuống hàng
   text: { flexGrow: 1, flexShrink: 1, flexBasis: 140, gap: space[2] },
   action: { marginLeft: 'auto' },

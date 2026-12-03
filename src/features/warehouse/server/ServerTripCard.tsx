@@ -9,17 +9,19 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { TripStatusChip } from '@/components/TripStatus'
 import { LabelButton } from '@/features/packages/labels/LabelButton'
+import { FigureRow } from '@/features/trips/FigureRow'
+import { VehicleLine } from '@/features/trips/VehicleLine'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { space } from '@/theme/tokens'
 
 import { loadingPath, planPath } from '../session-routes'
-import { Fact, Warning } from '../trips/WarehouseTripCard'
+import { Warning } from '../trips/WarehouseTripCard'
 import type { ServerWarehouseTrip } from '../warehouse-server-model'
 import { useStartServerLoading } from './useServerWarehouseQueries'
 
 /**
- * Một chuyến ở tab Kho khi nguồn là máy chủ (như `ServerWarehouseTripCard` của web), cỡ điện thoại: mã chuyến cùng chip trạng thái, giờ
- * xuất phát · số kiện, xe ở dòng riêng, và một nút 56 rộng hết thẻ theo nhóm — "Bắt đầu soạn hàng" (máy chủ mở phiên kèm bước soạn rồi màn
+ * Một chuyến ở tab Kho khi nguồn là máy chủ (như `ServerWarehouseTripCard` của web), cỡ điện thoại: mã chuyến (mono) cùng chip trạng
+ * thái, xe một dòng có icon nhỏ, số kiện và giờ xuất phát trên một hàng kẻ mảnh, và một nút 56 rộng hết thẻ theo nhóm — "Bắt đầu soạn hàng" (máy chủ mở phiên kèm bước soạn rồi màn
  * mở phiên đó), "Tiếp tục soạn / xếp" (mở lại phiên của máy chủ, ở máy nào cũng được), "Xem chuyến đã xếp". Chuyến chờ điều phối tối ưu lại
  * chỉ có một khung lý do, không nút. Mọi chuyến khác có thêm hai nút phụ: "Xem 3D" mở phương án đã duyệt ở dạng 3D, chỉ đọc, và "In nhãn
  * của chuyến" (chỉ khi kho kiện đọc máy chủ). Máy chủ không trả tên tuyến, tiến độ của danh sách: thẻ không vẽ các phần đó.
@@ -31,23 +33,30 @@ export function ServerTripCard({ row, primary }: { row: ServerWarehouseTrip; pri
   return (
     <Card>
       <View style={styles.head}>
-        <AppText variant="label" accessibilityRole="header" style={styles.code}>
+        <AppText variant="label" font="mono" accessibilityRole="header" style={styles.code}>
           {row.code}
         </AppText>
         <TripStatusChip status={row.status} />
       </View>
-      <View style={styles.facts}>
-        <Fact label={t('serverWarehouse.departure')} code>
-          {row.departureAt === null ? unknown : `${format.time(row.departureAt)} · ${format.date(row.departureAt)}`}
-        </Fact>
-        <Fact label={t('serverWarehouse.packages')} code>
-          {row.packageCount === null ? unknown : format.integer(row.packageCount)}
-        </Fact>
-        {/* Tên xe có biển số: dòng riêng rộng hết thẻ để biển số không bị ngắt */}
-        <Fact label={t('serverWarehouse.vehicle')} wide>
-          {row.vehicle === '' ? unknown : row.vehicle}
-        </Fact>
-      </View>
+      {/* Tên xe có biển số: dòng riêng, biển số mono */}
+      <VehicleLine name={row.vehicle === '' ? unknown : row.vehicle} muted={row.vehicle === ''} />
+      <FigureRow
+        figures={[
+          {
+            key: 'packages',
+            label: t('serverWarehouse.packages'),
+            value: row.packageCount === null ? unknown : format.integer(row.packageCount),
+            plain: row.packageCount === null,
+          },
+          {
+            key: 'departure',
+            label: t('serverWarehouse.departure'),
+            value: row.departureAt === null ? unknown : `${format.time(row.departureAt)} · ${format.date(row.departureAt)}`,
+            plain: true,
+            grow: 2,
+          },
+        ]}
+      />
       {row.stage === 'stale' ? (
         <Warning tone="warning">{t(`serverWarehouse.replan.${row.replanReason ?? 'unknown'}`)}</Warning>
       ) : row.stage === 'waiting' ? (
@@ -137,5 +146,4 @@ function StartButton({ row, primary }: { row: ServerWarehouseTrip; primary: bool
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[3], rowGap: space[2] },
   code: { fontVariant: ['tabular-nums'] },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[3] },
 })

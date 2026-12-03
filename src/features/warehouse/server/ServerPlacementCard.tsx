@@ -33,10 +33,10 @@ export function ServerPlacementCard({ placement, step, total, children }: { plac
       </AppText>
       <Fact label={t('serverWarehouse.session.name')}>{placement.name}</Fact>
       <View style={styles.pair}>
-        <Fact label={t('serverWarehouse.session.barcode')} code>
+        <Fact label={t('serverWarehouse.session.barcode')} code mono={placement.barcode !== null}>
           {placement.barcode ?? unknown}
         </Fact>
-        <Fact label={t('serverWarehouse.session.packageId')} code>
+        <Fact label={t('serverWarehouse.session.packageId')} code mono={placement.packageId !== null}>
           {placement.packageId ?? unknown}
         </Fact>
       </View>
@@ -123,13 +123,14 @@ const PlacementRow = memo(function PlacementRow({ name, step, state, manualPendi
   )
 })
 
-function Fact({ label, code = false, children }: { label: string; code?: boolean; children: ReactNode }) {
+/** Một thông tin của kiện: nhãn trên, giá trị dưới. `code`: chữ số đều cột; `mono`: mã in trên nhãn (JetBrains Mono). */
+function Fact({ label, code = false, mono = false, children }: { label: string; code?: boolean; mono?: boolean; children: ReactNode }) {
   const { colors } = useTheme()
   const styles = useStyles()
   return (
     <View style={styles.fact}>
       <AppText color={colors.text3}>{label}</AppText>
-      <AppText variant="label" style={code ? styles.code : undefined}>
+      <AppText variant="label" font={mono ? 'mono' : undefined} style={code ? styles.code : undefined}>
         {children}
       </AppText>
     </View>

@@ -28,7 +28,7 @@ export function ServerPackageSummary({ placement }: { placement: ServerPlacement
   const stop = serverStopText(placement, t)
   return (
     <View style={styles.summary}>
-      <AppText variant="label" style={styles.code}>
+      <AppText variant="label" font="mono" style={styles.code}>
         {placementLabel(placement)}
       </AppText>
       <AppText color={colors.text2}>{placement.name}</AppText>

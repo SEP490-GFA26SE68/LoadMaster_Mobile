@@ -50,7 +50,7 @@ export function DamagedSheet({ open, placement, resting, pending, failure, onClo
         </>
       }>
       <View style={styles.item}>
-        <AppText variant="label" style={styles.code}>
+        <AppText variant="label" font="mono" style={styles.code}>
           {placement.id}
         </AppText>
         <AppText color={colors.text2}>{placement.name}</AppText>

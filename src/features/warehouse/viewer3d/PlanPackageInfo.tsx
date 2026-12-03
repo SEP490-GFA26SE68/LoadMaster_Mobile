@@ -54,7 +54,7 @@ function Fact({ label, value, code = false, children }: { label: string; value: 
       <AppText color={colors.text3}>{label}</AppText>
       <View style={styles.value}>
         {children}
-        <AppText variant="label" style={[styles.flex, code && styles.code]}>
+        <AppText variant="label" font={code ? 'mono' : undefined} style={[styles.flex, code && styles.code]}>
           {value}
         </AppText>
       </View>

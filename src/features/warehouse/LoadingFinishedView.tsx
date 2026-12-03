@@ -8,8 +8,9 @@ import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import type { Revision, Trip } from '@/lib/mock-db'
 import { useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
-import { DamagedList, FinishedTiles, StopTallyList } from './finished/FinishedFigures'
+import { DamagedList, FinishedSkyStats, StopTallyList } from './finished/FinishedFigures'
 import { loadingProgress, stopTallies } from './loading-session'
 import { SessionExitButton } from './SessionExitButton'
 import { useLeaveSession } from './useLeaveSession'
@@ -24,8 +25,9 @@ export type LoadingFinishedViewProps = {
 }
 
 /**
- * Màn "Xếp xong — chờ xuất phát" của phiên kho (như `LoadingFinished` của web, cỡ điện thoại, một cột): tiêu đề, hai ô số (đã xếp trên
- * tổng, bỏ lại kho), kiện hỏng bỏ lại kho, "Theo điểm giao", số kiện đối chiếu bằng nhãn, rồi tuyến · xe · ngày chạy (xe
+ * Màn "Xếp xong — chờ xuất phát" của phiên kho (như `LoadingFinished` của web, cỡ điện thoại, một cột): tiêu đề và hai ô số (đã xếp trên
+ * tổng, bỏ lại kho) đặt trên dải trời (`hero` — màn có một đối tượng chính), rồi kiện hỏng bỏ lại kho, "Theo điểm giao", số kiện đối chiếu
+ * bằng nhãn, tuyến · xe · ngày chạy (xe
  * chỉ khi chuyến còn trong danh sách của kho). Không có tên hay số điện thoại tài xế: màn không có nguồn đó. Mở lại chuyến đã xếp xong — kể
  * cả khi xe đã đi giao — cũng ra màn này, chỉ đọc.
  *
@@ -42,16 +44,18 @@ export function LoadingFinishedView({ trip, plan }: LoadingFinishedViewProps) {
   // Tên xe từ danh sách chuyến của kho (cùng khoá truy vấn); xe đã đi giao thì chuyến không còn trong danh sách nên không có dòng xe
   const vehicleName = useWarehouseTrips().data?.find((row) => row.id === trip.id)?.vehicleName
   const footer = <Button onPress={leave}>{t('warehouse.backToList')}</Button>
+  const hero = (
+    <View style={styles.hero}>
+      <AppText variant="title" color={colors.skyText} accessibilityRole="header">
+        {t('warehouse.finished.title', { tripId: trip.id })}
+      </AppText>
+      {trip.phase === 'loaded' ? <AppText color={colors.skyText2}>{t('warehouse.finished.description')}</AppText> : null}
+      <FinishedSkyStats loaded={progress.loaded} total={progress.total} left={progress.damaged.length} />
+    </View>
+  )
 
   return (
-    <Screen title={trip.id} leading={<SessionExitButton />} scroll footer={footer}>
-      <Card>
-        <AppText variant="title" accessibilityRole="header">
-          {t('warehouse.finished.title', { tripId: trip.id })}
-        </AppText>
-        {trip.phase === 'loaded' ? <AppText color={colors.text2}>{t('warehouse.finished.description')}</AppText> : null}
-      </Card>
-      <FinishedTiles loaded={progress.loaded} total={progress.total} left={progress.damaged.length} />
+    <Screen title={trip.id} leading={<SessionExitButton />} hero={hero} scroll footer={footer}>
       <DamagedList damaged={progress.damaged} />
       <StopTallyList tallies={tallies} />
       {loadedByQr > 0 ? <AppText color={colors.text2}>{t('warehouse.scan.recordedByQr', { count: loadedByQr })}</AppText> : null}
@@ -83,5 +87,6 @@ function TripInfo({ trip, vehicleName }: { trip: Pick<Trip, 'name' | 'scheduledD
 }
 
 const styles = StyleSheet.create({
+  hero: { gap: space[3] },
   info: { gap: 2 },
 })
