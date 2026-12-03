@@ -4,7 +4,7 @@ import { AppText } from '@/components/AppText'
 import { MockResultTag } from '@/components/Chip'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, shadow, space } from '@/theme/tokens'
+import { radius, space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 
@@ -19,9 +19,10 @@ type Tile = {
 }
 
 /**
- * Năm số của kỳ (như `KpiRow` của web), hai ô một hàng trên điện thoại. Mỗi ô một dòng nói số lấy từ đâu; kỳ chưa có số để tính tỷ lệ thì
- * ô ghi "—" kèm lý do, không ghi 0% như thể đã đo được. Lấp đầy thể tích lấy từ kết quả tối ưu mock nên mang MOCK RESULT. Số cùng một màu
- * mực: màu không nói số tốt hay xấu. Mỗi ô đọc thành một câu: nhãn, số, đơn vị, nguồn.
+ * Năm số của kỳ (như `KpiRow` của web), đặt trên dải trời ở đầu Tổng quan (mockup `AppQuanLyTongQuan`), hai ô một hàng trên điện thoại.
+ * Ô nền đặc `skySolid` như `SkyStat` (không kính — đọc được ngoài nắng), nhãn nhạt, số trắng, đơn vị nhạt. Mỗi ô một dòng nói số lấy từ
+ * đâu; kỳ chưa có số để tính tỷ lệ thì ô ghi "—" kèm lý do, không ghi 0% như thể đã đo được. Lấp đầy thể tích lấy từ kết quả tối ưu mock
+ * nên mang MOCK RESULT. Số cùng một màu: màu không nói số tốt hay xấu. Mỗi ô đọc thành một câu: nhãn, số, đơn vị, nguồn.
  */
 export function KpiTiles({ summary }: { summary: DashboardSummary }) {
   const styles = useStyles()
@@ -83,19 +84,19 @@ function KpiTile({ tile }: { tile: Tile }) {
   const spoken = [`${tile.label}: ${tile.value}${tile.unit ? ` ${tile.unit}` : ''}`, tile.note, ...(tile.mock ? ['MOCK RESULT'] : [])].join(', ')
   return (
     <View accessible accessibilityLabel={spoken} style={styles.tile}>
-      <AppText color={colors.text2}>{tile.label}</AppText>
+      <AppText color={colors.skyText2}>{tile.label}</AppText>
       <View style={styles.value}>
-        <AppText variant="title" style={styles.number}>
+        <AppText variant="title" color={colors.skyText} style={styles.number}>
           {tile.value}
         </AppText>
         {tile.unit ? (
-          <AppText color={colors.text2} style={styles.number}>
+          <AppText color={colors.skyText2} style={styles.number}>
             {tile.unit}
           </AppText>
         ) : null}
       </View>
       {tile.mock ? <MockResultTag /> : null}
-      <AppText color={colors.text3}>{tile.note}</AppText>
+      <AppText color={colors.skyText2}>{tile.note}</AppText>
     </View>
   )
 }
@@ -107,12 +108,11 @@ const useStyles = createStyles(({ colors }) => ({
     flexBasis: 150,
     alignItems: 'flex-start',
     gap: space[1],
-    padding: space[4],
+    padding: space[3],
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
-    ...shadow.card,
+    borderColor: colors.skyTileBorder,
+    backgroundColor: colors.skySolid,
   },
   value: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space[2] },
   number: { fontVariant: ['tabular-nums'] },
