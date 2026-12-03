@@ -29,17 +29,24 @@ type FilterChipsProps<T extends string> = {
   onPress: (value: T) => void
   /** Số theo ngôn ngữ đang chọn (`format.integer`). */
   formatCount: (count: number) => string
+  /** Hàng đặt trên dải trời (luôn tối): ô chưa chọn nền đặc `skySolid`, ô đang chọn nền sáng — không kính. */
+  onSky?: boolean
 }
 
 /**
- * Hàng chip lọc cuộn ngang (thay hàng tab và công tắc lọc của web trên điện thoại): mỗi ô cao tối thiểu 56, dạng viên thuốc. Ô đang chọn
- * có viền cyan đậm, nền nhạt **và** dấu kiểm — không chỉ dựa vào màu. Số đếm viết theo ngôn ngữ đang chọn, đọc cùng nhãn.
+ * Hàng chip lọc cuộn ngang (thay hàng tab và công tắc lọc của web trên điện thoại), theo V2.3: mỗi ô cao tối thiểu 56, dạng viên thuốc.
+ * Ô chưa chọn nền thẻ, viền mảnh, chữ phụ; ô đang chọn đảo màu — nền mực đậm, chữ sáng — **và** có dấu kiểm, nên không chỉ dựa vào màu.
+ * Không nền pastel; chỉ số "cần bạn xử lý" có nền hổ phách. Số đếm viết theo ngôn ngữ đang chọn, đọc cùng nhãn. `onSky`: cùng hàng đặt
+ * trên dải trời (như nhóm tab của mockup), ô chưa chọn nền đặc tối, ô đang chọn nền sáng.
  */
-export function FilterChips<T extends string>({ label, chips, selected, onPress, formatCount }: FilterChipsProps<T>) {
+export function FilterChips<T extends string>({ label, chips, selected, onPress, formatCount, onSky = false }: FilterChipsProps<T>) {
   const { colors, badgeTones } = useTheme()
   const styles = useStyles()
   const single = !Array.isArray(selected)
   const isOn = (value: T) => (Array.isArray(selected) ? selected.includes(value) : selected === value)
+  // Chữ của ô: đang chọn là màu đảo của nền, chưa chọn là chữ phụ (trên dải trời: chữ sáng)
+  const ink = (on: boolean) => (onSky ? (on ? colors.sky : colors.skyText) : on ? colors.bg : colors.text2)
+  const countInk = (on: boolean) => (onSky ? (on ? colors.sky : colors.skyText2) : on ? colors.bg : colors.text3)
   return (
     <ScrollView
       horizontal
@@ -60,19 +67,24 @@ export function FilterChips<T extends string>({ label, chips, selected, onPress,
             accessibilityState={single ? { selected: on } : { checked: on }}
             accessibilityLabel={counts.length === 0 ? chip.label : `${chip.label} ${counts.join(' ')}`}
             onPress={() => onPress(chip.value)}
-            style={({ pressed }) => [styles.chip, on && styles.on, pressed && styles.pressed]}>
-            {on ? <Check color={colors.primary} size={16} strokeWidth={2} /> : null}
-            <AppText variant="label" color={on ? colors.primary : colors.text2}>
+            style={({ pressed }) => [
+              styles.chip,
+              onSky && styles.sky,
+              on && (onSky ? styles.skyOn : styles.on),
+              pressed && !on && (onSky ? styles.skyPressed : styles.pressed),
+            ]}>
+            {on ? <Check color={ink(true)} size={16} strokeWidth={2} /> : null}
+            <AppText variant="label" color={ink(on)}>
               {chip.label}
             </AppText>
             {chip.count === undefined ? null : (
-              <AppText variant="meta" color={on ? colors.primary : colors.text3}>
+              <AppText variant="meta" color={countInk(on)} style={styles.count}>
                 {formatCount(chip.count)}
               </AppText>
             )}
             {chip.warnCount === undefined ? null : (
               <View style={styles.warn}>
-                <AppText variant="meta" color={badgeTones.warning.fg}>
+                <AppText variant="meta" color={badgeTones.warning.fg} style={styles.count}>
                   {formatCount(chip.warnCount)}
                 </AppText>
               </View>
@@ -97,7 +109,11 @@ const useStyles = createStyles(({ colors, badgeTones }) => ({
     borderColor: colors.border,
     backgroundColor: colors.bg,
   },
-  on: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
-  pressed: { backgroundColor: colors.surface },
+  on: { borderColor: colors.text, backgroundColor: colors.text },
+  pressed: { backgroundColor: colors.surface, borderColor: colors.lineStrong },
+  sky: { borderColor: colors.skyTileBorder, backgroundColor: colors.skySolid },
+  skyOn: { borderColor: colors.skyText, backgroundColor: colors.skyText },
+  skyPressed: { backgroundColor: colors.skySolidPressed },
+  count: { fontVariant: ['tabular-nums'] },
   warn: { paddingHorizontal: space[2], borderRadius: radius.pill, backgroundColor: badgeTones.warning.bg },
 }))

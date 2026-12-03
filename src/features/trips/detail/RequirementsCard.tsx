@@ -60,7 +60,7 @@ function RequirementRow({ row, stopName }: { row: TripRequirementRow; stopName: 
     <View accessible accessibilityLabel={spoken} style={styles.row}>
       {stop && stopNumber !== undefined ? <StopDot number={stopNumber} /> : null}
       <View style={styles.body}>
-        <AppText variant="label" style={styles.number}>
+        <AppText variant="label" font="mono" style={styles.number}>
           {requirement.id}
         </AppText>
         <AppText>{requirement.destinationName}</AppText>

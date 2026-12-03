@@ -20,8 +20,9 @@ export function rowError(notice: DecisionNotice | null, rowId: string): string |
 }
 
 /**
- * Vỏ chung của hai thẻ chờ điều phối viên quyết ở Chi tiết chuyến ("Kiện kho báo thiếu", "Xác nhận tay chờ duyệt"), như web: viền hổ
- * phách, tiêu đề, chip số dòng còn chờ, câu nói vì sao các dòng này chặn kho / tài xế, các dòng, rồi dòng lý do khi người xem chỉ xem.
+ * Vỏ chung của hai thẻ chờ điều phối viên quyết ở Chi tiết chuyến ("Kiện kho báo thiếu", "Xác nhận tay chờ duyệt"): thẻ như mọi thẻ
+ * khác — không viền hay dải màu nhấn; việc cần chú ý nằm ở chip hổ phách có chữ (số dòng còn chờ). Tiêu đề, chip, câu nói vì sao các
+ * dòng này chặn kho / tài xế, các dòng ngăn bằng đường mảnh, rồi dòng lý do khi người xem chỉ xem.
  * Hết dòng mà còn kết quả vừa quyết thì thẻ chỉ còn tiêu đề và kết quả, tới khi người dùng ẩn nó.
  */
 export function DecisionCard({ title, count, description, readOnly, notice, rowIds, onDismiss, loadError, children }: {
@@ -43,7 +44,7 @@ export function DecisionCard({ title, count, description, readOnly, notice, rowI
   const top = notice && (notice.tone === 'success' || !rowIds.includes(notice.rowId)) ? notice : null
   const hasRows = rowIds.length > 0
   return (
-    <Card style={styles.card}>
+    <Card>
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <AppText variant="heading" accessibilityRole="header" style={styles.title}>
@@ -92,8 +93,7 @@ export function DecisionRow({ label, actions, error, onDismissError, children }:
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
-  card: { borderColor: badgeTones.warning.border },
+const useStyles = createStyles(({ colors }) => ({
   header: { gap: space[1] },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
   title: { flexShrink: 1 },

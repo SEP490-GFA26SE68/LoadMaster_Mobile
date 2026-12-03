@@ -110,12 +110,12 @@ export function ShortageCard({ tripId, enabled }: { tripId: string; enabled: boo
                 </>
               ) : null
             }>
-            <AppText variant="label" style={styles.number}>
+            <AppText variant="label" font="mono" style={styles.number}>
               {id}
             </AppText>
             {row.packageName ? <AppText>{row.packageName}</AppText> : null}
             {code ? (
-              <AppText color={colors.text3} style={styles.number}>
+              <AppText color={colors.text3} font="mono" style={styles.number}>
                 {code}
               </AppText>
             ) : null}

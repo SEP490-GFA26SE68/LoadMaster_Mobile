@@ -45,7 +45,9 @@ function ConfirmItem({ confirm }: { confirm: ReportManualConfirm }) {
   const { requestedAt, decidedAt } = confirm
   return (
     <View style={reportStyles.item}>
-      <AppText variant="label">{confirm.packageCode}</AppText>
+      <AppText variant="label" font="mono">
+        {confirm.packageCode}
+      </AppText>
       {step === null ? null : <AppText color={colors.text2}>{step}</AppText>}
       <Chip tone={TONE[confirm.status]} label={t(`tripReport.manual.statuses.${confirm.status}`)} />
       {requestedAt === null ? null : (
