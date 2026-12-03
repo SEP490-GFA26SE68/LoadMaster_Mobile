@@ -77,7 +77,7 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
       leading={
         <View style={styles.leading}>
           <IconButton icon={ArrowLeft} tone="sky" label={t('driver.toTrips')} onPress={() => router.dismissTo('/trips')} />
-          <StopDot number={stop.number} size="lg" />
+          <StopDot number={stop.number} />
         </View>
       }
       actions={
@@ -232,7 +232,7 @@ function ProgressStrip({ screen }: { screen: StopScreen }) {
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  leading: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  leading: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   headActions: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   actions: { gap: space[2] },
   list: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, ...shadow.card },

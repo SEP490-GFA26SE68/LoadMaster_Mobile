@@ -43,7 +43,8 @@ describe('màn hình Chi tiết chuyến đi của tài xế', () => {
     expect(await screen.findByText('Biển số xe')).toBeOnTheScreen()
     expect(screen.getByText('Loại xe')).toBeOnTheScreen()
     expect(screen.getByText('Thể tích thùng')).toBeOnTheScreen()
-    expect(screen.getByText('8.43 m³')).toBeOnTheScreen()
+    // Lòng thùng của xe kho mẫu (Isuzu NQR 550: 570 × 210 × 215 cm), viết theo tiếng Việt
+    expect(screen.getByText('25,7 m³')).toBeOnTheScreen()
 
     // Không còn phần Tổng quan chuyến thừa
     expect(screen.queryByText('Tổng quan chuyến')).toBeNull()

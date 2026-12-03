@@ -2,7 +2,7 @@ import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
-import { useT } from '@/lib/i18n'
+import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
@@ -18,6 +18,7 @@ export function VehicleDetailCard({ detail }: { readonly detail: DriverTripDetai
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
+  const format = useFormat()
   const { vehicle } = detail
 
   const payloadUtilization =
@@ -25,11 +26,11 @@ export function VehicleDetailCard({ detail }: { readonly detail: DriverTripDetai
 
   const dimensions =
     vehicle?.innerLengthCm && vehicle.innerWidthCm && vehicle.innerHeightCm
-      ? `${(vehicle.innerLengthCm / 100).toFixed(1)} × ${(vehicle.innerWidthCm / 100).toFixed(1)} × ${(vehicle.innerHeightCm / 100).toFixed(1)} m`
+      ? `${format.decimal(vehicle.innerLengthCm / 100)} × ${format.decimal(vehicle.innerWidthCm / 100)} × ${format.decimal(vehicle.innerHeightCm / 100)} m`
       : undefined
 
   const plate = vehicle?.licensePlate
-  const typeName = vehicle?.typeName
+  const typeName = vehicle?.typeName ?? vehicle?.name
   const summary = plate ? (
     <AppText color={colors.text2} numberOfLines={1}>
       <AppText font="mono" color={colors.text2} style={styles.code}>
@@ -50,12 +51,12 @@ export function VehicleDetailCard({ detail }: { readonly detail: DriverTripDetai
             <DetailRow label={t('driver.detail.vehicleNameLabel')} value={vehicle.name} divided />
           ) : null}
           {dimensions ? <DetailRow label={t('driver.detail.cargoDimensions')} value={dimensions} divided /> : null}
-          {vehicle.maxVolumeM3 ? <DetailRow label={t('driver.detail.cargoVolume')} value={`${vehicle.maxVolumeM3} m³`} divided /> : null}
+          {vehicle.maxVolumeM3 ? <DetailRow label={t('driver.detail.cargoVolume')} value={format.volumeM3(vehicle.maxVolumeM3 * 1_000_000)} divided /> : null}
           {vehicle.maxPayloadKg ? (
             <DetailRow label={t('driver.detail.maxPayloadLabel')} divided>
               <View style={styles.payload}>
                 <AppText variant="label" style={styles.code}>
-                  {`${vehicle.maxPayloadKg} kg`}
+                  {format.weight(vehicle.maxPayloadKg)}
                 </AppText>
                 {payloadUtilization !== undefined ? (
                   <Chip

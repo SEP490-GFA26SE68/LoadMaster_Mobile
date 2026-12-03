@@ -160,7 +160,7 @@ export const driver = {
   },
   noItems: 'No package for this stop is on the vehicle.',
 
-  stopTitle: 'Stop {number} / {total}',
+  stopTitle: 'Stop {number}\u00a0/\u00a0{total}',
   notice: {
     preview: 'The warehouse has not finished loading this trip: you can look ahead, but you cannot depart yet.',
     ready: 'The warehouse has finished loading. Press Depart when the vehicle leaves.',
@@ -189,7 +189,6 @@ export const driver = {
     rerouted: 'The dispatcher changed the route. The map follows the new plan.',
     next: '{distance} · {instruction}',
     then: 'Then {instruction}',
-    arrived: 'Arrived at the stop',
     fallback: 'Go to {name}',
     meters: '{count} m',
     km: '{count} km',

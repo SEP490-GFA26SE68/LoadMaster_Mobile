@@ -172,7 +172,7 @@ export const driver = {
   noItems: 'Không có kiện nào của điểm giao này trên xe.',
 
   /** Màn điểm giao. */
-  stopTitle: 'Điểm {number} / {total}',
+  stopTitle: 'Điểm {number}\u00a0/\u00a0{total}',
   notice: {
     preview: 'Kho chưa xếp xong chuyến này: bạn xem trước được, chưa xuất phát được.',
     ready: 'Kho đã xếp xong. Bấm Xuất phát khi xe rời kho.',
@@ -201,7 +201,6 @@ export const driver = {
     rerouted: 'Điều phối viên đã đổi tuyến. Bản đồ đang theo tuyến mới.',
     next: 'Còn {distance} · {instruction}',
     then: 'Sau đó {instruction}',
-    arrived: 'Đã đến điểm',
     fallback: 'Đi tới {name}',
     meters: '{count} m',
     km: '{count} km',
