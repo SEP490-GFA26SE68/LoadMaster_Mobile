@@ -8,7 +8,7 @@ import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
 
-import { FigureRow } from '../FigureRow'
+import { FigureRow } from '@/components/FigureRow'
 import { cargoSummary } from '../trip-summary'
 import type { FullTripDetail } from '../trips-model'
 

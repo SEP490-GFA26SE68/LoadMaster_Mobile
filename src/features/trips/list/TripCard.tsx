@@ -10,10 +10,10 @@ import { createStyles, useTheme } from '@/theme/theme'
 import { radius, shadow, space } from '@/theme/tokens'
 import type { TripSubStatus } from '@/types/trip'
 
-import { FigureRow } from '../FigureRow'
+import { FigureRow } from '@/components/FigureRow'
 import type { TripRow } from '../trip-list'
 import { tripDetailPath } from '../trip-routes'
-import { VehicleLine } from '../VehicleLine'
+import { VehicleLine } from '@/components/VehicleLine'
 
 /** Chữ của dòng phụ, như `TripSubStatusTag` vẽ — để ghép vào tên đọc của thẻ. */
 function subLabel(sub: TripSubStatus, t: TFunction): string {

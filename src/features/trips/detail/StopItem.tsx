@@ -12,7 +12,7 @@ import { space } from '@/theme/tokens'
 import type { StopRow } from '../trip-summary'
 import { DEADLINE_TONE, PRIORITY_TONE } from './looks'
 import { stopStateLabel, type StopState } from './route-view'
-import { RouteNode } from './RouteNode'
+import { RouteNode } from '@/components/RouteNode'
 
 /**
  * Một điểm giao trên sơ đồ tuyến (như `StopCard` của web, xếp dọc cho điện thoại): số điểm trên màu định danh, tên, địa chỉ, số kiện ·

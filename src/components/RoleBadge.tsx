@@ -9,11 +9,11 @@ import {
   Tablet,
   type LucideIcon,
 } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
-import { useTheme } from '@/theme/theme'
+import { createStyles, useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
 import type { Role } from '@/types/user'
 
@@ -34,10 +34,12 @@ export type RoleBadgeProps = {
 }
 
 /**
- * Nhãn vai trò (V2.3): nền slate/cyan nhẹ, bo góc, icon thiết bị/nhiệm vụ + tên vai trò.
+ * Nhãn vai trò (V2.3, như `RoleBadge` của web): nền slate trung tính, bo góc, icon thiết bị / nhiệm vụ + tên vai trò. Vai trò không phải
+ * trạng thái nên không mang màu.
  */
 export function RoleBadge({ role, size = 'md' }: RoleBadgeProps) {
   const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const Icon = ROLE_ICON[role] ?? Monitor
   const iconSize = size === 'sm' ? 12 : 14
@@ -52,7 +54,7 @@ export function RoleBadge({ role, size = 'md' }: RoleBadgeProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ badgeTones }) => ({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -60,9 +62,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[2],
     paddingVertical: space[1],
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(0, 195, 212, 0.08)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(0, 195, 212, 0.25)',
+    backgroundColor: badgeTones.neutral.bg,
     alignSelf: 'flex-start',
   },
   badgeSm: {
@@ -73,4 +73,4 @@ const styles = StyleSheet.create({
   text: {
     fontWeight: '600',
   },
-})
+}))

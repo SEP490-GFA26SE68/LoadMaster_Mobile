@@ -7,7 +7,7 @@ import { useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
 import type { FullTripDetail } from '../trips-model'
-import { vehicleParts } from '../VehicleLine'
+import { vehicleParts } from '@/components/VehicleLine'
 
 /**
  * Mục "Phương tiện" của Chi tiết chuyến (như `VehicleCard` của web, chỉ đọc): xe kèm biển số, tài xế kèm số điện thoại, lòng thùng,

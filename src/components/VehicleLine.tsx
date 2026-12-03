@@ -1,7 +1,7 @@
 import { Truck } from 'lucide-react-native'
 import { View } from 'react-native'
 
-import { AppText } from '@/components/AppText'
+import { AppText } from './AppText'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 

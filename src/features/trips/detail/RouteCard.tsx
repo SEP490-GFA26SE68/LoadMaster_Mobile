@@ -15,7 +15,7 @@ import { routeProgress, type RouteProgress } from '../trip-detail'
 import { stopRows } from '../trip-summary'
 import type { FullTripDetail } from '../trips-model'
 import { durationLabel, stopStates } from './route-view'
-import { DepotMark, RouteNode } from './RouteNode'
+import { DepotMark, RouteNode } from '@/components/RouteNode'
 import { StopItem } from './StopItem'
 
 /**

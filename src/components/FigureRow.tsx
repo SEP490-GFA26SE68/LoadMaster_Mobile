@@ -1,9 +1,10 @@
 import { View } from 'react-native'
 
-import { Amount } from '@/components/Amount'
-import { AppText } from '@/components/AppText'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space, type TextVariant } from '@/theme/tokens'
+
+import { Amount } from './Amount'
+import { AppText } from './AppText'
 
 export type Figure = {
   readonly key: string

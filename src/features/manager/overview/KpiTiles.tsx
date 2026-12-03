@@ -95,7 +95,7 @@ function KpiTile({ tile }: { tile: Tile }) {
           </AppText>
         ) : null}
       </View>
-      {tile.mock ? <MockResultTag /> : null}
+      {tile.mock ? <MockResultTag onSky /> : null}
       <AppText color={colors.skyText2}>{tile.note}</AppText>
     </View>
   )

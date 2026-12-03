@@ -10,7 +10,7 @@ import { createStyles, useTheme } from '@/theme/theme'
 import { space, type BadgeTone } from '@/theme/tokens'
 
 import type { ServerTripDetail, ServerTripStop } from '../trips-model'
-import { DepotMark, RouteNode } from './RouteNode'
+import { DepotMark, RouteNode } from '@/components/RouteNode'
 
 /** Trạng thái điểm của máy chủ bằng chữ kèm màu: chưa đến xám, xe đang ở điểm xanh lam (đang chạy), đã giao xong xanh lá. */
 const STATUS_TONE: Readonly<Record<ServerTripStop['status'], BadgeTone>> = { PENDING: 'neutral', ARRIVED: 'azure', COMPLETED: 'success' }
