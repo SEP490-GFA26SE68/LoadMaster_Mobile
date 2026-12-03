@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { Platform, Pressable, TextInput, View, type TextInputProps } from 'react-native'
 
 import { useT } from '@/lib/i18n'
+import { useFontFamily } from '@/theme/fonts'
 import { createStyles, useTheme } from '@/theme/theme'
 import { radius, space, TOUCH, type as scale } from '@/theme/tokens'
 
@@ -40,6 +41,8 @@ export function TextField({
   const labelId = useId()
   const [focused, setFocused] = useState(false)
   const [revealed, setRevealed] = useState(false)
+  // Chữ đang gõ: Be Vietnam Pro 400 như chữ thân; ô mã dùng JetBrains Mono như mã in trên màn
+  const fontFamily = useFontFamily(code ? 'mono' : 'text', code ? '500' : '400')
 
   return (
     <View style={styles.field}>
@@ -75,7 +78,13 @@ export function TextField({
             setFocused(false)
             onBlur?.(event)
           }}
-          style={[styles.input, Icon !== undefined && styles.inputWithIcon, multiline && styles.multiline, code && styles.code]}
+          style={[
+            styles.input,
+            Icon !== undefined && styles.inputWithIcon,
+            multiline && styles.multiline,
+            code && styles.code,
+            fontFamily !== undefined && { fontFamily },
+          ]}
         />
         {secure && (
           <Pressable

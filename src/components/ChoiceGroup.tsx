@@ -21,7 +21,7 @@ type ChoiceGroupProps<T extends string> = {
   error?: string | undefined
   /** Hai cột cho nhãn ngắn (loại sự cố); một cột cho nhãn dài (kiện, loại sự cố trên đường). */
   columns?: 1 | 2
-  /** Nhãn là mã (mã kiện): chữ số cùng bề rộng. */
+  /** Nhãn là mã (mã kiện): JetBrains Mono, chữ số cùng bề rộng. */
   codeLabels?: boolean
 }
 
@@ -51,7 +51,10 @@ export function ChoiceGroup<T extends string>({ label, choices, value, onChange,
               style={({ pressed }) => [styles.option, columns === 2 && styles.half, selected && styles.selected, pressed && !selected && styles.pressed]}>
               <View style={[styles.ring, selected && styles.ringSelected]}>{selected ? <View style={styles.mark} /> : null}</View>
               <View style={styles.text}>
-                <AppText variant={codeLabels ? 'label' : 'body'} style={codeLabels ? styles.code : undefined}>
+                <AppText
+                  variant={codeLabels ? 'label' : 'body'}
+                  font={codeLabels ? 'mono' : undefined}
+                  style={codeLabels ? styles.code : undefined}>
                   {choice.label}
                 </AppText>
                 {choice.description === undefined ? null : <AppText color={colors.text2}>{choice.description}</AppText>}

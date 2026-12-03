@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 
+import { useFontFamily } from '@/theme/fonts'
+
 export const BRAND_TAGLINE = 'Plan smarter. Load further.'
 
 export const LOGO_MARK_VIEWBOX = '178 188 900 900'
@@ -74,6 +76,9 @@ export function Logo({
   const config = SIZES[size]
   const textCols = TEXT_COLORS[tone]
   const isStacked = lockup === 'stacked'
+  // Chữ "LoadMaster" Archivo 700 như logo của web, khẩu hiệu Be Vietnam Pro 500; font chưa nạp thì font hệ thống với độ đậm cũ
+  const titleFamily = useFontFamily('display', '700')
+  const taglineFamily = useFontFamily('text', '500')
 
   return (
     <View
@@ -88,12 +93,17 @@ export function Logo({
     >
       <LogoMark tone={tone} size={config.mark} />
       <View style={[styles.textGroup, isStacked && styles.textCenter]}>
-        <Text style={[styles.title, { fontSize: config.title }]}>
+        <Text style={[styles.title, { fontSize: config.title }, titleFamily !== undefined && { fontFamily: titleFamily, fontWeight: 'normal' }]}>
           <Text style={{ color: textCols.load }}>Load</Text>
           <Text style={{ color: textCols.master }}>Master</Text>
         </Text>
         {tagline && (
-          <Text style={[styles.tagline, { fontSize: config.tagline, color: textCols.tagline }]}>
+          <Text
+            style={[
+              styles.tagline,
+              { fontSize: config.tagline, color: textCols.tagline },
+              taglineFamily !== undefined && { fontFamily: taglineFamily, fontWeight: 'normal' },
+            ]}>
             {BRAND_TAGLINE}
           </Text>
         )}

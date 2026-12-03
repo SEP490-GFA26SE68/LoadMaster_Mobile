@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, TextInput, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
+import { useFontFamily } from '@/theme/fonts'
 import { createStyles, useTheme } from '@/theme/theme'
 import { radius, space, TOUCH, type as scale } from '@/theme/tokens'
 
@@ -26,6 +27,8 @@ export function AssistantComposer({ pending, onSend }: AssistantComposerProps) {
   const styles = useStyles()
   const t = useT()
   const [draft, setDraft] = useState('')
+  // Chữ đang gõ: Be Vietnam Pro 400 như chữ thân (font chưa nạp thì font hệ thống)
+  const fontFamily = useFontFamily('text', '400')
   const blocked = pending || draft.trim() === ''
   const send = () => {
     if (blocked) return
@@ -43,7 +46,7 @@ export function AssistantComposer({ pending, onSend }: AssistantComposerProps) {
           onChangeText={setDraft}
           multiline
           maxLength={MAX_MESSAGE}
-          style={styles.input}
+          style={[styles.input, fontFamily !== undefined && { fontFamily }]}
         />
         <Pressable
           accessibilityRole="button"
