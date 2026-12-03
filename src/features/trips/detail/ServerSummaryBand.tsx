@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { TripStatusChip } from '@/components/TripStatus'
+import { VehicleNameText } from '@/components/VehicleLine'
 import { useFormat, useT } from '@/lib/i18n'
 import { useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
@@ -18,11 +19,11 @@ export function ServerSummaryBand({ detail }: { detail: ServerTripDetail }) {
   const t = useT()
   const format = useFormat()
   const { departureAt } = detail
-  const meta = [
+  const departs =
     departureAt === null
       ? t('officeServer.trips.noDeparture')
-      : t('officeServer.trips.departure', { time: format.time(departureAt), date: format.date(departureAt) }),
-    detail.vehicleName === '' ? t('officeServer.trips.noVehicle') : detail.vehicleName,
+      : t('officeServer.trips.departure', { time: format.time(departureAt), date: format.date(departureAt) })
+  const rest = [
     detail.driverName === null ? t('trips.detail.noDriver') : `${t('trips.detail.driver')} ${detail.driverName}`,
     t('companyTrips.packageCount', { count: detail.packageCount }),
   ].join(' · ')
@@ -32,9 +33,14 @@ export function ServerSummaryBand({ detail }: { detail: ServerTripDetail }) {
         {detail.name}
       </AppText>
       <View style={styles.chips}>
-        <TripStatusChip status={detail.status} />
+        <TripStatusChip status={detail.status} onSky />
       </View>
-      <AppText color={colors.skyText2}>{meta}</AppText>
+      {/* Một dòng chữ: xuất phát · xe (biển số mono) · tài xế · số kiện */}
+      <AppText color={colors.skyText2}>
+        {`${departs} · `}
+        {detail.vehicleName === '' ? t('officeServer.trips.noVehicle') : <VehicleNameText name={detail.vehicleName} color={colors.skyText2} />}
+        {` · ${rest}`}
+      </AppText>
     </View>
   )
 }

@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
+import { VehicleNameText } from '@/components/VehicleLine'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import { vnClock } from '@/lib/mock-db'
@@ -22,23 +23,25 @@ export function TripSummaryBand({ detail }: { detail: FullTripDetail }) {
   const format = useFormat()
   const { trip, vehicle, driver } = detail
   const subs = [detail.sub, detail.extraSub].filter((sub): sub is TripSubStatus => sub !== null)
-  const meta = [
-    `${t('trips.detail.runDate')} ${format.date(calendarDate(trip.scheduledDate))}${t('trips.detail.departsAt')} ${vnClock(new Date(trip.departureAt))}`,
-    vehicle.name,
-    trip.driverId === null ? t('trips.detail.noDriver') : `${t('trips.detail.driver')} ${driver?.fullName ?? trip.driverId}`,
-  ].join(' · ')
+  const departs = `${t('trips.detail.runDate')} ${format.date(calendarDate(trip.scheduledDate))}${t('trips.detail.departsAt')} ${vnClock(new Date(trip.departureAt))}`
+  const driverText = trip.driverId === null ? t('trips.detail.noDriver') : `${t('trips.detail.driver')} ${driver?.fullName ?? trip.driverId}`
   return (
     <View style={styles.band}>
       <AppText variant="heading" color={colors.skyText}>
         {trip.name}
       </AppText>
       <View style={styles.chips}>
-        <TripStatusChip status={detail.status} />
+        <TripStatusChip status={detail.status} onSky />
         {subs.map((sub) => (
-          <TripSubStatusTag key={sub.kind} sub={sub} />
+          <TripSubStatusTag key={sub.kind} sub={sub} onSky />
         ))}
       </View>
-      <AppText color={colors.skyText2}>{meta}</AppText>
+      {/* Một dòng chữ: ngày chạy · xe (biển số mono) · tài xế */}
+      <AppText color={colors.skyText2}>
+        {`${departs} · `}
+        <VehicleNameText name={vehicle.name} color={colors.skyText2} />
+        {` · ${driverText}`}
+      </AppText>
     </View>
   )
 }

@@ -43,14 +43,14 @@ export function VehicleLine({ name, muted = false }: { readonly name: string; re
  * Tên xe "Tên · biển số" viết liền trong một dòng chữ (giá trị của thẻ thông tin): tên theo chữ thường, biển số JetBrains Mono. Tên không theo
  * dạng đó thì cả chuỗi là chữ thường — không có gì là mã.
  */
-export function VehicleNameText({ name, variant }: { readonly name: string; readonly variant?: TextVariant }) {
+export function VehicleNameText({ name, variant, color }: { readonly name: string; readonly variant?: TextVariant; readonly color?: string }) {
   const styles = useStyles()
   const { model, plate } = vehicleParts(name)
   return (
-    <AppText variant={variant}>
+    <AppText variant={variant} color={color}>
       {plate === null ? model : `${model} · `}
       {plate === null ? null : (
-        <AppText variant={variant} font="mono" style={styles.plate}>
+        <AppText variant={variant} color={color} font="mono" style={styles.plate}>
           {plate}
         </AppText>
       )}
