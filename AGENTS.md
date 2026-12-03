@@ -276,7 +276,7 @@ src/
   components/          component dùng từ hai feature trở lên: AppText, Button, IconButton, TextField, Screen, Card, Chip,
                        ChoiceGroup, FilterChips (hàng tab / công tắc lọc cuộn ngang), Sheet, Banner, StateView, Skeleton (khung xương), LanguageSwitch,
                        TripStatus, StopDot, SkyActions (hàng điều khiển bên phải dải trời), SkyBackdrop (nền dải trời), SkyStat (ô số trên
-                       dải trời), Amount (số kèm đơn vị nhỏ), ShareBar (thanh tỷ trọng)
+                       dải trời), SkyTabs (tab chọn một trên dải trời), Amount (số kèm đơn vị nhỏ), ShareBar (thanh tỷ trọng)
     map/               ← chép từ web: phần thuần của ô chọn toạ độ (`coordinates.ts`, `place-search.ts`)
     verify/            đối chiếu kiện ba mức của tài xế và kho (mục 7): `PackageVerifySheet`, `QrScanner`, `ManualConfirmForm`,
                        `CandidatePicker`
@@ -585,7 +585,8 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
   Điều khiển trên dải trời nền đặc — **không kính, không blur** (Liquid Glass chỉ có ở iOS 26, Apple cấm ở lớp nội dung, chưa đo ngoài nắng).
 - **Phần tổng trên dải trời** (`Screen hero`, chỉ khi `scroll`): màn có một con số chính (phiếu lương) đặt nó trên nền `skyEnd` nối liền dải
   trời, cuộn cùng nội dung: nhãn `skyText2`, số `Amount variant="figure"` trắng, các ô `SkyStat` nền đặc `skySolid`, chip `onSky`. Cảnh
-  báo (`Banner`) vẫn nằm ở nội dung bên dưới. Màn danh sách giữ dải trời thấp, không đặt số lên đó.
+  báo (`Banner`) vẫn nằm ở nội dung bên dưới. Màn danh sách giữ dải trời thấp, không đặt số lên đó. Tab đổi chính con số đó (nhóm lương
+  của bảng lương quản lý) nằm cùng nó trên dải trời: `SkyTabs` (rãnh nền đặc, tab chọn có dấu tích, cao 56).
 - **Số kèm đơn vị** dùng `Amount`: số đều cột, ký hiệu tiền / đơn vị nhỏ và nhạt hơn số (`splitAffix` tách chuỗi đã định dạng, không tự
   ghép đơn vị).
 - **Thanh tỷ trọng** (`ShareBar`, `useShareColors`): các khoản cộng của một tổng (cơ cấu thu nhập) theo thứ tự dòng, màu `share1…4` (thang

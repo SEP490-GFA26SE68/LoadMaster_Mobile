@@ -8,7 +8,9 @@ import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
 
-import { MetricTile, PayrollHero } from '../PayrollSummaryCard'
+import { SkyStat } from '@/components/SkyStat'
+
+import { PayrollSkyHero } from '../PayrollSummaryCard'
 import { dispatcherPayrollTotals } from './company-dispatcher-payroll-model'
 import { driverPayrollTotals } from './company-driver-payroll-model'
 import type { CompanyPayrollBoard } from './company-payroll-sources'
@@ -17,20 +19,19 @@ import type { PayrollGroup } from './payroll-groups'
 
 type Tile = { readonly label: string; readonly value: string }
 
-/** Tổng của một nhóm trong kỳ: tiền, số người và hai chỉ số của nhóm. */
+/** Tổng của một nhóm trong kỳ, đặt trên dải trời: tiền, số người và hai chỉ số của nhóm. Dải bản nháp nằm ở nội dung bên dưới. */
 export function CompanyPayrollTotals({ board, periodLabel }: { readonly board: CompanyPayrollBoard; readonly periodLabel: string }) {
   const t = useT()
   const { totalVnd, tiles } = useBoardTotals(board)
   return (
-    <PayrollHero
+    <PayrollSkyHero
       period={board.period}
       status={board.status}
       name=""
       totalLabel={t(`payroll.company.${board.group}.totalLabel`, { period: periodLabel })}
-      draftNotice={t(`payroll.company.${board.group}.draftNotice`)}
       totalVnd={totalVnd}
-      metrics={tiles.map(({ label, value }) => (
-        <MetricTile key={label} label={label} value={value} />
+      stats={tiles.map(({ label, value }) => (
+        <SkyStat key={label} testID="payroll-metric" label={label} value={value} />
       ))}
     />
   )

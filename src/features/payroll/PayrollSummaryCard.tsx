@@ -4,32 +4,14 @@ import { View } from 'react-native'
 import { Amount } from '@/components/Amount'
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
-import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { SkyStat } from '@/components/SkyStat'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { space, type BadgeTone } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import type { CalculatedPayrollStatement, PayrollPeriodStatus } from './payroll-model'
 import { payrollPeriodParts, type PayrollPeriodKey } from './payroll-period'
-
-/** Vừa một khối lượng hàng chục tấn kèm đơn vị ("22.795,5 kg") ở cỡ 16; ba chỉ số không đủ chỗ trên điện thoại thì xuống hàng, không thu nhỏ số. */
-const METRIC_MIN_WIDTH = 112
-
-type PayrollHeroProps = {
-  readonly period: PayrollPeriodKey
-  readonly status: PayrollPeriodStatus
-  /** Tên người nhận lương; rỗng thì không có dòng tên. */
-  readonly name: string
-  readonly totalVnd: number
-  /** Hàng chỉ số dưới tổng tiền (`MetricTile`). */
-  readonly metrics: ReactNode
-  /** Nhãn trên tổng tiền; mặc định là "Tổng thu nhập <kỳ>". */
-  readonly totalLabel?: string
-  /** Câu của dải cảnh báo bản nháp; mặc định là câu cho người nhận lương. */
-  readonly draftNotice?: string
-}
 
 type PayrollSkyHeroProps = {
   readonly period: PayrollPeriodKey
@@ -39,6 +21,8 @@ type PayrollSkyHeroProps = {
   readonly totalVnd: number
   /** Các ô số liệu dưới tổng tiền (`SkyStat`). */
   readonly stats: ReactNode
+  /** Nhãn trên tổng tiền; mặc định là "Tổng thu nhập <kỳ>" của phiếu một người. */
+  readonly totalLabel?: string
 }
 
 /**
@@ -46,7 +30,7 @@ type PayrollSkyHeroProps = {
  * lý mở phiếu của họ): nhãn kỳ và tên, chip trạng thái kỳ, tổng tiền số lớn trắng với chữ "₫" nhỏ và nhạt, rồi các ô số liệu nền đặc. Dải
  * cảnh báo bản nháp nằm ở nội dung bên dưới (`PayrollDraftNotice`), không trên dải trời.
  */
-export function PayrollSkyHero({ period, status, name, totalVnd, stats }: PayrollSkyHeroProps) {
+export function PayrollSkyHero({ period, status, name, totalVnd, stats, totalLabel }: PayrollSkyHeroProps) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -56,7 +40,7 @@ export function PayrollSkyHero({ period, status, name, totalVnd, stats }: Payrol
     <View style={styles.skyHero}>
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
-          <AppText color={colors.skyText2}>{t('payroll.summary.totalLabel', { period: periodLabel })}</AppText>
+          <AppText color={colors.skyText2}>{totalLabel ?? t('payroll.summary.totalLabel', { period: periodLabel })}</AppText>
           {name !== '' ? (
             <AppText variant="label" color={colors.skyText} numberOfLines={1}>
               {name}
@@ -78,45 +62,6 @@ export function PayrollDraftNotice({ status, notice }: { readonly status: Payrol
   const t = useT()
   if (status !== 'DRAFT') return null
   return <Banner tone="warning">{notice ?? t('payroll.summary.draftNotice')}</Banner>
-}
-
-/**
- * Khung tổng lương tháng dùng chung (tài xế, nhân viên kho, điều phối viên, bảng lương của quản lý): thẻ thường, không dải màu; trạng thái kỳ
- * chỉ nằm ở chip. Tổng tiền là số lớn cùng màu chữ, hàng chỉ số ngăn bằng một đường mảnh — không ô màu. Kỳ Bản nháp có thêm dải cảnh báo.
- */
-export function PayrollHero({ period, status, name, totalVnd, metrics, totalLabel, draftNotice }: PayrollHeroProps) {
-  const { colors } = useTheme()
-  const styles = useStyles()
-  const t = useT()
-  const format = useFormat()
-  const periodLabel = t('payroll.period.label', payrollPeriodParts(period))
-  const statusTone: BadgeTone = status === 'LOCKED' ? 'success' : 'warning'
-
-  return (
-    <View style={styles.wrap}>
-      <Card>
-        <View style={styles.topRow}>
-          <View style={styles.titleBlock}>
-            <AppText color={colors.text3}>{totalLabel ?? t('payroll.summary.totalLabel', { period: periodLabel })}</AppText>
-            {name !== '' ? (
-              <AppText variant="label" numberOfLines={1}>
-                {name}
-              </AppText>
-            ) : null}
-          </View>
-          <Chip tone={statusTone} label={t(`payroll.status.${status}`)} />
-        </View>
-
-        <Amount value={format.currency(totalVnd)} variant="display" unitColor={colors.text3} fit style={styles.amount} />
-
-        <View testID="payroll-metrics" style={styles.metricsRow}>
-          {metrics}
-        </View>
-      </Card>
-
-      {status === 'DRAFT' ? <Banner tone="warning">{draftNotice ?? t('payroll.summary.draftNotice')}</Banner> : null}
-    </View>
-  )
 }
 
 type PayrollSummaryCardProps = {
@@ -143,26 +88,7 @@ export function PayrollSummaryHero({ statement }: PayrollSummaryCardProps) {
   )
 }
 
-/**
- * Một chỉ số của `PayrollHero`: nhãn trên, số dưới, cùng màu chữ như mọi số khác — màu không nói số tốt hay xấu. Rộng ít nhất
- * `METRIC_MIN_WIDTH`, hết chỗ thì xuống hàng và giãn hết hàng.
- */
-export function MetricTile({ label, value }: { readonly label: string; readonly value: string }) {
-  const { colors } = useTheme()
-  const styles = useStyles()
-  return (
-    <View testID="payroll-metric" style={styles.metric}>
-      <AppText color={colors.text3} numberOfLines={2}>
-        {label}
-      </AppText>
-      <AppText variant="label" numberOfLines={1} adjustsFontSizeToFit style={styles.tabular}>
-        {value}
-      </AppText>
-    </View>
-  )
-}
-
-const useStyles = createStyles(({ colors }) => ({
+const useStyles = createStyles(() => ({
   skyHero: {
     gap: space[3],
   },
@@ -175,9 +101,6 @@ const useStyles = createStyles(({ colors }) => ({
     gap: space[2],
     marginTop: space[1],
   },
-  wrap: {
-    gap: space[3],
-  },
   topRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -188,27 +111,5 @@ const useStyles = createStyles(({ colors }) => ({
     flex: 1,
     minWidth: 0,
     gap: 2,
-  },
-  amount: {
-    letterSpacing: -0.5,
-    fontVariant: ['tabular-nums'],
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'stretch',
-    columnGap: space[4],
-    rowGap: space[3],
-    paddingTop: space[3],
-    borderTopWidth: 1,
-    borderTopColor: colors.lineSoft,
-  },
-  metric: {
-    flex: 1,
-    minWidth: METRIC_MIN_WIDTH,
-    gap: 2,
-  },
-  tabular: {
-    fontVariant: ['tabular-nums'],
   },
 }))

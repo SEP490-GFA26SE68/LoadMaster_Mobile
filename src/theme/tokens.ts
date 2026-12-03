@@ -102,6 +102,8 @@ export const colors = {
   skyGlow: 'rgba(0, 195, 212, 0.42)',
   skyGlow2: 'rgba(0, 138, 157, 0.45)',
   skyDot: 'rgba(155, 237, 242, 0.13)',
+  /** Tab đang chọn trên dải trời (`SkyTabs`): chữ trắng trên nền này 5,6:1 */
+  skySelected: cyan[700],
   /** Viền mảnh của ô số liệu nền đặc trên dải trời — trang trí, không phải viền điều khiển */
   skyTileBorder: 'rgba(155, 237, 242, 0.18)',
 
