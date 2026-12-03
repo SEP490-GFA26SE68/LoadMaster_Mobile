@@ -62,7 +62,7 @@ export function DemoAccounts({ onPick }: { onPick: (email: string, password: str
                   <RoleBadge role={account.role} />
                 </View>
                 <View style={styles.emailWrapper}>
-                  <AppText variant="body" color={colors.text2} style={styles.emailText} numberOfLines={1}>
+                  <AppText variant="body" font="mono" color={colors.text2} style={styles.emailText} numberOfLines={1}>
                     {account.email}
                   </AppText>
                   <ChevronRight size={18} color={colors.text3} />
@@ -150,7 +150,6 @@ const useStyles = createStyles(({ colors }) => ({
   },
   emailText: {
     fontSize: 13,
-    fontFamily: 'Courier',
     flexShrink: 1,
   },
 }))

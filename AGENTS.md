@@ -282,7 +282,8 @@ src/
                        `CandidatePicker`
   data/                lớp dữ liệu (mục 5): config.ts, adapter.ts, mock-db.ts, http/
   theme/               `tokens.ts` bảng màu sáng, khoảng cách, bo góc, thang chữ; `dark.ts` bảng màu tối; `theme.tsx` `ThemeProvider`, `useTheme`,
-                       `createStyles` (mục 7); `preference.ts` lựa chọn Sáng / Tối / Theo máy; `stop-ink.ts` màu chữ trên màu điểm giao
+                       `createStyles` (mục 7); `preference.ts` lựa chọn Sáng / Tối / Theo máy; `stop-ink.ts` màu chữ trên màu điểm giao;
+                       `fonts.ts` bộ font (Archivo, Be Vietnam Pro, JetBrains Mono — TTF tĩnh ở `assets/fonts/`, giấy phép OFL cùng thư mục)
   lib/
     i18n/              từ điển vi/en và hạ tầng dịch
     format.ts          số, đơn vị, ngày giờ theo ngôn ngữ
@@ -569,6 +570,12 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
   `contentStyle` / `sceneStyle`. `userInterfaceStyle: automatic` ở `app.json` là cấu hình native — đổi thì dựng lại development build.
 - **Vùng chạm tối thiểu 56** (`TOUCH`) cho mọi nút, ô nhập, dòng bấm được, tab.
 - **Chữ nội dung tối thiểu 16.** Cỡ 14 (`meta`) chỉ cho chip, nhãn tab, mốc thời gian. Chữ dùng `AppText` với `variant`.
+- **Font như bản web** (`src/theme/fonts.ts`): tiêu đề (`display`, `title`, `heading`) Archivo — 700 ở độ rộng 112 %, 600 ở 106 % (bản
+  tĩnh, React Native không đọc trục độ rộng); chữ thân Be Vietnam Pro 400 / 500 / 600; mã (mã chuyến, biển số, mã kiện) JetBrains Mono —
+  `AppText font="mono"`, `Fact code`, ô `TextField code`. `AppText` chọn file theo độ đậm cuối cùng của style và đặt `fontWeight` về
+  `normal` (không làm đậm giả); không đặt `fontFamily` rời trong component — chỗ vẽ chữ không qua `AppText` (ô nhập, logo, thanh tab)
+  dùng `useFontFamily(role, weight)`. Font nạp lúc mở app bằng `expo-font` dưới splash (`useAppReady`, chờ tối đa `FONT_WAIT_MS`); chưa
+  nạp xong hay nạp lỗi thì chữ dùng font hệ thống. Thêm file font thì kiểm đủ chữ tiếng Việt (U+1EA0–U+1EF9, đ, ơ, ư, dấu kết hợp) và ₫.
 - **Mỗi màn đúng một nút `primary`.** Việc khác dùng `secondary`; trên dải trời dùng `skySolid`.
 - Nút chính: gradient dọc cyan như web (`primaryFillFrom → primaryFillTo`, vẽ bằng `react-native-svg` trong `Button`, vệt sáng 1 px ở mép
   trên, quầng cyan rất nhẹ), chữ tối (`onPrimary`); nút mờ không gradient. Nhấn chỉ trượt gradient xuống một bậc: không phóng to, không
