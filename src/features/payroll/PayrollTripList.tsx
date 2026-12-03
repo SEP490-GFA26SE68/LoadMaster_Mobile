@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Truck } from 'lucide-react-native'
+import { ChevronDown, ChevronUp } from 'lucide-react-native'
 import { useState, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 
@@ -6,7 +6,7 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space, TOUCH } from '@/theme/tokens'
+import { space, TOUCH } from '@/theme/tokens'
 
 import type { PayrollTripLine } from './payroll-model'
 import { PayrollTripCard } from './PayrollTripCard'
@@ -30,9 +30,12 @@ type PayrollLineListProps<T> = {
   readonly empty?: string
 }
 
-/** Khung "Chi tiết theo chuyến" dùng chung: mặc định hiện 5 chuyến đầu, mở rộng khi nhiều chuyến; kỳ không có chuyến thì một câu. */
+/**
+ * Khung "Chi tiết theo chuyến" dùng chung: một thẻ, mỗi chuyến một dòng ngăn bằng đường mảnh (dòng không có khung riêng). Mặc định hiện 5
+ * chuyến đầu, mở rộng khi nhiều chuyến; kỳ không có chuyến thì một câu.
+ */
 export function PayrollLineList<T>({ trips, keyOf, renderLine, empty }: PayrollLineListProps<T>) {
-  const { colors, badgeTones } = useTheme()
+  const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   const [expanded, setExpanded] = useState(false)
@@ -43,25 +46,20 @@ export function PayrollLineList<T>({ trips, keyOf, renderLine, empty }: PayrollL
 
   return (
     <Card style={styles.card}>
-      <View style={styles.header}>
-        <View style={[styles.headerBadge, { backgroundColor: badgeTones.azure.bg }]}>
-          <Truck color={badgeTones.azure.fg} size={18} strokeWidth={1.75} />
-        </View>
-        <AppText variant="heading" accessibilityRole="header">
-          {t('payroll.trips.title', { count: trips.length })}
-        </AppText>
-      </View>
+      <AppText variant="heading" accessibilityRole="header" style={styles.title}>
+        {t('payroll.trips.title', { count: trips.length })}
+      </AppText>
 
       {trips.length === 0 ? (
-        <View style={styles.emptyBox}>
-          <AppText variant="body" color={colors.text3} style={styles.emptyText}>
-            {empty ?? t('payroll.trips.empty')}
-          </AppText>
-        </View>
+        <AppText color={colors.text3} style={styles.empty}>
+          {empty ?? t('payroll.trips.empty')}
+        </AppText>
       ) : (
-        <View style={styles.list}>
-          {visibleTrips.map((line) => (
-            <View key={keyOf(line)}>{renderLine(line)}</View>
+        <View>
+          {visibleTrips.map((line, index) => (
+            <View key={keyOf(line)} style={index === 0 ? undefined : styles.divided}>
+              {renderLine(line)}
+            </View>
           ))}
 
           {hasMore ? (
@@ -85,36 +83,23 @@ export function PayrollLineList<T>({ trips, keyOf, renderLine, empty }: PayrollL
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(({ colors }) => ({
+  // Dòng chuyến chạm sát hai mép trong của thẻ để đường kẻ và nền khi nhấn chạy hết bề ngang
   card: {
-    borderLeftWidth: 4,
-    borderLeftColor: badgeTones.azure.fg,
+    paddingHorizontal: 0,
+    paddingBottom: space[1],
+    gap: space[1],
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
+  title: {
+    paddingHorizontal: space[4],
   },
-  headerBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+  empty: {
+    paddingHorizontal: space[4],
+    paddingBottom: space[3],
   },
-  list: {
-    gap: space[2],
-  },
-  emptyBox: {
-    paddingVertical: space[4],
-    paddingHorizontal: space[3],
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineSoft,
-  },
-  emptyText: {
-    textAlign: 'center',
+  divided: {
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
   },
   toggleButton: {
     flexDirection: 'row',
@@ -122,13 +107,10 @@ const useStyles = createStyles(({ colors, badgeTones }) => ({
     justifyContent: 'center',
     gap: space[1],
     minHeight: TOUCH,
-    paddingVertical: space[3],
-    borderRadius: radius.md,
-    backgroundColor: badgeTones.cyan.bg,
-    borderWidth: 1,
-    borderColor: badgeTones.cyan.border,
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
   },
   toggleButtonPressed: {
-    opacity: 0.75,
+    backgroundColor: colors.surface,
   },
 }))

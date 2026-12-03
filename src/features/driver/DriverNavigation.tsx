@@ -96,14 +96,12 @@ export function DriverNavigation({
       ? { instruction: '', maneuver: 'straight' as const, remainingMeters: remainingTo(destination, here) }
       : undefined))
 
-  const banner = screen.arrived
-    ? t('driver.guidance.arrived')
-    : next
-      ? t('driver.guidance.next', {
-          distance: formatDistance(next.remainingMeters, t),
-          instruction: instructionOf(next, screen.stop.name, t),
-        })
-      : t('driver.guidance.fallback', { name: screen.stop.name })
+  const banner = next
+    ? t('driver.guidance.next', {
+        distance: formatDistance(next.remainingMeters, t),
+        instruction: instructionOf(next, screen.stop.name, t),
+      })
+    : t('driver.guidance.fallback', { name: screen.stop.name })
 
   const leftover = departed && !screen.arrived ? remainingTrip(steps, here, destination) : undefined
   const thenText = next?.then
@@ -124,7 +122,8 @@ export function DriverNavigation({
     ? [{ id: screen.stop.ref, number: screen.stop.number, name: screen.stop.name, lat: destination.lat, lng: destination.lng }]
     : [])
 
-  const hud = departed
+  // Đã tới điểm thì không còn hướng dẫn đường: dòng "Đã đến điểm n lúc …" của màn đã nói điều đó, băng HUD chỉ lặp lại
+  const hud = departed && !screen.arrived
     ? {
         next: banner,
         then: thenText,

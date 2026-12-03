@@ -108,7 +108,7 @@ export function ManualConfirmCard({ tripId, enabled }: { tripId: string; enabled
                 </>
               ) : null
             }>
-            <AppText variant="label" style={styles.number}>
+            <AppText variant="label" font="mono" style={styles.number}>
               {row.packageInstanceId}
             </AppText>
             {row.packageName ? <AppText>{row.packageName}</AppText> : null}

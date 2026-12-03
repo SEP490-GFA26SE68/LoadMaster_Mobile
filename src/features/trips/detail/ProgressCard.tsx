@@ -8,7 +8,7 @@ import { Chip } from '@/components/Chip'
 import type { Formatter } from '@/lib/format'
 import { useFormat, useT, type TFunction } from '@/lib/i18n'
 import { createStyles, useTheme, type Theme } from '@/theme/theme'
-import { palette, radius, space } from '@/theme/tokens'
+import { radius, space } from '@/theme/tokens'
 
 import { tripProgress, type ProgressStep } from '../trip-progress'
 import type { FullTripDetail } from '../trips-model'
@@ -24,14 +24,18 @@ function lookOf(step: ProgressStep, closed: boolean): Look {
   return step.note ? 'next' : 'pending'
 }
 
-/** Mốc trên nền thẻ: nền, viền và màu dấu. Đang diễn ra dùng xanh lam (không tím). Màu chỉ để nhìn — trạng thái nằm ở chữ. */
+/**
+ * Mốc trên nền thẻ: nền, viền và màu dấu — một màu thương hiệu cho mọi mốc đã qua (kể cả hoàn thành), vòng cùng màu cho mốc đang diễn ra
+ * (có chấm giữa) và mốc kế tiếp (vòng rỗng); xám cho mốc chưa tới và mốc đã qua của chuyến đã khép. Màu ngữ nghĩa chỉ còn ở hai mốc cần
+ * nói: lỗi thời (hổ phách, kèm chip "Lỗi thời") và đã huỷ (đỏ, kèm chữ). Màu chỉ để nhìn — trạng thái nằm ở chữ.
+ */
 const dotsOf = ({ colors, badgeTones }: Theme): Record<Look, { readonly bg: string; readonly border: string; readonly mark: string }> => ({
-  done: { bg: palette.cyan[400], border: palette.cyan[400], mark: palette.cyan[950] },
-  closed: { bg: badgeTones.cyan.bg, border: badgeTones.cyan.border, mark: badgeTones.cyan.fg },
-  final: { bg: palette.green[500], border: palette.green[500], mark: palette.cyan[950] },
-  current: { bg: badgeTones.azure.bg, border: palette.azure[500], mark: palette.azure[500] },
-  next: { bg: colors.bg, border: palette.cyan[500], mark: palette.cyan[500] },
-  stale: { bg: badgeTones.warning.bg, border: palette.amber[500], mark: badgeTones.warning.fg },
+  done: { bg: colors.primaryFill, border: colors.primaryFill, mark: colors.onPrimary },
+  closed: { bg: badgeTones.neutral.bg, border: colors.border, mark: colors.text3 },
+  final: { bg: colors.primaryFill, border: colors.primaryFill, mark: colors.onPrimary },
+  current: { bg: colors.bg, border: colors.primaryFill, mark: colors.primaryFill },
+  next: { bg: colors.bg, border: colors.primary, mark: colors.primary },
+  stale: { bg: badgeTones.warning.bg, border: badgeTones.warning.fg, mark: badgeTones.warning.fg },
   cancel: { bg: colors.dangerFill, border: colors.dangerFill, mark: colors.onDanger },
   pending: { bg: colors.bg, border: colors.border, mark: colors.border },
 })
@@ -142,17 +146,17 @@ function barOf(step: ProgressStep, t: TFunction, format: Formatter): { count: st
   return null
 }
 
-const useStyles = createStyles(({ colors }) => ({
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   row: { flexDirection: 'row', gap: space[3] },
   rail: { alignItems: 'center', width: 24 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   inner: { width: 8, height: 8, borderRadius: 4 },
   line: { flex: 1, width: 2, minHeight: space[3], marginVertical: space[1], borderRadius: 1, backgroundColor: colors.border },
-  lineReached: { backgroundColor: palette.cyan[300] },
+  lineReached: { backgroundColor: badgeTones.cyan.border },
   body: { flex: 1, gap: space[1], paddingTop: 0 },
   bodyGap: { paddingBottom: space[4] },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
   meter: { height: 6, maxWidth: 200, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.lineSoft },
-  meterFill: { height: '100%', borderRadius: radius.pill, backgroundColor: palette.azure[500] },
+  meterFill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primaryFill },
   number: { fontVariant: ['tabular-nums'] },
 }))

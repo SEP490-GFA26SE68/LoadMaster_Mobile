@@ -13,7 +13,7 @@ import { DepotCard } from './DepotCard'
 import { DispatcherCard } from './DispatcherCard'
 import { StopsTimelineSection } from './StopsTimeline'
 import { TripDetailFooter } from './TripDetailFooter'
-import { TripDetailHeroCard } from './TripDetailHeroCard'
+import { TripDetailHero } from './TripDetailHeroCard'
 import { TripRouteMapSection } from './TripDetailMap'
 import { VehicleDetailCard } from './VehicleDetailCard'
 
@@ -36,10 +36,10 @@ export function DriverTripDetailScreen({ tripId }: { readonly tripId: string }) 
       leading={<IconButton icon={ArrowLeft} tone="sky" label={t('common.back')} onPress={back} />}
       scroll={data !== undefined}
       refresh={data !== undefined ? { refreshing: query.isRefetching, onRefresh: () => void query.refetch() } : undefined}
+      hero={data ? <TripDetailHero detail={data} /> : undefined}
       footer={data ? <TripDetailFooter detail={data} /> : undefined}>
       {data ? (
         <View style={styles.content}>
-          <TripDetailHeroCard detail={data} />
           {data.dispatcher ? <DispatcherCard dispatcher={data.dispatcher} /> : null}
           <DepotCard detail={data} />
           <VehicleDetailCard detail={data} />

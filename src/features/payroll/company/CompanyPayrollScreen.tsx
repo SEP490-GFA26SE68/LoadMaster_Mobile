@@ -1,17 +1,20 @@
 import { useRouter } from 'expo-router'
 import { Calculator, Lock, LockOpen, SlidersHorizontal, Trash2 } from 'lucide-react-native'
 import { useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
-import { FilterChips } from '@/components/FilterChips'
 import { Screen } from '@/components/Screen'
 import { SkyActions } from '@/components/SkyActions'
+import { SkyTabs } from '@/components/SkyTabs'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { AssistantButton } from '@/features/assistant/AssistantButton'
-import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
+import { dataErrorMessage, useT } from '@/lib/i18n'
+import { space } from '@/theme/tokens'
 
 import type { PayrollPeriodKey } from '../payroll-period'
+import { PayrollDraftNotice } from '../PayrollSummaryCard'
 import { usePayrollPeriod } from '../usePayrollPeriod'
 import { rateForPeriod } from './board-people'
 import { companyPayrollPersonHref, companyPayrollRatesHref } from './company-payroll-routes'
@@ -29,7 +32,6 @@ type Outcome = { readonly group: PayrollGroup; readonly period: PayrollPeriodKey
  */
 export function CompanyPayrollScreen() {
   const t = useT()
-  const format = useFormat()
   const router = useRouter()
   const { period, periodLabel, actions, below } = usePayrollPeriod()
   const [group, setGroup] = useState<PayrollGroup>('driver')
@@ -103,16 +105,20 @@ export function CompanyPayrollScreen() {
         </SkyActions>
       }
       below={below}
+      hero={
+        <View style={styles.hero}>
+          <SkyTabs
+            label={t('payroll.company.groupLabel')}
+            options={PAYROLL_GROUPS.map((value) => ({ value, label: t(`payroll.company.groups.${value}`) }))}
+            selected={group}
+            onPress={setGroup}
+          />
+          {ready && board !== null ? <CompanyPayrollTotals board={board} periodLabel={periodLabel} /> : null}
+        </View>
+      }
       scroll
       refresh={{ refreshing: query.isRefetching && !run.isPending, onRefresh: refresh }}
       footer={footer()}>
-      <FilterChips
-        label={t('payroll.company.groupLabel')}
-        chips={PAYROLL_GROUPS.map((value) => ({ value, label: t(`payroll.company.groups.${value}`) }))}
-        selected={group}
-        onPress={setGroup}
-        formatCount={format.integer}
-      />
       {shown === null ? null : <Banner tone={shown.tone}>{shown.text}</Banner>}
       {query.isPending ? (
         <LoadingState label={t('payroll.company.loading')} shape="list" />
@@ -122,7 +128,7 @@ export function CompanyPayrollScreen() {
         <CompanyPayrollNotCalculated group={group} periodLabel={periodLabel} hasRate={hasRate} />
       ) : (
         <>
-          <CompanyPayrollTotals board={board} periodLabel={periodLabel} />
+          <PayrollDraftNotice status={board.status} notice={t(`payroll.company.${group}.draftNotice`)} />
           <CompanyPersonList
             board={board}
             rates={rates.data ?? []}
@@ -154,3 +160,8 @@ export function CompanyPayrollScreen() {
     </Screen>
   )
 }
+
+const styles = StyleSheet.create({
+  // Nhóm lương nằm trên dải trời cùng phần tổng: đổi nhóm là đổi con số ngay bên dưới nó
+  hero: { gap: space[5] },
+})

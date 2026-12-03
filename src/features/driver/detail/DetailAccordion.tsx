@@ -1,101 +1,67 @@
+import { ChevronDown, ChevronUp } from 'lucide-react-native'
 import { useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
-import { useTheme } from '@/theme/theme'
-import { radius, space, type BadgeTone } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { radius, space, TOUCH } from '@/theme/tokens'
 
 interface DetailAccordionProps {
-  readonly icon: LucideIcon
-  readonly tone: BadgeTone
   readonly title: string
-  /** Một dòng hiện lúc thẻ đang đóng. */
-  readonly summary: string | undefined
+  /** Một dòng hiện lúc thẻ đang đóng: chữ, hoặc một `AppText` đã dựng sẵn (khi cần mã viết mono). */
+  readonly summary: ReactNode
   readonly children: ReactNode
 }
 
-/** Thẻ thu gọn của màn Chi tiết chuyến: bấm đầu thẻ để mở hoặc đóng. */
-export function DetailAccordion({ icon: Icon, tone, title, summary, children }: DetailAccordionProps) {
-  const { colors, badgeTones } = useTheme()
+/**
+ * Thẻ thu gọn của màn Chi tiết chuyến: bấm đầu thẻ (cao 56, nền đổi nhẹ khi nhấn) để mở hoặc đóng. Thẻ nào cũng như nhau — không dải màu, không
+ * icon trong ô màu; nội dung mở ra nằm dưới một đường kẻ mảnh.
+ */
+export function DetailAccordion({ title, summary, children }: DetailAccordionProps) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const [open, setOpen] = useState(false)
-  const accent = badgeTones[tone]
+  const Chevron = open ? ChevronUp : ChevronDown
 
   return (
-    <Card style={[styles.accentCard, { borderLeftColor: accent.fg }]}>
+    <Card>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((prev) => !prev)}
-        style={({ pressed }) => [styles.accordionHeader, pressed && styles.accordionHeaderPressed]}>
-        <View style={styles.accordionHeaderLeft}>
-          <View style={[styles.iconBadge, { backgroundColor: accent.bg }]}>
-            <Icon size={18} color={accent.fg} />
-          </View>
-          <View style={styles.accordionTitleCol}>
-            <AppText variant="heading" style={styles.flexShrink}>
-              {title}
+        style={({ pressed }) => [styles.header, pressed && styles.pressed]}>
+        <View style={styles.titleCol}>
+          <AppText variant="heading">{title}</AppText>
+          {open || summary === undefined ? null : typeof summary === 'string' ? (
+            <AppText color={colors.text2} numberOfLines={1}>
+              {summary}
             </AppText>
-            {!open && summary !== undefined ? (
-              <AppText variant="meta" color={accent.fg} numberOfLines={1}>
-                {summary}
-              </AppText>
-            ) : null}
-          </View>
+          ) : (
+            summary
+          )}
         </View>
-        <View style={styles.chevronWrap}>
-          {open ? <ChevronUp size={20} color={accent.fg} /> : <ChevronDown size={20} color={colors.text2} />}
-        </View>
+        <Chevron size={20} color={colors.text2} strokeWidth={1.5} />
       </Pressable>
-      {open ? children : null}
+      {open ? <View style={styles.body}>{children}</View> : null}
     </Card>
   )
 }
 
-const styles = StyleSheet.create({
-  accordionHeaderLeft: {
-    flex: 1,
-    minWidth: 0,
+const useStyles = createStyles(({ colors }) => ({
+  // Vùng nhấn tràn ra lề trong của thẻ một chút để nền khi nhấn không dính sát chữ
+  header: {
+    minHeight: TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],
-  },
-  chevronWrap: {
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  flexShrink: {
-    flexShrink: 1,
-  },
-  accordionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-    paddingVertical: space[1],
-    borderRadius: radius.sm,
-  },
-  accordionHeaderPressed: {
-    opacity: 0.75,
-  },
-  accordionTitleCol: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  accentCard: {
-    borderLeftWidth: 4,
-  },
-  iconBadge: {
-    width: 34,
-    height: 34,
+    marginHorizontal: -space[2],
+    marginVertical: -space[2],
+    paddingHorizontal: space[2],
+    paddingVertical: space[2],
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
   },
-})
+  pressed: { backgroundColor: colors.surface },
+  titleCol: { flex: 1, minWidth: 0, gap: 2 },
+  body: { paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
+}))

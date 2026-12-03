@@ -38,7 +38,7 @@ export function PackageTypeCard({ item }: { item: PackageTypeItem }) {
       <View style={styles.row}>
         <AppText variant="label">{item.name}</AppText>
         {item.code === null ? null : (
-          <AppText color={colors.text2} style={styles.number}>
+          <AppText color={colors.text2} font="mono" style={styles.number}>
             {item.code}
           </AppText>
         )}

@@ -2,7 +2,7 @@ import { Screen } from '@/components/Screen'
 import { ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
-import { DispatcherPayrollCards } from './DispatcherPayrollCards'
+import { DispatcherPayrollCards, DispatcherPayrollHero } from './DispatcherPayrollCards'
 import { PayrollUncalculatedCard } from './PayrollUncalculatedCard'
 import { usePayrollPeriod } from './usePayrollPeriod'
 import { useMyDispatcherPayroll } from './usePayrollQueries'
@@ -21,6 +21,7 @@ export function DispatcherPayrollScreen() {
       title={t('payroll.title')}
       actions={actions}
       below={below}
+      hero={query.data?.calculated === true ? <DispatcherPayrollHero statement={query.data} /> : undefined}
       scroll
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (

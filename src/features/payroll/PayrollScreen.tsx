@@ -3,7 +3,7 @@ import { ErrorState, LoadingState } from '@/components/StateView'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
 import { PayrollBreakdownCard } from './PayrollBreakdownCard'
-import { PayrollSummaryCard } from './PayrollSummaryCard'
+import { PayrollDraftNotice, PayrollSummaryHero } from './PayrollSummaryCard'
 import { PayrollTripList } from './PayrollTripList'
 import { PayrollUncalculatedCard } from './PayrollUncalculatedCard'
 import { useMyPayroll } from './usePayrollQueries'
@@ -23,6 +23,7 @@ export function PayrollScreen() {
       title={t('payroll.title')}
       actions={actions}
       below={below}
+      hero={query.data?.calculated === true ? <PayrollSummaryHero statement={query.data} /> : undefined}
       scroll
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (
@@ -33,7 +34,7 @@ export function PayrollScreen() {
         <PayrollUncalculatedCard periodLabel={periodLabel} description={t('payroll.uncalculated.description')} onPrevious={handlePrevious} />
       ) : (
         <>
-          <PayrollSummaryCard statement={query.data} />
+          <PayrollDraftNotice status={query.data.status} />
           <PayrollBreakdownCard statement={query.data} />
           <PayrollTripList key={query.data.period} trips={query.data.trips} />
         </>

@@ -134,7 +134,9 @@ function Statement({ statement }: { statement: Extract<DriverPayrollStatement, {
         statement.trips.map((trip) => (
           <Card key={trip.tripId}>
             <View style={styles.tripHeading}>
-              <AppText variant="label">{trip.tripCode}</AppText>
+              <AppText variant="label" font="mono">
+                {trip.tripCode}
+              </AppText>
               <AppText>{shareLabel(trip.sharePercent, format)}</AppText>
             </View>
             <AppText color={colors.text2}>

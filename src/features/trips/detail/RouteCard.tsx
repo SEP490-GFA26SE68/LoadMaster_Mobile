@@ -1,4 +1,4 @@
-import { Clock, Warehouse } from 'lucide-react-native'
+import { Clock } from 'lucide-react-native'
 import { useMemo } from 'react'
 import { View } from 'react-native'
 
@@ -9,12 +9,13 @@ import { useCan } from '@/features/auth/AuthProvider'
 import { useFormat, useT } from '@/lib/i18n'
 import { vnClock, type TripEta } from '@/lib/mock-db'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import { routeProgress, type RouteProgress } from '../trip-detail'
 import { stopRows } from '../trip-summary'
 import type { FullTripDetail } from '../trips-model'
 import { durationLabel, stopStates } from './route-view'
+import { DepotMark, RouteNode } from '@/components/RouteNode'
 import { StopItem } from './StopItem'
 
 /**
@@ -49,13 +50,14 @@ export function RouteCard({ detail }: { detail: FullTripDetail }) {
       </View>
       {progress ? <DeliverySummary progress={progress} /> : <PlanBar eta={eta} stopCount={stops.length} />}
       {progress && trip.phase === 'delivering' && can('monitoring.view') ? <AppText color={colors.text3}>{t('companyTrips.detail.liveEta')}</AppText> : null}
-      <View style={styles.list}>
-        <DepotRow name={trip.depot.name} departedAt={progress?.departedAt} departure={vnClock(new Date(trip.departureAt))} />
+      <View>
+        <DepotRow name={trip.depot.name} departedAt={progress?.departedAt} departure={vnClock(new Date(trip.departureAt))} last={stops.length === 0} />
         {stops.map((stop, index) => (
           <StopItem
             key={stop.id}
             stop={stop}
             total={stops.length}
+            last={index === stops.length - 1}
             state={states?.[index]}
             eta={etas.get(stop.id)}
             missingCoordinates={planning && (stop.lat === undefined || stop.lng === undefined)}
@@ -96,7 +98,10 @@ function PlanBar({ eta, stopCount }: { eta: TripEta | null; stopCount: number })
   )
 }
 
-/** Số tổng hợp của việc giao (như đầu sơ đồ tuyến của web khi chuyến đang giao / đã giao): mỗi số một dòng "nhãn — giá trị". */
+/**
+ * Số tổng hợp của việc giao (như đầu sơ đồ tuyến của web khi chuyến đang giao / đã giao): mỗi số một dòng "nhãn — giá trị", các dòng ngăn
+ * bằng đường mảnh, không ô nền. Số cùng màu chữ — điểm đã giao hết hay số sự cố không tô màu.
+ */
 function DeliverySummary({ progress }: { progress: RouteProgress }) {
   const { colors } = useTheme()
   const styles = useStyles()
@@ -105,25 +110,22 @@ function DeliverySummary({ progress }: { progress: RouteProgress }) {
   const n = format.integer
   const { stops, packages, issues, departedAt, completedAt } = progress
   const ratio = (done: number, total: number) => t('trips.route.summary.ratio', { done: n(done), total: n(total) })
-  const items: { key: string; label: string; value: string; color?: string }[] = [
-    {
-      key: 'stops',
-      label: t('trips.route.summary.stops'),
-      value: `${ratio(stops.done, stops.total)} ${t('trips.route.summary.stopsUnit')}`,
-      ...(stops.done === stops.total ? { color: colors.success } : {}),
-    },
+  const items: { key: string; label: string; value: string }[] = [
+    { key: 'stops', label: t('trips.route.summary.stops'), value: `${ratio(stops.done, stops.total)} ${t('trips.route.summary.stopsUnit')}` },
     { key: 'packages', label: t('trips.route.summary.packages'), value: `${ratio(packages.done, packages.total)} ${t('trips.route.summary.packagesUnit')}` },
-    { key: 'issues', label: t('trips.route.summary.issues'), value: n(issues), ...(issues > 0 ? { color: colors.warning } : {}) },
+    { key: 'issues', label: t('trips.route.summary.issues'), value: n(issues) },
     completedAt
       ? { key: 'window', label: t('trips.route.summary.window'), value: t('trips.route.summary.windowValue', { from: format.time(departedAt), to: format.time(completedAt) }) }
       : { key: 'departed', label: t('trips.route.summary.departed'), value: format.time(departedAt) },
   ]
   return (
-    <View style={styles.summary}>
+    <View>
       {items.map((item) => (
         <View key={item.key} accessible accessibilityLabel={`${item.label}: ${item.value}`} style={styles.summaryItem}>
-          <AppText color={colors.text3}>{item.label}</AppText>
-          <AppText variant="label" color={item.color ?? colors.text} style={styles.number}>
+          <AppText color={colors.text3} style={styles.summaryLabel}>
+            {item.label}
+          </AppText>
+          <AppText variant="label" style={styles.summaryValue}>
             {item.value}
           </AppText>
         </View>
@@ -133,57 +135,41 @@ function DeliverySummary({ progress }: { progress: RouteProgress }) {
 }
 
 /** Kho xuất phát ở đầu tuyến: tên kho và giờ xuất phát — giờ xe đã rời kho, hoặc giờ dự kiến (giờ Việt Nam). */
-function DepotRow({ name, departedAt, departure }: { name: string; departedAt: string | undefined; departure: string }) {
+function DepotRow({ name, departedAt, departure, last }: { name: string; departedAt: string | undefined; departure: string; last: boolean }) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const time = departedAt ? t('trips.route.departed', { time: format.time(departedAt) }) : t('trips.route.plannedDeparture', { time: departure })
   return (
-    <View accessible accessibilityLabel={[t('trips.route.depot'), name, time].join(', ')} style={styles.row}>
-      <View style={styles.depotMark}>
-        <Warehouse color={colors.text2} size={18} strokeWidth={1.5} />
+    <RouteNode accessible accessibilityLabel={[t('trips.route.depot'), name, time].join(', ')} last={last} mark={<DepotMark />}>
+      <AppText variant="label">{t('trips.route.depot')}</AppText>
+      <AppText color={colors.text3}>{name}</AppText>
+      <View style={styles.line}>
+        <Clock color={colors.text3} size={16} strokeWidth={1.75} />
+        <AppText color={colors.text2} style={styles.number}>
+          {time}
+        </AppText>
       </View>
-      <View style={styles.body}>
-        <AppText variant="label">{t('trips.route.depot')}</AppText>
-        <AppText color={colors.text3}>{name}</AppText>
-        <View style={styles.line}>
-          <Clock color={colors.text3} size={16} strokeWidth={1.75} />
-          <AppText color={colors.text2} style={styles.number}>
-            {time}
-          </AppText>
-        </View>
-      </View>
-    </View>
+    </RouteNode>
   )
 }
 
 const useStyles = createStyles(({ colors }) => ({
   header: { gap: space[1] },
   plan: { gap: space[1], paddingVertical: space[3], borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSoft },
-  summary: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   summaryItem: {
-    flexGrow: 1,
-    flexBasis: 140,
-    gap: 2,
-    paddingHorizontal: space[3],
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    columnGap: space[3],
     paddingVertical: space[2],
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lineSoft,
   },
-  list: { gap: space[4] },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
-  body: { flex: 1, gap: space[1] },
+  summaryLabel: { flexShrink: 1 },
+  summaryValue: { fontVariant: ['tabular-nums'] },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
   number: { fontVariant: ['tabular-nums'] },
-  depotMark: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
 }))

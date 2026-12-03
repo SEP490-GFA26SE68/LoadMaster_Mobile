@@ -1,5 +1,6 @@
 import { getMockDb } from '@/data/mock-db'
 import { MockDbError, tripStatus } from '@/lib/mock-db'
+import { vehicleParts } from '@/components/VehicleLine'
 
 import type { DriverTripDetail } from './driver-model'
 import { isVisibleTo } from './my-trips'
@@ -15,6 +16,8 @@ export async function fetchTripDetail(tripId: string): Promise<DriverTripDetail>
   const users = await database.listUsers()
   const dispatcher = users.find((u) => u.role === 'dispatcher')
   const status = tripStatus(trip)
+  // Tên xe của kho mẫu là "Tên · biển số": biển số là phần sau dấu " · ", lòng thùng lấy từ chính cấu hình xe
+  const parts = vehicle ? vehicleParts(vehicle.name) : undefined
   return {
     id: trip.id,
     code: trip.id,
@@ -32,18 +35,18 @@ export async function fetchTripDetail(tripId: string): Promise<DriverTripDetail>
     vehicle: vehicle
       ? {
         id: vehicle.id,
-        name: vehicle.name,
-        licensePlate: vehicle.name,
+        name: parts?.model,
+        licensePlate: parts?.plate ?? vehicle.name,
         maxPayloadKg: vehicle.maxPayloadKg,
-        typeName: vehicle.name,
-        innerLengthCm: 310,
-        innerWidthCm: 160,
-        innerHeightCm: 170,
-        maxVolumeM3: 8.43,
+        typeName: parts?.model,
+        innerLengthCm: vehicle.innerLengthCm,
+        innerWidthCm: vehicle.innerWidthCm,
+        innerHeightCm: vehicle.innerHeightCm,
+        maxVolumeM3: Math.round((vehicle.innerLengthCm * vehicle.innerWidthCm * vehicle.innerHeightCm) / 10_000) / 100,
       }
       : undefined,
     totalStops: trip.stops.length,
-    totalPackages: trip.packages.length,
+    totalPackages: trip.packages.reduce((sum, line) => sum + line.quantity, 0),
     totalWeightKg: undefined,
     dispatcher: dispatcher
       ? {

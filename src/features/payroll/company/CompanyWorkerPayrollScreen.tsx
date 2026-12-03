@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useT } from '@/lib/i18n'
 
 import type { PayrollPeriodKey } from '../payroll-period'
-import { WarehousePayrollBreakdownCard, WarehousePayrollSummaryCard, WarehousePayrollTripList } from '../WarehousePayrollCards'
+import { WarehousePayrollBreakdownCard, WarehousePayrollSummaryHero, WarehousePayrollTripList } from '../WarehousePayrollCards'
 import { BaseSalaryAction } from './BaseSalaryAction'
 import { PayrollStatementFrame, UncalculatedPerson } from './PayrollStatementFrame'
 import { useWarehouseStatement } from './useCompanyPayroll'
@@ -17,12 +17,15 @@ export function CompanyWorkerPayrollScreen({ workerId, period }: CompanyWorkerPa
   const [saved, setSaved] = useState<string | null>(null)
 
   return (
-    <PayrollStatementFrame group="warehouse" query={query} saved={saved}>
+    <PayrollStatementFrame
+      group="warehouse"
+      query={query}
+      saved={saved}
+      hero={(statement) => (statement.calculated ? <WarehousePayrollSummaryHero statement={statement} /> : undefined)}>
       {(statement) => (
         <>
           {statement.calculated ? (
             <>
-              <WarehousePayrollSummaryCard statement={statement} />
               <WarehousePayrollBreakdownCard statement={statement} />
               <WarehousePayrollTripList trips={statement.trips} empty={t('payroll.company.warehouse.tripsEmpty')} />
             </>

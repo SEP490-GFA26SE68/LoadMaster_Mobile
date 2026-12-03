@@ -7,7 +7,7 @@ import { useTheme } from '@/theme/theme'
 import { PayrollUncalculatedCard } from './PayrollUncalculatedCard'
 import { useMyWarehousePayroll } from './usePayrollQueries'
 import { usePayrollPeriod } from './usePayrollPeriod'
-import { WarehousePayrollBreakdownCard, WarehousePayrollSummaryCard, WarehousePayrollTripList } from './WarehousePayrollCards'
+import { WarehousePayrollBreakdownCard, WarehousePayrollSummaryHero, WarehousePayrollTripList } from './WarehousePayrollCards'
 
 /**
  * Màn Phiếu lương của nhân viên kho (`GET /api/warehouse/payroll`), cùng bố cục với phiếu lương tài xế: chọn kỳ tháng, tổng lương, chi tiết
@@ -26,6 +26,7 @@ export function WarehousePayrollScreen() {
       title={t('payroll.title')}
       actions={actions}
       below={below}
+      hero={query.data?.calculated === true ? <WarehousePayrollSummaryHero statement={query.data} /> : undefined}
       scroll
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}>
       {query.isPending ? (
@@ -45,7 +46,6 @@ export function WarehousePayrollScreen() {
         </PayrollUncalculatedCard>
       ) : (
         <>
-          <WarehousePayrollSummaryCard statement={query.data} />
           <WarehousePayrollBreakdownCard statement={query.data} />
           <WarehousePayrollTripList key={query.data.period} trips={query.data.trips} />
         </>

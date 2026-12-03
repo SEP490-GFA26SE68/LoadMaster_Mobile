@@ -1,89 +1,71 @@
-import { Truck } from 'lucide-react-native'
 import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
-import { useT } from '@/lib/i18n'
+import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import type { DriverTripDetail } from '../driver-model'
 import { DetailAccordion } from './DetailAccordion'
+import { DetailRow } from './DetailRow'
 
+/**
+ * Xe của chuyến: đóng sẵn, dòng tóm tắt là biển số (JetBrains Mono) và loại xe; mở ra là các dòng nhãn — giá trị ngăn bằng đường mảnh. Tải
+ * trọng sử dụng là chip có chữ (hổ phách khi gần đầy, đỏ khi quá tải).
+ */
 export function VehicleDetailCard({ detail }: { readonly detail: DriverTripDetail }) {
-  const { colors, badgeTones } = useTheme()
+  const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
+  const format = useFormat()
+  const { vehicle } = detail
 
   const payloadUtilization =
-    detail.vehicle?.maxPayloadKg && detail.totalWeightKg !== undefined
-      ? Math.round((detail.totalWeightKg / detail.vehicle.maxPayloadKg) * 100)
-      : undefined
+    vehicle?.maxPayloadKg && detail.totalWeightKg !== undefined ? Math.round((detail.totalWeightKg / vehicle.maxPayloadKg) * 100) : undefined
 
   const dimensions =
-    detail.vehicle?.innerLengthCm && detail.vehicle?.innerWidthCm && detail.vehicle?.innerHeightCm
-      ? `${(detail.vehicle.innerLengthCm / 100).toFixed(1)} × ${(detail.vehicle.innerWidthCm / 100).toFixed(1)} × ${(detail.vehicle.innerHeightCm / 100).toFixed(1)} m`
+    vehicle?.innerLengthCm && vehicle.innerWidthCm && vehicle.innerHeightCm
+      ? `${format.decimal(vehicle.innerLengthCm / 100)} × ${format.decimal(vehicle.innerWidthCm / 100)} × ${format.decimal(vehicle.innerHeightCm / 100)} m`
       : undefined
 
-  const plate = detail.vehicle?.licensePlate
-  const typeName = detail.vehicle?.typeName
+  const plate = vehicle?.licensePlate
+  const typeName = vehicle?.typeName ?? vehicle?.name
+  const summary = plate ? (
+    <AppText color={colors.text2} numberOfLines={1}>
+      <AppText font="mono" color={colors.text2} style={styles.code}>
+        {plate}
+      </AppText>
+      {typeName ? ` · ${typeName}` : ''}
+    </AppText>
+  ) : undefined
 
   return (
-    <DetailAccordion icon={Truck} tone="warning" title={t('driver.detail.vehicleInfo')} summary={plate ? `${plate}${typeName ? ` · ${typeName}` : ''}` : undefined}>
-      {detail.vehicle ? (
-        <View style={styles.vehicleGrid}>
-          <View style={styles.vehicleRow}>
-            <AppText color={colors.text3}>{t('driver.detail.licensePlateLabel')}:</AppText>
-            <View style={styles.platePill}>
-              <AppText variant="meta" color={badgeTones.cyan.fg} style={styles.plateText}>
-                {detail.vehicle.licensePlate}
-              </AppText>
-            </View>
-          </View>
-          {detail.vehicle.typeName ? (
-            <View style={styles.vehicleRow}>
-              <AppText color={colors.text3}>{t('driver.detail.vehicleType')}:</AppText>
-              <AppText variant="label">{detail.vehicle.typeName}</AppText>
-            </View>
-          ) : detail.vehicle.name ? (
-            <View style={styles.vehicleRow}>
-              <AppText color={colors.text3}>{t('driver.detail.vehicleNameLabel')}:</AppText>
-              <AppText variant="label">{detail.vehicle.name}</AppText>
-            </View>
+    <DetailAccordion title={t('driver.detail.vehicleInfo')} summary={summary}>
+      {vehicle ? (
+        <View>
+          <DetailRow label={t('driver.detail.licensePlateLabel')} value={vehicle.licensePlate} code />
+          {vehicle.typeName ? (
+            <DetailRow label={t('driver.detail.vehicleType')} value={vehicle.typeName} divided />
+          ) : vehicle.name ? (
+            <DetailRow label={t('driver.detail.vehicleNameLabel')} value={vehicle.name} divided />
           ) : null}
-          {dimensions ? (
-            <View style={styles.vehicleRow}>
-              <AppText color={colors.text3}>{t('driver.detail.cargoDimensions')}:</AppText>
-              <AppText variant="label">{dimensions}</AppText>
-            </View>
-          ) : null}
-          {detail.vehicle.maxVolumeM3 ? (
-            <View style={styles.vehicleRow}>
-              <AppText color={colors.text3}>{t('driver.detail.cargoVolume')}:</AppText>
-              <AppText variant="label">{detail.vehicle.maxVolumeM3} m³</AppText>
-            </View>
-          ) : null}
-          {detail.vehicle.maxPayloadKg ? (
-            <View style={styles.vehicleRow}>
-              <AppText color={colors.text3}>{t('driver.detail.maxPayloadLabel')}:</AppText>
-              <View style={styles.vehiclePayloadCol}>
-                <AppText variant="label">{detail.vehicle.maxPayloadKg} kg</AppText>
+          {dimensions ? <DetailRow label={t('driver.detail.cargoDimensions')} value={dimensions} divided /> : null}
+          {vehicle.maxVolumeM3 ? <DetailRow label={t('driver.detail.cargoVolume')} value={format.volumeM3(vehicle.maxVolumeM3 * 1_000_000)} divided /> : null}
+          {vehicle.maxPayloadKg ? (
+            <DetailRow label={t('driver.detail.maxPayloadLabel')} divided>
+              <View style={styles.payload}>
+                <AppText variant="label" style={styles.code}>
+                  {format.weight(vehicle.maxPayloadKg)}
+                </AppText>
                 {payloadUtilization !== undefined ? (
                   <Chip
-                    tone={
-                      payloadUtilization > 100
-                        ? 'danger'
-                        : payloadUtilization > 85
-                          ? 'warning'
-                          : 'cyan'
-                    }
-                    label={t('driver.detail.payloadUtilization', {
-                      percent: payloadUtilization,
-                    })}
+                    tone={payloadUtilization > 100 ? 'danger' : payloadUtilization > 85 ? 'warning' : 'neutral'}
+                    label={t('driver.detail.payloadUtilization', { percent: payloadUtilization })}
                   />
                 ) : null}
               </View>
-            </View>
+            </DetailRow>
           ) : null}
         </View>
       ) : (
@@ -93,33 +75,7 @@ export function VehicleDetailCard({ detail }: { readonly detail: DriverTripDetai
   )
 }
 
-const useStyles = createStyles(({ badgeTones }) => ({
-  vehicleGrid: {
-    gap: space[2],
-  },
-  vehicleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: space[2],
-  },
-  vehiclePayloadCol: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: space[2],
-  },
-  platePill: {
-    paddingHorizontal: space[2],
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    backgroundColor: badgeTones.cyan.bg,
-    borderWidth: 1,
-    borderColor: badgeTones.cyan.border,
-  },
-  plateText: {
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-  },
+const useStyles = createStyles(() => ({
+  code: { fontVariant: ['tabular-nums'] },
+  payload: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: space[2] },
 }))

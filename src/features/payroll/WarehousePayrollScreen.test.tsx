@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native'
 
+import { STAT_MIN_WIDTH } from '@/components/SkyStat'
 import { ApiError } from '@/data/http'
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { createMockAuth } from '@/features/auth/auth-mock'
@@ -103,8 +104,8 @@ describe('màn Phiếu lương của nhân viên kho', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Xem tháng trước' }))
     await screen.findByText('Đã chốt')
     expect(screen.getByTestId('payroll-metrics')).toHaveStyle({ flexWrap: 'wrap' })
-    // "22.795,5 kg" cỡ 16 rộng khoảng 90: ô hẹp hơn 112 (kể lề 8 mỗi bên) là chữ bị thu nhỏ hay cắt
-    for (const tile of screen.getAllByTestId('payroll-metric')) expect(tile).toHaveStyle({ minWidth: 112 })
+    // Ô số trên dải trời: "22.795,5 kg" cỡ 22 rộng khoảng 110 — ô hẹp hơn STAT_MIN_WIDTH (kể lề 12 mỗi bên) là chữ bị thu nhỏ hay cắt
+    for (const tile of screen.getAllByTestId('payroll-metric')) expect(tile).toHaveStyle({ minWidth: STAT_MIN_WIDTH })
     expect(screen.getAllByTestId('payroll-metric')).toHaveLength(3)
     expect(screen.getByText('Khối lượng')).toHaveStyle({ fontSize: 16 })
   })

@@ -6,6 +6,7 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { stopColor } from '@/lib/stops'
 import { useT } from '@/lib/i18n'
+import { useFontFamily } from '@/theme/fonts'
 import { stopInk } from '@/theme/stop-ink'
 import { createStyles, useTheme } from '@/theme/theme'
 import { colors as fixed, radius, space } from '@/theme/tokens'
@@ -76,6 +77,8 @@ export function ServerHoldSketch({ session, current }: ServerHoldSketchProps) {
 function Figure({ view, door = false }: { view: SketchView; door?: boolean }) {
   const { colors } = useTheme()
   const styles = useStyles()
+  // Số điểm trên kiện cùng font với số trên chấm điểm giao (`StopDot`); font chưa nạp thì SVG dùng font hệ thống, độ đậm 600 thật
+  const family = useFontFamily('text', '600')
   const scale = Math.max(view.width, view.height)
   const line = scale * LINE_RATIO
   const box = (rect: StopRect, isCurrent: boolean) => {
@@ -98,7 +101,8 @@ function Figure({ view, door = false }: { view: SketchView; door?: boolean }) {
           x={rect.x + rect.width / 2}
           y={rect.y + rect.height / 2 + fontSize * 0.35}
           fontSize={fontSize}
-          fontWeight="600"
+          fontFamily={family}
+          fontWeight={family === undefined ? '600' : 'normal'}
           textAnchor="middle"
           fill={stopInk(rect.stop)}>
           {rect.stop}

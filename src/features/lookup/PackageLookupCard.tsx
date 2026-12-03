@@ -51,7 +51,7 @@ export function PackageLookupCard({ item, justFound, onFound, onBack }: PackageL
       )}
       <Card>
         <View style={styles.head}>
-          <AppText variant="title" accessibilityRole="header" accessibilityLabel={t('lookup.result', { code: pkg.packageCode })} style={styles.code}>
+          <AppText variant="title" accessibilityRole="header" accessibilityLabel={t('lookup.result', { code: pkg.packageCode })} font="mono" style={styles.code}>
             {pkg.packageCode}
           </AppText>
           <View style={styles.chips}>
@@ -95,7 +95,9 @@ export function PackageLookupCard({ item, justFound, onFound, onBack }: PackageL
               <AppText>{t('lookup.fields.notInTrip')}</AppText>
             ) : (
               <>
-                <AppText style={styles.code}>{pkg.tripId}</AppText>
+                <AppText font="mono" style={styles.code}>
+                  {pkg.tripId}
+                </AppText>
                 {trip === undefined ? null : <AppText>{trip.name}</AppText>}
               </>
             )}

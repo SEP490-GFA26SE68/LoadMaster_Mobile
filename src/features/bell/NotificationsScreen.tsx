@@ -165,10 +165,11 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
             <AppText color={colors.text2}>{t('notifications.empty', { days: NOTIFICATION_WINDOW_DAYS })}</AppText>
           ) : (
             <View style={styles.list}>
-              {rows.map((row) => (
+              {rows.map((row, index) => (
                 <NotificationRow
                   key={row.id}
                   row={row}
+                  first={index === 0}
                   unread={!isRead(row)}
                   onOpen={(href) => openRow(row, href)}
                 />
@@ -182,7 +183,8 @@ function NotificationList<Entry>({ query, describe, mark }: ListProps<Entry>) {
   )
 }
 
-function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolean; onOpen: (href: Href) => void }) {
+/** Một thông báo: một dòng trong thẻ danh sách, ngăn với dòng trên bằng đường mảnh (không thẻ riêng cho từng dòng). */
+function NotificationRow({ row, first, unread, onOpen }: { row: BellRow; first: boolean; unread: boolean; onOpen: (href: Href) => void }) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -209,7 +211,7 @@ function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolea
   const { open } = row
   if (open === undefined) {
     return (
-      <View style={styles.row} accessible accessibilityLabel={label}>
+      <View style={[styles.row, !first && styles.divided]} accessible accessibilityLabel={label}>
         {body}
       </View>
     )
@@ -220,7 +222,7 @@ function NotificationRow({ row, unread, onOpen }: { row: BellRow; unread: boolea
       accessibilityLabel={label}
       accessibilityHint={open.hint}
       onPress={() => onOpen(open.href)}
-      style={({ pressed }) => [styles.row, styles.pressable, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.row, !first && styles.divided, styles.pressable, pressed && styles.pressed]}>
       <View style={styles.flexColumn}>{body}</View>
       <ChevronRight color={colors.text3} size={24} strokeWidth={1.5} />
     </Pressable>
@@ -231,8 +233,9 @@ const useStyles = createStyles(({ colors }) => ({
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[3] },
   flex: { flex: 1 },
   flexColumn: { flex: 1, gap: space[1] },
-  list: { gap: space[3] },
-  row: { gap: space[1], padding: space[4], borderRadius: radius.lg, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, ...shadow.card },
+  list: { overflow: 'hidden', borderRadius: radius.lg, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, ...shadow.card },
+  row: { gap: space[1], padding: space[4] },
+  divided: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
   pressable: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56 },
   pressed: { backgroundColor: colors.surface },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space[2] },

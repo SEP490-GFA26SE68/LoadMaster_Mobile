@@ -75,7 +75,7 @@ export function OrientationFigure({ placement }: { placement: FigureInput }) {
     <View accessible accessibilityRole="image" accessibilityLabel={t('warehouse.figure.label', { code: placement.orientation })} style={styles.root}>
       <View style={styles.row}>
         <AppText color={colors.text3}>{t('warehouse.figure.front')}</AppText>
-        <AppText variant="label" style={styles.code}>
+        <AppText variant="label" font="mono" style={styles.code}>
           {placement.orientation}
         </AppText>
       </View>

@@ -50,7 +50,7 @@ export const PlanPackageRow = memo(function PlanPackageRow({ placement, outcome,
         </AppText>
         <View style={styles.meta}>
           {placement.stopSequence === null ? null : <StopDot number={placement.stopSequence} />}
-          <AppText color={colors.text2} style={styles.code} numberOfLines={1}>
+          <AppText color={colors.text2} font="mono" style={styles.code} numberOfLines={1}>
             {placement.packageCode ?? placement.packageId ?? placement.id}
           </AppText>
         </View>

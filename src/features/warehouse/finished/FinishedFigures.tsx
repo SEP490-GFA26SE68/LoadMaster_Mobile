@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
+import { SkyStat, STAT_MIN_WIDTH } from '@/components/SkyStat'
 import { StopDot } from '@/components/StopDot'
 import type { ScenePlacement } from '@/features/viewer3d/scene-input'
 import { useFormat, useT } from '@/lib/i18n'
@@ -16,35 +17,21 @@ import type { StopTally } from '../loading-session'
  */
 
 /**
- * Hai ô số: đã xếp trên tổng kiện của phương án, và kiện hỏng bị bỏ lại kho (nền hổ phách khi có — chữ vẫn nói đủ). Mỗi ô là một phần tử
- * đọc, tên nói đủ số và đơn vị.
+ * Hai ô số đặt trên dải trời (phần `hero` của màn Xếp xong, `SkyStat` nền đặc): đã xếp trên tổng kiện của phương án, và kiện hỏng bị bỏ
+ * lại kho. Số cùng màu chữ — có kiện bỏ lại thì danh sách "Kiện hỏng, bỏ lại kho" bên dưới nói rõ. Mỗi ô là một phần tử đọc, tên nói đủ
+ * số và đơn vị.
  */
-export function FinishedTiles({ loaded, total, left }: { loaded: number; total: number; left: number }) {
-  const { colors, badgeTones } = useTheme()
+export function FinishedSkyStats({ loaded, total, left }: { loaded: number; total: number; left: number }) {
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
-  const warn = left > 0
-  const muted = warn ? badgeTones.warning.fg : colors.text3
   return (
-    <View style={styles.tiles}>
-      <View style={styles.tile} accessible accessibilityLabel={t('warehouse.finished.loaded', { loaded: format.integer(loaded), total: format.integer(total) })}>
-        <AppText color={colors.text3}>{t('warehouse.finished.tiles.loaded')}</AppText>
-        <View style={styles.figureRow}>
-          <AppText variant="display" style={styles.code}>
-            {format.integer(loaded)}
-          </AppText>
-          <AppText color={colors.text3}>{t('warehouse.finished.tiles.ofTotal', { total: format.integer(total) })}</AppText>
-        </View>
+    <View style={styles.stats}>
+      <View style={styles.stat} accessible accessibilityLabel={t('warehouse.finished.loaded', { loaded: format.integer(loaded), total: format.integer(total) })}>
+        <SkyStat label={t('warehouse.finished.tiles.loaded')} value={`${format.integer(loaded)} ${t('warehouse.finished.tiles.ofTotal', { total: format.integer(total) })}`} />
       </View>
-      <View style={[styles.tile, warn && styles.tileWarn]} accessible accessibilityLabel={t('warehouseFinished.leftOut', { count: left })}>
-        <AppText color={muted}>{t('warehouse.finished.tiles.left')}</AppText>
-        <View style={styles.figureRow}>
-          <AppText variant="display" color={warn ? badgeTones.warning.fg : colors.text} style={styles.code}>
-            {format.integer(left)}
-          </AppText>
-          <AppText color={muted}>{t('warehouse.finished.tiles.unit')}</AppText>
-        </View>
+      <View style={styles.stat} accessible accessibilityLabel={t('warehouseFinished.leftOut', { count: left })}>
+        <SkyStat label={t('warehouse.finished.tiles.left')} value={`${format.integer(left)} ${t('warehouse.finished.tiles.unit')}`} />
       </View>
     </View>
   )
@@ -58,7 +45,7 @@ export function DamagedList({ damaged }: { damaged: readonly ScenePlacement[] })
   if (damaged.length === 0) return <AppText color={colors.text2}>{t('warehouse.finished.noDamaged')}</AppText>
   return (
     <Section title={t('warehouse.finished.damagedTitle', { count: damaged.length })}>
-      <View style={[styles.list, styles.warnList]}>
+      <View style={styles.list}>
         {damaged.map((placement, index) => {
           const where = `${placement.name} · ${t('common.stop', { number: placement.stop })}`
           return (
@@ -67,7 +54,7 @@ export function DamagedList({ damaged }: { damaged: readonly ScenePlacement[] })
               accessible
               accessibilityLabel={`${placement.id}, ${where}`}
               style={[styles.damaged, index === damaged.length - 1 && styles.last]}>
-              <AppText variant="label" style={styles.code}>
+              <AppText variant="label" font="mono" style={styles.code}>
                 {placement.id}
               </AppText>
               <AppText color={colors.text2}>{where}</AppText>
@@ -135,26 +122,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '40%',
-    gap: space[1],
-    padding: space[4],
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
-    ...shadow.card,
-  },
-  tileWarn: { borderColor: badgeTones.warning.border, backgroundColor: badgeTones.warning.bg },
-  figureRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space[1] },
+const useStyles = createStyles(({ colors }) => ({
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  stat: { flex: 1, minWidth: STAT_MIN_WIDTH, flexDirection: 'row' },
   code: { fontVariant: ['tabular-nums'] },
   section: { gap: space[2] },
   list: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, ...shadow.card },
-  warnList: { borderColor: badgeTones.warning.border, backgroundColor: badgeTones.warning.bg },
-  damaged: { gap: space[1], paddingHorizontal: space[4], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: badgeTones.warning.border },
+  damaged: { gap: space[1], paddingHorizontal: space[4], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
   stop: {
     minHeight: 64,
     flexDirection: 'row',

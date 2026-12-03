@@ -7,21 +7,24 @@ import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
 import type { TripEtaStop } from '@/lib/mock-db'
 import { createStyles, useTheme } from '@/theme/theme'
-import { palette, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import type { StopRow } from '../trip-summary'
 import { DEADLINE_TONE, PRIORITY_TONE } from './looks'
 import { stopStateLabel, type StopState } from './route-view'
+import { RouteNode } from '@/components/RouteNode'
 
 /**
  * Một điểm giao trên sơ đồ tuyến (như `StopCard` của web, xếp dọc cho điện thoại): số điểm trên màu định danh, tên, địa chỉ, số kiện ·
  * khối lượng; điểm có yêu cầu giao thì thêm hạn sớm nhất và ưu tiên cao nhất; tuyến đã tối ưu thì thêm giờ đến dự kiến và mức hạn bằng
  * chữ; điểm chưa có toạ độ mang "Chưa có toạ độ" khi chuyến còn lập kế hoạch; chuyến đang giao / đã giao thì thêm trạng thái giao. Chỉ
  * đọc, không bấm. Cả điểm là một phần tử đọc: tên đọc nói đủ những gì hiện ra, theo câu của bản web (thêm địa chỉ, số kiện đã dỡ và sự cố).
+ * Chấm điểm nối với điểm kế tiếp bằng đường mảnh (`RouteNode`); điểm cuối không có đường nối.
  */
-export function StopItem({ stop, total, state, eta, missingCoordinates }: {
+export function StopItem({ stop, total, last, state, eta, missingCoordinates }: {
   stop: StopRow
   total: number
+  last: boolean
   state?: StopState
   /** Giờ đến dự kiến và mức hạn của tuyến đã tối ưu, khi xe chưa rời kho. */
   eta?: TripEtaStop
@@ -49,16 +52,20 @@ export function StopItem({ stop, total, state, eta, missingCoordinates }: {
   ].join(', ')
 
   return (
-    <View accessible accessibilityLabel={spoken} style={styles.row}>
-      <View>
-        <StopDot number={stop.number} />
-        {state?.kind === 'done' ? (
-          <View style={styles.doneMark}>
-            <Check color={colors.bg} size={10} strokeWidth={3.5} />
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.body}>
+    <RouteNode
+      accessible
+      accessibilityLabel={spoken}
+      last={last}
+      mark={
+        <View>
+          <StopDot number={stop.number} />
+          {state?.kind === 'done' ? (
+            <View style={styles.doneMark}>
+              <Check color={colors.bg} size={10} strokeWidth={3.5} />
+            </View>
+          ) : null}
+        </View>
+      }>
         <AppText variant="label">{stop.name}</AppText>
         {stop.address ? <AppText color={colors.text3}>{stop.address}</AppText> : null}
         <AppText color={stop.packageCount === 0 ? colors.text3 : colors.text2} style={styles.number}>
@@ -88,8 +95,7 @@ export function StopItem({ stop, total, state, eta, missingCoordinates }: {
           </AppText>
         ) : null}
         {state ? <StateLine state={state} unloaded={unloaded} issues={issues} /> : null}
-      </View>
-    </View>
+    </RouteNode>
   )
 }
 
@@ -122,9 +128,7 @@ function StateLine({ state, unloaded, issues }: { state: StopState; unloaded: st
   )
 }
 
-const useStyles = createStyles(({ colors }) => ({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
-  body: { flex: 1, gap: space[1] },
+const useStyles = createStyles(({ colors, badgeTones }) => ({
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
   number: { fontVariant: ['tabular-nums'] },
   doneMark: {
@@ -138,8 +142,8 @@ const useStyles = createStyles(({ colors }) => ({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: colors.bg,
-    backgroundColor: palette.green[500],
+    backgroundColor: colors.success,
   },
-  currentDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.azure[500] },
-  pendingDot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: palette.neutral[500] },
+  currentDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: badgeTones.azure.fg },
+  pendingDot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: colors.text3 },
 }))

@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import { percentText } from '../payroll-number'
 import { PayrollLineList } from '../PayrollTripList'
@@ -30,7 +30,7 @@ function TripRow({ trip }: { readonly trip: DriverPayrollTrip }) {
   return (
     <View style={styles.row}>
       <View style={styles.line}>
-        <AppText variant="label" style={styles.label}>
+        <AppText variant="label" font="mono" style={styles.label}>
           {trip.tripCode}
         </AppText>
         <AppText color={colors.text3}>{t('payroll.company.driver.trip.share', { percent: percentText(format, trip.sharePercent) })}</AppText>
@@ -55,23 +55,18 @@ function AmountLine({ label, amount, strong = false }: { readonly label: string;
       <AppText variant={variant} color={strong ? colors.text : colors.text2} style={styles.label}>
         {label}
       </AppText>
-      <AppText variant={variant} color={strong ? colors.primary : colors.text} style={styles.tabular}>
+      <AppText variant={variant} style={styles.tabular}>
         {amount}
       </AppText>
     </View>
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(() => ({
   row: {
     gap: space[1],
-    padding: space[3],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.lineSoft,
-    borderLeftWidth: 4,
-    borderLeftColor: badgeTones.cyan.fg,
-    backgroundColor: colors.bg,
+    paddingVertical: space[3],
+    paddingHorizontal: space[4],
   },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: space[2] },
   label: { flexShrink: 1 },

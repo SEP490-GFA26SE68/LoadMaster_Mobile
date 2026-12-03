@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/Button'
 import { useT } from '@/lib/i18n'
 
-import { DispatcherPayrollCards } from '../DispatcherPayrollCards'
+import { DispatcherPayrollCards, DispatcherPayrollHero } from '../DispatcherPayrollCards'
 import type { PayrollPeriodKey } from '../payroll-period'
 import { BaseSalaryAction } from './BaseSalaryAction'
 import { kpiBonusOf, type CalculatedDispatcherPayroll } from './company-dispatcher-payroll-model'
@@ -21,7 +21,11 @@ export function CompanyDispatcherPayrollScreen({ dispatcherId, period }: Company
   const [saved, setSaved] = useState<string | null>(null)
 
   return (
-    <PayrollStatementFrame group="dispatcher" query={query} saved={saved}>
+    <PayrollStatementFrame
+      group="dispatcher"
+      query={query}
+      saved={saved}
+      hero={(statement) => (statement.calculated ? <DispatcherPayrollHero statement={statement} /> : undefined)}>
       {(statement) =>
         statement.calculated ? (
           <>

@@ -39,9 +39,9 @@ describe('màn Chuyến của tôi', () => {
 
     // Không hiện chi tiết địa chỉ điểm giao trên thẻ danh sách chuyến
     expect(screen.queryByText(/Địa chỉ điểm giao hàng/)).toBeNull()
-    // Hiện các thông tin cơ bản (tổng khối lượng kiện, số lượng kiện)
-    expect(screen.getAllByText(/Tổng khối lượng kiện/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Số lượng kiện/).length).toBeGreaterThan(0)
+    // Hiện các thông tin cơ bản (tổng khối lượng kiện, số lượng kiện): ô số trên hàng kẻ mảnh, nhãn ngắn dưới số, tên đọc đủ nhãn
+    expect(screen.getAllByLabelText(/^Tổng khối lượng kiện: /).length).toBeGreaterThan(0)
+    expect(screen.getAllByLabelText(/^Số lượng kiện: /).length).toBeGreaterThan(0)
   })
 
   test('bấm Chi tiết chuyến điều hướng tới /driver-trip/{id}', async () => {

@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n'
 
 import type { PayrollPeriodKey } from '../payroll-period'
 import { PayrollBreakdownCard } from '../PayrollBreakdownCard'
-import { PayrollSummaryCard } from '../PayrollSummaryCard'
+import { PayrollDraftNotice, PayrollSummaryHero } from '../PayrollSummaryCard'
 import { BaseSalaryAction } from './BaseSalaryAction'
 import type { CalculatedDriverPayroll } from './company-driver-payroll-model'
 import { CompanyDriverTripList } from './CompanyDriverTripList'
@@ -22,11 +22,15 @@ export function CompanyDriverPayrollScreen({ driverId, period }: CompanyDriverPa
   const [saved, setSaved] = useState<string | null>(null)
 
   return (
-    <PayrollStatementFrame group="driver" query={query} saved={saved}>
+    <PayrollStatementFrame
+      group="driver"
+      query={query}
+      saved={saved}
+      hero={(statement) => (statement.calculated ? <PayrollSummaryHero statement={statement} /> : undefined)}>
       {(statement) =>
         statement.calculated ? (
           <>
-            <PayrollSummaryCard statement={statement} />
+            <PayrollDraftNotice status={statement.status} />
             <PayrollBreakdownCard statement={statement} />
             <CompanyDriverTripList trips={statement.trips} />
             <PenaltyAction driverId={driverId} statement={statement} onSaved={setSaved} />

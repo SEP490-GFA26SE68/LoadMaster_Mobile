@@ -91,14 +91,10 @@ function Entry({ icon: Icon, label, hint, href }: { readonly icon: LucideIcon; r
       accessibilityHint={hint}
       onPress={() => router.push(href)}
       style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
-      <View style={styles.entryIcon}>
-        <Icon color={colors.primary} size={24} strokeWidth={1.5} />
-      </View>
+      <Icon color={colors.text2} size={24} strokeWidth={1.5} />
       <View style={styles.entryText}>
         <AppText variant="label">{label}</AppText>
-        <AppText variant="meta" color={colors.text3}>
-          {hint}
-        </AppText>
+        <AppText color={colors.text3}>{hint}</AppText>
       </View>
       <ChevronRight color={colors.text3} size={20} strokeWidth={1.5} />
     </Pressable>
@@ -153,6 +149,5 @@ const useStyles = createStyles(({ colors }) => ({
   line: { height: 1, backgroundColor: colors.lineSoft },
   entry: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: TOUCH, padding: space[4] },
   pressed: { backgroundColor: colors.surface },
-  entryIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryBg },
   entryText: { flex: 1, gap: space[1] },
 }))

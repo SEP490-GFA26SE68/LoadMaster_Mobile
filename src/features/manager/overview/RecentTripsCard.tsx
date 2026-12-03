@@ -6,6 +6,7 @@ import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { TripStatusChip, TripSubStatusTag } from '@/components/TripStatus'
 import { tripDetailPath } from '@/features/trips/trip-routes'
+import { VehicleLine } from '@/components/VehicleLine'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
@@ -76,14 +77,14 @@ function RecentTrip({ trip, linked }: { trip: DashboardTripView; linked: boolean
   const body = (
     <View style={styles.body}>
       <AppText variant="label">{trip.name}</AppText>
-      <AppText color={colors.text3} style={styles.number}>
+      <AppText color={colors.text3} font="mono" style={styles.number}>
         {trip.id}
       </AppText>
       <View style={styles.chips}>
         <TripStatusChip status={trip.status} />
         {sub === null ? null : <TripSubStatusTag sub={sub} />}
       </View>
-      <AppText color={colors.text2}>{vehicle}</AppText>
+      <VehicleLine name={vehicle} muted={trip.vehicleName === ''} />
       <View style={styles.facts}>
         {facts.map((fact) => (
           <View key={fact.key} style={styles.fact}>

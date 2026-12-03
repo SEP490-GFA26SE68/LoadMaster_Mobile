@@ -30,10 +30,10 @@ const PRESET_LABEL = { '7-ngay': 'last7', '30-ngay': 'last30', 'thang-nay': 'thi
 const DEFAULT_SELECTION: PeriodSelection = { preset: DEFAULT_PERIOD, from: '', to: '' }
 
 /**
- * Tab Tổng quan của quản lý công ty (bảng điều khiển của web, phần đọc, một cột cho điện thoại): kỳ báo cáo (7 ngày · 30 ngày · tháng
- * này · tuỳ chọn, mặc định 30 ngày; khoảng ngày của kỳ nằm dưới tiêu đề), lưới lối tắt tới các màn chỉ xem (`shortcuts.ts`, hiện cả khi số
- * đang tải hay lỗi), năm số của kỳ kèm nguồn, ba biểu đồ của web (lấp đầy theo ngày, chuyến theo trạng thái, khối lượng đã giao theo xe),
- * trạng thái đội xe, tối đa mười chuyến gần nhất — chạm mở Chi tiết chuyến khi màn chuyến cùng nguồn —, rồi Xuất báo cáo thành PDF. Kỳ không
+ * Tab Tổng quan của quản lý công ty (bảng điều khiển của web, phần đọc, một cột cho điện thoại). Trên dải trời (mockup `AppQuanLyTongQuan`):
+ * kỳ báo cáo (7 ngày · 30 ngày · tháng này · tuỳ chọn, mặc định 30 ngày; khoảng ngày của kỳ nằm dưới tiêu đề) và năm số của kỳ kèm nguồn.
+ * Bên dưới: danh sách lối tắt tới các màn chỉ xem (`shortcuts.ts`, hiện cả khi số đang tải hay lỗi), ba biểu đồ của web (lấp đầy theo
+ * ngày, chuyến theo trạng thái, khối lượng đã giao theo xe), trạng thái đội xe, tối đa mười chuyến gần nhất — chạm mở Chi tiết chuyến khi màn chuyến cùng nguồn —, rồi Xuất báo cáo thành PDF. Kỳ không
  * có chuyến thì một câu thay phần của chuyến, thẻ đội xe vẫn hiện (không theo kỳ). Không "so với kỳ trước", không số nghĩ ra; màn không có
  * nút chính. Mỗi kỳ đọc một lần (máy chủ tính số theo kỳ); đổi kỳ giữ số cũ tới khi số mới về. Kéo xuống để đọc lại; lỗi đọc lại khi đã có
  * số thì giữ số, kèm một dải lỗi ở đầu.
@@ -59,10 +59,15 @@ export function OverviewScreen() {
       title={t('overview.title')}
       actions={<WorkActions page="/tong-quan" title={t('overview.title')} />}
       below={summary ? <PeriodRange range={summary.period} /> : undefined}
+      hero={
+        <>
+          <FilterChips label={t('manager.period.label')} chips={chips} selected={selection.preset} onPress={choose} formatCount={format.integer} onSky />
+          {summary ? <KpiTiles summary={summary} /> : null}
+        </>
+      }
       scroll
       refresh={refresh}>
       {summary && query.isError ? <Banner tone="danger">{dataErrorMessage(query.error, t)}</Banner> : null}
-      <FilterChips label={t('manager.period.label')} chips={chips} selected={selection.preset} onPress={choose} formatCount={format.integer} />
       <ShortcutGrid shortcuts={SHORTCUTS} />
       {summary ? (
         <Content summary={summary} />
@@ -91,7 +96,6 @@ function Content({ summary }: { summary: DashboardSummary }) {
   if (summary.tripCount === 0) {
     return (
       <>
-        <KpiTiles summary={summary} />
         <EmptyState title={t('manager.empty.title')} description={t('overview.emptyDescription')} />
         <FleetCard vehicles={summary.vehicles} />
       </>
@@ -99,7 +103,6 @@ function Content({ summary }: { summary: DashboardSummary }) {
   }
   return (
     <>
-      <KpiTiles summary={summary} />
       <FillByDayCard days={summary.fillByDay} mock={summary.fill.isMockResult} />
       <StatusCountsCard entries={summary.tripsByStatus} total={summary.tripCount} />
       <WeightByVehicleCard vehicles={summary.byVehicle} />

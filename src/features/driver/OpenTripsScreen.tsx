@@ -105,7 +105,7 @@ export function OpenTripsScreen() {
       <Card style={styles.card}>
         <View style={styles.headerRow}>
           <View style={styles.headLeft}>
-            <AppText variant="label" style={styles.code}>
+            <AppText variant="label" font="mono" style={styles.code}>
               {item.tripCode}
             </AppText>
             {item.myClaimStatus === 'PENDING' ? <Chip tone="warning" label={t('openTrips.status.pending')} /> : null}
@@ -188,12 +188,12 @@ function Separator() {
   return <View style={styles.separator} />
 }
 
-const useStyles = createStyles(({ colors }) => ({
+const useStyles = createStyles(() => ({
   list: { padding: space[4], gap: space[3] },
   card: { gap: space[3], padding: space[4] },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: space[3] },
   headLeft: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
-  code: { fontVariant: ['tabular-nums'], color: colors.primary },
+  code: { fontVariant: ['tabular-nums'] },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   bannerWrap: { marginBottom: space[3] },
   separator: { height: space[2] },

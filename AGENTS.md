@@ -275,13 +275,15 @@ src/
     viewer3d/          ← chép từ web: phần thuần (kiện theo điểm giao, thứ tự dỡ) — không có Three.js
   components/          component dùng từ hai feature trở lên: AppText, Button, IconButton, TextField, Screen, Card, Chip,
                        ChoiceGroup, FilterChips (hàng tab / công tắc lọc cuộn ngang), Sheet, Banner, StateView, Skeleton (khung xương), LanguageSwitch,
-                       TripStatus, StopDot, SkyActions (hàng điều khiển bên phải dải trời)
+                       TripStatus, StopDot, SkyActions (hàng điều khiển bên phải dải trời), SkyBackdrop (nền dải trời), SkyStat (ô số trên
+                       dải trời), SkyTabs (tab chọn một trên dải trời), Amount (số kèm đơn vị nhỏ), ShareBar (thanh tỷ trọng)
     map/               ← chép từ web: phần thuần của ô chọn toạ độ (`coordinates.ts`, `place-search.ts`)
     verify/            đối chiếu kiện ba mức của tài xế và kho (mục 7): `PackageVerifySheet`, `QrScanner`, `ManualConfirmForm`,
                        `CandidatePicker`
   data/                lớp dữ liệu (mục 5): config.ts, adapter.ts, mock-db.ts, http/
   theme/               `tokens.ts` bảng màu sáng, khoảng cách, bo góc, thang chữ; `dark.ts` bảng màu tối; `theme.tsx` `ThemeProvider`, `useTheme`,
-                       `createStyles` (mục 7); `preference.ts` lựa chọn Sáng / Tối / Theo máy; `stop-ink.ts` màu chữ trên màu điểm giao
+                       `createStyles` (mục 7); `preference.ts` lựa chọn Sáng / Tối / Theo máy; `stop-ink.ts` màu chữ trên màu điểm giao;
+                       `fonts.ts` bộ font (Archivo, Be Vietnam Pro, JetBrains Mono — TTF tĩnh ở `assets/fonts/`, giấy phép OFL cùng thư mục)
   lib/
     i18n/              từ điển vi/en và hạ tầng dịch
     format.ts          số, đơn vị, ngày giờ theo ngôn ngữ
@@ -568,11 +570,38 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
   `contentStyle` / `sceneStyle`. `userInterfaceStyle: automatic` ở `app.json` là cấu hình native — đổi thì dựng lại development build.
 - **Vùng chạm tối thiểu 56** (`TOUCH`) cho mọi nút, ô nhập, dòng bấm được, tab.
 - **Chữ nội dung tối thiểu 16.** Cỡ 14 (`meta`) chỉ cho chip, nhãn tab, mốc thời gian. Chữ dùng `AppText` với `variant`.
+- **Font như bản web** (`src/theme/fonts.ts`): tiêu đề (`display`, `title`, `heading`) Archivo — 700 ở độ rộng 112 %, 600 ở 106 % (bản
+  tĩnh, React Native không đọc trục độ rộng); chữ thân Be Vietnam Pro 400 / 500 / 600; mã (mã chuyến, biển số, mã kiện) JetBrains Mono —
+  `AppText font="mono"`, `Fact code`, ô `TextField code`. `AppText` chọn file theo độ đậm cuối cùng của style và đặt `fontWeight` về
+  `normal` (không làm đậm giả); không đặt `fontFamily` rời trong component — chỗ vẽ chữ không qua `AppText` (ô nhập, logo, thanh tab)
+  dùng `useFontFamily(role, weight)`. Font nạp lúc mở app bằng `expo-font` dưới splash (`useAppReady`, chờ tối đa `FONT_WAIT_MS`); chưa
+  nạp xong hay nạp lỗi thì chữ dùng font hệ thống. Thêm file font thì kiểm đủ chữ tiếng Việt (U+1EA0–U+1EF9, đ, ơ, ư, dấu kết hợp) và ₫.
 - **Mỗi màn đúng một nút `primary`.** Việc khác dùng `secondary`; trên dải trời dùng `skySolid`.
-- Nút chính nền đặc cyan, chữ tối (`onPrimary`). Nhấn chỉ đổi màu nền: không phóng to, không nhấc lên.
-- **Dải trời** đầu màn (`Screen`): nền tối đặc, tiêu đề là header của màn và chỉ chứa chữ tiêu đề. Điều khiển trên dải trời nền
-  đặc — **không kính, không blur** (chưa đo tương phản ngoài nắng). Không gradient.
+- Nút chính: gradient dọc cyan như web (`primaryFillFrom → primaryFillTo`, vẽ bằng `react-native-svg` trong `Button`, vệt sáng 1 px ở mép
+  trên, quầng cyan rất nhẹ), chữ tối (`onPrimary`); nút mờ không gradient. Nhấn chỉ trượt gradient xuống một bậc: không phóng to, không
+  nhấc lên.
+- **Dải trời** đầu màn (`Screen`): tiêu đề là header của màn và chỉ chứa chữ tiêu đề. Nền là chất liệu của web `--sky` (`SkyBackdrop`,
+  SVG): gradient `sky → skyEnd`, hai vệt sáng cyan ở mép trên, lưới chấm như sàn kho mờ dần về đáy — gradient chỉ ở đây và ở nút chính.
+  Điều khiển trên dải trời nền đặc — **không kính, không blur** (Liquid Glass chỉ có ở iOS 26, Apple cấm ở lớp nội dung, chưa đo ngoài nắng).
+- **Phần tổng trên dải trời** (`Screen hero`, chỉ khi `scroll`): màn có một con số chính (phiếu lương) đặt nó trên nền `skyEnd` nối liền dải
+  trời, cuộn cùng nội dung: nhãn `skyText2`, số `Amount variant="figure"` trắng, các ô `SkyStat` nền đặc `skySolid`, chip `onSky`. Cảnh
+  báo (`Banner`) vẫn nằm ở nội dung bên dưới. Màn danh sách giữ dải trời thấp, không đặt số lên đó. Tab đổi chính con số đó (nhóm lương
+  của bảng lương quản lý) nằm cùng nó trên dải trời: `SkyTabs` (rãnh nền đặc, tab chọn có dấu tích, cao 56).
+- **Số kèm đơn vị** dùng `Amount`: số đều cột, ký hiệu tiền / đơn vị nhỏ và nhạt hơn số (`splitAffix` tách chuỗi đã định dạng, không tự
+  ghép đơn vị).
+- **Thanh tỷ trọng** (`ShareBar`, `useShareColors`): các khoản cộng của một tổng (cơ cấu thu nhập) theo thứ tự dòng, màu `share1…4` (thang
+  cyan), khe 2 px; dòng chú thích bên dưới có ô màu khớp thanh, tên và số — thanh ẩn với trình đọc màn hình. Dưới hai khoản dương thì không vẽ.
+- Thanh tab dưới: tab đang mở có viên nền `primaryBg` sau icon (`TabIcon`), ngoài màu chữ.
 - Card nền `bg` (trắng ở bảng sáng), viền 1 px, bóng rất nhẹ (`shadow.card`); không nâng card khi nhấn.
+- **Không dải màu nhấn** (viền trái dày hơn 1 px, thanh màu dọc mép thẻ) để phân loại thẻ hay dòng: thẻ nào cũng như nhau, trạng thái
+  nằm ở chip có chữ. Ngoại lệ duy nhất là màu điểm giao kèm số điểm.
+- **Số cùng một màu chữ** (`text`): tiền, khối lượng, số đếm không tô màu theo loại khoản — màu không nói số tốt hay xấu (như `KpiTile`
+  của web). Màu ngữ nghĩa (`success`, `warning`, `danger`) chỉ cho chữ là một trạng thái hay một khoản trừ ("Đạt chỉ tiêu", tiền phạt),
+  luôn kèm chữ. Hổ phách nghĩa là cần chú ý — không dùng để trang trí.
+- **Không lồng hộp**: trong thẻ, nhóm bằng tiêu đề, khoảng trắng và đường kẻ mảnh (`lineSoft`); không đặt ô tô nền pastel hay khung viền
+  con trong thẻ chỉ để trang trí. Danh sách trong thẻ là các dòng ngăn bằng đường mảnh, dòng không có khung riêng. Ô tô nền chỉ cho
+  cảnh báo (`Banner`) và chip.
+- Icon cạnh nhãn chỉ khi nó giúp nhận ra việc (nút, mục điều hướng, cảnh báo); không đặt icon trong ô màu ở đầu mỗi dòng dữ liệu.
 - Màu luôn đi kèm chữ hoặc icon: chip trạng thái có chữ, điểm giao có số. Tám màu điểm giao chỉ dùng cho điểm giao.
 - Không emoji, không viết hoa toàn bộ, không giãn chữ trang trí. Độ đậm chữ: 400, 500, 600 (tiêu đề được 700).
 - **Điện thoại trước:** bố cục thiết kế cho điện thoại một tay; chưa có bố cục riêng cho máy tính bảng. Trên máy rộng, nội dung dừng ở

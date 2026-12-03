@@ -1,158 +1,73 @@
-import { Calendar, MapPin, Package, Route, Truck, Weight } from 'lucide-react-native'
-import { useWindowDimensions, View } from 'react-native'
+import { Calendar, Truck } from 'lucide-react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
+import { splitVehicleName } from '@/features/trips/trip-list'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
-import { LeftFact, RightMetric } from './TripCardFacts'
 
 /** Ngày chạy `YYYY-MM-DD` là ngày lịch; giờ xuất phát ISO giữ nguyên. */
 function dayOf(value: string): Date | string {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? calendarDate(value) : value
 }
 
-/** Hai cột của thẻ: trái = lịch trình và xe, phải = số kiện / khối lượng / quãng đường. */
+/**
+ * Xe và ngày chạy của thẻ chuyến: mỗi thứ một dòng có icon nhỏ, không ô màu. Biển số viết JetBrains Mono kèm tên xe ("51C-284.19 · Isuzu
+ * NQR 550"); nguồn chỉ có biển số (máy chủ) thì chỉ biển số. Thẻ không vẽ được chuỗi điểm giao (nguồn không có danh sách điểm) thì dòng
+ * ngày chạy kèm số điểm.
+ */
 export function TripFacts({ trip }: { readonly trip: DriverTripRow }) {
-  const { colors, badgeTones } = useTheme()
+  const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
-  const { width } = useWindowDimensions()
-  const compact = width < 520
-  const distanceText =
-    trip.totalDistanceMeters !== undefined ? `${format.lengthValue(trip.totalDistanceMeters / 1000)} km` : undefined
-  const hasRightMetrics =
-    trip.packageCount !== undefined || trip.totalWeightKg !== undefined || distanceText !== undefined
+  const { model, plate } = splitVehicleName(trip.vehicleName)
+  const stopCount = trip.stops.length === 0 ? t('driver.myTrips.stops', { count: trip.stopCount }) : undefined
+  const date = trip.date === undefined ? undefined : format.date(dayOf(trip.date))
+  const dateSpoken = [
+    ...(date === undefined ? [] : [`${t('driver.myTrips.labels.plannedDate')}: ${date}`]),
+    ...(stopCount === undefined ? [] : [`${t('driver.myTrips.labels.totalStops')}: ${stopCount}`]),
+  ].join(', ')
 
   return (
-    <View style={styles.columns}>
-      <View style={styles.leftCol}>
-        {trip.date !== undefined ? (
-          <LeftFact
-            icon={Calendar}
-            iconColor={colors.primary}
-            label={t('driver.myTrips.labels.plannedDate')}
-            value={format.date(dayOf(trip.date))}
-          />
-        ) : null}
-
-        <LeftFact
-          icon={MapPin}
-          iconColor={badgeTones.azure.fg}
-          label={t('driver.myTrips.labels.totalStops')}
-          value={t('driver.myTrips.stops', { count: trip.stopCount })}
-          valueColor={badgeTones.azure.fg}
-        />
-
-        {trip.vehicleName !== '' ? (
-          <View style={styles.leftFactRow}>
-            <Truck size={15} color={badgeTones.cyan.fg} strokeWidth={1.75} style={styles.factIcon} />
-            <View style={styles.leftFactText}>
-              <AppText color={colors.text3} variant="meta">
-                {t('driver.myTrips.labels.vehiclePlate')}:{' '}
-              </AppText>
-              <View style={styles.platePill}>
-                <AppText variant="meta" color={badgeTones.cyan.fg} style={styles.plateText}>
-                  {trip.vehicleName}
-                </AppText>
-              </View>
-            </View>
-          </View>
-        ) : null}
-      </View>
-
-      {hasRightMetrics ? (
-        <View style={[styles.rightCol, compact && styles.rightColCompact]}>
-          {trip.packageCount !== undefined ? (
-            <RightMetric
-              icon={Package}
-              tone="cyan"
-              compact={compact}
-              label={t('driver.myTrips.labels.totalPackages')}
-              value={t('driver.myTrips.packages', { count: trip.packageCount })}
-            />
-          ) : null}
-
-          {trip.totalWeightKg !== undefined ? (
-            <RightMetric
-              icon={Weight}
-              tone="warning"
-              compact={compact}
-              label={t('driver.myTrips.labels.totalWeight')}
-              value={format.weight(trip.totalWeightKg)}
-            />
-          ) : null}
-
-          {distanceText !== undefined ? (
-            <RightMetric
-              icon={Route}
-              tone="success"
-              compact={compact}
-              label={t('driver.myTrips.labels.totalDistance')}
-              value={distanceText}
-            />
-          ) : null}
+    <View style={styles.facts}>
+      {trip.vehicleName === '' ? null : (
+        <View style={styles.line} accessible accessibilityLabel={`${t('driver.myTrips.labels.vehiclePlate')}: ${trip.vehicleName}`}>
+          <Truck color={colors.text3} size={18} strokeWidth={1.5} />
+          {/* Tên xe không theo dạng "Tên · biển số" thì không có biển số: viết chữ thường, không mono */}
+          {plate === '' ? (
+            <AppText color={colors.text2}>{trip.vehicleName}</AppText>
+          ) : (
+            <AppText font="mono" style={styles.code}>
+              {plate}
+            </AppText>
+          )}
+          {plate === '' ? null : (
+            <AppText color={colors.text2} numberOfLines={1} style={styles.shrink}>
+              {`· ${model}`}
+            </AppText>
+          )}
         </View>
-      ) : null}
+      )}
+
+      {dateSpoken === '' ? null : (
+        <View style={styles.line} accessible accessibilityLabel={dateSpoken}>
+          <Calendar color={colors.text3} size={18} strokeWidth={1.5} />
+          {date === undefined ? null : <AppText color={colors.text2}>{date}</AppText>}
+          {stopCount === undefined ? null : <AppText color={colors.text2}>{date === undefined ? stopCount : `· ${stopCount}`}</AppText>}
+        </View>
+      )}
     </View>
   )
 }
 
-const useStyles = createStyles(({ badgeTones }) => ({
-  columns: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
-  leftCol: {
-    flex: 1,
-    minWidth: 0,
-    gap: space[2],
-  },
-  leftFactRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space[2],
-  },
-  factIcon: {
-    marginTop: 3,
-    flexShrink: 0,
-  },
-  leftFactText: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-  },
-  // Tên xe dài hơn cột thì xuống dòng trong ô, không đè lên ba ô số bên phải
-  platePill: {
-    maxWidth: '100%',
-    flexShrink: 1,
-    paddingHorizontal: space[2],
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    backgroundColor: badgeTones.cyan.bg,
-    borderWidth: 1,
-    borderColor: badgeTones.cyan.border,
-  },
-  plateText: {
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-  },
-  rightCol: {
-    minWidth: 185,
-    flexShrink: 0,
-    gap: space[1],
-    alignItems: 'stretch',
-  },
-  rightColCompact: {
-    minWidth: 0,
-    width: 132,
-  },
+const useStyles = createStyles(() => ({
+  facts: { gap: space[1] },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  code: { fontVariant: ['tabular-nums'] },
+  shrink: { flexShrink: 1 },
 }))
