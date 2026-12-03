@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react-native'
 import { Linking, Pressable, Switch, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -6,14 +7,14 @@ import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space, TOUCH } from '@/theme/tokens'
+import { space, TOUCH } from '@/theme/tokens'
 
 import type { DeviceLocationState } from './gps-session'
 
 /**
  * Công tắc "Dùng GPS thật" trên màn điểm giao khi chuyến Đang vận chuyển (như `DriverGpsToggle` của web). Một hàng 56 px: nhãn, nhãn nguồn
  * vị trí ("GPS" khi đang gửi; "Mô phỏng" khi không — chỉ với kho mẫu, nơi có xe mô phỏng) và công tắc; cả hàng là một công tắc cho trình đọc
- * màn hình. Dưới là một dòng trạng thái — đang chờ quyền, đã gửi lúc nào, đang thử gửi lại, hoặc vì sao đã tắt — kèm nút mở Cài đặt khi thiếu quyền hay
+ * màn hình. Dưới là một dòng trạng thái — đang chờ quyền, đã gửi lúc nào, đang thử gửi lại, hoặc vì sao đã tắt (icon hổ phách và chữ, không ô màu) — kèm nút mở Cài đặt khi thiếu quyền hay
  * định vị tắt. Đang gửi thì thêm một câu nói app có gửi cả khi khoá màn hình không. Với kho mẫu có thêm câu nói vị trí chỉ lưu trên máy này. Hook GPS nằm ở màn cha (`StopView`) để bản đồ dùng cùng điểm, không POST hai lần.
  */
 export function GpsToggle({
@@ -97,9 +98,12 @@ function GpsStatus({ state, localOnly }: { state: DeviceLocationState; localOnly
   }
   return (
     <View style={styles.warning} accessibilityLiveRegion="polite">
-      <AppText variant="label" color={badgeTones.warning.fg}>
-        {message}
-      </AppText>
+      <View style={styles.warningLine}>
+        <TriangleAlert color={badgeTones.warning.fg} size={20} strokeWidth={1.5} style={styles.icon} />
+        <AppText variant="label" style={styles.flex}>
+          {message}
+        </AppText>
+      </View>
       {reason === 'denied' || reason === 'servicesOff' ? (
         <Button variant="secondary" onPress={() => void Linking.openSettings()}>
           {t('driver.gps.openSettings')}
@@ -109,17 +113,12 @@ function GpsStatus({ state, localOnly }: { state: DeviceLocationState; localOnly
   )
 }
 
-const useStyles = createStyles(({ badgeTones }) => ({
+const useStyles = createStyles(() => ({
   card: { gap: space[1], paddingTop: 0 },
   row: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   flex: { flex: 1 },
-  warning: {
-    gap: space[2],
-    paddingHorizontal: space[3],
-    paddingVertical: space[2],
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: badgeTones.warning.border,
-    backgroundColor: badgeTones.warning.bg,
-  },
+  // Lý do GPS đã tắt: icon hổ phách và chữ, không ô màu trong thẻ
+  warning: { gap: space[2], paddingTop: space[1] },
+  warningLine: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  icon: { marginTop: 2, flexShrink: 0 },
 }))

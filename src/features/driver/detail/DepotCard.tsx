@@ -1,97 +1,54 @@
-import { MapPin, Navigation, Warehouse } from 'lucide-react-native'
-import { Linking, StyleSheet, View } from 'react-native'
+import { MapPin, Navigation } from 'lucide-react-native'
+import { Linking, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { useT } from '@/lib/i18n'
-import { useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DriverTripDetail } from '../driver-model'
 
+/** Kho xuất phát: tên, địa chỉ (icon nhỏ, không ô màu) và nút phụ chỉ đường tới kho khi có địa chỉ hoặc toạ độ. */
 export function DepotCard({ detail }: { readonly detail: DriverTripDetail }) {
-  const { colors, badgeTones } = useTheme()
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
-
-  const handleNavToDepot = () => {
-    const target = detail.depot.address || (detail.depot.lat && detail.depot.lng ? `${detail.depot.lat},${detail.depot.lng}` : '')
-    if (target) {
-      void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}`)
-    }
-  }
+  const { depot } = detail
+  const target = depot.address || (depot.lat && depot.lng ? `${depot.lat},${depot.lng}` : '')
 
   return (
-    <Card style={[styles.accentCard, { borderLeftColor: badgeTones.cyan.fg }]}>
-      <View style={styles.sectionHeadBetween}>
-        <View style={styles.sectionHeadLeft}>
-          <View style={[styles.iconBadge, { backgroundColor: badgeTones.cyan.bg }]}>
-            <Warehouse size={18} color={badgeTones.cyan.fg} />
+    <Card>
+      <AppText variant="heading" accessibilityRole="header">
+        {t('driver.detail.depotInfo')}
+      </AppText>
+      <View style={styles.info}>
+        <AppText variant="label">{depot.name}</AppText>
+        {depot.address ? (
+          <View style={styles.line}>
+            <MapPin size={18} color={colors.text3} strokeWidth={1.5} style={styles.icon} />
+            <AppText color={colors.text2} style={styles.flex}>
+              {depot.address}
+            </AppText>
           </View>
-          <AppText variant="heading">{t('driver.detail.depotInfo')}</AppText>
-        </View>
-        {detail.depot.address || (detail.depot.lat && detail.depot.lng) ? (
-          <Button icon={Navigation} variant="secondary" style={styles.compactBtn} onPress={handleNavToDepot}>
-            {t('driver.detail.navToDepot')}
-          </Button>
         ) : null}
       </View>
-      <AppText variant="label" color={badgeTones.cyan.fg} style={styles.depotName}>
-        {detail.depot.name}
-      </AppText>
-      {detail.depot.address ? (
-        <View style={styles.metaRow}>
-          <MapPin size={16} color={badgeTones.cyan.fg} />
-          <AppText color={colors.text2} style={styles.flexShrink}>
-            {detail.depot.address}
-          </AppText>
-        </View>
+      {target ? (
+        <Button
+          icon={Navigation}
+          variant="secondary"
+          onPress={() => void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}`)}>
+          {t('driver.detail.navToDepot')}
+        </Button>
       ) : null}
     </Card>
   )
 }
 
-const styles = StyleSheet.create({
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space[2],
-  },
-  sectionHeadBetween: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: space[2],
-    marginBottom: space[2],
-  },
-  sectionHeadLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 1,
-    minWidth: 0,
-    gap: space[2],
-  },
-  depotName: {
-    fontSize: 16,
-    marginBottom: space[1],
-  },
-  flexShrink: {
-    flexShrink: 1,
-  },
-  compactBtn: {
-    paddingHorizontal: space[3],
-    paddingVertical: space[1],
-  },
-  accentCard: {
-    borderLeftWidth: 4,
-  },
-  iconBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-})
+const useStyles = createStyles(() => ({
+  info: { gap: space[1] },
+  line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  icon: { marginTop: 3, flexShrink: 0 },
+  flex: { flex: 1 },
+}))

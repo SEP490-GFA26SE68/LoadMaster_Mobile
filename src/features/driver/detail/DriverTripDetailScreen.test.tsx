@@ -38,11 +38,11 @@ describe('màn hình Chi tiết chuyến đi của tài xế', () => {
 
     // Phương tiện vận chuyển mặc định đóng dạng dropdown, bấm để mở xem đầy đủ thông tin
     expect(screen.getByText('Phương tiện vận chuyển')).toBeOnTheScreen()
-    expect(screen.queryByText('Thể tích thùng:')).toBeNull()
+    expect(screen.queryByText('Thể tích thùng')).toBeNull()
     await fireEvent.press(screen.getByRole('button', { name: /Phương tiện vận chuyển/ }))
-    expect(await screen.findByText('Biển số xe:')).toBeOnTheScreen()
-    expect(screen.getByText('Loại xe:')).toBeOnTheScreen()
-    expect(screen.getByText('Thể tích thùng:')).toBeOnTheScreen()
+    expect(await screen.findByText('Biển số xe')).toBeOnTheScreen()
+    expect(screen.getByText('Loại xe')).toBeOnTheScreen()
+    expect(screen.getByText('Thể tích thùng')).toBeOnTheScreen()
     expect(screen.getByText('8.43 m³')).toBeOnTheScreen()
 
     // Không còn phần Tổng quan chuyến thừa
@@ -114,8 +114,9 @@ describe('màn hình Chi tiết chuyến đi của tài xế', () => {
     await fireEvent.press(screen.getByRole('button', { name: /Điều phối viên phụ trách/ }))
     expect(await screen.findByText('Gọi điều phối')).toBeOnTheScreen()
 
-    // Quãng đường và thời gian
-    expect(screen.getByText(/Tổng quãng đường: 45.2 km/)).toBeOnTheScreen()
+    // Quãng đường nằm ở phần đầu trên dải trời: nhãn và số tách thành ô số liệu
+    expect(screen.getByText('Quãng đường')).toBeOnTheScreen()
+    expect(screen.getByText('45,2 km')).toBeOnTheScreen()
 
     // Nút chỉ đường tới kho
     const navDepot = screen.getByRole('button', { name: 'Chỉ đường tới kho' })

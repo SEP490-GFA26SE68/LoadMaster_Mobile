@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { History } from 'lucide-react-native'
-import { Pressable, RefreshControl, SectionList, View } from 'react-native'
+import { RefreshControl, SectionList, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/StateView'
 import { WorkActions } from '@/features/assistant/WorkActions'
 import { dataErrorMessage, useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { CONTENT_MAX_WIDTH, radius, space } from '@/theme/tokens'
+import { CONTENT_MAX_WIDTH, space } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import type { MyTripGroup } from './my-trips'
@@ -51,17 +51,9 @@ export function MyTripsScreen() {
       below={
         <View style={styles.belowRow}>
           <AppText color={colors.skyText2}>{format.date(new Date())}</AppText>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('driver.myTrips.history.button')}
-            onPress={openHistory}
-            style={({ pressed }) => [styles.historyPill, pressed && styles.historyPillPressed]}>
-            <History color={colors.skyText} size={16} strokeWidth={1.75} />
-            <AppText variant="meta" color={colors.skyText}>
-              {t('driver.myTrips.history.button')}
-              {historyCount > 0 ? ` (${historyCount})` : ''}
-            </AppText>
-          </Pressable>
+          <Button variant="skySolid" icon={History} accessibilityLabel={t('driver.myTrips.history.button')} onPress={openHistory}>
+            {historyCount > 0 ? `${t('driver.myTrips.history.button')} (${historyCount})` : t('driver.myTrips.history.button')}
+          </Button>
         </View>
       }>
       {query.isPending ? (
@@ -109,27 +101,13 @@ function Separator() {
   return <View style={styles.separator} />
 }
 
-const useStyles = createStyles(({ colors }) => ({
+const useStyles = createStyles(() => ({
   belowRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: space[2],
-  },
-  historyPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    paddingHorizontal: space[3],
-    paddingVertical: space[2],
-    borderRadius: radius.pill,
-    backgroundColor: colors.skySolid,
-    borderWidth: 1,
-    borderColor: colors.skySolidBorder,
-  },
-  historyPillPressed: {
-    backgroundColor: colors.skySolidPressed,
   },
   list: { flexGrow: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', padding: space[4], paddingBottom: space[8] },
   sectionTitle: { marginTop: space[4], marginBottom: space[3] },

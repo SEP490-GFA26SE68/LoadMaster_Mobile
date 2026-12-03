@@ -2,6 +2,7 @@ import { View } from 'react-native'
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg'
 
 import { stopColor } from '@/lib/stops'
+import { useFontFamily } from '@/theme/fonts'
 import { stopInk } from '@/theme/stop-ink'
 import { createStyles, useTheme } from '@/theme/theme'
 
@@ -47,6 +48,8 @@ export function RouteSketch({
 }) {
   const { colors } = useTheme()
   const styles = useStyles()
+  // Số điểm viết bằng font chữ của app (Be Vietnam Pro 600) khi font đã nạp; chưa nạp thì font hệ thống đậm như cũ
+  const numberFamily = useFontFamily('text', '600')
   const linePoints = path && path.length > 1 ? path : [...(depot ? [depot] : []), ...stops]
   const all = [...linePoints, ...stops, ...(depot ? [depot] : []), ...(vehicle ? [vehicle] : [])]
   const line = project(linePoints)
@@ -88,7 +91,8 @@ export function RouteSketch({
               y={point.y + 3.5}
               textAnchor="middle"
               fontSize={11}
-              fontWeight="700"
+              fontFamily={numberFamily}
+              fontWeight={numberFamily === undefined ? '700' : 'normal'}
               fill={stopInk(stop.number)}>
               {String(stop.number)}
             </SvgText>

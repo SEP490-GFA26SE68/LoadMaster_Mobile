@@ -1,147 +1,86 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, MapPin } from 'lucide-react-native'
+import { ChevronDown, ChevronUp, CircleCheck } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
-import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { space } from '@/theme/tokens'
+import { space, TOUCH } from '@/theme/tokens'
 
 import type { DriverTripDetailStop } from '../driver-model'
 import { StopPackages } from './StopPackages'
 import { StopRecipient, StopTimes } from './StopRecipient'
 
-export function StopDetailCard({ stop }: { readonly stop: DriverTripDetailStop }) {
+const STATUS_TONE = { COMPLETED: 'success', ARRIVED: 'azure', PENDING: 'neutral' } as const
+
+/**
+ * Một điểm giao trong danh sách của Chi tiết chuyến: dòng đóng sẵn (số điểm trên màu định danh, tên, địa chỉ; dấu xong khi đã giao), bấm để mở
+ * trạng thái, người nhận, giờ và kiện ngay dưới — không khung màu, không thẻ lồng. `divided`: kẻ đường mảnh phía trên (mọi dòng trừ dòng đầu).
+ */
+export function StopDetailCard({ stop, divided = false }: { readonly stop: DriverTripDetailStop; readonly divided?: boolean }) {
   const { colors, badgeTones } = useTheme()
   const styles = useStyles()
   const t = useT()
-  const [stopOpen, setStopOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const Chevron = open ? ChevronUp : ChevronDown
 
-  const statusTone =
-    stop.status === 'COMPLETED' ? 'success' : stop.status === 'ARRIVED' ? 'azure' : 'neutral'
-  const borderAccent =
-    stop.status === 'COMPLETED'
-      ? badgeTones.success.fg
-      : stop.status === 'ARRIVED'
-        ? badgeTones.azure.fg
-        : colors.primary
-
-  const addressDisplay = stop.address || stop.name
+  const status = stop.status === 'COMPLETED' || stop.status === 'ARRIVED' ? stop.status : 'PENDING'
+  const title = stop.name || stop.address
+  const address = stop.address && stop.address !== title ? stop.address : undefined
 
   return (
-    <Card style={[styles.stopCard, styles.accentCard, { borderLeftColor: borderAccent }]}>
+    <View style={divided ? styles.divided : undefined}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: stopOpen }}
-        onPress={() => setStopOpen((prev) => !prev)}
-        style={({ pressed }) => [styles.stopAccordionHeader, pressed && styles.accordionHeaderPressed]}>
-        <View style={styles.noShrink}>
-          <StopDot number={stop.number} />
-        </View>
-        <View style={styles.stopAddressCol}>
-          <AppText variant="label" color={colors.text} numberOfLines={stopOpen ? undefined : 2} style={styles.stopAddressText}>
-            {addressDisplay}
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((prev) => !prev)}
+        style={({ pressed }) => [styles.header, pressed && styles.pressed]}>
+        <StopDot number={stop.number} />
+        <View style={styles.titleCol}>
+          <AppText variant="label" numberOfLines={open ? undefined : 2}>
+            {title}
           </AppText>
+          {address === undefined ? null : (
+            <AppText color={colors.text2} numberOfLines={open ? undefined : 2}>
+              {address}
+            </AppText>
+          )}
         </View>
-        <View style={styles.chevronWrap}>
-          {stopOpen ? <ChevronUp size={20} color={borderAccent} /> : <ChevronDown size={20} color={colors.text2} />}
-        </View>
+        {status === 'COMPLETED' ? <CircleCheck size={20} color={badgeTones.success.fg} strokeWidth={1.5} /> : null}
+        <Chevron size={20} color={colors.text2} strokeWidth={1.5} />
       </Pressable>
 
-      {stopOpen ? (
-        <View style={styles.stopExpandedBody}>
-          <View style={styles.chipsRow}>
-            <Chip
-              tone={statusTone}
-              label={
-                stop.status === 'COMPLETED'
-                  ? t('driver.detail.stopStatus.COMPLETED')
-                  : stop.status === 'ARRIVED'
-                    ? t('driver.detail.stopStatus.ARRIVED')
-                    : t('driver.detail.stopStatus.PENDING')
-              }
-            />
+      {open ? (
+        <View style={styles.body}>
+          <View style={styles.chips}>
+            <Chip tone={STATUS_TONE[status]} label={t(`driver.detail.stopStatus.${status}`)} />
             {stop.plannedStatus && stop.plannedStatus !== 'OK' ? (
               <Chip tone={stop.plannedStatus === 'MISSED' ? 'danger' : 'warning'} label={t(`common.deadlineStatuses.${stop.plannedStatus}`)} />
             ) : null}
           </View>
-
-          {stop.name && stop.name !== stop.address ? (
-            <View style={styles.addressRow}>
-              <MapPin size={16} color={borderAccent} style={styles.metaIcon} />
-              <AppText variant="label" color={colors.text2} style={styles.flexShrink}>
-                {stop.name}
-              </AppText>
-            </View>
-          ) : null}
-
           <StopRecipient stop={stop} />
           <StopTimes stop={stop} />
           {stop.packages.length > 0 ? <StopPackages packages={stop.packages} /> : null}
         </View>
       ) : null}
-    </Card>
+    </View>
   )
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  chevronWrap: {
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  noShrink: {
-    flexShrink: 0,
-  },
-  flexShrink: {
-    flexShrink: 1,
-  },
-  stopCard: {
-    gap: space[3],
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space[2],
-  },
-  addressRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space[2],
-  },
-  metaIcon: {
-    marginTop: 2,
-    flexShrink: 0,
-  },
-  accordionHeaderPressed: {
-    opacity: 0.75,
-  },
-  accentCard: {
-    borderLeftWidth: 4,
-  },
-  stopAccordionHeader: {
+  divided: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  header: {
+    minHeight: TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-    paddingVertical: space[1],
-  },
-  stopAddressCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  stopAddressText: {
-    flexShrink: 1,
-  },
-  stopExpandedBody: {
     gap: space[3],
-    paddingTop: space[2],
-    borderTopWidth: 1,
-    borderTopColor: colors.lineSoft,
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
   },
+  pressed: { backgroundColor: colors.surface },
+  titleCol: { flex: 1, minWidth: 0, gap: 2 },
+  body: { gap: space[3], paddingHorizontal: space[4], paddingBottom: space[4] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
 }))

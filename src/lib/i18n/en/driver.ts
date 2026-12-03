@@ -47,6 +47,12 @@ export const driver = {
       packageQuantity: 'Package quantity',
       plannedArrival: 'Planned arrival time',
     },
+    metrics: {
+      packages: { one: 'package', other: 'packages' },
+      weight: 'weight',
+      distance: 'distance',
+    },
+    etaDone: 'Expected done',
     history: {
       button: 'Delivery history',
       title: 'Delivery history',
@@ -94,6 +100,13 @@ export const driver = {
     distance: 'Total distance: {dist} km',
     duration: 'Estimated duration: {dur}',
     payloadUtilization: 'Payload utilization: {percent}%',
+    departure: 'Departs {time} · {date}',
+    stats: {
+      stops: 'Stops',
+      packages: 'Packages',
+      weight: 'Weight',
+      distance: 'Distance',
+    },
     vehicleType: 'Vehicle type',
     cargoDimensions: 'Cargo dimensions (L × W × H)',
     cargoVolume: 'Cargo volume',

@@ -6,12 +6,15 @@ import { Dimensions, Modal, Pressable, View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, shadow, space } from '@/theme/tokens'
+import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 
 import type { DriverTripRow } from './driver-model'
 import { myTripGroup } from './my-trips'
 import { tripPath } from './trip-paths'
 import { useDriverCapabilities, useStartDeliveryMutation } from './useDriverQueries'
+
+/** Nút 3 chấm 48 (cộng vùng chạm quanh nút đủ 56) ở cạnh mã chuyến. */
+const MENU_BUTTON = 48
 
 /** Nút 3 chấm mở menu tùy chọn nhanh ở góc phải trên của thẻ */
 export function TripActionMenu({
@@ -66,7 +69,7 @@ export function TripActionMenu({
         accessibilityLabel={t('driver.myTrips.actionsMenu')}
         onPress={handleOpenMenu}
         style={({ pressed }) => [styles.menuIconBtn, pressed && styles.menuIconBtnPressed]}
-        hitSlop={8}>
+        hitSlop={(TOUCH - MENU_BUTTON) / 2}>
         <Ellipsis color={colors.text2} size={20} />
       </Pressable>
       {open ? (
@@ -157,12 +160,12 @@ const useStyles = createStyles(({ colors }) => ({
     marginLeft: space[2],
   },
   menuIconBtn: {
-    width: 36,
-    height: 36,
+    width: MENU_BUTTON,
+    height: MENU_BUTTON,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -186,6 +189,7 @@ const useStyles = createStyles(({ colors }) => ({
     elevation: 8,
   },
   dropdownItem: {
+    minHeight: TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],

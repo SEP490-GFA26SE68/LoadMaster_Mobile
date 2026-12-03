@@ -2,9 +2,9 @@ import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
-import { useT } from '@/lib/i18n'
+import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import type { DriverTripDetailStop } from '../driver-model'
 
@@ -43,10 +43,15 @@ function packageStatusInfo(status: string | undefined, t: ReturnType<typeof useT
   }
 }
 
+/**
+ * Một kiện của điểm: dòng ngăn bằng đường mảnh, không khung. Dòng đầu là mã kiện (JetBrains Mono) và khối lượng; dưới là tên, chip loại hàng /
+ * trạng thái, kích thước, loại kiện và ghi chú.
+ */
 export function PackageRow({ pkg }: { readonly pkg: DriverTripDetailStop['packages'][number] }) {
-  const { colors, badgeTones } = useTheme()
+  const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
+  const format = useFormat()
   const handling = handlingInfo(pkg.handlingClass, pkg.fragile, t)
   const extraFragile = pkg.fragile && pkg.handlingClass && pkg.handlingClass !== 'FRAGILE' && pkg.handlingClass !== 'STANDARD'
   const pkgStatus = packageStatusInfo(pkg.status, t)
@@ -54,46 +59,40 @@ export function PackageRow({ pkg }: { readonly pkg: DriverTripDetailStop['packag
     pkg.lengthCm !== undefined && pkg.widthCm !== undefined && pkg.heightCm !== undefined
       ? `${Math.round(pkg.lengthCm)} × ${Math.round(pkg.widthCm)} × ${Math.round(pkg.heightCm)} cm`
       : undefined
+  const code = pkg.barcode || pkg.code
+  const showName = pkg.name !== undefined && pkg.name !== '' && pkg.name !== code
   const showType = pkg.packageTypeName && pkg.packageTypeName !== pkg.name
 
   return (
-    <View style={styles.packageItem}>
-      <View style={styles.packageHeaderRow}>
-        <AppText variant="label" style={styles.flexShrink}>
-          {pkg.name || pkg.code}
+    <View style={styles.row}>
+      <View style={styles.head}>
+        <AppText variant="label" font="mono" style={styles.code}>
+          {code}
         </AppText>
         {pkg.weightKg !== undefined ? (
-          <AppText variant="label" color={badgeTones.warning.fg} style={styles.packageWeight}>
-            {pkg.weightKg} kg
+          <AppText variant="label" style={styles.weight}>
+            {format.weight(pkg.weightKg)}
           </AppText>
         ) : null}
       </View>
+      {showName ? <AppText>{pkg.name}</AppText> : null}
 
-      <View style={styles.chipsRow}>
+      <View style={styles.chips}>
         <Chip tone={handling.tone} label={handling.label} />
         {extraFragile ? <Chip tone="danger" label={t('driver.detail.handling.FRAGILE')} /> : null}
         {pkgStatus ? <Chip tone={pkgStatus.tone} label={pkgStatus.label} /> : null}
       </View>
 
-      <View style={styles.packageMetaRow}>
-        {pkg.barcode || pkg.code ? (
-          <AppText variant="meta" color={colors.text3} style={styles.codeText}>
-            {t('driver.detail.packageCode', { code: pkg.barcode || pkg.code })}
-          </AppText>
-        ) : null}
-        {dims ? (
-          <AppText variant="meta" color={colors.text2} style={styles.codeText}>
-            {t('driver.detail.packageDimensions', { dims })}
-          </AppText>
-        ) : null}
-      </View>
-
+      {dims ? (
+        <AppText variant="meta" color={colors.text2} style={styles.tabular}>
+          {t('driver.detail.packageDimensions', { dims })}
+        </AppText>
+      ) : null}
       {showType ? (
         <AppText variant="meta" color={colors.text2}>
           {t('driver.detail.packageType', { type: pkg.packageTypeName })}
         </AppText>
       ) : null}
-
       {pkg.note ? (
         <AppText variant="meta" color={colors.text2}>
           {t('driver.detail.packageNote', { note: pkg.note })}
@@ -104,42 +103,10 @@ export function PackageRow({ pkg }: { readonly pkg: DriverTripDetailStop['packag
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  codeText: {
-    fontVariant: ['tabular-nums'],
-  },
-  flexShrink: {
-    flexShrink: 1,
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space[2],
-  },
-  packageItem: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineSoft,
-    borderRadius: radius.md,
-    padding: space[3],
-    gap: space[1],
-  },
-  packageHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-  },
-  packageMetaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-    marginTop: 2,
-  },
-  packageWeight: {
-    marginLeft: space[2],
-    flexShrink: 0,
-    fontVariant: ['tabular-nums'],
-  },
+  row: { gap: space[1], paddingVertical: space[3], borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space[3] },
+  code: { flexShrink: 1, fontVariant: ['tabular-nums'] },
+  weight: { flexShrink: 0, fontVariant: ['tabular-nums'] },
+  tabular: { fontVariant: ['tabular-nums'] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
 }))

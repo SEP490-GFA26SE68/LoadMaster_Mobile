@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router'
-import { ArrowLeft, CircleCheck, TriangleAlert } from 'lucide-react-native'
+import { ArrowLeft, CircleCheck, Clock, TriangleAlert } from 'lucide-react-native'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
@@ -8,18 +8,21 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
+import { SkyStat } from '@/components/SkyStat'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
+import { darkBadgeTones } from '@/theme/dark'
 import { createStyles, useTheme } from '@/theme/theme'
-import { radius, shadow, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
+import { CODE_MARK, CodeSentence } from './CodeSentence'
 import type { TripHead, TripSummaryModel } from './driver-model'
 
 /**
- * Tổng kết chuyến (như `TripSummary` của web) khi giao xong điểm cuối, và khi mở lại một chuyến đã hoàn thành: tên chuyến, bốn ô số (số
- * điểm giao, kiện đã giao, sự cố — nền hổ phách khi có —, thời gian), khối sự cố (loại, kiện, ghi chú) và danh sách điểm (giờ hoàn tất, số
- * kiện, số sự cố, dấu kiểm). Mọi số đọc từ nguồn dữ liệu; nguồn chưa có số liệu tổng kết thì chỉ một câu nói vậy. Chân màn là nút về danh
- * sách chuyến.
+ * Tổng kết chuyến (như `TripSummary` của web) khi giao xong điểm cuối, và khi mở lại một chuyến đã hoàn thành. Phần đầu trên dải trời: dấu
+ * xong, "Đã giao xong chuyến TRIP-…" (mã viết mono), tên chuyến, ba ô số (số điểm giao, kiện đã giao, sự cố) và giờ chạy. Dưới là các sự cố
+ * (loại, kiện, ghi chú) và danh sách điểm (giờ hoàn tất, số kiện, số sự cố, dấu kiểm) — dòng ngăn bằng đường mảnh trong một thẻ. Mọi số đọc
+ * từ nguồn dữ liệu; nguồn chưa có số liệu tổng kết thì chỉ một câu nói vậy. Chân màn là nút về danh sách chuyến.
  */
 export function TripSummaryView({ trip, summary }: { trip: TripHead; summary: TripSummaryModel | undefined }) {
   const { colors } = useTheme()
@@ -31,15 +34,56 @@ export function TripSummaryView({ trip, summary }: { trip: TripHead; summary: Tr
       title={t('driver.tripSummary.title')}
       leading={<IconButton icon={ArrowLeft} tone="sky" label={t('driver.toTrips')} onPress={toTrips} />}
       scroll
+      hero={<SummaryHero trip={trip} summary={summary} />}
       footer={<Button onPress={toTrips}>{t('driver.toTrips')}</Button>}>
-      <Card>
-        <AppText variant="heading" accessibilityRole="header">
-          {t('driver.tripSummary.heading', { tripId: trip.code })}
-        </AppText>
-        {trip.name === undefined ? null : <AppText color={colors.text2}>{trip.name}</AppText>}
-      </Card>
       {summary === undefined ? <AppText color={colors.text2}>{t('driver.tripSummary.unavailable', { tripId: trip.code })}</AppText> : <SummaryBody summary={summary} />}
     </Screen>
+  )
+}
+
+/** Phần đầu trên dải trời: dấu xong, câu kèm mã chuyến, tên chuyến, ba ô số và giờ chạy (chỉ khi nguồn có số liệu tổng kết). */
+function SummaryHero({ trip, summary }: { trip: TripHead; summary: TripSummaryModel | undefined }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
+  const t = useT()
+  const format = useFormat()
+  const startedAt = summary?.startedAt
+  const completedAt = summary?.completedAt
+  const timeRange =
+    startedAt === undefined || completedAt === undefined
+      ? undefined
+      : t('driver.tripSummary.timeRange', { start: format.time(startedAt), end: format.time(completedAt), date: format.date(startedAt) })
+  return (
+    <View style={styles.hero}>
+      <View style={styles.heroHead}>
+        <CircleCheck color={darkBadgeTones.success.fg} size={28} strokeWidth={1.5} style={styles.heroIcon} />
+        <View style={styles.flex}>
+          <CodeSentence
+            variant="heading"
+            color={colors.skyText}
+            accessibilityRole="header"
+            sentence={t('driver.tripSummary.heading', { tripId: CODE_MARK })}
+            code={trip.code}
+          />
+          {trip.name === undefined || trip.name === '' ? null : <AppText color={colors.skyText2}>{trip.name}</AppText>}
+        </View>
+      </View>
+      {summary === undefined ? null : (
+        <View style={styles.stats}>
+          <SkyStat label={t('driver.tripSummary.stops')} value={format.integer(summary.stopCount)} />
+          <SkyStat label={t('driver.tripSummary.delivered')} value={format.integer(summary.delivered)} />
+          <SkyStat label={t('driver.tripSummary.issues')} value={format.integer(summary.issues.length)} />
+        </View>
+      )}
+      {timeRange === undefined ? null : (
+        <View style={styles.timeLine} accessible accessibilityLabel={`${t('driver.tripSummary.time')}: ${timeRange}`}>
+          <Clock color={colors.skyText2} size={18} strokeWidth={1.5} style={styles.heroIcon} />
+          <AppText color={colors.skyText2} style={[styles.flex, styles.tabular]}>
+            {timeRange}
+          </AppText>
+        </View>
+      )}
+    </View>
   )
 }
 
@@ -48,51 +92,36 @@ function SummaryBody({ summary }: { summary: TripSummaryModel }) {
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
-  const { startedAt, completedAt, issues, stops } = summary
+  const { issues, stops } = summary
   return (
     <>
-      <View style={styles.facts}>
-        <Fact label={t('driver.tripSummary.stops')} value={format.integer(summary.stopCount)} />
-        <Fact label={t('driver.tripSummary.delivered')} value={format.integer(summary.delivered)} />
-        <Fact label={t('driver.tripSummary.issues')} value={format.integer(issues.length)} warn={issues.length > 0} />
-        <Fact
-          label={t('driver.tripSummary.time')}
-          small
-          value={
-            startedAt !== undefined && completedAt !== undefined
-              ? t('driver.tripSummary.timeRange', { start: format.time(startedAt), end: format.time(completedAt), date: format.date(startedAt) })
-              : ''
-          }
-        />
-      </View>
-
       <Section title={t('driver.tripSummary.issues')}>
         {issues.length === 0 ? (
           <AppText color={colors.text2}>{t('driver.tripSummary.noIssues')}</AppText>
         ) : (
-          <View style={[styles.list, styles.issues]}>
+          <Card style={styles.list}>
             {issues.map((issue, index) => (
-              <View key={`${issue.stop}-${issue.item?.id ?? 'stop'}-${index}`} style={[styles.issue, index === issues.length - 1 && styles.last]}>
+              <View key={`${issue.stop}-${issue.item?.id ?? 'stop'}-${index}`} style={[styles.issue, index > 0 && styles.divided]}>
                 <View style={styles.line}>
-                  <TriangleAlert color={badgeTones.warning.fg} size={16} strokeWidth={1.5} />
-                  <AppText variant="label" color={badgeTones.warning.fg}>
-                    {t(`common.deliveryIssueKinds.${issue.kind}`)}
-                  </AppText>
+                  <TriangleAlert color={badgeTones.warning.fg} size={18} strokeWidth={1.5} />
+                  <AppText variant="label">{t(`common.deliveryIssueKinds.${issue.kind}`)}</AppText>
                 </View>
-                <AppText style={styles.code}>
-                  {issue.item === undefined ? t('driver.tripSummary.wholeStop', { stop: issue.stop }) : t('driver.tripSummary.issueWhere', { id: issue.item.id, stop: issue.stop })}
-                </AppText>
+                {issue.item === undefined ? (
+                  <AppText style={styles.tabular}>{t('driver.tripSummary.wholeStop', { stop: issue.stop })}</AppText>
+                ) : (
+                  <CodeSentence sentence={t('driver.tripSummary.issueWhere', { id: CODE_MARK, stop: issue.stop })} code={issue.item.id} style={styles.tabular} />
+                )}
                 {issue.item === undefined || issue.item.name === '' ? null : <AppText color={colors.text2}>{issue.item.name}</AppText>}
                 {issue.note === '' ? null : <AppText>{issue.note}</AppText>}
               </View>
             ))}
-          </View>
+          </Card>
         )}
       </Section>
 
       {stops.length === 0 ? null : (
         <Section title={t('driver.tripSummary.stopsTitle')}>
-          <View style={styles.list}>
+          <Card style={styles.list}>
             {stops.map((stop, index) => {
               const line =
                 stop.completedAt !== undefined
@@ -105,7 +134,7 @@ function SummaryBody({ summary }: { summary: TripSummaryModel }) {
                   key={stop.number}
                   accessible
                   accessibilityLabel={[t('common.stop', { number: stop.number }), stop.name, line, ...(issuesLine === undefined ? [] : [issuesLine]), ...(done ? [t('driver.stopList.state.done')] : [])].join(', ')}
-                  style={[styles.stop, index === stops.length - 1 && styles.last]}>
+                  style={[styles.stop, index > 0 && styles.divided]}>
                   <StopDot number={stop.number} />
                   <View style={styles.flex}>
                     <AppText variant="label">{stop.name}</AppText>
@@ -118,7 +147,7 @@ function SummaryBody({ summary }: { summary: TripSummaryModel }) {
                 </View>
               )
             })}
-          </View>
+          </Card>
         </Section>
       )}
     </>
@@ -137,32 +166,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** Ô số của tổng kết; `warn` tô hổ phách khi ô nói về sự cố và có sự cố (chữ vẫn nói đủ, màu chỉ nhấn). */
-function Fact({ label, value, warn = false, small = false }: { label: string; value: string; warn?: boolean; small?: boolean }) {
-  const { colors, badgeTones } = useTheme()
-  const styles = useStyles()
-  return (
-    <View style={[styles.fact, warn && styles.factWarn]} accessible accessibilityLabel={`${label}: ${value}`}>
-      <AppText color={warn ? badgeTones.warning.fg : colors.text2}>{label}</AppText>
-      <AppText variant={small ? 'label' : 'display'} color={warn ? badgeTones.warning.fg : colors.text} style={styles.figure}>
-        {value}
-      </AppText>
-    </View>
-  )
-}
-
-const useStyles = createStyles(({ colors, badgeTones }) => ({
-  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
-  fact: { flexGrow: 1, flexBasis: '40%', gap: space[1], padding: space[4], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, ...shadow.card },
-  factWarn: { borderColor: badgeTones.warning.border, backgroundColor: badgeTones.warning.bg },
-  figure: { fontVariant: ['tabular-nums'] },
+const useStyles = createStyles(({ colors }) => ({
+  hero: { gap: space[3] },
+  heroHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
+  heroIcon: { marginTop: 2, flexShrink: 0 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
+  timeLine: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   section: { gap: space[2] },
-  list: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, ...shadow.card },
-  issues: { borderColor: badgeTones.warning.border, backgroundColor: badgeTones.warning.bg },
-  issue: { gap: space[1], paddingHorizontal: space[4], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: badgeTones.warning.border },
-  stop: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[2], borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
-  last: { borderBottomWidth: 0 },
+  // Thẻ chỉ là khung của danh sách: dòng tự lo lề trong và đường kẻ
+  list: { padding: 0, gap: 0, overflow: 'hidden' },
+  divided: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  issue: { gap: space[1], paddingHorizontal: space[4], paddingVertical: space[3] },
+  stop: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[2] },
   line: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  code: { fontVariant: ['tabular-nums'] },
+  tabular: { fontVariant: ['tabular-nums'] },
   flex: { flex: 1 },
 }))
