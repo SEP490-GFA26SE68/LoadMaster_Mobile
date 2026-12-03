@@ -2,7 +2,7 @@ import { Truck } from 'lucide-react-native'
 import { View } from 'react-native'
 
 import { createStyles, useTheme } from '@/theme/theme'
-import { space } from '@/theme/tokens'
+import { space, type TextVariant } from '@/theme/tokens'
 
 import { AppText } from './AppText'
 
@@ -36,6 +36,25 @@ export function VehicleLine({ name, muted = false }: { readonly name: string; re
         )}
       </AppText>
     </View>
+  )
+}
+
+/**
+ * Tên xe "Tên · biển số" viết liền trong một dòng chữ (giá trị của thẻ thông tin): tên theo chữ thường, biển số JetBrains Mono. Tên không theo
+ * dạng đó thì cả chuỗi là chữ thường — không có gì là mã.
+ */
+export function VehicleNameText({ name, variant }: { readonly name: string; readonly variant?: TextVariant }) {
+  const styles = useStyles()
+  const { model, plate } = vehicleParts(name)
+  return (
+    <AppText variant={variant}>
+      {plate === null ? model : `${model} · `}
+      {plate === null ? null : (
+        <AppText variant={variant} font="mono" style={styles.plate}>
+          {plate}
+        </AppText>
+      )}
+    </AppText>
   )
 }
 

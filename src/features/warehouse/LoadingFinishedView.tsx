@@ -4,6 +4,7 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Screen } from '@/components/Screen'
+import { VehicleNameText } from '@/components/VehicleLine'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import type { Revision, Trip } from '@/lib/mock-db'
@@ -70,16 +71,16 @@ function TripInfo({ trip, vehicleName }: { trip: Pick<Trip, 'name' | 'scheduledD
   const t = useT()
   const format = useFormat()
   const rows = [
-    { label: t('warehouse.header.trip'), value: trip.name },
-    ...(vehicleName === undefined ? [] : [{ label: t('warehouse.list.vehicle'), value: vehicleName }]),
-    { label: t('warehouse.list.date'), value: format.date(calendarDate(trip.scheduledDate)) },
+    { label: t('warehouse.header.trip'), value: trip.name, vehicle: false },
+    ...(vehicleName === undefined ? [] : [{ label: t('warehouse.list.vehicle'), value: vehicleName, vehicle: true }]),
+    { label: t('warehouse.list.date'), value: format.date(calendarDate(trip.scheduledDate)), vehicle: false },
   ]
   return (
     <Card>
-      {rows.map(({ label, value }) => (
+      {rows.map(({ label, value, vehicle }) => (
         <View key={label} accessible accessibilityLabel={`${label}: ${value}`} style={styles.info}>
           <AppText color={colors.text3}>{label}</AppText>
-          <AppText variant="label">{value}</AppText>
+          {vehicle ? <VehicleNameText name={value} variant="label" /> : <AppText variant="label">{value}</AppText>}
         </View>
       ))}
     </Card>

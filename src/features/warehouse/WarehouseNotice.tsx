@@ -7,6 +7,7 @@ import { Card } from '@/components/Card'
 import { Screen } from '@/components/Screen'
 import { EmptyState } from '@/components/StateView'
 import { TripSubStatusTag } from '@/components/TripStatus'
+import { VehicleNameText } from '@/components/VehicleLine'
 import { calendarDate } from '@/lib/calendar-date'
 import { useFormat, useT } from '@/lib/i18n'
 import { useTheme } from '@/theme/theme'
@@ -86,7 +87,9 @@ function TripFacts({ row }: { row: WarehouseTripRow }) {
     <Card>
       <AppText variant="label">{row.name}</AppText>
       <Fact label={t('warehouse.list.date')}>{format.date(calendarDate(row.scheduledDate))}</Fact>
-      <Fact label={t('warehouse.list.vehicle')}>{row.vehicleName}</Fact>
+      <Fact label={t('warehouse.list.vehicle')}>
+        <VehicleNameText name={row.vehicleName} variant="label" />
+      </Fact>
       <Fact label={t('warehouse.list.packages')}>{format.integer(row.total)}</Fact>
     </Card>
   )

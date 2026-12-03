@@ -38,9 +38,14 @@ export function TripFacts({ trip }: { readonly trip: DriverTripRow }) {
       {trip.vehicleName === '' ? null : (
         <View style={styles.line} accessible accessibilityLabel={`${t('driver.myTrips.labels.vehiclePlate')}: ${trip.vehicleName}`}>
           <Truck color={colors.text3} size={18} strokeWidth={1.5} />
-          <AppText font="mono" style={styles.code}>
-            {plate === '' ? trip.vehicleName : plate}
-          </AppText>
+          {/* Tên xe không theo dạng "Tên · biển số" thì không có biển số: viết chữ thường, không mono */}
+          {plate === '' ? (
+            <AppText color={colors.text2}>{trip.vehicleName}</AppText>
+          ) : (
+            <AppText font="mono" style={styles.code}>
+              {plate}
+            </AppText>
+          )}
           {plate === '' ? null : (
             <AppText color={colors.text2} numberOfLines={1} style={styles.shrink}>
               {`· ${model}`}
