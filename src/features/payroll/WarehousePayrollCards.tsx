@@ -1,4 +1,4 @@
-import { Award, Briefcase, Package, Truck, Weight } from 'lucide-react-native'
+import { Award, Briefcase, CircleMinus, Package, Truck, Weight } from 'lucide-react-native'
 import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -90,6 +90,15 @@ export function WarehousePayrollBreakdownCard({ statement }: CardProps) {
       )}
       {statement.kpiBonusVnd !== undefined && statement.kpiBonusVnd > 0 ? (
         <BreakdownRow icon={Award} tone="cyan" label={t('payroll.breakdown.kpiBonus')} amount={format.currency(statement.kpiBonusVnd)} />
+      ) : null}
+      {statement.penaltyVnd !== undefined && statement.penaltyVnd > 0 ? (
+        <BreakdownRow
+          icon={CircleMinus}
+          tone="danger"
+          label={t('payroll.breakdown.penalty')}
+          hint={statement.penaltyNote}
+          amount={t('payroll.breakdown.penaltyAmount', { amount: format.currency(statement.penaltyVnd) })}
+        />
       ) : null}
     </PayrollBreakdownShell>
   )

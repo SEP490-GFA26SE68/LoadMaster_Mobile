@@ -27,7 +27,16 @@ export function scoredStatement(
   { overtimeDays, kpiAmountVnd }: DispatcherScore,
 ): CalculatedDispatcherPayroll {
   const overtimeAmountVnd = Math.round(statement.overtimeVndPerHour * statement.overtimeHoursPerDay * overtimeDays)
-  return { ...statement, overtimeDays, overtimeAmountVnd, kpiAmountVnd, totalSalaryVnd: statement.baseSalaryVnd + overtimeAmountVnd + kpiAmountVnd }
+  const penaltyVnd = statement.penaltyVnd ?? 0
+  return {
+    ...statement,
+    overtimeDays,
+    overtimeAmountVnd,
+    kpiAmountVnd,
+    penaltyVnd,
+    penaltyNote: statement.penaltyNote ?? null,
+    totalSalaryVnd: Math.max(0, statement.baseSalaryVnd + overtimeAmountVnd + kpiAmountVnd - penaltyVnd),
+  }
 }
 
 /**
@@ -54,6 +63,8 @@ export function calculateDispatcherDraft(
         baseSalaryVnd: baseSalaryOf(state, dispatcher.id, period) ?? rate.baseSalaryVnd,
         overtimeVndPerHour: rate.overtimeVndPerHour,
         overtimeHoursPerDay: rate.overtimeHoursPerDay,
+        penaltyVnd: scored?.penaltyVnd ?? 0,
+        penaltyNote: scored?.penaltyNote ?? null,
       },
       {
         overtimeDays: scored?.overtimeDays ?? Math.min(rate.overtimeDaysPerMonth, daysInPeriod(period)),

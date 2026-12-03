@@ -28,6 +28,8 @@ export type WarehousePayrollWorkerRow = {
   readonly loadedAmountVnd: number
   readonly kpiAchieved: boolean | null
   readonly kpiBonusVnd: number
+  readonly penaltyVnd: number
+  readonly penaltyNote: string | null
   readonly totalSalaryVnd: number
 }
 

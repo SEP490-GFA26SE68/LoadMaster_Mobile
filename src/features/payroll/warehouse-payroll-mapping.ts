@@ -27,6 +27,8 @@ export type WarehousePayrollStatementDto = {
   readonly kpiTargetKg?: NumericDto
   readonly kpiAchieved?: boolean | null
   readonly kpiBonusVnd?: NumericDto
+  readonly penaltyVnd?: NumericDto
+  readonly penaltyNote?: string | null
   readonly totalSalaryVnd?: NumericDto
   readonly trips?: readonly WarehousePayrollTripLineDto[] | null
 }
@@ -61,6 +63,8 @@ export function mapWarehousePayroll(dto: WarehousePayrollStatementDto, requested
   }
   const kpiTargetKg = toOptionalNumber(dto.kpiTargetKg)
   const kpiBonusVnd = toOptionalNumber(dto.kpiBonusVnd)
+  const penaltyVnd = toOptionalNumber(dto.penaltyVnd)
+  const penaltyNote = dto.penaltyNote?.trim() ? dto.penaltyNote.trim() : undefined
   return {
     calculated: true,
     period,
@@ -75,6 +79,8 @@ export function mapWarehousePayroll(dto: WarehousePayrollStatementDto, requested
     ...(kpiTargetKg === undefined ? {} : { kpiTargetKg }),
     ...(dto.kpiAchieved === null || dto.kpiAchieved === undefined ? {} : { kpiAchieved: dto.kpiAchieved }),
     ...(kpiBonusVnd === undefined ? {} : { kpiBonusVnd }),
+    ...(penaltyVnd === undefined ? {} : { penaltyVnd }),
+    ...(penaltyNote === undefined ? {} : { penaltyNote }),
     totalSalaryVnd: toNumber(dto.totalSalaryVnd),
     trips: (dto.trips ?? []).map(mapLine),
   }

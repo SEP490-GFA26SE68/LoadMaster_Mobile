@@ -12,6 +12,8 @@ const ROW_DTO = {
   overtimeDays: 4,
   overtimeAmountVnd: '480000',
   kpiAmountVnd: 1000000,
+  penaltyVnd: 0,
+  penaltyNote: null,
   totalSalaryVnd: 10480000,
 }
 const PERIOD_DTO = { period: '2026-11', status: 'DRAFT', kpiAmountVnd: '1000000', dispatchers: [ROW_DTO] }
@@ -22,6 +24,8 @@ const ROW = {
   overtimeDays: 4,
   overtimeAmountVnd: 480_000,
   kpiAmountVnd: 1_000_000,
+  penaltyVnd: 0,
+  penaltyNote: null,
   totalSalaryVnd: 10_480_000,
 }
 const PERIOD_MODEL = { period: '2026-11', status: 'DRAFT', kpiAmountVnd: 1_000_000, dispatchers: [ROW] }

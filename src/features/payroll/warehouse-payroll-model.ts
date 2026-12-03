@@ -41,6 +41,8 @@ export type CalculatedWarehousePayroll = {
   readonly kpiTargetKg?: number
   readonly kpiAchieved?: boolean
   readonly kpiBonusVnd?: number
+  readonly penaltyVnd?: number
+  readonly penaltyNote?: string
   readonly totalSalaryVnd: number
   readonly trips: readonly WarehousePayrollTripLine[]
 }

@@ -21,6 +21,8 @@ function periodOf(period: PayrollPeriodKey, { status, statements }: PeriodRecord
       loadedAmountVnd: statement.loadedAmountVnd,
       kpiAchieved: statement.kpiAchieved ?? null,
       kpiBonusVnd: statement.kpiBonusVnd ?? 0,
+      penaltyVnd: statement.penaltyVnd ?? 0,
+      penaltyNote: statement.penaltyNote ?? null,
       totalSalaryVnd: statement.totalSalaryVnd,
     })),
   }

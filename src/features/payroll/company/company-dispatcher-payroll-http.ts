@@ -23,6 +23,8 @@ type DispatcherDto = {
   readonly overtimeDays?: NumericDto
   readonly overtimeAmountVnd?: NumericDto
   readonly kpiAmountVnd?: NumericDto
+  readonly penaltyVnd?: NumericDto
+  readonly penaltyNote?: string | null
   readonly totalSalaryVnd?: NumericDto
 }
 
@@ -62,6 +64,8 @@ function mapDispatcher(dto: DispatcherDto): DispatcherPayrollRow {
     overtimeDays: toNumber(dto.overtimeDays),
     overtimeAmountVnd: toNumber(dto.overtimeAmountVnd),
     kpiAmountVnd: toNumber(dto.kpiAmountVnd),
+    penaltyVnd: toNumber(dto.penaltyVnd),
+    penaltyNote: dto.penaltyNote?.trim() ? dto.penaltyNote.trim() : null,
     totalSalaryVnd: toNumber(dto.totalSalaryVnd),
   }
 }
