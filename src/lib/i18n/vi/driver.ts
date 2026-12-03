@@ -53,6 +53,14 @@ export const driver = {
       packageQuantity: 'Số lượng kiện',
       plannedArrival: 'Thời gian dự kiến đến',
     },
+    /** Hàng số của thẻ chuyến: nhãn ngắn dưới số ("210" kiện, "1.947,5 kg" khối lượng). */
+    metrics: {
+      packages: { one: 'kiện', other: 'kiện' },
+      weight: 'khối lượng',
+      distance: 'quãng đường',
+    },
+    /** Dòng giờ dự kiến xong của thẻ chuyến: "Dự kiến xong 09:13 · 03/12/2026 · 1 giờ 29 phút". */
+    etaDone: 'Dự kiến xong',
     history: {
       button: 'Lịch sử giao',
       title: 'Lịch sử giao hàng',
@@ -100,6 +108,15 @@ export const driver = {
     distance: 'Tổng quãng đường: {dist} km',
     duration: 'Thời gian dự kiến: {dur}',
     payloadUtilization: 'Tải trọng sử dụng: {percent}%',
+    /** Giờ xuất phát của chuyến (phần đầu trên dải trời). */
+    departure: 'Xuất phát {time} · {date}',
+    /** Các ô số trên dải trời của Chi tiết chuyến. */
+    stats: {
+      stops: 'Điểm giao',
+      packages: 'Kiện',
+      weight: 'Khối lượng',
+      distance: 'Quãng đường',
+    },
     vehicleType: 'Loại xe',
     cargoDimensions: 'Kích thước thùng (D × R × C)',
     cargoVolume: 'Thể tích thùng',
