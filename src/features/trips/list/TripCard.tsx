@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router'
-import { ChevronRight } from 'lucide-react-native'
-import type { ReactNode } from 'react'
+import { ChevronRight, UserRound } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -11,8 +10,10 @@ import { createStyles, useTheme } from '@/theme/theme'
 import { radius, shadow, space } from '@/theme/tokens'
 import type { TripSubStatus } from '@/types/trip'
 
+import { FigureRow } from '../FigureRow'
 import type { TripRow } from '../trip-list'
 import { tripDetailPath } from '../trip-routes'
+import { VehicleLine } from '../VehicleLine'
 
 /** Chữ của dòng phụ, như `TripSubStatusTag` vẽ — để ghép vào tên đọc của thẻ. */
 function subLabel(sub: TripSubStatus, t: TFunction): string {
@@ -22,10 +23,10 @@ function subLabel(sub: TripSubStatus, t: TFunction): string {
 }
 
 /**
- * Một chuyến ở tab Chuyến hàng (một dòng của bảng chuyến trên web), cỡ điện thoại: mã chuyến cùng chip trạng thái và các dòng phụ
- * (phương án / tiến độ kho, điểm trễ hạn hoặc xác nhận tay chờ duyệt) xuống hàng khi hết chỗ; tên chuyến là tiêu đề; số điểm và các
- * điểm theo thứ tự đi; ngày chạy và số kiện; xe và tài xế ở dòng riêng để biển số, tên không bị ngắt. Cả thẻ là một nút mở chi
- * tiết chuyến; tên đọc của nút gồm đủ các ý trên.
+ * Một chuyến ở tab Chuyến hàng (một dòng của bảng chuyến trên web), cỡ điện thoại: mã chuyến (JetBrains Mono) cùng chip trạng thái và
+ * các dòng phụ (phương án / tiến độ kho, điểm trễ hạn hoặc xác nhận tay chờ duyệt) xuống hàng khi hết chỗ; tên chuyến là tiêu đề; số điểm
+ * và các điểm theo thứ tự đi; xe (biển số mono) và tài xế mỗi thứ một dòng có icon nhỏ; số kiện và ngày chạy trên một hàng kẻ mảnh. Không
+ * dải màu, không ô màu. Cả thẻ là một nút mở chi tiết chuyến; tên đọc của nút gồm đủ các ý trên.
  */
 export function TripCard({ row }: { row: TripRow }) {
   const { colors } = useTheme()
@@ -41,6 +42,7 @@ export function TripCard({ row }: { row: TripRow }) {
   const date = row.scheduledDate === '' ? t('officeServer.trips.noDeparture') : format.date(calendarDate(row.scheduledDate))
   const packages = format.integer(row.packageCount)
   // Xe không còn trong kho thì là mã xe, như bản web; chuyến của máy chủ chưa gán xe thì nói vậy
+  const noVehicle = row.vehicleName === '' && row.vehicleId === ''
   const vehicle = row.vehicleName !== '' ? row.vehicleName : row.vehicleId !== '' ? row.vehicleId : t('officeServer.trips.noVehicle')
   const fact = (label: string, value: string) => t('trips.list.chip', { label, value })
   const spoken = [
@@ -64,7 +66,7 @@ export function TripCard({ row }: { row: TripRow }) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.body}>
         <View style={styles.head}>
-          <AppText variant="label" style={styles.code}>
+          <AppText variant="label" font="mono" style={styles.code}>
             {row.id}
           </AppText>
           <TripStatusChip status={row.status} />
@@ -78,35 +80,22 @@ export function TripCard({ row }: { row: TripRow }) {
             {route}
           </AppText>
         )}
-        <View style={styles.facts}>
-          <Fact label={t('trips.list.date')}>{date}</Fact>
-          <Fact label={t('trips.list.packages')} code>
-            {packages}
-          </Fact>
-          <Fact label={t('trips.list.vehicle')} wide>
-            {vehicle}
-          </Fact>
-          <Fact label={t('trips.list.driver')} wide>
+        <VehicleLine name={vehicle} muted={noVehicle} />
+        <View style={styles.line}>
+          <UserRound color={colors.text3} size={16} strokeWidth={1.75} style={styles.icon} />
+          <AppText color={row.driverName === null ? colors.text3 : colors.text2} style={styles.flex}>
             {row.driverName ?? t('trips.list.unassigned')}
-          </Fact>
+          </AppText>
         </View>
+        <FigureRow
+          figures={[
+            { key: 'packages', label: t('trips.list.packages'), value: packages },
+            { key: 'date', label: t('trips.list.date'), value: date, plain: true },
+          ]}
+        />
       </View>
       <ChevronRight color={colors.text3} size={20} strokeWidth={1.5} />
     </Pressable>
-  )
-}
-
-/** Một thông tin của chuyến: nhãn trên, giá trị dưới. `wide` chiếm cả hàng (tên xe kèm biển số, tên tài xế). */
-function Fact({ label, code = false, wide = false, children }: { label: string; code?: boolean; wide?: boolean; children: ReactNode }) {
-  const { colors } = useTheme()
-  const styles = useStyles()
-  return (
-    <View style={[styles.fact, wide && styles.wide]}>
-      <AppText color={colors.text3}>{label}</AppText>
-      <AppText variant="label" style={code ? styles.code : undefined}>
-        {children}
-      </AppText>
-    </View>
   )
 }
 
@@ -123,10 +112,10 @@ const useStyles = createStyles(({ colors }) => ({
     ...shadow.card,
   },
   pressed: { backgroundColor: colors.surface, borderColor: colors.lineStrong },
-  body: { flex: 1, gap: space[3] },
-  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[3], rowGap: space[2] },
+  body: { flex: 1, minWidth: 0, gap: space[2] },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[3], rowGap: space[2], marginBottom: space[1] },
   code: { fontVariant: ['tabular-nums'] },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[3] },
-  fact: { flexGrow: 1, flexBasis: '40%', minWidth: 0 },
-  wide: { flexBasis: '100%' },
+  line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  icon: { marginTop: 4 },
+  flex: { flex: 1, minWidth: 0 },
 }))

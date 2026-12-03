@@ -1,12 +1,11 @@
-import { CircleCheck, CircleOff, Truck, Wrench, type LucideIcon } from 'lucide-react-native'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { useFormat, useT } from '@/lib/i18n'
 import type { VehicleStatus } from '@/lib/mock-db'
-import { useTheme } from '@/theme/theme'
-import { radius, space, type BadgeTone } from '@/theme/tokens'
+import { createStyles, useTheme } from '@/theme/theme'
+import { space } from '@/theme/tokens'
 
 import type { DashboardSummary } from '../dashboard-summary'
 
@@ -15,28 +14,22 @@ type ActiveStatus = Exclude<VehicleStatus, 'retired'>
 
 const STATUSES: readonly ActiveStatus[] = ['available', 'in_use', 'maintenance']
 
-/** Icon và nền nhạt theo nghĩa, như thẻ đội xe của web: sẵn sàng → xanh lá, vận hành → cyan, cần chú ý → hổ phách. Chữ luôn đi kèm. */
-const GLYPH: Readonly<Record<ActiveStatus, { icon: LucideIcon; tone: BadgeTone }>> = {
-  available: { icon: CircleCheck, tone: 'success' },
-  in_use: { icon: Truck, tone: 'cyan' },
-  maintenance: { icon: Wrench, tone: 'warning' },
-}
-
 /**
  * "Trạng thái đội xe" (như `FleetStatusCard` của web): số xe đang phục vụ chuyến trên tổng, rồi ba trạng thái. Đếm trên cả đội lúc đọc
- * kho, không theo kỳ — thẻ nói rõ điều đó. Màn Đội xe mở từ lưới lối tắt, thẻ không có lối riêng. Máy chủ đếm thêm xe Ngừng sử dụng: thẻ
- * thêm dòng đó (xám) chỉ khi nguồn có số.
+ * kho, không theo kỳ — thẻ nói rõ điều đó. Mỗi trạng thái một dòng "tên — số" ngăn bằng đường mảnh, không ô icon màu; số cùng màu chữ.
+ * Màn Đội xe mở từ lối tắt, thẻ không có lối riêng. Máy chủ đếm thêm xe Ngừng sử dụng: thẻ thêm dòng đó chỉ khi nguồn có số.
  */
 export function FleetCard({ vehicles }: { vehicles: DashboardSummary['vehicles'] }) {
-  const { colors, badgeTones } = useTheme()
+  const { colors } = useTheme()
+  const styles = useStyles()
   const t = useT()
   const format = useFormat()
   const inUse = format.integer(vehicles.inUse)
   const ratio = t('manager.fleet.ratio', { total: format.integer(vehicles.total) })
   const { retired } = vehicles.byStatus
   const rows = [
-    ...STATUSES.map((status) => ({ key: status, ...GLYPH[status], count: vehicles.byStatus[status], label: t(`overview.fleetStatus.${status}`) })),
-    ...(retired === undefined ? [] : [{ key: 'retired', icon: CircleOff, tone: 'neutral' as const, count: retired, label: t('officeServer.overview.retired') }]),
+    ...STATUSES.map((status) => ({ key: status, count: vehicles.byStatus[status], label: t(`overview.fleetStatus.${status}`) })),
+    ...(retired === undefined ? [] : [{ key: 'retired', count: retired, label: t('officeServer.overview.retired') }]),
   ]
   return (
     <Card>
@@ -49,29 +42,37 @@ export function FleetCard({ vehicles }: { vehicles: DashboardSummary['vehicles']
         </AppText>
         <AppText color={colors.text2}>{ratio}</AppText>
       </View>
-      {rows.map(({ key, icon: Icon, tone, label, ...row }) => {
-        const count = format.integer(row.count)
-        return (
-          <View key={key} accessible accessibilityLabel={`${label}: ${count}`} style={styles.row}>
-            <View style={[styles.glyph, { backgroundColor: badgeTones[tone].bg }]}>
-              <Icon color={badgeTones[tone].fg} size={16} strokeWidth={1.5} />
+      <View>
+        {rows.map(({ key, label, ...row }) => {
+          const count = format.integer(row.count)
+          return (
+            <View key={key} accessible accessibilityLabel={`${label}: ${count}`} style={styles.row}>
+              <AppText color={colors.text2} style={styles.label}>
+                {label}
+              </AppText>
+              <AppText variant="label" style={styles.number}>
+                {count}
+              </AppText>
             </View>
-            <AppText variant="label" style={[styles.count, styles.number]}>
-              {count}
-            </AppText>
-            <AppText color={colors.text2}>{label}</AppText>
-          </View>
-        )
-      })}
+          )
+        })}
+      </View>
       <AppText color={colors.text3}>{t('manager.fleet.note')}</AppText>
     </Card>
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   ratio: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space[2] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  glyph: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
-  count: { minWidth: 24 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: space[3],
+    paddingVertical: space[3],
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
+  },
+  label: { flexShrink: 1 },
   number: { fontVariant: ['tabular-nums'] },
-})
+}))

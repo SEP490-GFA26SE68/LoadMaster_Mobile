@@ -43,7 +43,9 @@ export const PresenceVehicleCard = memo(function PresenceVehicleCard({ vehicle, 
       <View style={styles.head}>
         <Truck color={colors.text2} size={24} strokeWidth={1.5} />
         <View style={styles.flex}>
-          <AppText variant="heading">{vehicle.licensePlate}</AppText>
+          <AppText variant="heading" font="mono" style={styles.plate}>
+            {vehicle.licensePlate}
+          </AppText>
           {vehicle.name === null ? null : <AppText color={colors.text2}>{vehicle.name}</AppText>}
         </View>
       </View>
@@ -79,4 +81,5 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   flex: { flex: 1 },
+  plate: { fontVariant: ['tabular-nums'] },
 })

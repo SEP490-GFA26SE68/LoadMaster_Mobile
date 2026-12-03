@@ -36,7 +36,7 @@ export function TripClaimCard({ claim }: { readonly claim: PendingTripClaim }) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.body}>
         <View>
-          <AppText variant="label" color={colors.text2} style={styles.code}>
+          <AppText variant="label" color={colors.text2} font="mono" style={styles.code}>
             {claim.tripId}
           </AppText>
           <AppText variant="heading">{name}</AppText>

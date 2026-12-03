@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router'
+import { ChevronRight } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
@@ -10,20 +11,20 @@ import { radius, shadow, space, TOUCH } from '@/theme/tokens'
 import { visibleShortcuts, type Shortcut } from '../shortcuts'
 
 /**
- * Lưới lối tắt ở đầu tab Tổng quan: mỗi ô một nút mở một màn chỉ xem. Ô thiếu quyền hay nguồn không có thì không vẽ; không còn ô nào thì
- * không có lưới. Không phụ thuộc số liệu của kỳ nên hiện cả khi số đang tải, lỗi hay kỳ không có chuyến. Hai cột, và ô tự xuống hàng
- * riêng khi chữ lớn làm hai ô không vừa một hàng.
+ * Lối tắt ở đầu phần dưới của tab Tổng quan: một thẻ, mỗi dòng một nút mở một màn chỉ xem — icon nhỏ (không ô màu), tên, mũi tên — các
+ * dòng ngăn nhau bằng đường mảnh, cao ít nhất 56. Dòng thiếu quyền hay nguồn không có thì không vẽ; không còn dòng nào thì không có thẻ.
+ * Không phụ thuộc số liệu của kỳ nên hiện cả khi số đang tải, lỗi hay kỳ không có chuyến.
  */
 export function ShortcutGrid({ shortcuts }: { readonly shortcuts: readonly Shortcut[] }) {
-  const { badgeTones } = useTheme()
+  const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   const router = useRouter()
-  const tiles = visibleShortcuts(shortcuts, useCan())
-  if (tiles.length === 0) return null
+  const rows = visibleShortcuts(shortcuts, useCan())
+  if (rows.length === 0) return null
   return (
-    <View style={styles.grid}>
-      {tiles.map(({ label, href, icon: Icon }) => {
+    <View style={styles.card}>
+      {rows.map(({ label, href, icon: Icon }, index) => {
         const text = t(`overview.shortcuts.${label}`)
         return (
           <Pressable
@@ -31,13 +32,12 @@ export function ShortcutGrid({ shortcuts }: { readonly shortcuts: readonly Short
             accessibilityRole="button"
             accessibilityLabel={text}
             onPress={() => router.push(href)}
-            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
-            <View style={styles.glyph}>
-              <Icon color={badgeTones.cyan.fg} size={20} strokeWidth={1.5} />
-            </View>
+            style={({ pressed }) => [styles.row, index > 0 && styles.divided, pressed && styles.pressed]}>
+            <Icon color={colors.text2} size={20} strokeWidth={1.5} />
             <AppText variant="label" style={styles.text}>
               {text}
             </AppText>
+            <ChevronRight color={colors.text3} size={20} strokeWidth={1.5} />
           </Pressable>
         )
       })}
@@ -45,30 +45,17 @@ export function ShortcutGrid({ shortcuts }: { readonly shortcuts: readonly Short
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    minHeight: TOUCH,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    padding: space[3],
+const useStyles = createStyles(({ colors }) => ({
+  card: {
+    overflow: 'hidden',
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.bg,
     ...shadow.card,
   },
-  pressed: { backgroundColor: colors.surface, borderColor: colors.lineStrong },
-  glyph: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-    backgroundColor: badgeTones.cyan.bg,
-  },
+  row: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[3] },
+  divided: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  pressed: { backgroundColor: colors.surface },
   text: { flex: 1 },
 }))

@@ -75,13 +75,13 @@ export function SignInForm({ initialEmail, afterReset, onForgot }: SignInFormPro
     <View style={styles.greetingCard}>
       <Lumo size={72} />
       <View style={styles.greetingText}>
-        <AppText variant="meta" color={colors.primary} style={styles.greetingBadge}>
+        <AppText variant="label" color={colors.text2}>
           {t('auth.login.greeting')}
         </AppText>
-        <AppText variant="title" color={colors.text} accessibilityRole="header" style={styles.greetingTitle}>
+        <AppText variant="title" accessibilityRole="header">
           {t('auth.login.title')}
         </AppText>
-        <AppText variant="meta" color={colors.text2}>
+        <AppText color={colors.text2}>
           {t('auth.login.subtitle')}
         </AppText>
       </View>
@@ -169,25 +169,14 @@ const useStyles = createStyles(({ colors }) => ({
   greetingCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: space[3],
     paddingBottom: space[2],
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 195, 212, 0.12)',
+    borderBottomColor: colors.lineSoft,
   },
   greetingText: {
     flex: 1,
     gap: 2,
-  },
-  greetingBadge: {
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    fontSize: 11,
-  },
-  greetingTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: colors.text,
   },
   actions: {
     gap: 10,

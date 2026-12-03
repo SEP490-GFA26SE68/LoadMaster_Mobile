@@ -7,10 +7,11 @@ import { useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
 import type { FullTripDetail } from '../trips-model'
+import { vehicleParts } from '../VehicleLine'
 
 /**
  * Mục "Phương tiện" của Chi tiết chuyến (như `VehicleCard` của web, chỉ đọc): xe kèm biển số, tài xế kèm số điện thoại, lòng thùng,
- * cửa, số vật cản. Không có "Đổi xe": trên điện thoại không sửa chuyến. Tài khoản tài xế không còn trong kho thì hiện mã như web.
+ * cửa, số vật cản. Biển số của xe vẽ JetBrains Mono. Không có "Đổi xe": trên điện thoại không sửa chuyến. Tài khoản tài xế không còn trong kho thì hiện mã như web.
  */
 export function VehicleFactsCard({ detail }: { detail: FullTripDetail }) {
   const { colors } = useTheme()
@@ -40,12 +41,26 @@ export function VehicleFactsCard({ detail }: { detail: FullTripDetail }) {
           <View key={row.key} accessible accessibilityLabel={`${row.label}: ${row.value}`} style={styles.row}>
             <AppText color={colors.text3}>{row.label}</AppText>
             <AppText variant="label" style={styles.value}>
-              {row.value}
+              {row.key === 'vehicle' ? <VehicleValue name={row.value} /> : row.value}
             </AppText>
           </View>
         ))}
       </View>
     </Card>
+  )
+}
+
+/** Tên xe rồi biển số mono, cùng thứ tự với chuỗi gốc ("Isuzu FVR 900 · 51D-622.14"). */
+function VehicleValue({ name }: { name: string }) {
+  const { model, plate } = vehicleParts(name)
+  if (plate === null) return name
+  return (
+    <>
+      {`${model} · `}
+      <AppText variant="label" font="mono">
+        {plate}
+      </AppText>
+    </>
   )
 }
 

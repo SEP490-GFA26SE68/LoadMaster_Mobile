@@ -57,7 +57,7 @@ export function PackagesAdded({ items, onAgain, back }: PackagesAddedProps) {
           <AppText color={colors.text2}>{t('companyPackages.added.codes')}</AppText>
           <View style={styles.codes}>
             {items.slice(0, SHOWN).map((item) => (
-              <AppText key={item.id} style={styles.code}>
+              <AppText key={item.id} font="mono" style={styles.code}>
                 {item.packageCode}
               </AppText>
             ))}

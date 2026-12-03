@@ -27,8 +27,9 @@ type StagingRowProps = {
 /**
  * Một dòng của danh sách "Kiện chưa soạn" (như dòng của `StagingStepPage` web), cao tối thiểu 80: mã kiện, tên, điểm giao — chấm màu luôn
  * kèm chữ "Điểm n" — và nút phụ 56 "Báo thiếu" ở mép phải, trong tầm ngón cái; tên đọc được của nút nói là kiện nào. Chữ hẹp quá (tiếng
- * Anh ở 360 dp, cỡ chữ phóng to) thì nút xuống hàng dưới, vẫn ở mép phải, để mã kiện không bị bẻ. Kiện đã báo thiếu ở lại danh sách: nền
- * hổ phách nhạt, nút nhường chỗ cho dòng "Đã báo thiếu — chờ điều phối" (icon và chữ, không chỉ màu). Các dòng nối thành một khối viền.
+ * Anh ở 360 dp, cỡ chữ phóng to) thì nút xuống hàng dưới, vẫn ở mép phải, để mã kiện không bị bẻ. Kiện đã báo thiếu ở lại danh sách: nút
+ * nhường chỗ cho dòng "Đã báo thiếu — chờ điều phối" (icon và chữ hổ phách; dòng không tô nền). Các dòng nối thành một khối viền, ngăn
+ * nhau bằng đường mảnh.
  * `memo`: danh sách tới vài trăm dòng, mỗi lần ghi chỉ dòng đổi mới vẽ lại.
  */
 export const StagingRow = memo(function StagingRow({ item, reported, first, last, onReport }: StagingRowProps) {
@@ -36,7 +37,7 @@ export const StagingRow = memo(function StagingRow({ item, reported, first, last
   const styles = useStyles()
   const t = useT()
   return (
-    <View style={[styles.row, first && styles.first, last && styles.last, reported && styles.reportedRow]}>
+    <View style={[styles.row, first && styles.first, last && styles.last]}>
       <View style={styles.text}>
         <PackageSummary item={item} />
         {reported ? (
@@ -72,7 +73,7 @@ export function PackageSummary({ item }: { item: StagingItem }) {
   const t = useT()
   return (
     <View style={styles.summary}>
-      <AppText variant="label" style={styles.code}>
+      <AppText variant="label" font="mono" style={styles.code}>
         {item.id}
       </AppText>
       <AppText color={colors.text2}>{item.name}</AppText>
@@ -88,7 +89,7 @@ export function PackageSummary({ item }: { item: StagingItem }) {
   )
 }
 
-const useStyles = createStyles(({ colors, badgeTones }) => ({
+const useStyles = createStyles(({ colors }) => ({
   row: {
     minHeight: 80,
     flexDirection: 'row',
@@ -107,7 +108,7 @@ const useStyles = createStyles(({ colors, badgeTones }) => ({
   },
   first: { borderTopWidth: 1, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   last: { borderBottomColor: colors.border, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
-  reportedRow: { backgroundColor: badgeTones.warning.bg },
+
   // Nền 140: ở 360 dp chữ và nút tiếng Việt chung một hàng; hẹp hơn thì nút xuống hàng
   text: { flexGrow: 1, flexShrink: 1, flexBasis: 140, gap: space[2] },
   action: { marginLeft: 'auto' },

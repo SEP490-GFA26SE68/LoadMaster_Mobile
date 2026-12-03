@@ -7,7 +7,7 @@ import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 import { createStyles } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
+import { space } from '@/theme/tokens'
 
 import { placementLabel } from '../server-loading'
 import type { ServerPlacement } from '../warehouse-server-model'
@@ -77,5 +77,5 @@ export function ServerShortageSheet({ tripId, placement, onClose }: ServerShorta
 
 const useStyles = createStyles(({ colors }) => ({
   flex: { flex: 1 },
-  package: { padding: space[4], borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  package: { paddingVertical: space[3], borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSoft },
 }))
