@@ -1,13 +1,12 @@
 import { found, nextId, put, type DbContext } from './db-context'
 import { departTripPackages, settleLoadedPackages, settleStopPackages } from './db-package-progress'
 import { departTripRequirements } from './db-requirement-trips'
-import { pickupDone, pickupDutiesAt, settlePickupStop } from './db-pickup-progress'
 import { labelsOf } from './db-scans'
 import { MockDbError } from './errors'
-import { latestApproved, leftOutIds, loadingRemaining, plannedStops, stagingRemaining, stopItemIds } from './operations'
+import { driverParam, latestApproved, leftOutIds, loadingRemaining, plannedStops, stagingRemaining, stopItemIds } from './operations'
 import { isStale } from './revisions'
 import type { DeliveryProgress, LoadingProgress, MockDb, Revision, StopProgress, Trip, TripPhase } from './types'
-import { pendingManualConfirms, withoutPendingConfirm, type VerifyContext } from './verify-model'
+import { pendingManualConfirms, type VerifyContext } from './verify-model'
 
 type OperationMethods = Pick<
   MockDb,
@@ -79,7 +78,9 @@ export function operationMethods(ctx: DbContext): OperationMethods {
           .filter((label) => planned.has(label.packageInstanceId) && ctx.state.packages.get(label.poolPackageId)?.status === 'STAGED')
           .map((label) => label.packageInstanceId)
         const loading: LoadingProgress = { revisionId: approved.id, startedAt: ctx.nowIso(), startedBy: ctx.state.session.userId, stagedIds, steps: [] }
-        ctx.log('loading.started', { type: 'trip', id: tripId }, { revisionId: approved.id })
+        // Soạn lại sau khi chuyến quay về Đã lập kế hoạch: sự kiện nói lý do lần trước (`replanReason`) để chuông của tài xế báo "soạn lại"
+        const restart: Record<string, string> = trip.replan === undefined ? {} : { replanReason: trip.replan.reason }
+        ctx.log('loading.started', { type: 'trip', id: tripId }, { revisionId: approved.id, ...restart, ...driverParam(trip) })
         const { replan: _replan, ...rest } = trip
         return put(trips, { ...rest, phase: 'loading', loading })
       }),
@@ -94,7 +95,7 @@ export function operationMethods(ctx: DbContext): OperationMethods {
         assertNoPendingConfirm(trip, ['STAGING', 'LOADING'])
         const loading = loadingOf(trip)
         const damaged = leftOutIds(trip).size
-        ctx.log('loading.completed', { type: 'trip', id: tripId }, { loaded: loading.steps.length - damaged, damaged })
+        ctx.log('loading.completed', { type: 'trip', id: tripId }, { loaded: loading.steps.length - damaged, damaged, ...driverParam(trip) })
         settleLoadedPackages(ctx, trip)
         return put(trips, { ...trip, phase: 'loaded', loading: { ...loading, completedAt: ctx.nowIso() } })
       }),
@@ -140,21 +141,12 @@ export function operationMethods(ctx: DbContext): OperationMethods {
         const trimmed = note.trim()
         // "Khác" không tự nói lên chuyện gì: phải có ghi chú
         if (kind === 'other' && trimmed === '') throw new MockDbError('REASON_REQUIRED', {})
-        // Khách từ chối: kiện ở lại xe (D-84) — bỏ dấu đã dỡ và xác nhận tay còn chờ của nó, hoàn tất điểm thì kiện thành Hoàn trả
-        const refused = kind === 'refused' && packageInstanceId !== undefined ? packageInstanceId : undefined
-        const base = refused === undefined || trip.verifications === undefined
-          ? trip
-          : { ...trip, verifications: withoutPendingConfirm(trip.verifications, 'UNLOADING', refused) }
-        return withDelivery(base, (delivery) => {
+        // Sự cố chỉ ghi nhận: kiện vẫn dỡ / giao cho bên nhận, không bỏ dấu đã dỡ
+        return withDelivery(trip, (delivery) => {
           const id = nextId('ISS', delivery.issues.map((issue) => issue.id))
           const issue = { id, stopNumber, kind, note: trimmed, at: ctx.nowIso(), reportedBy: ctx.state.session.userId, ...(packageInstanceId === undefined ? {} : { packageInstanceId }) }
           ctx.log('delivery.issue', { type: 'trip', id: tripId }, { kind, stopNumber, ...(packageInstanceId === undefined ? {} : { packageInstanceId }) })
-          const stops = refused === undefined ? delivery.stops : delivery.stops.map((stop) => stop.number !== stopNumber ? stop : {
-            ...stop,
-            unloadedIds: stop.unloadedIds.filter((item) => item !== refused),
-            ...(stop.qrConfirmedIds === undefined ? {} : { qrConfirmedIds: stop.qrConfirmedIds.filter((item) => item !== refused) }),
-          })
-          return { ...delivery, stops, issues: [...delivery.issues, issue] }
+          return { ...delivery, issues: [...delivery.issues, issue] }
         })
       }),
     completeStop: (tripId, stopNumber) =>
@@ -163,18 +155,13 @@ export function operationMethods(ctx: DbContext): OperationMethods {
         assertPhase(trip, 'delivering')
         const stop = arrivedStop(trip, stopNumber)
         const delivery = deliveryOf(trip)
-        const withIssue = new Set(delivery.issues.filter((issue) => issue.stopNumber === stopNumber).map((issue) => issue.packageInstanceId))
-        const planRemaining = stopItemIds(trip, planOf(trip), stopNumber).filter((id) => !stop.unloadedIds.includes(id) && !withIssue.has(id)).length
-        // Kiện nhận dọc đường (FE-7-05): điểm nhận còn kiện chưa đối chiếu lên xe, điểm giao còn kiện chưa dỡ
-        const duties = pickupDutiesAt(ctx, trip, trip.stops[stopNumber - 1]?.id ?? '')
-        const remaining = planRemaining + duties.filter(({ pkg, role }) => !pickupDone(stop, role, pkg.id)).length
+        const remaining = stopItemIds(trip, planOf(trip), stopNumber).filter((id) => !stop.unloadedIds.includes(id)).length
         if (remaining > 0) throw new MockDbError('STOP_INCOMPLETE', { tripId, stopNumber, remaining })
-        assertNoPendingConfirm(trip, ['UNLOADING', 'PICKUP'], stopNumber)
+        assertNoPendingConfirm(trip, ['UNLOADING'], stopNumber)
         const at = ctx.nowIso()
         const stops = delivery.stops.map((item) => (item.number === stopNumber ? { ...item, completedAt: at } : item))
         ctx.log('delivery.stopCompleted', { type: 'trip', id: tripId }, { stopNumber })
         settleStopPackages(ctx, trip, stopNumber)
-        settlePickupStop(ctx, trip, stopNumber, duties)
         const done = stops.every((item) => item.completedAt !== undefined)
         if (!done) return put(trips, { ...trip, delivery: { ...delivery, stops } })
         ctx.log('delivery.completed', { type: 'trip', id: tripId }, { stops: stops.length, issues: delivery.issues.length })

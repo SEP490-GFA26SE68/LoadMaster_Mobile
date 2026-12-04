@@ -13,13 +13,43 @@ export function isActivePhase(phase: TripPhase): boolean {
   return ACTIVE_PHASES.includes(phase)
 }
 
+/** Chuyến đã xong việc với xe: đã giao hoặc đã huỷ. */
+export function isFinishedPhase(phase: TripPhase): boolean {
+  return phase === 'completed' || phase === 'cancelled'
+}
+
 /**
- * Từ khi kho bắt đầu xếp, xe, điểm giao và kiện của chuyến bị khoá (D-45). Ngoại lệ duy nhất, ở **một** chỗ: duyệt yêu cầu nhận hàng dọc
- * đường chèn điểm nhận và điểm giao vào chuyến đang vận chuyển (`insertPickupIntoTrip`, FE-7-04, PRD v2 mục 7.1); mọi hàm sửa chuyến
- * khác vẫn chặn `TRIP_LOCKED`.
+ * Từ khi kho bắt đầu xếp, xe, điểm giao và kiện của chuyến bị khoá (D-45). Ngoại lệ duy nhất, ở **một** chỗ: điều phối viên đổi thứ tự
+ * các điểm chưa giao của chuyến đang vận chuyển (`reorderRunningStops`, FE-BL-03); mọi hàm sửa chuyến khác vẫn chặn `TRIP_LOCKED`.
  */
 export function isLockedPhase(phase: TripPhase): boolean {
   return phase !== 'planning'
+}
+
+/**
+ * Chuyến đang hiện ở "Chuyến của tôi" của tài xế (FE-6-01): từ lúc kho bắt đầu soạn hàng tới khi giao xong; chuyến còn lập kế hoạch chưa
+ * hiện với tài xế nào, chuyến đã huỷ thôi hiện.
+ */
+export function isShownToDriver(phase: TripPhase): boolean {
+  return phase !== 'planning' && phase !== 'cancelled'
+}
+
+/**
+ * Chuyến tài xế đã được báo: đang hiện ở "Chuyến của tôi", hoặc đang xếp thì quay về Đã lập kế hoạch (`Trip.replan`, FE-6-02, FE-6-05) —
+ * tài xế đã nhận "chuyến tạm dừng" và chờ kho soạn lại. Kho chỉ nêu tài xế trong sự kiện huỷ chuyến, đổi tài xế (tham số `driverId` /
+ * `previousDriverId` — chuông của tài xế đọc chúng) khi tài xế đã biết chuyến: lúc còn lập kế hoạch lần đầu không có tài xế nào phải báo.
+ */
+export function isKnownToDriver(trip: Pick<Trip, 'phase' | 'replan'>): boolean {
+  return isShownToDriver(trip.phase) || (trip.phase === 'planning' && trip.replan !== undefined)
+}
+
+/**
+ * Tài xế của chuyến trong sự kiện kho ghi lúc chuyến đang hiện (hoặc sắp hiện) với họ — tham số `driverId` mà chuông của tài xế đọc: kho
+ * bắt đầu soạn hàng, xếp xong, và chuyến quay về Đã lập kế hoạch giữa lúc xếp (thiếu kiện, kiện hỏng có kiện tựa lên). Chuyến chưa gán tài
+ * xế: không có tham số.
+ */
+export function driverParam(trip: Pick<Trip, 'driverId'>): Record<string, string> {
+  return trip.driverId === null ? {} : { driverId: trip.driverId }
 }
 
 /**
@@ -114,13 +144,13 @@ export function tripRouteSubStatus(trip: Pick<Trip, 'phase' | 'routePlan'>): Tri
 export function tripManualSubStatus(trip: Pick<Trip, 'phase' | 'verifications'>): TripSubStatus | null {
   const count = trip.phase === 'loading'
     ? pendingManualConfirms(trip, 'STAGING').length + pendingManualConfirms(trip, 'LOADING').length
-    : trip.phase === 'delivering' ? pendingManualConfirms(trip, 'UNLOADING').length + pendingManualConfirms(trip, 'PICKUP').length : 0
+    : trip.phase === 'delivering' ? pendingManualConfirms(trip, 'UNLOADING').length : 0
   return count > 0 ? { kind: 'manualPending', count } : null
 }
 
 /**
- * Kiện đã xếp trong phương án: mã instance → số điểm giao. Phương án đánh số điểm theo lúc duyệt; chuyến đã chèn điểm nhận dọc đường
- * (FE-7-04) thì truyền `stops` để đổi sang số điểm **hiện tại** (`plan-stops.ts`) — không truyền thì giữ số của phương án.
+ * Kiện đã xếp trong phương án: mã instance → số điểm giao. Phương án đánh số điểm theo lúc duyệt; chuyến đã đổi thứ tự điểm lúc
+ * xe đang chạy (FE-BL-03) thì truyền `stops` để đổi sang số điểm **hiện tại** (`plan-stops.ts`) — không truyền thì giữ số của phương án.
  */
 export function plannedStops(revision: Pick<Revision, 'request' | 'result'>, stops?: readonly Pick<DeliveryStop, 'planNumber'>[]): Map<string, number> {
   const stopById = new Map(expandPackages(revision.request.packages).instances.map((i) => [i.packageInstanceId, i.deliveryStop]))

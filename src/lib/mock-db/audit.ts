@@ -11,6 +11,8 @@ export const AUDIT_ACTIONS = [
   'vehicle.created',
   'vehicle.updated',
   'vehicle.deleted',
+  // Xoá xe từng chạy chuyến: xe chuyển sang Ngừng sử dụng thay vì bị xoá, như máy chủ
+  'vehicle.retired',
   'vehicle.maintenanceOn',
   'vehicle.maintenanceOff',
   'trip.created',
@@ -75,7 +77,6 @@ export const AUDIT_ACTIONS = [
   'vehicleType.updated',
   'vehicleType.deleted',
   'vehicleType.assigned',
-  'loading.sealed',
   // Xác nhận tay của đối chiếu kiện và việc duyệt của điều phối viên (FE-6-03, FE-6-04)
   'manualConfirm.requested',
   'manualConfirm.approved',
@@ -85,13 +86,6 @@ export const AUDIT_ACTIONS = [
   'exception.escalated',
   'exception.resolved',
   'exception.deadlineRenegotiated',
-  // Yêu cầu nhận hàng dọc đường (FE-7-03 → FE-7-05)
-  'pickup.requested',
-  'pickup.approved',
-  'pickup.rejected',
-  'pickup.reoptimized',
-  'pickup.loaded',
-  'pickup.delivered',
   // Gói cước và credit của công ty (FE-8-01, FE-8-05); `expired` và `lowBalance` do hệ thống ghi
   'subscription.subscribed',
   'subscription.renewed',
@@ -105,6 +99,9 @@ export const AUDIT_ACTIONS = [
   'ticket.created',
   'ticket.replied',
   'ticket.statusChanged',
+  // Yêu cầu liên hệ của khách chưa có tài khoản: không thuộc công ty nào
+  'contact.received',
+  'contact.updated',
 ] as const
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
@@ -128,6 +125,8 @@ export type AuditTargetType =
   | 'company'
   // FE-8-07
   | 'ticket'
+  // Yêu cầu liên hệ của khách
+  | 'contact'
 
 export type AuditEvent = {
   /** `EV-NNNNNN`, tăng theo thứ tự ghi. */

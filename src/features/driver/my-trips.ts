@@ -7,7 +7,6 @@ import {
   tripStatus,
   tripSubStatus,
   type Revision,
-  type StopKind,
   type Trip,
 } from '@/lib/mock-db'
 import type { TripStatus, TripSubStatus } from '@/types/trip'
@@ -20,17 +19,19 @@ export type TripRevisions = { readonly trip: Trip; readonly revisions: readonly 
 export type MyTripStop = {
   readonly number: number
   readonly name: string
-  readonly kind: StopKind
-  /** Kiện của phương án ở điểm (trừ kiện hỏng bị bỏ lại kho); điểm nhận dọc đường chèn lúc chạy không có kiện nào của phương án. */
+  /** Kiện của phương án ở điểm (trừ kiện hỏng bị bỏ lại kho). */
   readonly packageCount: number
   readonly done: boolean
 }
 
 export type MyTripRow = {
   readonly id: string
-  readonly name: string
-  /** Ngày chạy `YYYY-MM-DD`. */
-  readonly scheduledDate: string
+  /** Mã chuyến hiện trên thẻ; vắng là `id` (kho mẫu dùng một mã cho cả hai, backend có mã số và mã chuyến). */
+  readonly code?: string
+  /** Tên tuyến; backend chưa trả thì vắng — thẻ bỏ dòng đó. */
+  readonly name?: string
+  /** Ngày chạy `YYYY-MM-DD`; vắng khi backend không có giờ xuất phát. */
+  readonly scheduledDate?: string
   /** Tên xe (có biển số); xe không còn trong kho thì là mã xe. */
   readonly vehicleName: string
   readonly status: TripStatus
@@ -39,8 +40,8 @@ export type MyTripRow = {
   /** Dòng phụ thứ hai: còn xác nhận tay chờ điều phối viên duyệt (FE-6-04). */
   readonly manualSub: TripSubStatus | null
   readonly stopCount: number
-  /** Kiện của phương án trừ kiện hỏng bị bỏ lại kho — số kiện trên xe (hoặc sẽ lên xe). */
-  readonly packageCount: number
+  /** Kiện của phương án trừ kiện hỏng bị bỏ lại kho — số kiện trên xe (hoặc sẽ lên xe); backend chưa trả thì vắng. */
+  readonly packageCount?: number
   /** Đang vận chuyển: điểm chưa hoàn tất đầu tiên. */
   readonly currentStop: number | undefined
   /** Đã giao: thời điểm giao xong (ISO 8601). */
@@ -50,6 +51,8 @@ export type MyTripRow = {
   readonly recheck: number
   /** Các điểm của chuyến theo thứ tự đi — chỉ chuyến đang vận chuyển và xếp xong chờ xuất phát; nhóm khác để trống. */
   readonly stops: readonly MyTripStop[]
+  /** Điểm giao (kèm hạn), tuyến đã tối ưu và tiến độ giao của chuyến: nguồn giờ của từng điểm trong thẻ (`stopListTimings`). */
+  readonly schedule: Pick<Trip, 'stops' | 'routePlan' | 'delivery'>
 }
 
 /**
@@ -57,9 +60,10 @@ export type MyTripRow = {
  * - `inTransit`: Đang vận chuyển — giao tiếp;
  * - `loaded`: Đang xếp hàng, dòng phụ "Xếp xong — chờ xuất phát" — mở chuyến để xuất phát;
  * - `preparing`: Đang xếp hàng, kho đang soạn / xếp — chỉ xem;
+ * - `upcoming`: Đã lên kế hoạch (chuyến sắp tới) — chỉ xem;
  * - `recent`: Đã giao, `RECENT_LIMIT` chuyến gần nhất.
  */
-export const MY_TRIP_GROUPS = ['inTransit', 'loaded', 'preparing', 'recent'] as const
+export const MY_TRIP_GROUPS = ['inTransit', 'loaded', 'preparing', 'upcoming', 'recent'] as const
 export type MyTripGroup = (typeof MY_TRIP_GROUPS)[number]
 
 export type MyTrips = Readonly<Record<MyTripGroup, readonly MyTripRow[]>>
@@ -88,13 +92,14 @@ export function driverPlan<R extends Pick<Revision, 'id' | 'approvedAt'>>(trip: 
 export function myTripGroup(row: Pick<MyTripRow, 'status' | 'sub'>): MyTripGroup | null {
   if (row.status === 'IN_TRANSIT') return 'inTransit'
   if (row.status === 'DELIVERED') return 'recent'
+  if (row.status === 'PLANNED') return 'upcoming'
   if (row.status !== 'LOADING') return null
   return row.sub?.kind === 'loaded' ? 'loaded' : 'preparing'
 }
 
 /**
  * Điểm của chuyến kèm số kiện của phương án và dấu "đã hoàn tất" (`StopProgress.completedAt`). Số điểm của phương án đổi sang số hiện
- * tại (`plannedStops(plan, trip.stops)`) nên chuyến đã chèn điểm nhận dọc đường vẫn đếm đúng.
+ * tại (`plannedStops(plan, trip.stops)`) nên chuyến đã đổi thứ tự điểm khi xe đang chạy vẫn đếm đúng.
  */
 export function tripStopLines(trip: Pick<Trip, 'stops' | 'loading' | 'delivery'>, plan: Revision): MyTripStop[] {
   const left = leftOutIds(trip)
@@ -106,7 +111,6 @@ export function tripStopLines(trip: Pick<Trip, 'stops' | 'loading' | 'delivery'>
   return trip.stops.map((stop, index) => ({
     number: index + 1,
     name: stop.name,
-    kind: stop.kind ?? 'DELIVERY',
     packageCount: perStop.get(index + 1) ?? 0,
     done: finished.has(index + 1),
   }))
@@ -133,12 +137,13 @@ function row(trip: Trip, plan: Revision, revisions: readonly Revision[], vehicle
     issueCount: trip.delivery?.issues.length ?? 0,
     recheck: trip.phase === 'delivering' ? rejectedConfirms(trip, 'UNLOADING', unloaded).length : 0,
     stops: group === 'inTransit' || group === 'loaded' ? tripStopLines(trip, plan) : [],
+    schedule: trip,
   }
 }
 
 /** Ngày chạy sớm trước, rồi mã chuyến. */
 function byDate(a: MyTripRow, b: MyTripRow): number {
-  return a.scheduledDate.localeCompare(b.scheduledDate) || a.id.localeCompare(b.id)
+  return (a.scheduledDate ?? '').localeCompare(b.scheduledDate ?? '') || a.id.localeCompare(b.id)
 }
 
 /**
@@ -146,7 +151,7 @@ function byDate(a: MyTripRow, b: MyTripRow): number {
  * mới nhất trước, tối đa `RECENT_LIMIT`.
  */
 export function myTrips(entries: readonly TripRevisions[], vehicleNames: ReadonlyMap<string, string>, viewer: Pick<User, 'id'>): MyTrips {
-  const groups: Record<MyTripGroup, MyTripRow[]> = { inTransit: [], loaded: [], preparing: [], recent: [] }
+  const groups: Record<MyTripGroup, MyTripRow[]> = { inTransit: [], loaded: [], preparing: [], upcoming: [], recent: [] }
   for (const { trip, revisions } of entries) {
     if (!isVisibleTo(trip, viewer)) continue
     const plan = driverPlan(trip, revisions)
@@ -159,6 +164,7 @@ export function myTrips(entries: readonly TripRevisions[], vehicleNames: Readonl
     inTransit: groups.inTransit.toSorted(byDate),
     loaded: groups.loaded.toSorted(byDate),
     preparing: groups.preparing.toSorted(byDate),
+    upcoming: groups.upcoming.toSorted(byDate),
     recent: groups.recent.toSorted((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? '')).slice(0, RECENT_LIMIT),
   }
 }

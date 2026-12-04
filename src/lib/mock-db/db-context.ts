@@ -5,9 +5,9 @@ import type { AuditAction, AuditEvent, AuditTargetType } from './audit'
 import { MockDbError, type MockDbCollection } from './errors'
 import type { TripIncidents } from './exception-model'
 import type { Package } from './package-model'
-import type { PickupRequest } from './pickup-model'
 import type { DeliveryRequirement } from './requirement-model'
 import { randomQrToken } from './qr-token'
+import type { GuestContact } from './contact-model'
 import type { SupportTicket } from './support-model'
 import type {
   Company,
@@ -27,6 +27,8 @@ export type DbState = {
   vehicleCompany: Map<string, string>
   /** Xe đang bảo dưỡng (D-53) — lưu ngoài `VehicleConfig` vì type Spec không thêm trường (D-04). */
   maintenance: Map<string, { note: string; since: string }>
+  /** Xe đã Ngừng sử dụng → thời điểm chuyển (xoá xe từng chạy chuyến); xe trong đây chỉ đọc. */
+  retiredVehicles: Map<string, string>
   trips: Map<string, Trip>
   revisions: Map<string, Revision>
   users: Map<string, User>
@@ -58,8 +60,6 @@ export type DbState = {
   tracking: Map<string, TripTracking>
   /** Chuyến → sự cố cấp chuyến, các khoảng xe mô phỏng bị giữ lại và tuyến thay thế (FE-6-11); seed để trống. */
   exceptions: Map<string, TripIncidents>
-  /** Yêu cầu nhận hàng dọc đường (FE-7-01). */
-  pickups: Map<string, PickupRequest>
 
   // Gói cước, credit, thanh toán (FE-8-01)
   /** Danh mục gói: dữ liệu nền tảng, mọi phiên đọc được. */
@@ -73,6 +73,9 @@ export type DbState = {
 
   // Yêu cầu hỗ trợ (FE-8-07)
   supportTickets: Map<string, SupportTicket>
+
+  /** Yêu cầu liên hệ của khách chưa có tài khoản (`ContactOfGuest`): không thuộc công ty nào. */
+  guestContacts: Map<string, GuestContact>
 }
 
 export type DbContext = {

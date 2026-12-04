@@ -1,0 +1,200 @@
+import type { DeliveryIssueKind } from '@/lib/mock-db'
+
+import type { CurrentStopDto, RoutePlanDetailDto, StopPackageDto } from './driver-http-dto'
+import { routeMapOf, vnInstant } from './driver-http-mapping'
+import { serverStopTiming, serverTripStops, type ServerTripStops } from './driver-http-stop-times'
+import { SERVER_REFRESH_MS } from './driver-http-support'
+import type { DriverTripStop, StopItem, StopScreen, VerifyVia } from './driver-model'
+
+/*
+ * Điểm đang giao của backend (`current-stop`) đổi sang màn điểm giao, theo `driver-dto.ts` + `driver-item-progress.ts` của web: tiến độ
+ * từng kiện đọc từ máy chủ, adapter không tự giữ gì ngoài lần đọc gần nhất.
+ */
+
+type StopPackage = StopPackageDto & { readonly packageId: number }
+
+/** Bỏ dòng backend trả không kèm kiện. */
+const withId = (rows: readonly StopPackageDto[] | null | undefined): StopPackage[] =>
+  (rows ?? []).flatMap((pkg) => (pkg.packageId === null ? [] : [{ ...pkg, packageId: pkg.packageId }]))
+
+/** Kiện đối chiếu được ở điểm: kiện cần dỡ. */
+const stopPackagesOf = (dto: CurrentStopDto): StopPackage[] => withId(dto.packages)
+
+/** Mã so được: bỏ khoảng trắng hai đầu, không phân biệt hoa thường. */
+const normalized = (value: string | null | undefined) => value?.trim().toUpperCase() ?? ''
+
+/** Mã của bên gửi của kiện, khi chỉ kiện đó của điểm mang nó (nhập file không cấm hai kiện trùng mã của bên gửi). */
+function uniqueSenderCode(pkg: StopPackage, packages: readonly StopPackage[]): string | undefined {
+  const code = normalized(pkg.packageCode)
+  if (code === '') return undefined
+  return packages.filter((other) => normalized(other.packageCode) === code).length === 1 ? pkg.packageCode?.trim() : undefined
+}
+
+/** Mã đứng đầu dòng kiện: mã của bên gửi khi nó duy nhất trong điểm; không thì mã vạch; không có mã vạch thì mã của kho kiện. */
+const labelOf = (pkg: StopPackage, packages: readonly StopPackage[]) =>
+  uniqueSenderCode(pkg, packages) ?? (pkg.trackingBarcode?.trim() || String(pkg.packageId))
+
+/** Kiện của điểm ứng với mã tài xế quét hoặc gõ. `ambiguous`: mã khớp `count` kiện của điểm — không biết là kiện nào. */
+export type StopCodeMatch =
+  | { readonly kind: 'matched'; readonly packageId: number; readonly label: string }
+  | { readonly kind: 'ambiguous'; readonly count: number }
+  | { readonly kind: 'unknown' }
+
+function matchOf(found: readonly StopPackage[], packages: readonly StopPackage[]): StopCodeMatch | undefined {
+  const [only] = found
+  if (only === undefined) return undefined
+  if (found.length > 1) return { kind: 'ambiguous', count: found.length }
+  return { kind: 'matched', packageId: only.packageId, label: labelOf(only, packages) }
+}
+
+/**
+ * Kiện của điểm ứng với mã quét hoặc gõ (bỏ khoảng trắng hai đầu, không phân biệt hoa thường), như web: trước hết các mã riêng của một
+ * kiện — mã QR, mã vạch, mã của kho kiện —; không khớp thì mã của bên gửi, chỉ nhận khi đúng một kiện của điểm mang nó.
+ */
+export function packageOfCode(dto: CurrentStopDto, code: string): StopCodeMatch {
+  const wanted = normalized(code)
+  if (wanted === '') return { kind: 'unknown' }
+  const packages = stopPackagesOf(dto)
+  const byOwnCode = packages.filter((pkg) => [pkg.qrToken, pkg.trackingBarcode, String(pkg.packageId)].some((value) => normalized(value) === wanted))
+  const bySenderCode = packages.filter((pkg) => normalized(pkg.packageCode) === wanted)
+  return matchOf(byOwnCode, packages) ?? matchOf(bySenderCode, packages) ?? { kind: 'unknown' }
+}
+
+/** Kiện cần dỡ `itemId` của điểm (mã nguồn trên màn), kèm mã in trên nhãn; vắng khi kiện không còn ở điểm theo lần đọc gần nhất. */
+export function deliveryPackageOf(dto: CurrentStopDto, itemId: string): { readonly packageId: number; readonly label: string } | undefined {
+  const packages = stopPackagesOf(dto)
+  const pkg = withId(dto.packages).find((entry) => String(entry.packageId) === itemId)
+  return pkg === undefined ? undefined : { packageId: pkg.packageId, label: labelOf(pkg, packages) }
+}
+
+/** Kiện `packageId` của điểm đã dỡ theo lần đọc gần nhất của máy chủ. */
+export function isUnloaded(dto: CurrentStopDto, packageId: number): boolean {
+  return (dto.packages ?? []).some((pkg) => pkg.packageId === packageId && pkg.unloaded === true)
+}
+
+/** Điểm sau khi máy chủ nhận lệnh dỡ kiện `packageId` — giữ tới lần đọc lại kế tiếp. */
+export function withUnloaded(dto: CurrentStopDto, packageId: number): CurrentStopDto {
+  return { ...dto, packages: (dto.packages ?? []).map((pkg) => (pkg.packageId === packageId ? { ...pkg, unloaded: true } : pkg)) }
+}
+
+const ISSUE_KINDS: Readonly<Record<string, DeliveryIssueKind>> = { DAMAGED: 'damaged', MISSING: 'missing', REFUSED: 'refused', OTHER: 'other' }
+
+/**
+ * Một kiện cần dỡ theo máy chủ (như `itemProgressOf` của web): sự cố mới nhất chỉ là ghi nhận — kiện vẫn phải dỡ và giao cho bên nhận;
+ * xác nhận tay chờ / đã duyệt làm cách đối chiếu của kiện đã dỡ; bị từ chối và kiện về chưa dỡ thì lý do phải kiểm lại. Máy chủ
+ * không trả kiện đã dỡ bằng quét hay gõ mã: cách đối chiếu để trống.
+ */
+function itemOf(pkg: StopPackage, index: number, packages: readonly StopPackage[]): StopItem {
+  const id = String(pkg.packageId)
+  const label = labelOf(pkg, packages)
+  const unloaded = pkg.unloaded === true
+  const issueKind = pkg.issueKind ? ISSUE_KINDS[pkg.issueKind] : undefined
+  const via: VerifyVia | undefined =
+    unloaded && pkg.manualStatus === 'PENDING' ? 'MANUAL_PENDING' : unloaded && pkg.manualStatus === 'APPROVED' ? 'MANUAL_APPROVED' : undefined
+  return {
+    id,
+    label,
+    name: pkg.packageName ?? label,
+    packageTypeName: pkg.packageTypeName ?? undefined,
+    weightKg: pkg.weight ?? undefined,
+    lengthCm: pkg.lengthCm ?? undefined,
+    widthCm: pkg.widthCm ?? undefined,
+    heightCm: pkg.heightCm ?? undefined,
+    handlingClass: pkg.handlingClass ?? undefined,
+    fragile: pkg.fragile ?? undefined,
+    note: pkg.note ?? undefined,
+    unloadingOrder: pkg.unloadOrder ?? index + 1,
+    place: undefined,
+    unloaded,
+    via,
+    rejectedReason: !unloaded && pkg.manualStatus === 'REJECTED' ? (pkg.manualRejectReason ?? '') : undefined,
+    issueKind,
+    returned: false,
+  }
+}
+
+/**
+ * Màn điểm giao từ điểm hiện tại của backend: giờ đến và tiến độ từng kiện (đã dỡ, sự cố, xác nhận tay) đọc từ máy chủ, nên
+ * mở lại app hay đổi máy vẫn đúng. Chỉ giờ đến máy chủ ghi khi bấm "Đã đến" mới là đã đến. Toạ độ lấy từ plan active khi có.
+ *
+ * Các điểm của chuyến kèm giờ đến và hạn giao đọc ở `GET /api/driver/trips/{id}/stops` (`times`): có thì danh sách điểm có tên, số kiện,
+ * giờ, và biết điểm kế tiếp; không đọc được thì các điểm khác của dải tiến độ chỉ có số và đã xong hay chưa (backend hoàn tất điểm theo
+ * thứ tự), điểm đang giao không có phần giờ.
+ */
+export function stopScreenOf(
+  dto: CurrentStopDto,
+  tripStopCount: number,
+  plan: RoutePlanDetailDto | null = null,
+  times: ServerTripStops | null = null,
+  queued: ReadonlySet<number> = new Set(),
+): StopScreen {
+  const number = dto.stopSequence
+  const name = dto.stopName ?? ''
+  const packages = stopPackagesOf(dto)
+  const items = withId(dto.packages).map((pkg, index): StopItem => {
+    const item = itemOf(pkg, index, packages)
+    return queued.has(pkg.packageId) ? { ...item, queued: true } : item
+  })
+  const delivered = items.filter((item) => item.unloaded).length
+  const issueCount = items.filter((item) => item.issueKind !== undefined).length
+  const remaining = items.filter((item) => !item.unloaded).length
+  const verifiable = items.filter((item) => !item.unloaded).length
+  const pendingConfirms = items.filter((item) => item.via === 'MANUAL_PENDING').length
+  const arrivedAt = vnInstant(dto.actualArrival)
+  const known = times === null ? [] : serverTripStops(times)
+  const stopCount = Math.max(tripStopCount, number, known.length)
+  const stops = Array.from({ length: stopCount }, (_, index): DriverTripStop => {
+    const current = index + 1 === number
+    const server = known.find((entry) => entry.number === index + 1)
+    return {
+      number: index + 1,
+      name: current ? name : (server?.name ?? ''),
+      packageCount: current ? items.length : server?.packageCount,
+      done: index + 1 < number,
+      timing: index + 1 < number ? undefined : server?.timing,
+    }
+  })
+  const here = times?.stops.find((entry) => entry.number === number)
+  const following = known.find((entry) => entry.number === number + 1)
+  const routeMap = routeMapOf(plan, { number, name })
+  const point = routeMap?.stops.find((stop) => stop.number === number)
+  return {
+    mode: 'delivering',
+    stop: {
+      number,
+      ref: String(dto.stopId),
+      name,
+      address: dto.address ?? '',
+      phone: undefined,
+      contactName: undefined,
+      lat: point?.lat,
+      lng: point?.lng,
+    },
+    stops,
+    stopCount,
+    arrived: arrivedAt !== undefined,
+    arrivedAt,
+    timing: here === undefined || times === null ? undefined : serverStopTiming(here, times.location),
+    ...(times === null ? {} : { etaFromServer: true as const }),
+    items,
+    leftAtWarehouse: 0,
+    total: items.length,
+    doneCount: delivered,
+    issueCount,
+    remaining,
+    verifiable,
+    pendingConfirms,
+    completion: {
+      delivered,
+      returned: items.filter((item) => !item.unloaded).map(({ id, label, name: itemName }) => ({ id, label, name: itemName })),
+      picked: 0,
+      issues: issueCount,
+      next: following === undefined ? undefined : { number: following.number, name: following.name },
+      nextKnown: times !== null && known.length > 0,
+    },
+    names: Object.fromEntries(items.map((item) => [item.id, item.name])),
+    // màn điểm giao chỉ có khi chuyến đang vận chuyển
+    refreshMs: times?.refreshMs ?? SERVER_REFRESH_MS,
+    routeMap,
+  }
+}

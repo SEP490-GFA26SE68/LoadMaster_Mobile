@@ -7,10 +7,10 @@ import { stopDemandsOf } from './db-trip-lines'
 import { syncTripPool } from './db-trip-packages'
 import { settleSegregation } from './db-trip-segregation'
 import { MockDbError } from './errors'
-import { canCancelTrip, tripStatus } from './operations'
+import { canCancelTrip, driverParam, isKnownToDriver, tripStatus } from './operations'
 import { isValidCoordinate } from './requirement-model'
 import type { CompanyDepot } from './source-types'
-import { tripChangeParams } from './trip-changes'
+import { driverChangeParams, tripChangeParams } from './trip-changes'
 import { withFreshRoute } from './trip-route'
 import { withStopDemands } from './trip-stops'
 import type { MockDb, Trip, TripChanges } from './types'
@@ -21,7 +21,6 @@ type TripMethods = Pick<MockDb, 'listTrips' | 'getTrip' | 'createTrip' | 'update
 const EDITABLE = ['name', 'scheduledDate', 'departureAt', 'depot', 'driverId', 'vehicleId', 'stops', 'packages'] as const satisfies readonly (keyof TripChanges)[]
 
 /** Pha `loading`/`loaded` vẫn đổi được tên, ngày giờ xuất phát, tài xế — xe, kho đi, điểm giao, kiện thì không (D-45). */
-const LOCKED_WHILE_LOADING: ReadonlySet<keyof TripChanges> = new Set(['vehicleId', 'depot', 'stops', 'packages'])
 
 /** Giờ xuất phát khi nơi tạo chuyến chỉ đưa ngày chạy (giờ Việt Nam). Form chuyến luôn gửi giờ người dùng chọn. */
 export const DEFAULT_DEPARTURE_TIME = '08:00'
@@ -46,11 +45,12 @@ function depotFields(depot: CompanyDepot, tripId: string): CompanyDepot {
  * phát và kho xuất phát (FE-4b-04, D-76): ngày chạy luôn là ngày của giờ xuất phát; kho đi mặc định là kho của công ty.
  */
 export function tripMethods(ctx: DbContext): TripMethods {
-  const { trips, maintenance, users, companies } = ctx.state
+  const { trips, maintenance, retiredVehicles, users, companies } = ctx.state
   const scope = ctx.scope.trips
 
   function assertVehicleUsable(vehicleId: string, companyId: string) {
     ctx.scope.vehicles.ref(vehicleId, companyId)
+    if (retiredVehicles.has(vehicleId)) throw new MockDbError('VEHICLE_RETIRED', { vehicleId })
     if (maintenance.has(vehicleId)) throw new MockDbError('VEHICLE_IN_MAINTENANCE', { vehicleId })
   }
 
@@ -108,12 +108,8 @@ export function tripMethods(ctx: DbContext): TripMethods {
         // Chỉ nhận các trường sửa được: trường kho quản lý trong một bản sao cũ bị trải vào `changes` không được ghi đè
         const changed = EDITABLE.filter((field) => requested[field] !== undefined && !sameData(requested[field], current[field]))
         if (changed.length === 0) return current
-        if (current.phase !== 'planning') {
-          const lockedNow = current.phase !== 'loading' && current.phase !== 'loaded'
-          if (lockedNow || changed.some((field) => LOCKED_WHILE_LOADING.has(field))) {
-            throw new MockDbError('TRIP_LOCKED', { tripId: id, phase: current.phase })
-          }
-        }
+        // Như máy chủ: chỉ chuyến còn lập kế hoạch (Nháp, Đã lập kế hoạch) sửa được; kho đã bắt đầu xếp thì khoá cả chuyến
+        if (current.phase !== 'planning') throw new MockDbError('TRIP_LOCKED', { tripId: id, phase: current.phase })
         if (changed.includes('vehicleId')) assertVehicleUsable(requested.vehicleId ?? current.vehicleId, current.companyId)
         if (changed.includes('driverId')) assertDriver(requested.driverId ?? null, current.companyId)
         let next: Trip = { ...current }
@@ -131,7 +127,8 @@ export function tripMethods(ctx: DbContext): TripMethods {
         const logged = changed.filter((field) => !(dateOnly && field === 'departureAt'))
         // Kho xuất phát của chuyến ghi tên trường riêng: `depot` trong nhật ký là kho / chi nhánh của một tài khoản
         const fields = logged.map((field) => (field === 'depot' ? 'departureDepot' : field)).join(',')
-        ctx.log('trip.updated', { type: 'trip', id }, { fields, ...tripChangeParams(current, next, logged) })
+        // Đổi tài xế khi kho đã bắt đầu xếp: sự kiện nêu tài xế mới và tài xế cũ để chuông báo cả hai
+        ctx.log('trip.updated', { type: 'trip', id }, { fields, ...tripChangeParams(current, next, logged), ...driverChangeParams(current, next, changed) })
         const stored = put(trips, next)
         // Dòng kiện và điểm giao chỉ đổi được khi chuyến còn lập kế hoạch: kiện kho kiện của chuyến đổi theo (FE-3b-07)
         if (changed.includes('packages') || changed.includes('stops')) syncTripPool(ctx, stored)
@@ -146,15 +143,18 @@ export function tripMethods(ctx: DbContext): TripMethods {
         }
         const trimmed = reason.trim()
         if (trimmed === '') throw new MockDbError('REASON_REQUIRED', {})
+        // Tài xế được báo khi đã biết chuyến: kho đã bắt đầu xếp, hoặc chuyến đang tạm dừng sau lần quay về Đã lập kế hoạch; huỷ lúc còn
+        // lập kế hoạch lần đầu thì không
+        const driver = isKnownToDriver(current) ? driverParam(current) : {}
         if (current.phase === 'delivering') {
           // Vị trí xe ghi bù tới lúc huỷ; kiện chưa giao thành Hoàn trả và ở lại chuyến — yêu cầu giao của chúng đọc là giao thiếu
           advanceTracking(ctx, current)
           const returned = returnUndeliveredPackages(ctx, current)
-          ctx.log('trip.cancelled', { type: 'trip', id }, { reason: trimmed, returned })
+          ctx.log('trip.cancelled', { type: 'trip', id }, { reason: trimmed, returned, ...driver })
         } else {
           // Huỷ lúc Đang xếp hàng: `loaded` là số kiện đã lên xe — kho được báo dỡ phần đã xếp
           const loaded = current.loading?.steps.filter((step) => step.outcome === 'loaded').length
-          ctx.log('trip.cancelled', { type: 'trip', id }, { reason: trimmed, ...(loaded === undefined ? {} : { loaded }) })
+          ctx.log('trip.cancelled', { type: 'trip', id }, { reason: trimmed, ...(loaded === undefined ? {} : { loaded }), ...driver })
           // Huỷ trước khi xe chạy (D-91): kiện về kho kiện, yêu cầu giao về "chờ xếp chuyến"
           releaseTripPackages(ctx, current)
           releaseTripRequirements(ctx, current)

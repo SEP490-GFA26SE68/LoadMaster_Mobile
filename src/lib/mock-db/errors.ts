@@ -1,8 +1,8 @@
 import type { HandlingClass } from '@/domain/models'
 import type { Role } from '@/types/user'
+import type { ContactField } from './contact-model'
 import type { TripExceptionStatus } from './exception-model'
 import type { PackageFlag, PackageStatus } from './package-model'
-import type { PickupStatus } from './pickup-model'
 import type { RequirementStoredStatus } from './requirement-model'
 import type { TripPhase } from './types'
 
@@ -20,8 +20,6 @@ export type MockDbCollection =
   | 'vehicleTypes'
   // FE-6-11
   | 'exceptions'
-  // FE-7-01
-  | 'pickups'
   // FE-8-01
   | 'plans'
   | 'subscriptions'
@@ -30,6 +28,8 @@ export type MockDbCollection =
   | 'payments'
   // FE-8-07
   | 'supportTickets'
+  // Yêu cầu liên hệ của khách
+  | 'guestContacts'
 
 /**
  * Tham số theo từng mã lỗi của kho. Kho chỉ trả mã + tham số, không trả câu hiển thị: UI dịch mã theo ngôn ngữ (D-28).
@@ -43,6 +43,10 @@ export type MockDbErrorParams = {
   VEHICLE_LOCKED: { vehicleId: string; tripId: string }
   /** Gán xe đang bảo dưỡng cho chuyến (D-53). */
   VEHICLE_IN_MAINTENANCE: { vehicleId: string }
+  /** Sửa, bảo dưỡng hay gán vào chuyến một xe đã Ngừng sử dụng. */
+  VEHICLE_RETIRED: { vehicleId: string }
+  /** Ghi chú bảo dưỡng dài quá `max` ký tự. */
+  MAINTENANCE_NOTE_TOO_LONG: { max: number }
   /** Duyệt revision đã lỗi thời: xe hoặc kiện của chuyến đổi sau khi tối ưu (D-31). */
   REVISION_STALE: { revisionId: string }
   /** Duyệt revision có `result.status` khác `COMPLETED`. */
@@ -53,6 +57,8 @@ export type MockDbErrorParams = {
   TRIP_LOCKED: { tripId: string; phase: TripPhase }
   /** Thao tác vận hành không hợp lệ ở pha hiện tại, ví dụ bắt đầu giao khi kho chưa xếp xong. */
   TRIP_PHASE_INVALID: { tripId: string; phase: TripPhase }
+  /** Đổi thứ tự điểm của chuyến không Đang vận chuyển (mã của máy chủ). */
+  TRIP_NOT_IN_TRANSIT: { tripId: string }
   /** Chuyến sai dữ liệu ở trường `field`: giờ xuất phát không đọc được, kho xuất phát thiếu tên hoặc toạ độ ngoài khoảng, điểm giao thiếu tên. */
   TRIP_INVALID: { tripId: string; field: string }
   /** Kho bắt đầu xếp khi chuyến chưa có bản duyệt. */
@@ -126,8 +132,6 @@ export type MockDbErrorParams = {
   WRONG_PACKAGE_SCANNED: { expected: string; scanned: string }
   /** Kiện quét được thuộc điểm giao khác. */
   QR_WRONG_STOP: { packageInstanceId: string; stopNumber: number }
-  /** Số seal trống hoặc dài quá. */
-  SEAL_INVALID: { max: number }
 
   // Kho kiện (FE-3b-01)
   /** Kiện sai dữ liệu ở trường `field`: kích thước hoặc khối lượng không dương, loại hàng lạ, thiếu điểm đến. */
@@ -210,14 +214,6 @@ export type MockDbErrorParams = {
   /** Vị trí tài xế gửi sai ở trường `field`: toạ độ ngoài khoảng, tốc độ âm, hướng ngoài 0–359. */
   LOCATION_INVALID: { field: string }
 
-  // Yêu cầu nhận hàng dọc đường (FE-7-01)
-  /** Yêu cầu nhận sai ở trường `field`: tên, địa chỉ hoặc toạ độ của điểm nhận / điểm giao, hạn, mã, kích thước, khối lượng, loại hàng của kiện. */
-  PICKUP_INVALID: { field: string }
-  /** Chuyển trạng thái yêu cầu nhận ngoài bảng `PICKUP_TRANSITIONS`. */
-  INVALID_PICKUP_STATUS_TRANSITION: { pickupId: string; from: PickupStatus; to: PickupStatus }
-  /** Kiểm mười luật khi chuyến còn điểm giao chưa có toạ độ (FE-7-03): không biết tuyến đi đâu nên không kiểm được; `stopNumbers` là số các điểm đó. */
-  PICKUP_ROUTE_UNAVAILABLE: { tripId: string; stopNumbers: number[] }
-
   // Gói cước, credit, thanh toán (FE-8-01, FE-8-05; D-89, D-94)
   /** Chạy tối ưu khi số dư credit không đủ (HTTP 402 của backend). */
   INSUFFICIENT_CREDITS: { balance: number }
@@ -247,6 +243,8 @@ export type MockDbErrorParams = {
   TICKET_INVALID: { field: string }
   /** Trả lời yêu cầu đã đóng: Hỗ trợ khách hàng mở lại (đổi trạng thái) trước. */
   TICKET_CLOSED: { ticketId: string }
+  /** Yêu cầu liên hệ của khách sai ở trường `field`: họ tên, email, loại yêu cầu bắt buộc; độ dài; gói quan tâm không có; trạng thái lạ; người nhận việc không phải người xử lý đang hoạt động. */
+  CONTACT_INVALID: { field: ContactField }
 
   // Sự cố cấp chuyến và tuyến thay thế (FE-6-11, FE-6-12)
   /** Sự cố sai ở trường `field`: loại lạ, thiếu mô tả, số phút chậm ngoài khoảng; gia hạn: yêu cầu giao không thuộc chuyến, hạn không đọc được. */
@@ -271,8 +269,6 @@ export type MockDbErrorParams = {
   STOP_ORDER_INVALID: { tripId: string }
   /** Thứ tự đề xuất dời điểm đã hoàn tất hoặc điểm xe đã tới (`stopIds`). */
   STOP_NOT_MOVABLE: { tripId: string; stopIds: string[] }
-  /** Điểm nhận hàng dọc đường chưa tới bị đặt sau điểm giao của chính yêu cầu đó. */
-  PICKUP_AFTER_DELIVERY: { tripId: string; pickupStopId: string; deliveryStopId: string }
   /** Theo thứ tự mới, kiện còn trên xe bị kiện giao sau che kín lối dỡ: `packages[i]` thuộc điểm `stopIds[i]`. Không đổi gì. */
   STOP_ORDER_BLOCKS_CARGO: { tripId: string; packages: string[]; stopIds: string[] }
   /** Xác nhận nhập khi bản xem trước còn `errors` dòng lỗi: không dòng nào được ghi (D-68). */

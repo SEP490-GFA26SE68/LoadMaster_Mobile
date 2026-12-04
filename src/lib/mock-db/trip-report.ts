@@ -57,7 +57,9 @@ export type TripReport = {
     /** Kiện hỏng lúc xếp, bị bỏ lại kho (FE-6-05). */
     damaged: number
     loadedByQr: number
-    /** Kiện đã giao: đã dỡ; chuyến bị huỷ lúc đang vận chuyển thì chỉ tính kiện của điểm đã hoàn tất. */
+    /**
+     * Kiện đã giao: đã dỡ; chuyến bị huỷ lúc đang vận chuyển thì chỉ tính kiện của điểm đã hoàn tất.
+     */
     delivered: number
     /** Tổng kiện Hoàn trả của các điểm. */
     returned: number
@@ -82,11 +84,13 @@ export type TripReport = {
     deliveryCompletedAt: string | null
   }
   durations: { loadingMs: number | null; deliveryMs: number | null; totalMs: number | null }
-  seal: { number: string; at: string } | null
 }
 
 /** Sự cố cấp chuyến và tuyến đã đổi của chuyến — kho giữ ngoài `Trip`. */
-export type TripReportIncidents = { exceptions?: readonly TripException[]; reroutes?: readonly TripReroute[] }
+export type TripReportIncidents = {
+  exceptions?: readonly TripException[]
+  reroutes?: readonly TripReroute[]
+}
 
 function between(from: string | undefined, to: string | undefined): number | null {
   return from === undefined || to === undefined ? null : Date.parse(to) - Date.parse(from)
@@ -104,7 +108,7 @@ function verificationCounts(trip: Trip): TripReport['verifications'] {
 /** `plan`: bản kho làm theo (`trip.loading.revisionId`); chuyến chưa xếp thì `undefined` — báo cáo chỉ còn khung điểm giao. */
 export function tripReport(trip: Trip, plan: Pick<Revision, 'request' | 'result'> | undefined, incidents: TripReportIncidents = {}): TripReport {
   const planned = plan ? plannedStops(plan, trip.stops) : new Map<string, number>()
-  const weightById = new Map(plan ? expandPackages(plan.request.packages).instances.map((i) => [i.packageInstanceId, i.weightKg]) : [])
+  const weightById = new Map(plan ? expandPackages(plan.request.packages).instances.map((i) => [i.packageInstanceId, i.weightKg] as const) : [])
   const leftOut = leftOutIds(trip)
   const delivery = trip.delivery
   const issues = delivery?.issues ?? []
@@ -173,6 +177,5 @@ export function tripReport(trip: Trip, plan: Pick<Revision, 'request' | 'result'
       deliveryMs: between(delivery?.startedAt, delivery?.completedAt),
       totalMs: between(loading?.startedAt, delivery?.completedAt),
     },
-    seal: loading?.seal ? { number: loading.seal.number, at: loading.seal.at } : null,
   }
 }

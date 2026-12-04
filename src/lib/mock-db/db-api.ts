@@ -6,9 +6,9 @@ import type { BillingDb } from './db-api-billing'
 import type { CompaniesDb } from './db-api-companies'
 import type { ExceptionsDb } from './db-api-exceptions'
 import type { Review1Db } from './db-api-review1'
-import type { PickupsDb } from './db-api-pickups'
 import type { ReorderDb } from './db-api-reorder'
 import type { SupportDb } from './db-api-support'
+import type { ContactsDb } from './db-api-contacts'
 import type { TrackingDb } from './db-api-tracking'
 import type {
   AuditFilter,
@@ -46,7 +46,7 @@ export type ApproveOptions = { force?: boolean; pinned?: readonly string[] }
  * là `FORBIDDEN_COMPANY`; phiên nền tảng bị mọi hàm dữ liệu vận hành từ chối `COMPANY_REQUIRED` (người dùng, nhật ký, công ty thì
  * đọc hết); kho không có phiên thì không lọc. Thêm hàm công khai thì khai nó ở `tenancy.test.ts`.
  */
-export type MockDb = CoreMockDb & Review1Db & TrackingDb & ExceptionsDb & PickupsDb & ReorderDb & BillingDb & CompaniesDb & SupportDb
+export type MockDb = CoreMockDb & Review1Db & TrackingDb & ExceptionsDb & ReorderDb & BillingDb & CompaniesDb & SupportDb & ContactsDb
 
 type CoreMockDb = {
   /** Theo thứ tự tạo: xe seed trước. */
@@ -54,13 +54,19 @@ type CoreMockDb = {
   getVehicle(id: string): Promise<VehicleConfig>
   /** Kho cấp mã `VEHICLE-NNN` kế tiếp; `id` trong đầu vào (nếu có) bị bỏ. */
   createVehicle(input: Omit<VehicleConfig, 'id'>): Promise<VehicleConfig>
-  /** Thay toàn bộ cấu hình xe theo `vehicle.id`. Xe đang chạy chuyến (`loading`…`delivering`): `VEHICLE_LOCKED`. */
+  /** Thay toàn bộ cấu hình xe theo `vehicle.id`. Xe đang chạy chuyến (`loading`…`delivering`): `VEHICLE_LOCKED`; xe Ngừng sử dụng: `VEHICLE_RETIRED`. */
   updateVehicle(vehicle: VehicleConfig): Promise<VehicleConfig>
-  /** Còn chuyến dùng xe (kể cả chuyến đã xong): `VEHICLE_IN_USE`. */
-  deleteVehicle(id: string): Promise<void>
+  /**
+   * Như máy chủ: còn chuyến chưa xong dùng xe là `VEHICLE_IN_USE` (mã các chuyến đó); xe từng chạy chuyến (đã giao, đã huỷ) chuyển sang
+   * Ngừng sử dụng (`RETIRED`) thay vì bị xoá; xe chưa từng có chuyến bị xoá (`DELETED`).
+   */
+  deleteVehicle(id: string): Promise<'DELETED' | 'RETIRED'>
   /** Trạng thái mọi xe theo thứ tự `listVehicles`. */
   listVehicleStates(): Promise<VehicleState[]>
-  /** Bật (`note`) hoặc tắt (`null`) bảo dưỡng. Xe đang chạy chuyến: `VEHICLE_LOCKED`. */
+  /**
+   * Bật (`note`) hoặc tắt (`null`) bảo dưỡng. Xe đang chạy chuyến: `VEHICLE_LOCKED`; xe Ngừng sử dụng: `VEHICLE_RETIRED`; ghi chú dài hơn
+   * `MAINTENANCE_NOTE_MAX` ký tự: `MAINTENANCE_NOTE_TOO_LONG`.
+   */
   setVehicleMaintenance(id: string, note: string | null): Promise<VehicleState>
 
   /** Theo thứ tự tạo: chuyến seed trước. */
@@ -131,13 +137,13 @@ type CoreMockDb = {
   /** Tài xế bấm "Đã đến" ở điểm giao hiện tại (FE-6-06, D-84): ghi giờ đến thật; bấm lại thì giữ giờ đầu. Điểm khác: `STOP_NOT_CURRENT`. */
   arriveAtStop(tripId: string, stopNumber: number): Promise<Trip>
   /**
-   * Báo sự cố ở điểm giao hiện tại. Sự cố theo kiện cần tài xế đã đến điểm (`STOP_NOT_ARRIVED`); "khách từ chối" làm kiện ở lại xe —
-   * dấu đã dỡ của nó bị bỏ, hoàn tất điểm thì kiện thành `RETURNED`.
+   * Báo sự cố ở điểm giao hiện tại. Sự cố theo kiện cần tài xế đã đến điểm (`STOP_NOT_ARRIVED`). Nền tảng chỉ ghi nhận; kiện vẫn phải
+   * dỡ và giao cho bên nhận.
    */
   reportDeliveryIssue(tripId: string, issue: DeliveryIssueInput): Promise<Trip>
   /**
-   * Hoàn tất điểm giao hiện tại: tài xế đã đến (`STOP_NOT_ARRIVED`), mọi kiện đã dỡ hoặc có sự cố (`STOP_INCOMPLETE`), không còn xác
-   * nhận tay của điểm chờ duyệt. Kiện đã dỡ sang `DELIVERED`, kiện còn lại của điểm `RETURNED`. Điểm cuối chuyển chuyến sang `completed`.
+   * Hoàn tất điểm giao hiện tại: tài xế đã đến (`STOP_NOT_ARRIVED`), mọi kiện đã dỡ (`STOP_INCOMPLETE`), không còn xác
+   * nhận tay của điểm chờ duyệt. Kiện đã dỡ sang `DELIVERED`. Điểm cuối chuyển chuyến sang `completed`.
    */
   completeStop(tripId: string, stopNumber: number): Promise<Trip>
 

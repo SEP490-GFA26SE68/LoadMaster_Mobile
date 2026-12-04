@@ -7,11 +7,11 @@ import { createDbContext, type DbState } from './db-context'
 import { manualConfirmMethods } from './db-manual-confirm'
 import { stagingMethods } from './db-staging'
 import { supportMethods } from './db-support'
+import { contactMethods } from './db-contacts'
 import { operationMethods } from './db-operations'
 import { trackingMethods } from './db-tracking'
 import { packageTypeMethods } from './db-package-types'
 import { packageMethods } from './db-packages'
-import { pickupMethods } from './db-pickups'
 import { reorderMethods } from './db-trip-reorder'
 import { requirementMethods } from './db-requirements'
 import { revisionMethods } from './db-revisions'
@@ -28,6 +28,7 @@ import { vehicleMethods } from './db-vehicles'
 import { seededRandom } from './qr-token'
 import { seedBilling } from './seed-billing'
 import { seedSupport } from './seed-support'
+import { seedContacts } from './seed-contacts'
 import { buildSeed } from './seed'
 import { shiftSeedTimes } from './seed-shift'
 import type { MockDb, MockDbOptions } from './types'
@@ -60,6 +61,7 @@ export function createMockDbParts({ latencyMs = 0, today = SEED_ANCHOR_DATE, now
     vehicles: new Map(seed.vehicles.map((vehicle) => [vehicle.id, vehicle])),
     vehicleCompany: new Map(seed.vehicleCompany),
     maintenance: new Map(seed.maintenance),
+    retiredVehicles: new Map(),
     trips: new Map(seed.trips.map((trip) => [trip.id, trip])),
     revisions: new Map(seed.revisions.map((revision) => [revision.id, revision])),
     users: new Map(seed.users.map((user) => [user.id, user])),
@@ -76,13 +78,13 @@ export function createMockDbParts({ latencyMs = 0, today = SEED_ANCHOR_DATE, now
     vehicleTypeOf: new Map(seed.vehicleTypeOf),
     tracking: new Map(),
     exceptions: new Map(),
-    pickups: new Map(seed.pickups.map((pickup) => [pickup.id, pickup])),
     plans: new Map(billing.plans.map((plan) => [plan.id, plan])),
     subscriptions: new Map(billing.subscriptions.map((subscription) => [subscription.id, subscription])),
     creditAccounts: new Map(billing.creditAccounts.map((account) => [account.id, account])),
     creditTransactions: new Map(billing.creditTransactions.map((transaction) => [transaction.id, transaction])),
     payments: new Map(billing.payments.map((payment) => [payment.id, payment])),
     supportTickets: new Map(seedSupport(clock.now()).map((ticket) => [ticket.id, ticket])),
+    guestContacts: new Map(seedContacts(clock.now()).map((contact) => [contact.id, contact])),
   }
   const ctx = createDbContext(state, latencyMs, clock.now, random ?? seededRandom(QR_SEED), clock.speed, clock.setSpeed)
   const db: MockDb = {
@@ -106,11 +108,11 @@ export function createMockDbParts({ latencyMs = 0, today = SEED_ANCHOR_DATE, now
     ...stagingMethods(ctx),
     ...trackingMethods(ctx),
     ...exceptionMethods(ctx),
-    ...pickupMethods(ctx),
     ...reorderMethods(ctx),
     ...billingMethods(ctx),
     ...companyMethods(ctx),
     ...supportMethods(ctx),
+    ...contactMethods(ctx),
   }
   return { db, state, clock }
 }

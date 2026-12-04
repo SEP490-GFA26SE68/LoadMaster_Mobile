@@ -7,6 +7,8 @@ import type { MockDbErrorCode } from '@/lib/mock-db/errors'
 export const dataErrors = {
   NOT_FOUND: 'Không tìm thấy {id}.',
   VEHICLE_IN_USE: 'Xe {vehicleId} còn gắn với chuyến {tripIds} nên không xoá được.',
+  VEHICLE_RETIRED: 'Xe {vehicleId} đã ngừng sử dụng nên không dùng hay sửa được nữa.',
+  MAINTENANCE_NOTE_TOO_LONG: 'Ghi chú bảo dưỡng dài tối đa {max} ký tự.',
   VEHICLE_LOCKED: 'Xe {vehicleId} đang chạy chuyến {tripId} nên chưa sửa được.',
   VEHICLE_IN_MAINTENANCE: 'Xe {vehicleId} đang bảo dưỡng, hãy chọn xe khác.',
   REVISION_STALE: 'Phương án {revisionId} đã lỗi thời: xe hoặc kiện đã đổi sau lần tối ưu.',
@@ -14,12 +16,13 @@ export const dataErrors = {
   PATCH_UNKNOWN_INSTANCE: 'Kiện {packageInstanceId} không có trong phương án.',
   TRIP_LOCKED: 'Chuyến {tripId} đã sang giai đoạn vận hành nên không sửa được.',
   TRIP_INVALID: 'Chuyến chưa hợp lệ: cần giờ xuất phát đọc được, kho xuất phát có tên và toạ độ, điểm giao có tên; toạ độ (nếu có) phải đủ vĩ độ và kinh độ.',
+  TRIP_NOT_IN_TRANSIT: 'Chuyến {tripId} không còn đang vận chuyển.',
   TRIP_PHASE_INVALID: 'Thao tác này không làm được ở trạng thái hiện tại của chuyến {tripId}.',
   NO_APPROVED_REVISION: 'Chuyến {tripId} chưa có phương án đã duyệt.',
   INSTANCE_NOT_IN_PLAN: 'Kiện {packageInstanceId} không thuộc phương án hoặc điểm giao này.',
   INSTANCE_NOT_LOADED: 'Kiện {packageInstanceId} hỏng lúc xếp nên đã bỏ lại kho, không có trên xe.',
   LOADING_INCOMPLETE: 'Còn {remaining} kiện chưa soạn hoặc chưa xếp.',
-  STOP_INCOMPLETE: 'Điểm {stopNumber} còn {remaining} kiện chưa dỡ hoặc chưa báo sự cố.',
+  STOP_INCOMPLETE: 'Điểm {stopNumber} còn {remaining} kiện chưa dỡ.',
   STOP_NOT_CURRENT: 'Điểm {stopNumber} chưa phải điểm giao hiện tại.',
   REASON_REQUIRED: 'Cần ghi lý do.',
   DRIVER_INVALID: 'Người được chọn không phải tài xế đang hoạt động.',
@@ -44,12 +47,11 @@ export const dataErrors = {
   PACKAGES_REQUIRED: 'Cần chọn ít nhất một kiện.',
   QR_UNKNOWN: 'Mã {token} không khớp kiện nào.',
   STOP_NOT_FOUND: 'Chuyến {tripId} không có điểm giao {stopId}.',
-  VEHICLE_TYPE_INVALID: 'Loại xe chưa hợp lệ: cần tên, kích thước lòng thùng và tải trọng lớn hơn 0; giới hạn trục nếu có phải lớn hơn 0; lệch trọng tâm lớn hơn 0 và không quá 50 %.',
+  VEHICLE_TYPE_INVALID: 'Loại xe chưa hợp lệ: cần tên, kích thước lòng thùng và tải trọng lớn hơn 0; giới hạn trục nếu có phải lớn hơn 0; lệch trọng tâm lớn hơn 0 và không quá 50 %; kiểu thân xe để tự chọn hoặc là một kiểu có trong danh sách.',
   VEHICLE_TYPE_IN_USE: 'Loại xe {vehicleTypeId} còn gắn với xe {vehicleIds} nên không xoá được.',
   PACKAGE_NOT_IN_TRIP: 'Mã {token} không thuộc chuyến {tripId}.',
   WRONG_PACKAGE_SCANNED: 'Đã quét kiện {scanned}, bước này cần kiện {expected}.',
   QR_WRONG_STOP: 'Kiện {packageInstanceId} thuộc điểm giao {stopNumber}.',
-  SEAL_INVALID: 'Số seal cần từ 1 đến {max} ký tự.',
   // Kho kiện (FE-3b-01)
   PACKAGE_INVALID: 'Kiện chưa hợp lệ: kích thước và khối lượng phải lớn hơn 0, cần loại hàng và điểm đến.',
   INVALID_PACKAGE_STATUS_TRANSITION: 'Kiện {packageId} không chuyển được sang trạng thái đó từ trạng thái hiện tại.',
@@ -91,14 +93,9 @@ export const dataErrors = {
   EXCEPTION_INVALID: 'Sự cố chưa hợp lệ: cần loại sự cố, mô tả, số phút chậm trong khoảng cho phép; gia hạn cần một yêu cầu giao của chuyến và hạn đọc được.',
   EXCEPTION_STATUS_INVALID: 'Sự cố {exceptionId} không còn ở trạng thái làm được thao tác này. Tải lại để xem trạng thái mới.',
   REROUTE_UNAVAILABLE: 'Chưa tìm được tuyến khác cho chuyến {tripId}: xe chưa có vị trí, hoặc không còn điểm giao nào xe chưa tới.',
-  // Yêu cầu nhận hàng dọc đường (FE-7-01)
-  PICKUP_INVALID: 'Yêu cầu nhận hàng chưa hợp lệ: cần tên, địa chỉ, toạ độ của điểm nhận và điểm giao, hạn đọc được (nếu có), mã, kích thước, khối lượng và loại hàng của từng kiện.',
-  INVALID_PICKUP_STATUS_TRANSITION: 'Yêu cầu nhận {pickupId} không chuyển sang trạng thái này được từ trạng thái hiện tại. Tải lại để xem trạng thái mới.',
-  PICKUP_ROUTE_UNAVAILABLE: 'Điểm giao số {stopNumbers} của chuyến chưa có toạ độ nên chưa kiểm được yêu cầu nhận hàng.',
   // Đổi thứ tự điểm khi xe đang chạy (FE-BL-03)
   STOP_ORDER_INVALID: 'Thứ tự điểm giao chưa hợp lệ: phải gồm đúng các điểm của chuyến {tripId} và khác thứ tự hiện tại.',
   STOP_NOT_MOVABLE: 'Điểm {stopIds} đã hoàn tất hoặc xe đã tới nên không đổi chỗ được.',
-  PICKUP_AFTER_DELIVERY: 'Điểm nhận hàng {pickupStopId} phải đứng trước điểm giao {deliveryStopId} của cùng yêu cầu.',
   STOP_ORDER_BLOCKS_CARGO: 'Theo thứ tự này, kiện {packages} bị kiện giao sau che kín lối dỡ nên không dỡ được. Thứ tự điểm giữ nguyên.',
   // Nhập file vào kho kiện (FE-3b-02)
   UNSUPPORTED_FILE_TYPE: 'Không đọc được file này. Chỉ nhận file .csv hoặc .xlsx.',
@@ -108,7 +105,7 @@ export const dataErrors = {
   IMPORT_COLUMNS_MISSING: 'Dòng tiêu đề thiếu cột: {columns}. Tải file mẫu để xem đủ cột.',
   PACKAGE_IMPORT_INVALID: 'File còn {errors} dòng lỗi nên chưa nhập được dòng nào.',
   // Gói cước và credit (FE-8-01, FE-8-05)
-  INSUFFICIENT_CREDITS: 'Hết credit — liên hệ quản trị công ty.',
+  INSUFFICIENT_CREDITS: 'Không đủ credit cho lần chạy này — liên hệ quản trị công ty.',
   SUBSCRIPTION_EXPIRED: 'Gói cước của công ty đã hết hạn nên chưa chạy tối ưu được — liên hệ quản trị công ty.',
   SUBSCRIPTION_ACTIVE: 'Công ty đang có gói cước còn hiệu lực. Chỉ đăng ký gói mới khi gói hiện tại đã hết hạn.',
   SUBSCRIPTION_STATUS_INVALID: 'Công ty không có gói đang dùng để huỷ.',
@@ -122,6 +119,7 @@ export const dataErrors = {
   COMPANY_INVALID: 'Thông tin công ty chưa hợp lệ: cần tên, địa chỉ, số điện thoại, kho xuất phát có toạ độ, và họ tên, email, số điện thoại của quản trị công ty đầu tiên.',
   TICKET_INVALID: 'Yêu cầu hỗ trợ chưa hợp lệ: cần loại, tiêu đề và nội dung, không để trống hay quá dài.',
   TICKET_CLOSED: 'Yêu cầu hỗ trợ này đã đóng — nhờ Hỗ trợ khách hàng mở lại nếu cần trao đổi tiếp.',
+  CONTACT_INVALID: 'Mục "{field}" của yêu cầu liên hệ chưa hợp lệ. Kiểm tra lại mục đó rồi thử lại.',
   /** Lỗi không phải của kho (mất mạng, lỗi lập trình). */
   UNKNOWN: 'Có lỗi xảy ra. Thử lại sau.',
 } as const satisfies Record<MockDbErrorCode | 'UNKNOWN', string>
