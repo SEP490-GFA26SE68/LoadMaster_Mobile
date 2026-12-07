@@ -7,4 +7,10 @@ import type { warehouseStaging as source } from '../vi/warehouseStaging'
 
 export const warehouseStaging = {
   reportShortageFor: 'Report missing {id}',
+  scanStop: 'Stage the stop',
+  scanStopTitle: 'Stage every package of a stop',
+  scanStopDescription: 'Scan or type one label of a delivery stop to stage every remaining package of that stop. Staged {done} / {total} packages.',
+  stopStaged: 'Staged {count} packages of stop {stop}. {leftover} packages remain at other stops.',
+  stopStagedDone: 'Staged every {count} packages of stop {stop} — none left to stage.',
+  stopAlreadyDone: 'Stop {stop} is already fully staged. {leftover} packages remain at other stops.',
 } satisfies Dictionary<typeof source>

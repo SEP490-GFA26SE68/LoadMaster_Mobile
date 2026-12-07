@@ -8,6 +8,7 @@ import {
   claimTrip,
   completeStop,
   confirmUnload,
+  confirmUnloadStop,
   confirmUnloadManually,
   driverCapabilities,
   fetchMyTrips,
@@ -160,6 +161,10 @@ export function useArriveMutation(tripId: string) {
 
 export function useConfirmUnloadMutation(tripId: string) {
   return useDriverMutation((input: VerifyCodeInput) => confirmUnload(tripId, input))
+}
+
+export function useConfirmUnloadStopMutation(tripId: string) {
+  return useDriverMutation((input: VerifyCodeInput) => confirmUnloadStop(tripId, input))
 }
 
 export function useConfirmManuallyMutation(tripId: string) {

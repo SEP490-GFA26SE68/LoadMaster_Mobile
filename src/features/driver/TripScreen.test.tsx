@@ -40,6 +40,7 @@ describe('màn chuyến của tài xế', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Đã đến điểm 1' }))
 
     expect(await screen.findByRole('button', { name: 'Đối chiếu kiện dỡ' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Dỡ cả điểm' })).toBeOnTheScreen()
     expect(screen.getByText(/^Đã đến điểm 1 lúc /)).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Báo sự cố' })).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Hoàn tất điểm giao' })).toBeDisabled()

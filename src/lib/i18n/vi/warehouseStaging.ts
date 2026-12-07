@@ -8,4 +8,11 @@ export const warehouseStaging = {
    * nút, để người điều khiển bằng giọng nói gọi được nút bằng chữ mình thấy.
    */
   reportShortageFor: 'Báo thiếu {id}',
+  /** Nút phụ cạnh "Đối chiếu kiện": quét hoặc gõ một mã để soạn hết kiện còn lại của cùng điểm giao. */
+  scanStop: 'Soạn cả điểm',
+  scanStopTitle: 'Soạn hết kiện của một điểm',
+  scanStopDescription: 'Quét hoặc gõ mã một nhãn của điểm giao để soạn hết kiện còn lại của điểm đó. Đã soạn {done} / {total} kiện.',
+  stopStaged: 'Đã soạn {count} kiện của điểm {stop}. Còn {leftover} kiện chưa soạn ở điểm khác.',
+  stopStagedDone: 'Đã soạn hết {count} kiện của điểm {stop} — hết hàng chưa soạn.',
+  stopAlreadyDone: 'Điểm {stop} đã soạn đủ. Còn {leftover} kiện chưa soạn ở điểm khác.',
 } as const

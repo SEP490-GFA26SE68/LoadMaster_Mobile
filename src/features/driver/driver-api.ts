@@ -6,6 +6,7 @@
  *   startDelivery           POST /api/driver/trips/{id}/start
  *   arriveAtStop            POST /api/driver/stops/{id}/arrive
  *   confirmUnload           POST /api/driver/packages/{id}/unload
+ *   confirmUnloadStop       POST /api/driver/packages/{id}/unload (lặp từng kiện còn lại của điểm)
  *   confirmUnloadManually   POST /api/driver/packages/{id}/manual-unload
  *   reportDeliveryIssue     POST /api/driver/packages/{id}/issues
  *   completeStop            POST /api/driver/stops/{id}/complete
@@ -34,6 +35,7 @@ import type {
   LocationRequest,
   ManualConfirmRequest,
   RecordedItem,
+  RecordedStop,
   StopKey,
   TripExceptionRequest,
   VerifyCodeInput,
@@ -59,6 +61,11 @@ export type DriverApi = {
   startDelivery(tripId: string): Promise<void>
   arriveAtStop(tripId: string, stop: StopKey): Promise<void>
   confirmUnload(tripId: string, input: VerifyCodeInput): Promise<RecordedItem>
+  /**
+   * Quét một nhãn của điểm đang giao: dỡ hết kiện còn lại của điểm đó (lặp `POST /api/driver/packages/{id}/unload` từng kiện, không có
+   * endpoint gộp).
+   */
+  confirmUnloadStop(tripId: string, input: VerifyCodeInput): Promise<RecordedStop>
   confirmUnloadManually(tripId: string, input: ManualConfirmRequest): Promise<RecordedItem>
   reportDeliveryIssue(tripId: string, input: DeliveryIssueRequest): Promise<void>
   completeStop(tripId: string, stop: StopKey): Promise<CompleteStopResult>
@@ -124,6 +131,10 @@ export function arriveAtStop(tripId: string, stop: StopKey): Promise<void> {
 // POST /api/driver/packages/{id}/unload
 export function confirmUnload(tripId: string, input: VerifyCodeInput): Promise<RecordedItem> {
   return adapter().confirmUnload(tripId, input)
+}
+
+export function confirmUnloadStop(tripId: string, input: VerifyCodeInput): Promise<RecordedStop> {
+  return adapter().confirmUnloadStop(tripId, input)
 }
 
 // POST /api/driver/packages/{id}/manual-unload

@@ -190,3 +190,6 @@ export type LocationRequest = { readonly lat: number; readonly lng: number; read
 
 /** Kiện vừa được ghi (dỡ hoặc nhận). */
 export type RecordedItem = { readonly id: string }
+
+/** Các kiện vừa được ghi dỡ trong một lần quét của điểm giao. */
+export type RecordedStop = { readonly ids: readonly string[] }

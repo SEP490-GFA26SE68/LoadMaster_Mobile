@@ -19,20 +19,23 @@ import type { ServerLoadingSession } from '../warehouse-server-model'
 import { ServerShortageSheet } from './ServerShortageSheet'
 import { ServerStagingRow } from './ServerStagingRow'
 import { useSessionRefresh } from './useSessionRefresh'
+import { useServerStagingStopVerify } from './useServerStagingStopVerify'
 import { useServerStagingVerify } from './useServerStagingVerify'
 
 /**
  * Bước Soạn hàng của phiên máy chủ (như `ServerStagingStep` của web, dáng của `StagingStepView` bản kho mẫu): kho đưa mọi kiện của phương án
  * vào khu chờ và đối chiếu từng kiện, không cần thứ tự. Dải trời mang lối thoát, mã chuyến và "Đã soạn x / y". Thân màn là danh sách ảo các
- * kiện **chưa soạn**; dải "Thiếu n kiện" và dải xác nhận tay chờ duyệt nằm ở đầu danh sách. Mỗi kiện có "Báo thiếu" (tờ hỏi lại). Nút chính
- * duy nhất "Đối chiếu kiện" mở tờ đối chiếu ba mức. Soạn đủ thì máy chủ cho xếp và phiên tự sang bước Xếp. Kéo xuống để đọc lại phiên.
+ * kiện **chưa soạn**; dải "Thiếu n kiện" và dải xác nhận tay chờ duyệt nằm ở đầu danh sách. Mỗi kiện có "Báo thiếu" (tờ hỏi lại). Chân màn:
+ * "Đối chiếu kiện" (từng kiện) và "Soạn cả điểm" (quét hoặc gõ một mã). Soạn đủ thì máy chủ cho xếp và phiên tự sang bước Xếp. Kéo xuống để đọc lại phiên.
  */
 export function ServerStagingView({ tripId, session }: { tripId: string; session: ServerLoadingSession }) {
   const { colors } = useTheme()
   const t = useT()
   const view = useMemo(() => serverStagingView(session), [session])
   const verify = useServerStagingVerify(tripId, session, view)
+  const stopVerify = useServerStagingStopVerify(tripId, session, view)
   const refresh = useSessionRefresh(tripId)
+  const busy = verify.pending || stopVerify.pending
   const [target, setTarget] = useState<Row | null>(null)
   const count = view.pending.length
 
@@ -43,9 +46,29 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
       actions={<AssistantButton page="/kho" title={session.code} />}
       below={<StepHeader kind="staging" staged={view.staged} total={view.total} />}
       footer={
-        <Button write icon={ScanLine} disabled={verify.pending} onPress={() => verify.setOpen(true)}>
-          {t('warehouse.scan.open')}
-        </Button>
+        <View style={styles.actions}>
+          <Button
+            write
+            icon={ScanLine}
+            disabled={busy}
+            onPress={() => {
+              stopVerify.setOpen(false)
+              verify.setOpen(true)
+            }}>
+            {t('warehouse.scan.open')}
+          </Button>
+          <Button
+            write
+            variant="secondary"
+            icon={ScanLine}
+            disabled={busy}
+            onPress={() => {
+              verify.setOpen(false)
+              stopVerify.setOpen(true)
+            }}>
+            {t('warehouseStaging.scanStop')}
+          </Button>
+        </View>
       }>
       <FlatList
         data={view.pending}
@@ -85,6 +108,14 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
         codeLabel={t('serverWarehouse.session.codeLabel')}
         codeHint={t('serverWarehouse.session.codeHint')}
       />
+      <PackageVerifySheet
+        verify={stopVerify}
+        title={t('warehouseStaging.scanStopTitle')}
+        description={t('warehouseStaging.scanStopDescription', { done: view.staged, total: view.total })}
+        manualAllowed={false}
+        codeLabel={t('serverWarehouse.session.codeLabel')}
+        codeHint={t('serverWarehouse.session.codeHint')}
+      />
     </Screen>
   )
 }
@@ -97,4 +128,5 @@ const styles = StyleSheet.create({
   list: { flexGrow: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', padding: space[4], paddingBottom: space[8] },
   header: { gap: space[4], paddingBottom: space[3] },
   heading: { gap: space[1] },
+  actions: { gap: space[2] },
 })

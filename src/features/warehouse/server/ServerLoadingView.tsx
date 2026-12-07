@@ -27,6 +27,7 @@ import { ServerDeviationSheet } from './ServerDeviationSheet'
 import { ServerHoldSketch } from './ServerHoldSketch'
 import { ServerPlacementCard, ServerPlacementList } from './ServerPlacementCard'
 import { useCompleteServerLoading, useReportServerDamaged } from './useServerWarehouseQueries'
+import { useServerLoadStopVerify } from './useServerLoadStopVerify'
 import { useServerLoadVerify, type LoadFlash } from './useServerLoadVerify'
 import { useSessionRefresh } from './useSessionRefresh'
 
@@ -60,6 +61,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
   const command = useMemo(() => serverLoadingCommand(session, current, locale), [session, current, locale])
   const [flash, setFlash] = useState<LoadFlash | null>(null)
   const verify = useServerLoadVerify(tripId, current, setFlash)
+  const stopVerify = useServerLoadStopVerify(tripId, session, current, setFlash)
   const damaged = useReportServerDamaged(tripId)
   const complete = useCompleteServerLoading(tripId)
   const refresh = useSessionRefresh(tripId)
@@ -69,7 +71,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
   const [failure, setFailure] = useState<string | null>(null)
   if (asking !== null && asking !== current?.id && !damaged.isPending) setAsking(null)
   if (deviating !== null && deviating !== current?.id) setDeviating(null)
-  const busy = verify.pending || damaged.isPending
+  const busy = verify.pending || stopVerify.pending || damaged.isPending
   const blocked = session.pendingManual > 0
 
   function start(action: () => void) {
@@ -120,12 +122,37 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
           </Button>
         </>
       ) : (
-        <View style={styles.row}>
-          <Button write variant="secondary" icon={PackageX} disabled={busy} style={styles.secondary} onPress={() => start(() => setAsking(current.id))}>
-            {t('warehouse.damaged.open')}
-          </Button>
-          <Button write icon={ScanLine} disabled={busy} style={styles.primary} onPress={() => start(() => verify.setOpen(true))}>
-            {t('serverWarehouse.session.verify')}
+        <View style={styles.actions}>
+          <View style={styles.row}>
+            <Button write variant="secondary" icon={PackageX} disabled={busy} style={styles.secondary} onPress={() => start(() => setAsking(current.id))}>
+              {t('warehouse.damaged.open')}
+            </Button>
+            <Button
+              write
+              icon={ScanLine}
+              disabled={busy}
+              style={styles.primary}
+              onPress={() =>
+                start(() => {
+                  stopVerify.setOpen(false)
+                  verify.setOpen(true)
+                })
+              }>
+              {t('serverWarehouse.session.verify')}
+            </Button>
+          </View>
+          <Button
+            write
+            variant="secondary"
+            icon={ScanLine}
+            disabled={busy}
+            onPress={() =>
+              start(() => {
+                verify.setOpen(false)
+                stopVerify.setOpen(true)
+              })
+            }>
+            {t('warehouseLoading.scanStop')}
           </Button>
         </View>
       )}
@@ -192,6 +219,14 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
             codeLabel={t('serverWarehouse.session.codeLabel')}
             codeHint={t('serverWarehouse.session.codeHint')}
           />
+          <PackageVerifySheet
+            verify={stopVerify}
+            title={t('warehouseLoading.scanStopTitle', { stop: current.stopSequence ?? view.step })}
+            description={t('warehouseLoading.scanStopDescription', { id: placementLabel(current), name: current.name, stop: current.stopSequence ?? view.step })}
+            manualAllowed={false}
+            codeLabel={t('serverWarehouse.session.codeLabel')}
+            codeHint={t('serverWarehouse.session.codeHint')}
+          />
           <DamagedSheet
             open={asking === current.id}
             placement={{ id: placementLabel(current), name: current.name, stop: current.stopSequence }}
@@ -211,6 +246,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
 }
 
 const styles = StyleSheet.create({
+  actions: { gap: space[2] },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   secondary: { flexGrow: 1 },
   primary: { flexGrow: 1, flexBasis: 180 },

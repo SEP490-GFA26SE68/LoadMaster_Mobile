@@ -48,6 +48,22 @@ export function mockDriverApi(): DriverApi {
       const { packageInstanceId } = await db().confirmUnloadByQr(tripId, stop.number, code, method)
       return { id: packageInstanceId }
     },
+    async confirmUnloadStop(tripId, { stop, method, code }) {
+      const database = db()
+      const { packageInstanceId } = await database.confirmUnloadByQr(tripId, stop.number, code, method)
+      const [trip, labels] = await Promise.all([database.getTrip(tripId), database.listTripLabels(tripId)])
+      const scanned = labels.find((label) => label.packageInstanceId === packageInstanceId)
+      const unloaded = new Set(trip.delivery?.stops.find((item) => item.number === stop.number)?.unloadedIds ?? [])
+      const rest = labels.filter(
+        (label) => label.deliveryStop === (scanned?.deliveryStop ?? stop.number) && !unloaded.has(label.packageInstanceId),
+      )
+      const ids = [packageInstanceId]
+      for (const label of rest) {
+        const next = await database.confirmUnloadByQr(tripId, stop.number, label.qrToken, method)
+        ids.push(next.packageInstanceId)
+      }
+      return { ids }
+    },
     async confirmUnloadManually(tripId, { stop, itemId, reason, note }) {
       const input = { packageInstanceId: itemId, reason, ...(note === undefined ? {} : { note }) }
       const { packageInstanceId } = await db().confirmUnloadManually(tripId, stop.number, input)

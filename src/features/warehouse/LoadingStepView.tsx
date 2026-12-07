@@ -13,6 +13,7 @@ import { ConfirmedPanel } from './loading/ConfirmedPanel'
 import { InstructionCard } from './loading/InstructionCard'
 import { LoadingActions } from './loading/LoadingActions'
 import { useLoadingSession } from './loading/useLoadingSession'
+import { useLoadStopVerify } from './loading/useLoadStopVerify'
 import { useLoadVerify } from './loading/useLoadVerify'
 import { PlanNotices } from './PlanNotices'
 import { SessionExitButton } from './SessionExitButton'
@@ -32,7 +33,7 @@ export type LoadingStepViewProps = {
  * Bước Xếp của phiên kho (như `LoadingSessionView` của web), một thao tác mỗi màn: đối chiếu kiện của bước hiện tại. Bước đi theo
  * `loadingOrder` của bản duyệt chốt lúc bắt đầu, tiến độ ghi vào kho — mở lại là tiếp tục ở kiện chưa ghi đầu tiên.
  * - Còn kiện: thẻ hướng dẫn (mã, điểm giao, vùng, khung 3D hoặc sơ đồ thùng nhìn từ trên, vị trí, hướng đặt, khoảng cách) và chân màn
- *   "Kiện hỏng" (phụ) · "Đối chiếu kiện" (chính). Mỗi kiện **phải đối chiếu**: quét / gõ đúng mã là "đã xếp", sai kiện thì tờ nói rõ cả
+ *   "Kiện hỏng" (phụ) · "Đối chiếu kiện" (từng kiện) · "Xếp cả điểm" (quét hoặc gõ một mã). Mỗi kiện **phải đối chiếu**: quét / gõ đúng mã là "đã xếp", sai kiện thì tờ nói rõ cả
  *   hai kiện và không ghi gì, nhãn không đọc được thì xác nhận tay chờ điều phối viên duyệt. Ghi xong: thẻ "Đã xếp" tối thiểu 1,2 giây.
  * - Kiện cuối có kết quả: nguồn tự hoàn tất xếp, phiên sang màn Xếp xong. Còn xác nhận tay chờ duyệt (hoặc lần hoàn tất không thành) thì
  *   ở lại đây với "Hoàn tất xếp hàng" — mờ kèm lý do khi còn chờ duyệt.
@@ -43,6 +44,7 @@ export function LoadingStepView({ trip, plan }: LoadingStepViewProps) {
   const capabilities = useWarehouseCapabilities()
   const session = useLoadingSession(trip.id, model.placements, trip.loading)
   const verify = useLoadVerify({ tripId: trip.id, model, pending: session.pending, onConfirmed: session.celebrate })
+  const stopVerify = useLoadStopVerify({ tripId: trip.id, model, pending: session.pending, onConfirmed: session.celebrate })
   const { current, damaged } = session
   const { locale } = useLocale()
   const pendingConfirms = pendingManualConfirms(trip, 'STAGING').length + pendingManualConfirms(trip, 'LOADING').length
@@ -81,7 +83,7 @@ export function LoadingStepView({ trip, plan }: LoadingStepViewProps) {
           {current === undefined ? (
             <CompleteAction tripId={trip.id} pendingConfirms={pendingConfirms} busy={session.busy} />
           ) : (
-            <LoadingActions current={current} session={session} verify={verify} manualAllowed={capabilities.manualConfirm} resting={resting} />
+            <LoadingActions current={current} session={session} verify={verify} stopVerify={stopVerify} manualAllowed={capabilities.manualConfirm} resting={resting} />
           )}
         </>
       }>

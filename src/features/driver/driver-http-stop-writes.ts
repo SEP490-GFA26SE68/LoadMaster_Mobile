@@ -2,13 +2,16 @@ import { ApiError } from '@/data/http'
 
 import type { DriverApi } from './driver-api'
 import type { DriverSession } from './driver-http-session'
-import { deliveryPackageOf, isUnloaded, packageOfCode, withUnloaded } from './driver-http-stop'
+import { deliveryPackageOf, isUnloaded, packageOfCode, remainingAtStop, withUnloaded } from './driver-http-stop'
 import type { CompleteStopResult, StopKey } from './driver-model'
 import type { StopCommand } from './offline/outbox-model'
 import { sendStop } from './offline/stop-send'
 import { completeResultOf } from './stop-outcome'
 
-type StopWrites = Pick<DriverApi, 'arriveAtStop' | 'confirmUnload' | 'confirmUnloadManually' | 'reportDeliveryIssue' | 'completeStop'>
+type StopWrites = Pick<
+  DriverApi,
+  'arriveAtStop' | 'confirmUnload' | 'confirmUnloadStop' | 'confirmUnloadManually' | 'reportDeliveryIssue' | 'completeStop'
+>
 
 /**
  * Lệnh ghi ở điểm giao của nguồn backend (`driver-http.ts`): đến nơi, dỡ, sự cố theo kiện, hoàn tất điểm. Mỗi lệnh gửi ngay; không tới được
@@ -38,6 +41,25 @@ export function stopWrites(session: DriverSession): StopWrites {
       // Lần gõ kế tiếp trước khi màn đọc lại điểm cũng thấy kiện này đã xong
       mine().stops.set(tripId, withUnloaded(dto, packageId))
       return { id: String(packageId) }
+    },
+
+    async confirmUnloadStop(tripId, { stop, method, code }) {
+      const dto = await stopOf(tripId, stop)
+      const pkg = packageOfCode(dto, code)
+      if (pkg.kind === 'unknown') throw new ApiError('PACKAGE_CODE_UNKNOWN', { params: { code: code.trim() } })
+      if (pkg.kind === 'ambiguous') throw new ApiError('UNLOAD_CODE_AMBIGUOUS', { params: { code: code.trim(), count: pkg.count } })
+      if (isUnloaded(dto, pkg.packageId)) throw new ApiError('PACKAGE_ALREADY_UNLOADED', { params: { code: pkg.label } })
+      const ids: string[] = []
+      let current = dto
+      for (const item of remainingAtStop(dto)) {
+        const row = deliveryPackageOf(current, String(item.packageId))
+        if (row === undefined) continue
+        await submit(tripId, stop, { kind: 'unload', packageId: row.packageId, label: row.label, method })
+        current = withUnloaded(current, row.packageId)
+        mine().stops.set(tripId, current)
+        ids.push(String(row.packageId))
+      }
+      return { ids }
     },
 
     async confirmUnloadManually(tripId, { stop, itemId, reason, note }) {
