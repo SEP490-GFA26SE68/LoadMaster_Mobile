@@ -1,10 +1,11 @@
 import { Hourglass, ScanLine } from 'lucide-react-native'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
+import { ListPager, usePageSlice } from '@/components/ListPager'
 import { Screen } from '@/components/Screen'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { AssistantButton } from '@/features/assistant/AssistantButton'
@@ -38,6 +39,13 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
   const busy = verify.pending || stopVerify.pending
   const [target, setTarget] = useState<Row | null>(null)
   const count = view.pending.length
+  // 10 kiện một trang: chuyến hàng trăm kiện vẫn đọc được; đổi trang thì về đầu danh sách
+  const slice = usePageSlice(view.pending)
+  const listRef = useRef<FlatList<Row>>(null)
+  function showPage(page: number) {
+    slice.setPage(page)
+    listRef.current?.scrollToOffset({ offset: 0, animated: false })
+  }
 
   return (
     <Screen
@@ -71,9 +79,10 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
         </View>
       }>
       <FlatList
-        data={view.pending}
+        ref={listRef}
+        data={slice.items}
         keyExtractor={keyOf}
-        renderItem={({ item, index }) => <ServerStagingRow row={item} first={index === 0} last={index === count - 1} onReport={setTarget} />}
+        renderItem={({ item, index }) => <ServerStagingRow row={item} first={index === 0} last={index === slice.items.length - 1} onReport={setTarget} />}
         ListHeaderComponent={
           <View style={styles.header}>
             {view.openShortages > 0 ? (
@@ -94,6 +103,7 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
             </View>
           </View>
         }
+        ListFooterComponent={<ListPager slice={slice} onPage={showPage} />}
         accessibilityRole="list"
         accessibilityLabel={t('warehouse.staging.listLabel')}
         contentContainerStyle={styles.list}
