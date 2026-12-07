@@ -33,6 +33,7 @@ import { TripExceptionsBanner } from './TripExceptionHistorySheet'
 import { useDeviceLocation, useStartGpsWhenDelivering } from './useDeviceLocation'
 import { useDriverCapabilities, useTripExceptionsQuery } from './useDriverQueries'
 import { useStopActions } from './useStopActions'
+import { useUnloadStopVerify } from './useUnloadStopVerify'
 import { useUnloadVerify } from './useUnloadVerify'
 
 /** Một tờ mở theo lượt: `key` đổi mỗi lần mở để form trong tờ bắt đầu lại, giữ nguyên khi đóng để tờ mờ dần. */
@@ -170,12 +171,20 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
   )
 }
 
-/**
- * Đầu thẻ kiện cần dỡ: quy tắc dỡ hàng bắt buộc (LIFO) — icon hổ phách, chữ thường; nằm trong cùng thẻ với danh sách, ngăn bằng đường mảnh,
- * không ô màu.
- */
-function UnloadingRuleCallout() {
-  const { colors } = useTheme()
+        <>
+          <PackageVerifySheet
+            verify={verify}
+            title={t('driver.scan.title', { number: stop.number })}
+            description={t('driver.scan.description', { number: stop.number, done: screen.doneCount, total: screen.total })}
+            manualAllowed={capabilities.manualConfirm}
+          />
+          <PackageVerifySheet
+            verify={stopVerify}
+            title={t('driver.scan.scanStopTitle', { number: stop.number })}
+            description={t('driver.scan.scanStopDescription', { number: stop.number, done: screen.doneCount, total: screen.total })}
+            manualAllowed={false}
+          />
+        </>
   const styles = useStyles()
   const t = useT()
   return (

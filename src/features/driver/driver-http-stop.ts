@@ -20,6 +20,11 @@ const withId = (rows: readonly StopPackageDto[] | null | undefined): StopPackage
 /** Kiện đối chiếu được ở điểm: kiện cần dỡ. */
 const stopPackagesOf = (dto: CurrentStopDto): StopPackage[] => withId(dto.packages)
 
+/** Kiện của điểm chưa dỡ theo lần đọc gần nhất. */
+export function remainingAtStop(dto: CurrentStopDto): StopPackage[] {
+  return stopPackagesOf(dto).filter((pkg) => pkg.unloaded !== true)
+}
+
 /** Mã so được: bỏ khoảng trắng hai đầu, không phân biệt hoa thường. */
 const normalized = (value: string | null | undefined) => value?.trim().toUpperCase() ?? ''
 

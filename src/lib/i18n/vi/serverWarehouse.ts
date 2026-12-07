@@ -101,6 +101,7 @@ export const serverWarehouse = {
     allDone: 'Đã xếp mọi kiện. Bấm Hoàn tất xếp hàng để báo tài xế xuất phát được.',
     verifyTitle: 'Đối chiếu kiện bước {step}',
     verifyDescription: 'Quét mã QR hoặc gõ mã trên nhãn của kiện đang cầm. Đúng kiện thì máy chủ ghi đã xếp và màn sang kiện kế tiếp.',
+    stopLoaded: 'Đã xếp {count} kiện của điểm {stop} lên xe.',
     codeLabel: 'Mã kiện',
     codeHint: 'Nhập Package Code in trên nhãn kiện. Không dùng ID kiện. Không phân biệt hoa thường; bỏ khoảng trắng ở hai đầu.',
     codeUnmatched: 'Mã {code} không phải kiện của bước này ({name}). Chưa ghi gì — xếp theo đúng thứ tự.',

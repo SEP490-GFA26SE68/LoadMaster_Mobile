@@ -285,7 +285,11 @@ export const driver = {
     open: 'Verify unloading',
     title: 'Verify unloading at stop {number}',
     description: 'Scan the QR label of each package as it leaves the vehicle, or type the code printed on the label. Stop {number}: {done} / {total} packages unloaded.',
+    scanStop: 'Unload the stop',
+    scanStopTitle: 'Unload every package at stop {number}',
+    scanStopDescription: 'Scan or type one label of this stop to unload every remaining package. Stop {number}: {done} / {total} packages unloaded.',
     lastUnloaded: 'Just unloaded {id} · {name}.',
+    stopUnloaded: 'Unloaded every {count} packages of stop {number}.',
     wrongStop: 'Package {id} ({name}) belongs to stop {stop} · {stopName}, not this one. Nothing was recorded — keep it on the vehicle.',
     manualRecorded: 'Manual confirmation recorded for {id}. It waits for the dispatcher before the stop can be completed.',
     via: {

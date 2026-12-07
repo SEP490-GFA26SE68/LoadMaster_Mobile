@@ -8,6 +8,7 @@ import {
   claimTrip,
   completeStop,
   confirmUnload,
+  confirmUnloadStop,
   confirmUnloadManually,
   driverCapabilities,
   fetchMyTrips,

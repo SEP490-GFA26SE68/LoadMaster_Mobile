@@ -102,6 +102,7 @@ describe('bước Xếp của phiên kho', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Khung 3D' }))
     expect(screen.getByTestId('warehouse-3d')).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: VERIFY })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Xếp cả điểm' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Kiện hỏng' })).toBeEnabled()
     expect(screen.queryByRole('button', { name: COMPLETE })).toBeNull()
   })
@@ -129,11 +130,13 @@ describe('bước Xếp của phiên kho', () => {
     expect(screen.getByText('Chuyển sang bước 2…')).toBeOnTheScreen()
     expect(screen.queryByRole('header', { name: 'Đối chiếu kiện bước 1' })).toBeNull()
     expect(screen.getByRole('button', { name: VERIFY })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Xếp cả điểm' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Kiện hỏng' })).toBeDisabled()
 
     expect(await screen.findByRole('header', { name: 'PKG-002-01' })).toBeOnTheScreen()
     expect(screen.getByText('Bước 2 / 2')).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: VERIFY })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Xếp cả điểm' })).toBeEnabled()
     // Kiện thứ hai cách hốc bánh xe 120 cm: không có dòng vật cản gần nhất
     expect(screen.getByLabelText('Cách vách trước, 240 cm')).toBeOnTheScreen()
     expect(screen.queryByText('Vật cản gần nhất')).toBeNull()

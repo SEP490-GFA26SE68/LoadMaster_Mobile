@@ -19,6 +19,7 @@ import { PlanNotices } from './PlanNotices'
 import { SessionExitButton } from './SessionExitButton'
 import { MissingPackageSheet } from './staging/MissingPackageSheet'
 import { StagingRow, type StagingItem } from './staging/StagingRow'
+import { useStagingStopVerify } from './staging/useStagingStopVerify'
 import { useStagingVerify } from './staging/useStagingVerify'
 import { StepHeader } from './StepHeader'
 import { useSessionScene } from './useSessionScene'
@@ -36,9 +37,9 @@ export type StagingStepViewProps = {
  * đối chiếu từng kiện, không cần thứ tự — kiện thiếu lộ ra khi xe còn trống. Dải trời mang lối thoát, mã chuyến và tiến độ "Đã soạn x / y".
  * Thân màn là danh sách ảo các kiện **chưa soạn** (vài trăm dòng); nhãn của phương án, dải xác nhận tay, dải "Thiếu n kiện" và tiêu đề
  * nằm ở đầu danh sách nên cuộn đi cùng nó, chừa chỗ cho kiện. Mỗi dòng có nút phụ "Báo thiếu" (khi nguồn nhận báo thiếu) mở tờ hỏi lại;
- * kiện đã báo thiếu ở lại danh sách kèm dòng "chờ điều phối" — điều phối viên quyết tìm tiếp hay bỏ kiện. Nút chính duy nhất ở chân màn,
- * "Đối chiếu kiện", mở tờ đối chiếu ba mức; tờ ở lại cho kiện kế tiếp tới khi hết kiện chờ. Soạn đủ thì `LoadingSessionScreen` tự sang
- * bước Xếp — màn này và các tờ của nó rời đi cùng lúc. Kéo danh sách xuống để đọc lại chuyến (máy khác có thể vừa soạn).
+ * kiện đã báo thiếu ở lại danh sách kèm dòng "chờ điều phối" — điều phối viên quyết tìm tiếp hay bỏ kiện. Chân màn: "Đối chiếu kiện"
+ * (từng kiện, ba mức) và "Soạn cả điểm" (quét hoặc gõ một mã để soạn hết kiện còn lại của điểm đó). Soạn đủ thì `LoadingSessionScreen`
+ * tự sang bước Xếp — màn này và các tờ của nó rời đi cùng lúc. Kéo danh sách xuống để đọc lại chuyến (máy khác có thể vừa soạn).
  */
 export function StagingStepView({ trip, plan }: StagingStepViewProps) {
   const { colors } = useTheme()
@@ -48,7 +49,9 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
   // Chỉ tính lại khi kho đổi tiến độ soạn: mở, đóng tờ không dựng lại danh sách
   const progress = useMemo(() => stagingProgress(model.placements, trip.loading), [model.placements, trip.loading])
   const verify = useStagingVerify({ tripId: trip.id, placements: model.placements, pending: progress.pending })
+  const stopVerify = useStagingStopVerify({ tripId: trip.id, placements: model.placements, pending: progress.pending })
   const refresh = useTripRefresh(trip.id)
+  const busy = verify.pending || stopVerify.pending
   const [target, setTarget] = useState<StagingItem | null>(null)
   const onReport = capabilities.shortages ? setTarget : undefined
   const count = progress.pending.length
@@ -60,9 +63,29 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
       leading={<SessionExitButton />}
       below={<StepHeader kind="staging" staged={progress.staged} total={progress.total} />}
       footer={
-        <Button write icon={ScanLine} disabled={verify.pending} onPress={() => verify.setOpen(true)}>
-          {t('warehouse.scan.open')}
-        </Button>
+        <View style={styles.actions}>
+          <Button
+            write
+            icon={ScanLine}
+            disabled={busy}
+            onPress={() => {
+              stopVerify.setOpen(false)
+              verify.setOpen(true)
+            }}>
+            {t('warehouse.scan.open')}
+          </Button>
+          <Button
+            write
+            variant="secondary"
+            icon={ScanLine}
+            disabled={busy}
+            onPress={() => {
+              verify.setOpen(false)
+              stopVerify.setOpen(true)
+            }}>
+            {t('warehouse.staging.scanStop')}
+          </Button>
+        </View>
       }>
       <FlatList
         data={progress.pending}
@@ -100,6 +123,12 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
         description={t('warehouse.staging.scanDescription', { done: progress.staged, total: progress.total })}
         manualAllowed={capabilities.manualConfirm}
       />
+      <PackageVerifySheet
+        verify={stopVerify}
+        title={t('warehouse.staging.scanStopTitle')}
+        description={t('warehouse.staging.scanStopDescription', { done: progress.staged, total: progress.total })}
+        manualAllowed={false}
+      />
     </Screen>
   )
 }
@@ -126,4 +155,5 @@ const styles = StyleSheet.create({
   list: { flexGrow: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', padding: space[4], paddingBottom: space[8] },
   header: { gap: space[4], paddingBottom: space[3] },
   heading: { gap: space[1] },
+  actions: { gap: space[2] },
 })

@@ -97,15 +97,32 @@ describe('F-13 Warehouse step-order QR scan (mobile client)', () => {
     ])
   })
 
-  it('TC-F13-M02 – scanning the QR of a later step is blocked on the device and nothing is sent', async () => {
-    serve(() => loadingDto(['PENDING', 'PENDING']))
+  it('Xếp cả điểm – scanning one QR loads every remaining package of that stop in order', async () => {
+    let statuses = ['PENDING', 'PENDING']
+    serve(() => loadingDto(statuses), {
+      'POST /api/warehouse/placements/901/confirm': () => {
+        statuses = ['CONFIRMED', 'PENDING']
+        return ok(null)
+      },
+      'POST /api/warehouse/placements/902/confirm': () => {
+        statuses = ['CONFIRMED', 'CONFIRMED']
+        return ok(null)
+      },
+    })
     await renderSession()
     expect(await screen.findByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()
 
-    await openSheet()
-    await scan('lm-qr-0002')
-    expect(
-      await screen.findByText('Mã lm-qr-0002 không phải kiện của bước này (Tủ lạnh 1). Chưa ghi gì — xếp theo đúng thứ tự.'),
+    await fireEvent.press(screen.getByRole('button', { name: 'Xếp cả điểm' }))
+    await scan('LM-QR-0001')
+    expect(await screen.findByText('Đã xếp 2 kiện của điểm 1 lên xe.')).toBeOnTheScreen()
+    expect(posts()).toEqual([
+      expect.objectContaining({ path: '/api/warehouse/placements/901/confirm', body: { tripId: 51, method: 'QR', code: 'LM-QR-0001' } }),
+      expect.objectContaining({ path: '/api/warehouse/placements/902/confirm', body: { tripId: 51, method: 'QR', code: 'lm-qr-0002' } }),
+    ])
+  })
+
+  it('TC-F13-M02 – scanning the QR of a later step is blocked on the device and nothing is sent', async () => {
+    serve(() => loadingDto(['PENDING', 'PENDING']))
     ).toBeOnTheScreen()
     expect(posts()).toHaveLength(0)
     expect(screen.getByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()

@@ -122,9 +122,11 @@ export function PackageVerifySheet({ verify, title, description, manualAllowed, 
         })}
       </View>
       <VerifyResult result={verify.result} />
-      {current === 'QR' ? <QrScanner onDetected={handleScan} /> : null}
-      {current === 'CODE' ? <CodeForm pending={verify.pending} label={codeLabel} hint={codeHint} onSubmit={(code) => verifyLabel('CODE', code)} /> : null}
-      {current === 'MANUAL' ? (
+      {verify.open && current === 'QR' ? <QrScanner onDetected={handleScan} /> : null}
+      {verify.open && current === 'CODE' ? (
+        <CodeForm pending={verify.pending} label={codeLabel} hint={codeHint} onSubmit={(code) => verifyLabel('CODE', code)} />
+      ) : null}
+      {verify.open && current === 'MANUAL' ? (
         <ManualConfirmForm
           key={verify.candidates.map((candidate) => candidate.id).join(',')}
           candidates={verify.candidates}
