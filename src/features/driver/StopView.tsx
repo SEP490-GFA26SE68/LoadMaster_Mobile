@@ -6,6 +6,7 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
+import { ListPager, usePageSlice } from '@/components/ListPager'
 import { Screen } from '@/components/Screen'
 import { StopDot } from '@/components/StopDot'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
@@ -17,7 +18,7 @@ import { stopColor } from '@/lib/stops'
 import { createStyles, useTheme } from '@/theme/theme'
 import { palette, radius, shadow, space } from '@/theme/tokens'
 
-import type { StopOutcome, StopScreen, TripHead } from './driver-model'
+import type { StopItem, StopOutcome, StopScreen, TripHead } from './driver-model'
 import { DriverNavigation } from './DriverNavigation'
 import { GpsToggle } from './GpsToggle'
 import { SavedAt } from './offline/SavedAt'
@@ -33,10 +34,17 @@ import { TripExceptionsBanner } from './TripExceptionHistorySheet'
 import { useDeviceLocation, useStartGpsWhenDelivering } from './useDeviceLocation'
 import { useDriverCapabilities, useTripExceptionsQuery } from './useDriverQueries'
 import { useStopActions } from './useStopActions'
+import { useUnloadStopVerify } from './useUnloadStopVerify'
 import { useUnloadVerify } from './useUnloadVerify'
 
 /** Một tờ mở theo lượt: `key` đổi mỗi lần mở để form trong tờ bắt đầu lại, giữ nguyên khi đóng để tờ mờ dần. */
 type SheetTurn = { readonly open: boolean; readonly key: number }
+/** Kiện vừa dỡ, vừa báo sự cố hay bị từ chối xác nhận tay: danh sách về trang của kiện đó. */
+const FOLLOW_ITEM = {
+  keyOf: (item: StopItem) => item.id,
+  stateOf: (item: StopItem) => `${item.unloaded}|${item.via ?? ''}|${item.issueKind ?? ''}|${item.rejectedReason ?? ''}`,
+}
+
 const CLOSED: SheetTurn = { open: false, key: 0 }
 const opened = (turn: SheetTurn): SheetTurn => ({ open: true, key: turn.key + 1 })
 const closed = (turn: SheetTurn): SheetTurn => ({ ...turn, open: false })
@@ -59,6 +67,7 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
   const gps = useDeviceLocation(trip.id)
   const actions = useStopActions(trip.id, screen)
   const verify = useUnloadVerify(trip.id, screen)
+  const stopVerify = useUnloadStopVerify(trip.id, screen)
   const [issue, setIssue] = useState(CLOSED)
   const [historySignal, setHistorySignal] = useState(0)
   const { stop, mode, arrived, items } = screen
@@ -68,6 +77,8 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
   const exceptionsQuery = useTripExceptionsQuery(trip.id, delivering && capabilities.tripExceptions)
   const exceptions = exceptionsQuery.data ?? []
   const nextItemId = items.find((entry) => !entry.unloaded)?.id
+  // 10 kiện một trang: điểm giao hàng trăm kiện vẫn đọc được
+  const slice = usePageSlice(items, FOLLOW_ITEM)
   // Không có nút chính và không có câu báo (xem trước): không vẽ chân màn trống
   const footerShown = footerStep(screen, capabilities) !== null || actions.flash !== null
 
@@ -93,7 +104,7 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
       }
       below={<StopBelow trip={trip} screen={screen} />}
       scroll
-      footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending} proofMissing={proof.missing} onCompleted={onCompleted} /> : undefined}>
+      footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending || stopVerify.pending} proofMissing={proof.missing} onCompleted={onCompleted} /> : undefined}>
       <SavedAt at={savedAt} />
       <StopNotices screen={screen} />
       {delivering && exceptions.length > 0 ? (
@@ -108,9 +119,28 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
 
       <View style={styles.actions}>
         {arrived && screen.verifiable > 0 ? (
-          <Button write="queued" variant="secondary" icon={ScanLine} onPress={() => verify.setOpen(true)}>
-            {t('driver.scan.open')}
-          </Button>
+          <>
+            <Button
+              write="queued"
+              variant="secondary"
+              icon={ScanLine}
+              onPress={() => {
+                stopVerify.setOpen(false)
+                verify.setOpen(true)
+              }}>
+              {t('driver.scan.open')}
+            </Button>
+            <Button
+              write="queued"
+              variant="secondary"
+              icon={ScanLine}
+              onPress={() => {
+                verify.setOpen(false)
+                stopVerify.setOpen(true)
+              }}>
+              {t('driver.scan.scanStop')}
+            </Button>
+          </>
         ) : null}
         {arrived && capabilities.deliveryIssues && items.length > 0 ? (
           <Button write="queued" variant="secondary" icon={TriangleAlert} onPress={() => setIssue(opened)}>
@@ -132,10 +162,11 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
         <View style={styles.list}>
           <UnloadingRuleCallout />
           <View accessibilityLabel={t('driver.itemsTitle')}>
-            {items.map((item, index) => (
-              <DeliveryItemRow key={item.id} item={item} last={index === items.length - 1} isNext={item.id === nextItemId} />
+            {slice.items.map((item, index) => (
+              <DeliveryItemRow key={item.id} item={item} last={index === slice.items.length - 1} isNext={item.id === nextItemId} />
             ))}
           </View>
+          <ListPager slice={slice} onPage={slice.setPage} />
         </View>
       ) : (
         <View style={[styles.list, styles.empty]}>
@@ -150,12 +181,21 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
       ) : null}
 
       {arrived ? (
-        <PackageVerifySheet
-          verify={verify}
-          title={t('driver.scan.title', { number: stop.number })}
-          description={t('driver.scan.description', { number: stop.number, done: screen.doneCount, total: screen.total })}
-          manualAllowed={capabilities.manualConfirm}
-        />
+        <>
+          <PackageVerifySheet
+            verify={verify}
+            title={t('driver.scan.title', { number: stop.number })}
+            description={t('driver.scan.description', { number: stop.number, done: screen.doneCount, total: screen.total })}
+            manualAllowed={capabilities.manualConfirm}
+          />
+          <PackageVerifySheet
+            verify={stopVerify}
+            title={t('driver.scan.scanStopTitle', { number: stop.number })}
+            description={t('driver.scan.scanStopDescription', { number: stop.number, done: screen.doneCount, total: screen.total })}
+            manualAllowed={false}
+            lockWhilePending={false}
+          />
+        </>
       ) : null}
       <ReportIssueSheet
         key={`issue-${issue.key}`}
@@ -170,10 +210,6 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
   )
 }
 
-/**
- * Đầu thẻ kiện cần dỡ: quy tắc dỡ hàng bắt buộc (LIFO) — icon hổ phách, chữ thường; nằm trong cùng thẻ với danh sách, ngăn bằng đường mảnh,
- * không ô màu.
- */
 function UnloadingRuleCallout() {
   const { colors } = useTheme()
   const styles = useStyles()

@@ -193,6 +193,35 @@ describe('Phiên soạn → xếp trên máy chủ', () => {
     ])
   })
 
+  test('Soạn cả điểm: gõ một mã soạn hết kiện còn lại của cùng điểm giao', async () => {
+    let staged = new Set<number>()
+    serve(
+      () => sessionDto({ placements: [step(901, 1, { staged: staged.has(7001) }), step(902, 2, { staged: staged.has(7002) })] }),
+      {
+        'POST /api/warehouse/tasks/51/staging/packages/7001/confirm': () => {
+          staged = new Set(staged).add(7001)
+          return ok({ alreadyStaged: false })
+        },
+        'POST /api/warehouse/tasks/51/staging/packages/7002/confirm': () => {
+          staged = new Set(staged).add(7002)
+          return ok({ alreadyStaged: false })
+        },
+      },
+    )
+    await renderSession()
+    expect(await screen.findByRole('header', { name: 'Kiện chưa soạn (2)' })).toBeOnTheScreen()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Soạn cả điểm' }))
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Gõ mã' }))
+    expect(screen.queryByRole('tab', { name: 'Xác nhận tay' })).toBeNull()
+    await verifyCode('dmx-01')
+    expect(await screen.findByText('Đã soạn hết 2 kiện của điểm 1 — hết hàng chưa soạn.')).toBeOnTheScreen()
+    expect(posts()).toEqual([
+      expect.objectContaining({ path: '/api/warehouse/tasks/51/staging/packages/7001/confirm', body: { method: 'CODE', code: 'dmx-01' } }),
+      expect.objectContaining({ path: '/api/warehouse/tasks/51/staging/packages/7002/confirm', body: { method: 'CODE', code: 'DMX-02' } }),
+    ])
+  })
+
   test('soạn hàng: máy chủ báo mã không khớp (PACKAGE_CODE_MISMATCH) thì màn nói đúng lý do, không báo đã soạn', async () => {
     serve(() => sessionDto(), {
       'POST /api/warehouse/tasks/51/staging/packages/7001/confirm': () => fail(400, 'PACKAGE_CODE_MISMATCH'),
@@ -228,6 +257,32 @@ describe('Phiên soạn → xếp trên máy chủ', () => {
     expect(await screen.findByText('Kiện cần xếp — bước 2 / 2')).toBeOnTheScreen()
     expect(posts()).toEqual([
       expect.objectContaining({ path: '/api/warehouse/placements/901/confirm', body: { tripId: 51, method: 'CODE', code: 'dmx-01' } }),
+    ])
+  })
+
+  test('Xếp cả điểm: gõ một mã xếp hết dải kiện còn lại của điểm đang xếp', async () => {
+    let statuses = ['PENDING', 'PENDING']
+    serve(() => loadingDto(statuses), {
+      'POST /api/warehouse/placements/901/confirm': () => {
+        statuses = ['CONFIRMED', 'PENDING']
+        return ok(null)
+      },
+      'POST /api/warehouse/placements/902/confirm': () => {
+        statuses = ['CONFIRMED', 'CONFIRMED']
+        return ok(null)
+      },
+    })
+    await renderSession()
+    expect(await screen.findByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xếp cả điểm' }))
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Gõ mã' }))
+    expect(screen.queryByRole('tab', { name: 'Xác nhận tay' })).toBeNull()
+    await verifyCode('dmx-01')
+    expect(await screen.findByText('Đã xếp 2 kiện của điểm 1 lên xe.')).toBeOnTheScreen()
+    expect(posts()).toEqual([
+      expect.objectContaining({ path: '/api/warehouse/placements/901/confirm', body: { tripId: 51, method: 'CODE', code: 'dmx-01' } }),
+      expect.objectContaining({ path: '/api/warehouse/placements/902/confirm', body: { tripId: 51, method: 'CODE', code: 'DMX-02' } }),
     ])
   })
 

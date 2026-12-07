@@ -19,6 +19,13 @@ export const common = {
   stop: 'Điểm {number}',
   /** Hai việc của một tệp PDF (`PdfSheet`). */
   pdf: { print: 'In', share: 'Chia sẻ PDF' },
+  /** Chia trang danh sách kiện của màn kho và tài xế (`components/ListPager`): 10 kiện một trang. */
+  pager: {
+    label: 'Chuyển trang danh sách kiện',
+    status: 'Trang {page} / {pages} · kiện {from}–{to} / {total}',
+    previous: 'Trang trước',
+    next: 'Trang sau',
+  },
   /** Danh sách cuộn tải thêm (`PagedList`) của các màn chỉ xem. */
   list: {
     all: 'Tất cả',

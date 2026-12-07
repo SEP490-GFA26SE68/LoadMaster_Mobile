@@ -5,6 +5,8 @@
 export const warehouseServer = {
   /** Thẻ chuyến chờ xếp: máy chủ từ chối lệnh bắt đầu soạn hàng. */
   startFailed: 'Chưa bắt đầu soạn hàng được. {reason}',
+  /** Thông báo sau khi xếp đồng loạt hết kiện còn lại của một điểm giao. */
+  stopLoaded: 'Đã xếp {count} kiện của điểm {stop} lên xe.',
   /** Điểm giao của kiện khi máy chủ trả cả tên điểm. */
   stopNamed: 'Điểm {number} · {name}',
   /** Sơ đồ 2D lòng thùng ở bước Xếp (`ServerHoldSketch`): màu là màu điểm giao, luôn kèm số. */

@@ -112,6 +112,35 @@ describe('F-14 Stop unload QR scan (mobile client)', () => {
     ])
   })
 
+  it('Dỡ cả điểm – scanning one QR unloads every remaining package of the current stop', async () => {
+    const unloaded = new Set<number>()
+    serve(
+      stopRoutes(unloaded, {
+        'POST /api/driver/packages/7001/unload': () => {
+          unloaded.add(7001)
+          return ok({ remainingPackagesCount: 1 })
+        },
+        'POST /api/driver/packages/7002/unload': () => {
+          unloaded.add(7002)
+          return ok({ remainingPackagesCount: 0 })
+        },
+      }),
+    )
+    await openStop()
+    expect(screen.getByText('Còn 2 kiện chưa dỡ')).toBeOnTheScreen()
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Dỡ cả điểm' }))
+    expect(await screen.findByRole('header', { name: 'Dỡ hết kiện tại điểm 1' })).toBeOnTheScreen()
+    expect(screen.queryByRole('tab', { name: 'Xác nhận tay' })).toBeNull()
+    await scan('lm-qr-7001')
+    expect(await screen.findByText('Mọi kiện của điểm này đã dỡ.')).toBeOnTheScreen()
+    expect(screen.queryByRole('header', { name: 'Dỡ hết kiện tại điểm 1' })).toBeNull()
+    expect(posts()).toEqual([
+      expect.objectContaining({ path: '/api/driver/packages/7001/unload', query: { driverId: '15' }, body: { method: 'QR' } }),
+      expect.objectContaining({ path: '/api/driver/packages/7002/unload', query: { driverId: '15' }, body: { method: 'QR' } }),
+    ])
+  })
+
   it('TC-F14-M02 – a Stop 3 box scanned at Stop 1 is refused on the device with a readable message; nothing is sent', async () => {
     serve(stopRoutes(new Set()))
     await openStop()

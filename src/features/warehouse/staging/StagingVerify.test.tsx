@@ -241,4 +241,26 @@ describe('đối chiếu kiện vào khu chờ', () => {
     expect(screen.getByRole('tab', { name: 'Gõ mã' })).toBeOnTheScreen()
     expect(screen.queryByRole('tab', { name: 'Xác nhận tay' })).toBeNull()
   })
+
+  test('Soạn cả điểm: tờ chỉ quét hoặc gõ mã; một nhãn soạn hết kiện còn lại của điểm đó', async () => {
+    const tripId = await approvedTwoCartonTrip()
+    await startSession(tripId)
+    await renderSession(tripId)
+    const labels = await labelsInLoadingOrder(tripId)
+    const [first] = labels
+    if (first === undefined) throw new Error('chuyến hai thùng không có kiện nào')
+
+    expect(screen.getByRole('button', { name: 'Đối chiếu kiện' })).toBeOnTheScreen()
+    await fireEvent.press(screen.getByRole('button', { name: 'Soạn cả điểm' }))
+    expect(await screen.findByRole('header', { name: 'Soạn hết kiện của một điểm' })).toBeOnTheScreen()
+    expect(screen.queryByRole('tab', { name: 'Xác nhận tay' })).toBeNull()
+    expect(
+      screen.getByText('Quét hoặc gõ mã một nhãn của điểm giao để soạn hết kiện còn lại của điểm đó. Đã soạn 0 / 2 kiện.'),
+    ).toBeOnTheScreen()
+
+    await scan(first.qrToken)
+    const ofStop = labels.filter((label) => label.deliveryStop === first.deliveryStop)
+    expect(await screen.findByText(new RegExp(`^Đã soạn ${first.packageInstanceId} · .+\\.$`))).toBeOnTheScreen()
+    expect((await getMockDb().getTrip(tripId)).loading?.stagedIds).toEqual(ofStop.map((label) => label.packageInstanceId))
+  })
 })

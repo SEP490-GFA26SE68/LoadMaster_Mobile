@@ -48,6 +48,7 @@ describe('bước Soạn hàng', () => {
     expect(screen.getByText('MOCK RESULT')).toBeOnTheScreen()
     expect(screen.getByLabelText('Kiện chưa soạn')).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Đối chiếu kiện' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Soạn cả điểm' })).toBeEnabled()
     // Danh sách ảo: dòng đầu theo thứ tự xếp đã dựng, dòng cuối chưa
     expect(rowButtons().length).toBeGreaterThan(0)
     expect(rowButtons().length).toBeLessThan(132)
