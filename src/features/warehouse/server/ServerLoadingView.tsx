@@ -152,7 +152,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
                 stopVerify.setOpen(true)
               })
             }>
-            {t('warehouse.scan.scanStop')}
+            {t('warehouseLoading.scanStop')}
           </Button>
         </View>
       )}
@@ -221,8 +221,8 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
           />
           <PackageVerifySheet
             verify={stopVerify}
-            title={t('warehouse.scan.scanStopTitle', { stop: current.stopSequence ?? view.step })}
-            description={t('warehouse.scan.scanStopDescription', { id: placementLabel(current), name: current.name, stop: current.stopSequence ?? view.step })}
+            title={t('warehouseLoading.scanStopTitle', { stop: current.stopSequence ?? view.step })}
+            description={t('warehouseLoading.scanStopDescription', { id: placementLabel(current), name: current.name, stop: current.stopSequence ?? view.step })}
             manualAllowed={false}
             codeLabel={t('serverWarehouse.session.codeLabel')}
             codeHint={t('serverWarehouse.session.codeHint')}

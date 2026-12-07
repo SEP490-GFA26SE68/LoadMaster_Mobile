@@ -78,7 +78,7 @@ export function LoadingActions({ current, session, verify, stopVerify, manualAll
             verify.setOpen(false)
             stopVerify.setOpen(true)
           }}>
-          {t('warehouse.scan.scanStop')}
+          {t('warehouseLoading.scanStop')}
         </Button>
       </View>
       <PackageVerifySheet
@@ -89,8 +89,8 @@ export function LoadingActions({ current, session, verify, stopVerify, manualAll
       />
       <PackageVerifySheet
         verify={stopVerify}
-        title={t('warehouse.scan.scanStopTitle', { stop: current.stop })}
-        description={t('warehouse.scan.scanStopDescription', { id: current.id, name: current.name, stop: current.stop })}
+        title={t('warehouseLoading.scanStopTitle', { stop: current.stop })}
+        description={t('warehouseLoading.scanStopDescription', { id: current.id, name: current.name, stop: current.stop })}
         manualAllowed={false}
       />
       <DamagedSheet

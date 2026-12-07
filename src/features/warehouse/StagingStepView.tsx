@@ -83,7 +83,7 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
               verify.setOpen(false)
               stopVerify.setOpen(true)
             }}>
-            {t('warehouse.staging.scanStop')}
+            {t('warehouseStaging.scanStop')}
           </Button>
         </View>
       }>
@@ -125,8 +125,8 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
       />
       <PackageVerifySheet
         verify={stopVerify}
-        title={t('warehouse.staging.scanStopTitle')}
-        description={t('warehouse.staging.scanStopDescription', { done: progress.staged, total: progress.total })}
+        title={t('warehouseStaging.scanStopTitle')}
+        description={t('warehouseStaging.scanStopDescription', { done: progress.staged, total: progress.total })}
         manualAllowed={false}
       />
     </Screen>

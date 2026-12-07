@@ -91,7 +91,7 @@ export function useStagingStopVerify({ tripId, placements, pending }: StagingSto
           [id],
           waiting,
           alreadyStaged
-            ? { tone: 'warning', message: t('warehouse.staging.stopAlreadyDone', { stop, leftover: waiting.length }) }
+            ? { tone: 'warning', message: t('warehouseStaging.stopAlreadyDone', { stop, leftover: waiting.length }) }
             : { tone: 'success', message: t('warehouse.staging.lastStaged', { id, name: nameById.get(id) ?? '' }) },
         )
         return true
@@ -116,8 +116,8 @@ export function useStagingStopVerify({ tripId, placements, pending }: StagingSto
           count <= 1
             ? t('warehouse.staging.lastStaged', lastName)
             : leftover === 0
-              ? t('warehouse.staging.stopStagedDone', { count, stop })
-              : t('warehouse.staging.stopStaged', { count, stop, leftover }),
+              ? t('warehouseStaging.stopStagedDone', { count, stop })
+              : t('warehouseStaging.stopStaged', { count, stop, leftover }),
       })
       return true
     } catch (error) {

@@ -66,7 +66,7 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
               verify.setOpen(false)
               stopVerify.setOpen(true)
             }}>
-            {t('warehouse.staging.scanStop')}
+            {t('warehouseStaging.scanStop')}
           </Button>
         </View>
       }>
@@ -110,8 +110,8 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
       />
       <PackageVerifySheet
         verify={stopVerify}
-        title={t('warehouse.staging.scanStopTitle')}
-        description={t('warehouse.staging.scanStopDescription', { done: view.staged, total: view.total })}
+        title={t('warehouseStaging.scanStopTitle')}
+        description={t('warehouseStaging.scanStopDescription', { done: view.staged, total: view.total })}
         manualAllowed={false}
         codeLabel={t('serverWarehouse.session.codeLabel')}
         codeHint={t('serverWarehouse.session.codeHint')}

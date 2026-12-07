@@ -80,7 +80,7 @@ export function useServerLoadStopVerify(
         message:
           batch.length <= 1
             ? t('serverWarehouse.session.confirmed', { name: last.name })
-            : t('serverWarehouse.session.stopLoaded', { count: batch.length, stop: stop ?? '' }),
+            : t('warehouseServer.stopLoaded', { count: batch.length, stop: stop ?? '' }),
       })
       return true
     } catch (error) {

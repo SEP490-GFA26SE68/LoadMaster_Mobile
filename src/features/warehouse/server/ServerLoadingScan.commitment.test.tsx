@@ -123,6 +123,13 @@ describe('F-13 Warehouse step-order QR scan (mobile client)', () => {
 
   it('TC-F13-M02 – scanning the QR of a later step is blocked on the device and nothing is sent', async () => {
     serve(() => loadingDto(['PENDING', 'PENDING']))
+    await renderSession()
+    expect(await screen.findByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()
+
+    await openSheet()
+    await scan('lm-qr-0002')
+    expect(
+      await screen.findByText('Mã lm-qr-0002 không phải kiện của bước này (Tủ lạnh 1). Chưa ghi gì — xếp theo đúng thứ tự.'),
     ).toBeOnTheScreen()
     expect(posts()).toHaveLength(0)
     expect(screen.getByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()

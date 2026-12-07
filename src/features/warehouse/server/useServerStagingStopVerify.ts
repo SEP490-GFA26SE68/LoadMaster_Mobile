@@ -55,7 +55,7 @@ export function useServerStagingStopVerify(tripId: string, session: ServerLoadin
         const params = { id: placementLabel(scanned), name: scanned.name }
         setResult(
           alreadyStaged
-            ? { tone: 'warning', message: t('warehouse.staging.stopAlreadyDone', { stop: stop ?? '', leftover: waiting.length }) }
+            ? { tone: 'warning', message: t('warehouseStaging.stopAlreadyDone', { stop: stop ?? '', leftover: waiting.length }) }
             : { tone: 'success', message: t('warehouse.staging.lastStaged', params) },
         )
         return true
@@ -90,8 +90,8 @@ export function useServerStagingStopVerify(tripId: string, session: ServerLoadin
           count <= 1
             ? t('warehouse.staging.lastStaged', params)
             : leftover === 0
-              ? t('warehouse.staging.stopStagedDone', { count, stop: stop ?? '' })
-              : t('warehouse.staging.stopStaged', { count, stop: stop ?? '', leftover }),
+              ? t('warehouseStaging.stopStagedDone', { count, stop: stop ?? '' })
+              : t('warehouseStaging.stopStaged', { count, stop: stop ?? '', leftover }),
       })
       return true
     } catch (error) {

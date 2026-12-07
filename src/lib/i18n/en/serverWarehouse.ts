@@ -99,7 +99,6 @@ export const serverWarehouse = {
     allDone: 'Every package is loaded. Tap Finish loading so the driver can depart.',
     verifyTitle: 'Verify package of step {step}',
     verifyDescription: 'Scan the QR code or type the code on the label of the package in hand. If it matches, the server records it as loaded and the screen moves to the next package.',
-    stopLoaded: 'Loaded {count} packages of stop {stop} onto the vehicle.',
     codeLabel: 'Package code',
     codeHint: 'Enter the Package Code printed on the label, not the package ID. Case and surrounding spaces are ignored.',
     codeUnmatched: 'Code {code} is not the package of this step ({name}). Nothing was recorded — load in order.',

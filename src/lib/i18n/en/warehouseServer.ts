@@ -4,6 +4,7 @@ import type { warehouseServer as source } from '../vi/warehouseServer'
 
 export const warehouseServer = {
   startFailed: 'Could not start staging. {reason}',
+  stopLoaded: 'Loaded {count} packages of stop {stop} onto the vehicle.',
   stopNamed: 'Stop {number} · {name}',
   sketch: {
     title: 'Where the package goes',

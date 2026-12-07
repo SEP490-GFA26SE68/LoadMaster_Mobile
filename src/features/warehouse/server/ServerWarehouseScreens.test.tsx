@@ -299,6 +299,22 @@ describe('Phiên soạn → xếp trên máy chủ', () => {
   test('khung 3D không vẽ được: màn về sơ đồ 2D kèm lý do, nút của bước vẫn còn và đối chiếu vẫn ghi lên máy chủ', async () => {
     let statuses = ['PENDING', 'PENDING']
     serve(() => loadingDto(statuses), {
+      'POST /api/warehouse/placements/901/confirm': () => {
+        statuses = ['CONFIRMED', 'PENDING']
+        return ok(null)
+      },
+    })
+    await renderSession()
+    expect(await screen.findByText('Kiện cần xếp — bước 1 / 2')).toBeOnTheScreen()
+    expect(screen.getByTestId('warehouse-3d')).toBeOnTheScreen()
+    expect(screen.queryByText('Chỗ đặt kiện trong thùng', { includeHiddenElements: true })).toBeNull()
+
+    // Trang 3D báo máy không có WebGL: chỉ phần hình đổi, chân màn giữ nguyên
+    await fireEvent(screen.getByTestId('warehouse-3d'), 'message', { nativeEvent: { data: JSON.stringify({ kind: 'unavailable', reason: 'webgl' }) } })
+    expect(screen.queryByTestId('warehouse-3d')).toBeNull()
+    expect(screen.getByText('Máy này không vẽ được khung 3D nên đang dùng sơ đồ 2D.')).toBeOnTheScreen()
+    expect(screen.getByText('Chỗ đặt kiện trong thùng', { includeHiddenElements: true })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Kiện hỏng' })).toBeEnabled()
 
     await openCodeEntry()
     await verifyCode('dmx-01')

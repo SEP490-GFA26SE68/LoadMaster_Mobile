@@ -4,4 +4,7 @@ import type { warehouseLoading as source } from '../vi/warehouseLoading'
 
 export const warehouseLoading = {
   sketch: { current: 'Package being loaded', loaded: 'Already loaded', obstacle: 'Obstacle' },
+  scanStop: 'Load the stop',
+  scanStopTitle: 'Load every package of stop {stop}',
+  scanStopDescription: 'Scan or type one label of stop {stop} to load every remaining package of that stop onto the vehicle. This step needs package {id} · {name}.',
 } satisfies Dictionary<typeof source>
