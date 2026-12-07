@@ -122,6 +122,7 @@ export function useStagingStopVerify({ tripId, placements, pending }: StagingSto
       return true
     } catch (error) {
       await settle()
+      setOpen(true)
       setResult({ tone: 'error', message: dataErrorMessage(error, t) })
       return false
     } finally {

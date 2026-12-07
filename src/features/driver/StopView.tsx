@@ -183,6 +183,7 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
             title={t('driver.scan.scanStopTitle', { number: stop.number })}
             description={t('driver.scan.scanStopDescription', { number: stop.number, done: screen.doneCount, total: screen.total })}
             manualAllowed={false}
+            lockWhilePending={false}
           />
         </>
       ) : null}

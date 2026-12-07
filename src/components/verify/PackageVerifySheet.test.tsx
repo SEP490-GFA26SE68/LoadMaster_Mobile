@@ -19,7 +19,15 @@ const CODE_FIELD = 'Mã QR hoặc mã bên gửi'
  * `closeOnSuccess` đóng tờ ngay như bước xếp (một kiện mỗi lần mở), không thì tờ ở lại như bước soạn hàng. Lỗi thì tờ ở lại kèm câu lỗi.
  * Nút "Mở tờ" ngoài tờ mở lại tờ, như nút chính của bước.
  */
-function Harness({ respond, closeOnSuccess }: { respond: (code: string, method: LabelVerifyMethod) => Promise<boolean>; closeOnSuccess: boolean }) {
+function Harness({
+  respond,
+  closeOnSuccess,
+  lockWhilePending,
+}: {
+  respond: (code: string, method: LabelVerifyMethod) => Promise<boolean>
+  closeOnSuccess: boolean
+  lockWhilePending?: boolean
+}) {
   const [open, setOpen] = useState(true)
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState<VerifyOutcome | null>(null)
@@ -44,7 +52,7 @@ function Harness({ respond, closeOnSuccess }: { respond: (code: string, method: 
   return (
     <>
       <Button onPress={() => controller.setOpen(true)}>Mở tờ</Button>
-      <PackageVerifySheet verify={controller} title={TITLE} manualAllowed={false} />
+      <PackageVerifySheet verify={controller} title={TITLE} manualAllowed={false} lockWhilePending={lockWhilePending} />
     </>
   )
 }
@@ -197,6 +205,28 @@ describe('tờ đối chiếu kiện', () => {
     expect(header()).toBeNull()
     await reopen()
     expect(screen.getByRole('tab', { name: 'Quét QR' })).toBeSelected()
+  })
+
+  test('tờ soạn / xếp / dỡ cả điểm: đang ghi vẫn đóng được, lần ghi chạy tiếp', async () => {
+    let release: (ok: boolean) => void = () => undefined
+    const respond = jest.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          release = resolve
+        }),
+    )
+    await renderApp(<Harness respond={respond} closeOnSuccess={false} lockWhilePending={false} />)
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Gõ mã' }))
+    await fireEvent.changeText(screen.getByLabelText(CODE_FIELD), 'LM-CHAM')
+    await fireEvent.press(screen.getByRole('button', { name: 'Đối chiếu mã' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Đối chiếu mã' })).toBeBusy())
+
+    expect(screen.getByRole('button', { name: 'Đóng' })).toBeEnabled()
+    await fireEvent.press(screen.getByRole('button', { name: 'Đóng' }))
+    expect(header()).toBeNull()
+
+    await act(async () => release(true))
+    expect(respond).toHaveBeenCalledTimes(1)
   })
 
   test('phím "Xong" của bàn phím khi mã đang được ghi: không gửi mã lần nữa; ghi xong thì phím lại gửi được', async () => {

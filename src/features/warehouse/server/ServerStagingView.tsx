@@ -113,6 +113,7 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
         title={t('warehouseStaging.scanStopTitle')}
         description={t('warehouseStaging.scanStopDescription', { done: view.staged, total: view.total })}
         manualAllowed={false}
+        lockWhilePending={false}
         codeLabel={t('serverWarehouse.session.codeLabel')}
         codeHint={t('serverWarehouse.session.codeHint')}
       />

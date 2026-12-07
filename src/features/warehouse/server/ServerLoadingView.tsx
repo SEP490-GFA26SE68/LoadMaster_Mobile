@@ -224,6 +224,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
             title={t('warehouseLoading.scanStopTitle', { stop: current.stopSequence ?? view.step })}
             description={t('warehouseLoading.scanStopDescription', { id: placementLabel(current), name: current.name, stop: current.stopSequence ?? view.step })}
             manualAllowed={false}
+            lockWhilePending={false}
             codeLabel={t('serverWarehouse.session.codeLabel')}
             codeHint={t('serverWarehouse.session.codeHint')}
           />

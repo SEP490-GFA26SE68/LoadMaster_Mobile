@@ -128,6 +128,7 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
         title={t('warehouseStaging.scanStopTitle')}
         description={t('warehouseStaging.scanStopDescription', { done: progress.staged, total: progress.total })}
         manualAllowed={false}
+        lockWhilePending={false}
       />
     </Screen>
   )
