@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Hourglass, ScanLine } from 'lucide-react-native'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
+import { ListPager, usePageSlice } from '@/components/ListPager'
 import { Screen } from '@/components/Screen'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { useT } from '@/lib/i18n'
@@ -55,6 +56,13 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
   const [target, setTarget] = useState<StagingItem | null>(null)
   const onReport = capabilities.shortages ? setTarget : undefined
   const count = progress.pending.length
+  // 10 kiện một trang: chuyến hàng trăm kiện vẫn đọc được; đổi trang thì về đầu danh sách
+  const slice = usePageSlice(progress.pending)
+  const listRef = useRef<FlatList<StagingItem>>(null)
+  function showPage(page: number) {
+    slice.setPage(page)
+    listRef.current?.scrollToOffset({ offset: 0, animated: false })
+  }
   const shortages = progress.shortageIds.size
 
   return (
@@ -88,11 +96,12 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
         </View>
       }>
       <FlatList
-        data={progress.pending}
+        ref={listRef}
+        data={slice.items}
         keyExtractor={keyOf}
         extraData={progress.shortageIds}
         renderItem={({ item, index }) => (
-          <StagingRow item={item} reported={progress.shortageIds.has(item.id)} first={index === 0} last={index === count - 1} onReport={onReport} />
+          <StagingRow item={item} reported={progress.shortageIds.has(item.id)} first={index === 0} last={index === slice.items.length - 1} onReport={onReport} />
         )}
         ListHeaderComponent={
           <View style={styles.header}>
@@ -111,6 +120,7 @@ export function StagingStepView({ trip, plan }: StagingStepViewProps) {
             </View>
           </View>
         }
+        ListFooterComponent={<ListPager slice={slice} onPage={showPage} />}
         accessibilityRole="list"
         accessibilityLabel={t('warehouse.staging.listLabel')}
         contentContainerStyle={styles.list}

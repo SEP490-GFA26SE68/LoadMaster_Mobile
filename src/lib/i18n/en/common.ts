@@ -15,6 +15,12 @@ export const common = {
   },
   stop: 'Stop {number}',
   pdf: { print: 'Print', share: 'Share PDF' },
+  pager: {
+    label: 'Package list pages',
+    status: 'Page {page} of {pages} · packages {from}–{to} of {total}',
+    previous: 'Previous page',
+    next: 'Next page',
+  },
   list: {
     all: 'All',
     loadingMore: 'Loading more',

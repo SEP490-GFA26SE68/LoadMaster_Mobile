@@ -6,6 +6,7 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
+import { ListPager, usePageSlice } from '@/components/ListPager'
 import { Screen } from '@/components/Screen'
 import { StopDot } from '@/components/StopDot'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
@@ -17,7 +18,7 @@ import { stopColor } from '@/lib/stops'
 import { createStyles, useTheme } from '@/theme/theme'
 import { palette, radius, shadow, space } from '@/theme/tokens'
 
-import type { StopOutcome, StopScreen, TripHead } from './driver-model'
+import type { StopItem, StopOutcome, StopScreen, TripHead } from './driver-model'
 import { DriverNavigation } from './DriverNavigation'
 import { GpsToggle } from './GpsToggle'
 import { SavedAt } from './offline/SavedAt'
@@ -38,6 +39,12 @@ import { useUnloadVerify } from './useUnloadVerify'
 
 /** Một tờ mở theo lượt: `key` đổi mỗi lần mở để form trong tờ bắt đầu lại, giữ nguyên khi đóng để tờ mờ dần. */
 type SheetTurn = { readonly open: boolean; readonly key: number }
+/** Kiện vừa dỡ, vừa báo sự cố hay bị từ chối xác nhận tay: danh sách về trang của kiện đó. */
+const FOLLOW_ITEM = {
+  keyOf: (item: StopItem) => item.id,
+  stateOf: (item: StopItem) => `${item.unloaded}|${item.via ?? ''}|${item.issueKind ?? ''}|${item.rejectedReason ?? ''}`,
+}
+
 const CLOSED: SheetTurn = { open: false, key: 0 }
 const opened = (turn: SheetTurn): SheetTurn => ({ open: true, key: turn.key + 1 })
 const closed = (turn: SheetTurn): SheetTurn => ({ ...turn, open: false })
@@ -70,6 +77,8 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
   const exceptionsQuery = useTripExceptionsQuery(trip.id, delivering && capabilities.tripExceptions)
   const exceptions = exceptionsQuery.data ?? []
   const nextItemId = items.find((entry) => !entry.unloaded)?.id
+  // 10 kiện một trang: điểm giao hàng trăm kiện vẫn đọc được
+  const slice = usePageSlice(items, FOLLOW_ITEM)
   // Không có nút chính và không có câu báo (xem trước): không vẽ chân màn trống
   const footerShown = footerStep(screen, capabilities) !== null || actions.flash !== null
 
@@ -153,10 +162,11 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
         <View style={styles.list}>
           <UnloadingRuleCallout />
           <View accessibilityLabel={t('driver.itemsTitle')}>
-            {items.map((item, index) => (
-              <DeliveryItemRow key={item.id} item={item} last={index === items.length - 1} isNext={item.id === nextItemId} />
+            {slice.items.map((item, index) => (
+              <DeliveryItemRow key={item.id} item={item} last={index === slice.items.length - 1} isNext={item.id === nextItemId} />
             ))}
           </View>
+          <ListPager slice={slice} onPage={slice.setPage} />
         </View>
       ) : (
         <View style={[styles.list, styles.empty]}>
