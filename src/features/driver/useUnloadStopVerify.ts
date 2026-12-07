@@ -69,6 +69,7 @@ export function useUnloadStopVerify(tripId: string, screen: StopScreen): VerifyC
       recorded(ids, waiting, recordedOutcome(ids))
       return true
     } catch (error) {
+      setOpen(true)
       setResult({ tone: 'error', message: errorMessage(error, screen, t) })
       return false
     }

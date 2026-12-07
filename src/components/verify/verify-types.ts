@@ -25,13 +25,13 @@ export type ManualValues = { readonly itemId: string; readonly reason: ManualCon
 
 /**
  * Nơi gọi điều khiển tờ đối chiếu. **Tờ không tự đóng sau một lần ghi được** — nơi gọi đặt `open`: soạn hàng để tờ mở cho kiện kế tiếp
- * tới khi hết kiện chờ, xếp hàng đóng ngay sau kiện hiện tại, tài xế đóng sau kiện cuối còn chờ của điểm. Tờ chỉ gọi `setOpen(false)`
- * khi người dùng đóng (nút Đóng, nút Back, chạm lớp phủ), và không gọi khi `pending`.
+ * tới khi hết kiện chờ, xếp hàng đóng ngay sau kiện hiện tại, tài xế đóng sau kiện cuối còn chờ của điểm. Tờ gọi `setOpen(false)` khi
+ * người dùng đóng (nút Đóng, nút Back, chạm lớp phủ). Tờ soạn / xếp / dỡ cả điểm cho đóng cả lúc `pending` — lần ghi vẫn chạy.
  */
 export type VerifyController = {
   readonly open: boolean
   readonly setOpen: (open: boolean) => void
-  /** Đang ghi: tờ không đóng được, nút gửi hiện vòng quay. */
+  /** Đang ghi: nút gửi hiện vòng quay. Tờ từng kiện mặc định không đóng được lúc này; tờ cả điểm thì đóng được. */
   readonly pending: boolean
   readonly result: VerifyOutcome | null
   /** Kiện chọn được ở mức xác nhận tay. Danh sách đổi (vừa ghi một kiện) thì form xác nhận tay bắt đầu lại. */

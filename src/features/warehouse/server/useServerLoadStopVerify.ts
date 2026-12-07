@@ -85,6 +85,7 @@ export function useServerLoadStopVerify(
       return true
     } catch (error) {
       void client.invalidateQueries({ queryKey: serverWarehouseKeys.session(tripId) })
+      setOpen(true)
       setOpenResult({ tone: 'error', message: dataErrorMessage(error, t) })
       return false
     } finally {

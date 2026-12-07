@@ -96,6 +96,7 @@ export function useServerStagingStopVerify(tripId: string, session: ServerLoadin
       return true
     } catch (error) {
       void client.invalidateQueries({ queryKey: serverWarehouseKeys.session(tripId) })
+      setOpen(true)
       setResult({ tone: 'error', message: dataErrorMessage(error, t) })
       return false
     } finally {

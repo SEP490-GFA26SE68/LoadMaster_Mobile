@@ -116,6 +116,7 @@ export function useLoadStopVerify({ tripId, model, pending, onConfirmed }: LoadS
       return true
     } catch (error) {
       await settle()
+      setOpen(true)
       setResult({ tone: 'error', message: errorMessage(error, names, t) })
       return false
     } finally {

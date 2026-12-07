@@ -92,6 +92,7 @@ export function LoadingActions({ current, session, verify, stopVerify, manualAll
         title={t('warehouseLoading.scanStopTitle', { stop: current.stop })}
         description={t('warehouseLoading.scanStopDescription', { id: current.id, name: current.name, stop: current.stop })}
         manualAllowed={false}
+        lockWhilePending={false}
       />
       <DamagedSheet
         open={asking === current.id}

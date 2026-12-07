@@ -34,6 +34,11 @@ type PackageVerifySheetProps = {
   description?: string
   /** Nguồn dữ liệu nhận được xác nhận tay: thêm mức 3. */
   manualAllowed: boolean
+  /**
+   * Đang ghi thì không đóng được (mặc định): kết quả lần đối chiếu từng kiện không rơi mất. Tờ soạn / xếp / dỡ cả điểm tắt cờ này —
+   * quét xong có thể đóng, lần ghi vẫn chạy phía sau.
+   */
+  lockWhilePending?: boolean
   /** Nhãn và gợi ý của ô gõ mã, nơi gọi dịch sẵn, khi mã gõ được khác mặc định (phiên kho máy chủ chỉ nhận mã kiện in trên nhãn). */
   codeLabel?: string
   codeHint?: string
@@ -43,9 +48,18 @@ type PackageVerifySheetProps = {
  * Tờ đối chiếu kiện ba mức (như `PackageVerify` của web) cho mọi bước có đối chiếu — tài xế dỡ; kho soạn, xếp: (1) quét
  * nhãn QR bằng camera, (2) gõ mã in dưới hình QR hoặc mã của bên gửi, (3) xác nhận tay kèm lý do — chỉ khi `manualAllowed`. Ba mức là ba
  * tab; kết quả lần đối chiếu gần nhất là một vùng đọc được (thành công, cảnh báo, lỗi) thay cho toast, kèm rung của máy. Tờ không biết kiện nào đúng: mã đi
- * thẳng tới `verify` của nơi gọi, và nơi gọi quyết khi nào tờ đóng (`VerifyController`).
+ * thẳng tới `verify` của nơi gọi, và nơi gọi quyết khi nào tờ đóng (`VerifyController`). Tờ soạn / xếp / dỡ cả điểm truyền
+ * `lockWhilePending={false}` để đóng được lúc đang ghi hết kiện của điểm.
  */
-export function PackageVerifySheet({ verify, title, description, manualAllowed, codeLabel, codeHint }: PackageVerifySheetProps) {
+export function PackageVerifySheet({
+  verify,
+  title,
+  description,
+  manualAllowed,
+  lockWhilePending = true,
+  codeLabel,
+  codeHint,
+}: PackageVerifySheetProps) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -96,11 +110,11 @@ export function PackageVerifySheet({ verify, title, description, manualAllowed, 
     <Sheet
       open={verify.open}
       onClose={close}
-      busy={verify.pending}
+      busy={lockWhilePending && verify.pending}
       title={title}
       description={description}
       footer={
-        <Button variant="secondary" style={styles.flex} disabled={verify.pending} onPress={close}>
+        <Button variant="secondary" style={styles.flex} disabled={lockWhilePending && verify.pending} onPress={close}>
           {t('verify.close')}
         </Button>
       }>
