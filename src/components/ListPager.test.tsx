@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { renderApp } from '@/test/render'
 
-import { ListPager, usePageSlice } from './ListPager'
+import { ListWindowStatus, useListWindow } from './ListPager'
 
 type Row = { id: string; done: boolean }
 const rows = (count: number, done: ReadonlySet<number> = new Set()): Row[] =>
@@ -13,13 +13,13 @@ const FOLLOW = { keyOf: (row: Row) => row.id, stateOf: (row: Row) => String(row.
 
 function List({ initial, follow = false }: { initial: Row[]; follow?: boolean }) {
   const [items, setItems] = useState(initial)
-  const slice = usePageSlice(items, follow ? FOLLOW : undefined)
+  const window = useListWindow(items, follow ? FOLLOW : undefined)
   return (
     <View>
-      {slice.items.map((row) => (
+      {window.items.map((row) => (
         <Text key={row.id}>{row.id}</Text>
       ))}
-      <ListPager slice={slice} onPage={slice.setPage} />
+      <ListWindowStatus window={window} />
       <Pressable accessibilityRole="button" onPress={() => setItems(rows(15))}>
         <Text>Bớt</Text>
       </Pressable>
@@ -30,46 +30,52 @@ function List({ initial, follow = false }: { initial: Row[]; follow?: boolean })
   )
 }
 
-test('10 kiện một trang, hai nút chuyển trang và câu trang', async () => {
+test('lúc mở hiện 10 kiện; lướt / chạm thì thêm 10, kéo lên vẫn thấy kiện trước', async () => {
   await renderApp(<List initial={rows(23)} />)
   expect(screen.getByText('K-10')).toBeOnTheScreen()
   expect(screen.queryByText('K-11')).toBeNull()
-  expect(screen.getByText('Trang 1 / 3 · kiện 1–10 / 23')).toBeOnTheScreen()
-  expect(screen.getByRole('button', { name: 'Trang trước' })).toBeDisabled()
+  expect(screen.getByText('Đã hiện 10 / 23')).toBeOnTheScreen()
+  expect(screen.getByText('Lướt xuống để xem 10 kiện tiếp')).toBeOnTheScreen()
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Trang sau' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Trang sau' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Danh sách kiện' }))
+  expect(screen.getByText('K-11')).toBeOnTheScreen()
+  expect(screen.getByText('K-20')).toBeOnTheScreen()
+  expect(screen.getByText('K-10')).toBeOnTheScreen()
+  expect(screen.queryByText('K-21')).toBeNull()
+  expect(screen.getByText('Đã hiện 20 / 23')).toBeOnTheScreen()
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Danh sách kiện' }))
   expect(screen.getByText('K-23')).toBeOnTheScreen()
-  expect(screen.getByText('Trang 3 / 3 · kiện 21–23 / 23')).toBeOnTheScreen()
-  expect(screen.getByRole('button', { name: 'Trang sau' })).toBeDisabled()
+  expect(screen.getByText('Đã hiện 23 / 23')).toBeOnTheScreen()
+  expect(screen.queryByText('Lướt xuống để xem 10 kiện tiếp')).toBeNull()
 })
 
-test('một trang thì không có thanh chuyển trang', async () => {
+test('một cửa sổ thì không có câu đếm', async () => {
   await renderApp(<List initial={rows(10)} />)
-  expect(screen.queryByRole('button', { name: 'Trang sau' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Danh sách kiện' })).toBeNull()
 })
 
-test('danh sách ngắn lại thì trang kẹp về trang cuối còn lại', async () => {
+test('danh sách ngắn lại thì cửa sổ kẹp theo số kiện còn lại', async () => {
   await renderApp(<List initial={rows(23)} />)
-  await fireEvent.press(screen.getByRole('button', { name: 'Trang sau' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Trang sau' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Danh sách kiện' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Danh sách kiện' }))
   await fireEvent.press(screen.getByRole('button', { name: 'Bớt' }))
-  expect(screen.getByText('Trang 2 / 2 · kiện 11–15 / 15')).toBeOnTheScreen()
+  expect(screen.getByText('Đã hiện 15 / 15')).toBeOnTheScreen()
+  expect(screen.getByText('K-15')).toBeOnTheScreen()
 })
 
-test('một dòng vừa đổi trạng thái kéo danh sách về trang của nó', async () => {
+test('một dòng vừa đổi trạng thái kéo cửa sổ tới dòng đó', async () => {
   await renderApp(<List initial={rows(23)} follow />)
   await fireEvent.press(screen.getByRole('button', { name: 'Dỡ K-17' }))
   expect(screen.getByText('K-17')).toBeOnTheScreen()
-  expect(screen.getByText('Trang 2 / 3 · kiện 11–20 / 23')).toBeOnTheScreen()
+  expect(screen.getByText('Đã hiện 20 / 23')).toBeOnTheScreen()
 })
 
-test('không có providers thì vẫn chia trang được (thuần hook)', async () => {
-  // usePageSlice không cần provider nào: kiểm riêng phần chia trang không vẽ thanh
+test('không có providers thì vẫn cắt cửa sổ được (thuần hook)', async () => {
   function Bare() {
-    const slice = usePageSlice(rows(12))
-    return <Text>{`${slice.from}-${slice.to}/${slice.total}`}</Text>
+    const window = useListWindow(rows(12))
+    return <Text>{`${window.shown}/${window.total}`}</Text>
   }
   await render(<Bare />)
-  expect(screen.getByText('1-10/12')).toBeOnTheScreen()
+  expect(screen.getByText('10/12')).toBeOnTheScreen()
 })
