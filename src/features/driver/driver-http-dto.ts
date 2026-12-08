@@ -15,6 +15,8 @@ export type DriverTripDto = {
   readonly totalWeightKg?: number | string | null
   readonly totalDistanceMeters?: number | null
   readonly totalDurationSeconds?: number | null
+  /** Phiên bản tuyến đang dùng; tăng khi điều phối viên xác nhận đổi tuyến. */
+  readonly planVersion?: number | null
   readonly estimatedCompletionTime?: string | null
   /** `LocalDateTime` của backend: không kèm múi giờ. */
   readonly departureTime: string | null

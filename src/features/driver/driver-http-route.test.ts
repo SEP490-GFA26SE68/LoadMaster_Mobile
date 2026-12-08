@@ -1,5 +1,5 @@
 import { encodePolyline } from '@/domain/routing/polyline'
-import { backend, ok, onTrip, STOP } from '@/test/driver-backend'
+import { backend, ok, onTrip, STOP, TRIP } from '@/test/driver-backend'
 
 import { ROUTE_REUSE_MS } from './driver-http'
 
@@ -40,6 +40,26 @@ describe('tuyến đang đi không đọc lại theo nhịp của màn điểm g
     now += ROUTE_REUSE_MS
     await driver.fetchTripScreen('41')
     expect(routeReads(calls)).toBe(3)
+  })
+
+  test('planVersion trên danh sách chuyến tăng: đọc lại tuyến dù không còn sự cố mở', async () => {
+    let version = 1
+    const routes = onTrip({
+      'GET /api/driver/trips': () =>
+        ok([{ ...TRIP, planVersion: version }, { ...TRIP, tripId: 42, tripCode: 'TRIP-0042', status: 'DELIVERED' }]),
+      'GET /api/trips/41/route-plans/active': () => ok({ ...PLAN, planVersion: version }),
+      'GET /api/driver/trips/41/exceptions': () => ok([]),
+    })
+    const { driver, calls } = backend(routes)
+
+    const first = await driver.fetchTripScreen('41')
+    expect(first.kind === 'stop' && first.screen.routeMap?.planVersion).toBe(1)
+    expect(routeReads(calls)).toBe(1)
+
+    version = 2
+    const again = await driver.fetchTripScreen('41')
+    expect(routeReads(calls)).toBe(2)
+    expect(again.kind === 'stop' && again.screen.routeMap?.planVersion).toBe(2)
   })
 
   test('sự cố TRAFFIC đang mở: đọc lại tuyến dù còn trong cửa sổ dùng lại — planVersion dispatcher vừa confirm', async () => {

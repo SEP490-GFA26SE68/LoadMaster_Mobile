@@ -26,9 +26,9 @@ type RerouteSheetProps = {
 }
 
 /**
- * Tờ "Tìm tuyến khác" của điều phối viên (như `RerouteDialog` của web): mở tờ là một lần tìm mới — 2–3 tuyến tới **điểm kế tiếp** từ vị
+ * Tờ "Tìm tuyến khác" của điều phối viên (như `RerouteDialog` của web): mở tờ là một lần tìm mới — 2–3 tuyến Goong tới **điểm kế tiếp** từ vị
  * trí xe (tên, quãng đường, thời gian, giờ đến điểm đó). Nhãn **MOCK RESULT** chỉ khi nguồn báo `isMockResult`. Chọn xong máy chủ vẽ lại
- * tuyến; thứ tự điểm giao không đổi. Kho không tìm được tuyến thì tờ nói lý do. Nơi gọi đổi `key` mỗi lần mở.
+ * chặng này và các điểm sau trên bản đồ; thứ tự điểm giao không đổi. Kho không tìm được tuyến thì tờ nói lý do. Nơi gọi đổi `key` mỗi lần mở.
  */
 export function RerouteSheet({ tripId, stopName, open, onClose, onConfirmed }: RerouteSheetProps) {
   const { colors } = useTheme()
