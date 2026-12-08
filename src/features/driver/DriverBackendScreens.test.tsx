@@ -352,6 +352,42 @@ describe('Chuyến đang mở trên máy chủ (OpenTripsScreen)', () => {
     expect(screen.queryByRole('button', { name: openTrips.actions.cancel })).toBeNull()
   })
 
+  test('chuyến đang xếp hàng chưa có tài xế hiện trong danh sách và xin nhận được', async () => {
+    serve({
+      'GET /api/driver/open-trips': () =>
+        ok([
+          {
+            ...openTrip,
+            tripCode: 'TRIP-LOADING',
+            tripName: 'Chuyến đang xếp tại kho',
+            status: 'LOADING',
+          },
+        ]),
+      'POST /api/driver/trips/101/claim': () =>
+        ok({
+          id: 301,
+          tripId: 101,
+          driverUserId: 15,
+          driverName: 'Nguyễn Văn Tài',
+          driverPhone: '0901234567',
+          status: 'PENDING',
+          note: null,
+          createdAt: '2026-10-18T10:00:00',
+          decidedById: null,
+          decidedByName: null,
+          decidedAt: null,
+          rejectReason: null,
+        }),
+    })
+
+    await renderApp(<OpenTripsScreen />, { auth: createMockAuth() })
+
+    expect(await screen.findByText('Chuyến đang xếp tại kho')).toBeOnTheScreen()
+    expect(screen.getByText('Đang xếp hàng')).toBeOnTheScreen()
+    await fireEvent.press(await screen.findByRole('button', { name: driverVi.myTrips.actionsMenu }))
+    expect(screen.getByRole('button', { name: openTrips.actions.claim })).toBeOnTheScreen()
+  })
+
   test('ca lỗi TRIP_CLAIM_TRIP_TAKEN: hiện câu lỗi đúng và đọc lại danh sách', async () => {
     let getCalls = 0
     serve({
