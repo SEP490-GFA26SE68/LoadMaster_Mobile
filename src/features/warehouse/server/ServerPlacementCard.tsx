@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
+import { ListPager, usePageSlice } from '@/components/ListPager'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
@@ -78,9 +79,10 @@ export const OUTCOME_TONE = { confirmed: 'success', deviation: 'warning', damage
   BadgeTone
 >
 
-/** Thứ tự xếp của phiên kèm trạng thái từng kiện bằng chữ (không chỉ màu); kiện đang xếp in đậm. */
+/** Thứ tự xếp của phiên kèm trạng thái từng kiện bằng chữ (không chỉ màu); kiện đang xếp in đậm. 10 kiện một trang. */
 export function ServerPlacementList({ rows }: { rows: readonly ServerLoadingRow[] }) {
   const t = useT()
+  const slice = usePageSlice(rows, { keyOf: (row) => row.placement.id, stateOf: (row) => row.state })
   if (rows.length === 0) return null
   return (
     <Card>
@@ -88,10 +90,18 @@ export function ServerPlacementList({ rows }: { rows: readonly ServerLoadingRow[
         {t('serverWarehouse.session.list')}
       </AppText>
       <View accessibilityRole="list">
-        {rows.map(({ placement, state, manualPending }, index) => (
-          <PlacementRow key={placement.id} name={placement.name} step={index + 1} state={state} manualPending={manualPending} last={index === rows.length - 1} />
+        {slice.items.map(({ placement, state, manualPending }, index) => (
+          <PlacementRow
+            key={placement.id}
+            name={placement.name}
+            step={slice.from + index}
+            state={state}
+            manualPending={manualPending}
+            last={index === slice.items.length - 1}
+          />
         ))}
       </View>
+      <ListPager slice={slice} onPage={slice.setPage} />
     </Card>
   )
 }
