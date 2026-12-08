@@ -188,6 +188,7 @@ export type OpenTripDto = {
   readonly stopCount: number | null
   readonly myClaimStatus: string | null
   readonly myRejectReason: string | null
+  readonly status?: string | null
 }
 
 export type TripClaimDto = {
