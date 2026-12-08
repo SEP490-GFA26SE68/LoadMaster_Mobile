@@ -6,7 +6,7 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
-import { ListPager, usePageSlice } from '@/components/ListPager'
+import { ListWindowStatus, useListWindow } from '@/components/ListPager'
 import { Screen } from '@/components/Screen'
 import { StopDot } from '@/components/StopDot'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
@@ -39,7 +39,7 @@ import { useUnloadVerify } from './useUnloadVerify'
 
 /** Một tờ mở theo lượt: `key` đổi mỗi lần mở để form trong tờ bắt đầu lại, giữ nguyên khi đóng để tờ mờ dần. */
 type SheetTurn = { readonly open: boolean; readonly key: number }
-/** Kiện vừa dỡ, vừa báo sự cố hay bị từ chối xác nhận tay: danh sách về trang của kiện đó. */
+/** Kiện vừa dỡ, vừa báo sự cố hay bị từ chối xác nhận tay: cửa sổ mở thêm tới kiện đó. */
 const FOLLOW_ITEM = {
   keyOf: (item: StopItem) => item.id,
   stateOf: (item: StopItem) => `${item.unloaded}|${item.via ?? ''}|${item.issueKind ?? ''}|${item.rejectedReason ?? ''}`,
@@ -77,8 +77,8 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
   const exceptionsQuery = useTripExceptionsQuery(trip.id, delivering && capabilities.tripExceptions)
   const exceptions = exceptionsQuery.data ?? []
   const nextItemId = items.find((entry) => !entry.unloaded)?.id
-  // 10 kiện một trang: điểm giao hàng trăm kiện vẫn đọc được
-  const slice = usePageSlice(items, FOLLOW_ITEM)
+  // Lúc mở 10 kiện; lướt xuống thêm 10, kéo lên lại thấy kiện trước
+  const window = useListWindow(items, FOLLOW_ITEM)
   // Không có nút chính và không có câu báo (xem trước): không vẽ chân màn trống
   const footerShown = footerStep(screen, capabilities) !== null || actions.flash !== null
 
@@ -104,6 +104,7 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
       }
       below={<StopBelow trip={trip} screen={screen} />}
       scroll
+      onEndReached={window.loadMore}
       footer={footerShown ? <StopFooter screen={screen} actions={actions} capabilities={capabilities} verifyPending={verify.pending || stopVerify.pending} proofMissing={proof.missing} onCompleted={onCompleted} /> : undefined}>
       <SavedAt at={savedAt} />
       <StopNotices screen={screen} />
@@ -162,11 +163,11 @@ export function StopView({ trip, screen, savedAt, onCompleted }: StopViewProps) 
         <View style={styles.list}>
           <UnloadingRuleCallout />
           <View accessibilityLabel={t('driver.itemsTitle')}>
-            {slice.items.map((item, index) => (
-              <DeliveryItemRow key={item.id} item={item} last={index === slice.items.length - 1} isNext={item.id === nextItemId} />
+            {window.items.map((item, index) => (
+              <DeliveryItemRow key={item.id} item={item} last={index === window.items.length - 1} isNext={item.id === nextItemId} />
             ))}
           </View>
-          <ListPager slice={slice} onPage={slice.setPage} />
+          <ListWindowStatus window={window} />
         </View>
       ) : (
         <View style={[styles.list, styles.empty]}>

@@ -25,7 +25,7 @@ import { HoldView } from '../viewer3d/HoldView'
 import type { ServerLoadingSession } from '../warehouse-server-model'
 import { ServerDeviationSheet } from './ServerDeviationSheet'
 import { ServerHoldSketch } from './ServerHoldSketch'
-import { ServerPlacementCard, ServerPlacementList } from './ServerPlacementCard'
+import { ServerPlacementCard, ServerPlacementList, useServerPlacementWindow } from './ServerPlacementCard'
 import { useCompleteServerLoading, useReportServerDamaged } from './useServerWarehouseQueries'
 import { useServerLoadStopVerify } from './useServerLoadStopVerify'
 import { useServerLoadVerify, type LoadFlash } from './useServerLoadVerify'
@@ -55,6 +55,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
   const t = useT()
   const view = useMemo(() => serverLoadingView(session), [session])
   const { current } = view
+  const placementWindow = useServerPlacementWindow(view.rows)
   const { locale } = useLocale()
   const router = useRouter()
   // Khung 3D của bước: DTO phiên thô, kiện đang xếp sáng lên. Đọc lại phiên mà nội dung không đổi thì bản nhúng giữ scene
@@ -167,6 +168,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
       below={<StepHeader kind="loading" step={view.step} total={view.total} recorded={view.done} />}
       scroll
       refresh={refresh}
+      onEndReached={placementWindow.loadMore}
       footer={footer}>
       {current === undefined ? (
         <Card>
@@ -208,7 +210,7 @@ export function ServerLoadingView({ tripId, session, onStopped }: ServerLoadingV
         </Button>
       )}
       <VehiclePresenceCheck session={session} />
-      <ServerPlacementList rows={view.rows} />
+      <ServerPlacementList window={placementWindow} />
       {current === undefined ? null : (
         <>
           <PackageVerifySheet

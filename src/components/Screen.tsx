@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { RefreshControl, ScrollView, View } from 'react-native'
+import { useRef, type ReactNode } from 'react'
+import { RefreshControl, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { createStyles, useTheme } from '@/theme/theme'
@@ -26,6 +26,10 @@ export type ScreenProps = {
   scroll?: boolean
   /** Kéo xuống để đọc lại — chỉ khi `scroll`. */
   refresh?: { readonly refreshing: boolean; readonly onRefresh: () => void }
+  /**
+   * Cuộn gần đáy thì gọi một lần (kéo lên khỏi đáy mới gọi lại) — danh sách kiện trong màn tải thêm 10 dòng. Chỉ khi `scroll`.
+   */
+  onEndReached?: () => void
   /** Chân màn dính đáy (nút chính của bước), chừa vùng an toàn dưới đáy máy. */
   footer?: ReactNode
   children: ReactNode
@@ -35,10 +39,22 @@ export type ScreenProps = {
  * Khung của một màn: dải trời nền tối mang tiêu đề (header của màn — chỉ chứa chữ tiêu đề), dưới đó là vùng làm việc nền `app`, và chân
  * màn khi có. Dải trời tự chừa tai thỏ / thanh trạng thái.
  */
-export function Screen({ title, leading, actions, below, hero, scroll = false, refresh, footer, children }: ScreenProps) {
+export function Screen({ title, leading, actions, below, hero, scroll = false, refresh, onEndReached, footer, children }: ScreenProps) {
   const { colors } = useTheme()
   const styles = useStyles()
   const insets = useSafeAreaInsets()
+  const endLock = useRef(false)
+  function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (onEndReached === undefined) return
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent
+    if (contentOffset.y + layoutMeasurement.height < contentSize.height - 64) {
+      endLock.current = false
+      return
+    }
+    if (endLock.current) return
+    endLock.current = true
+    onEndReached()
+  }
   return (
     <View style={styles.root}>
       <View style={[styles.sky, hero !== undefined && styles.skyOverHero, { paddingTop: insets.top + space[2] }]}>
@@ -60,6 +76,8 @@ export function Screen({ title, leading, actions, below, hero, scroll = false, r
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.scroll, hero !== undefined && styles.scrollUnderHero]}
+          onScroll={onEndReached === undefined ? undefined : handleScroll}
+          scrollEventThrottle={onEndReached === undefined ? undefined : 16}
           refreshControl={
             refresh === undefined ? undefined : (
               <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={hero === undefined ? colors.primary : colors.skyText} />
