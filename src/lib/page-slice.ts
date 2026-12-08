@@ -1,30 +1,25 @@
 /**
- * Chia một danh sách đã có đủ trong máy thành trang (màn kho, tài xế: chuyến hàng trăm kiện, mỗi trang 10 kiện) — thuần, không React.
- * Trang xin vượt quá trang cuối (danh sách vừa ngắn lại vì kiện đã soạn / đã dỡ rời danh sách) thì về trang cuối; danh sách rỗng là trang 1.
+ * Cửa sổ danh sách kiện đã có đủ trong máy (màn kho, tài xế: chuyến hàng trăm kiện). Lúc mở hiện 10 kiện; lướt xuống thì thêm 10;
+ * kéo lên lại thấy các kiện vừa hiện. Thuần, không React.
  */
 export const PAGE_SIZE = 10
 
-export type PageSlice<T> = {
+export type ListWindow<T> = {
   readonly items: readonly T[]
-  /** Trang đang xem, đếm từ 1, đã kẹp trong [1, pages] */
-  readonly page: number
-  readonly pages: number
-  /** Vị trí (đếm từ 1) của kiện đầu và cuối trang; 0 khi danh sách rỗng */
-  readonly from: number
-  readonly to: number
+  /** Số kiện đang hiện, đã kẹp trong [0, total] */
+  readonly shown: number
   readonly total: number
+  readonly hasMore: boolean
 }
 
-export function pageSlice<T>(list: readonly T[], requested: number, size = PAGE_SIZE): PageSlice<T> {
+export function listWindow<T>(list: readonly T[], requested: number): ListWindow<T> {
   const total = list.length
-  const pages = Math.max(1, Math.ceil(total / size))
-  const page = Math.min(Math.max(1, Math.floor(requested) || 1), pages)
-  const start = (page - 1) * size
-  const items = list.slice(start, start + size)
-  return { items, page, pages, from: total === 0 ? 0 : start + 1, to: start + items.length, total }
+  const shown = total === 0 ? 0 : Math.min(Math.max(0, Math.floor(requested) || 0), total)
+  return { items: list.slice(0, shown), shown, total, hasMore: shown < total }
 }
 
-/** Trang chứa phần tử thứ `index` (đếm từ 0) — để mở đúng trang của kiện kế tiếp. */
-export function pageOfIndex(index: number, size = PAGE_SIZE): number {
-  return index < 0 ? 1 : Math.floor(index / size) + 1
+/** Số kiện cần hiện để dòng `index` (đếm từ 0) nằm trong cửa sổ — làm tròn lên bội của `size`. */
+export function shownToInclude(index: number, size = PAGE_SIZE): number {
+  if (index < 0) return size
+  return Math.ceil((index + 1) / size) * size
 }

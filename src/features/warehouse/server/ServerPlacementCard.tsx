@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip } from '@/components/Chip'
-import { ListPager, usePageSlice } from '@/components/ListPager'
+import { ListWindowStatus, useListWindow, type ListWindowState } from '@/components/ListPager'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
@@ -79,29 +79,38 @@ export const OUTCOME_TONE = { confirmed: 'success', deviation: 'warning', damage
   BadgeTone
 >
 
-/** Thứ tự xếp của phiên kèm trạng thái từng kiện bằng chữ (không chỉ màu); kiện đang xếp in đậm. 10 kiện một trang. */
-export function ServerPlacementList({ rows }: { rows: readonly ServerLoadingRow[] }) {
+const FOLLOW_PLACEMENT = {
+  keyOf: (row: ServerLoadingRow) => row.placement.id,
+  stateOf: (row: ServerLoadingRow) => row.state,
+}
+
+/** Cửa sổ thứ tự xếp: lúc mở 10 kiện, lướt xuống thêm 10. Gọi từ màn xếp để móc `onEndReached` của `Screen`. */
+export function useServerPlacementWindow(rows: readonly ServerLoadingRow[]): ListWindowState<ServerLoadingRow> {
+  return useListWindow(rows, FOLLOW_PLACEMENT)
+}
+
+/** Thứ tự xếp của phiên kèm trạng thái từng kiện bằng chữ (không chỉ màu); kiện đang xếp in đậm. Lúc mở 10 kiện. */
+export function ServerPlacementList({ window }: { window: ListWindowState<ServerLoadingRow> }) {
   const t = useT()
-  const slice = usePageSlice(rows, { keyOf: (row) => row.placement.id, stateOf: (row) => row.state })
-  if (rows.length === 0) return null
+  if (window.total === 0) return null
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
         {t('serverWarehouse.session.list')}
       </AppText>
       <View accessibilityRole="list">
-        {slice.items.map(({ placement, state, manualPending }, index) => (
+        {window.items.map(({ placement, state, manualPending }, index) => (
           <PlacementRow
             key={placement.id}
             name={placement.name}
-            step={slice.from + index}
+            step={index + 1}
             state={state}
             manualPending={manualPending}
-            last={index === slice.items.length - 1}
+            last={index === window.items.length - 1}
           />
         ))}
       </View>
-      <ListPager slice={slice} onPage={slice.setPage} />
+      <ListWindowStatus window={window} />
     </Card>
   )
 }

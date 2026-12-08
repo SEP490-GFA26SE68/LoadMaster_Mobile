@@ -1,11 +1,11 @@
 import { Hourglass, ScanLine } from 'lucide-react-native'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 
 import { AppText } from '@/components/AppText'
 import { Banner } from '@/components/Banner'
 import { Button } from '@/components/Button'
-import { ListPager, usePageSlice } from '@/components/ListPager'
+import { ListWindowStatus, listScrollProps, useListWindow } from '@/components/ListPager'
 import { Screen } from '@/components/Screen'
 import { PackageVerifySheet } from '@/components/verify/PackageVerifySheet'
 import { AssistantButton } from '@/features/assistant/AssistantButton'
@@ -39,13 +39,8 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
   const busy = verify.pending || stopVerify.pending
   const [target, setTarget] = useState<Row | null>(null)
   const count = view.pending.length
-  // 10 kiện một trang: chuyến hàng trăm kiện vẫn đọc được; đổi trang thì về đầu danh sách
-  const slice = usePageSlice(view.pending)
-  const listRef = useRef<FlatList<Row>>(null)
-  function showPage(page: number) {
-    slice.setPage(page)
-    listRef.current?.scrollToOffset({ offset: 0, animated: false })
-  }
+  // Lúc mở 10 kiện; lướt xuống thêm 10, kéo lên lại thấy kiện trước
+  const window = useListWindow(view.pending)
 
   return (
     <Screen
@@ -79,10 +74,9 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
         </View>
       }>
       <FlatList
-        ref={listRef}
-        data={slice.items}
+        data={window.items}
         keyExtractor={keyOf}
-        renderItem={({ item, index }) => <ServerStagingRow row={item} first={index === 0} last={index === slice.items.length - 1} onReport={setTarget} />}
+        renderItem={({ item, index }) => <ServerStagingRow row={item} first={index === 0} last={index === window.items.length - 1} onReport={setTarget} />}
         ListHeaderComponent={
           <View style={styles.header}>
             {view.openShortages > 0 ? (
@@ -103,11 +97,12 @@ export function ServerStagingView({ tripId, session }: { tripId: string; session
             </View>
           </View>
         }
-        ListFooterComponent={<ListPager slice={slice} onPage={showPage} />}
+        ListFooterComponent={<ListWindowStatus window={window} />}
         accessibilityRole="list"
         accessibilityLabel={t('warehouse.staging.listLabel')}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.primary} />}
+        {...listScrollProps(window)}
       />
       <ServerShortageSheet tripId={tripId} placement={target?.placement ?? null} onClose={() => setTarget(null)} />
       <PackageVerifySheet
