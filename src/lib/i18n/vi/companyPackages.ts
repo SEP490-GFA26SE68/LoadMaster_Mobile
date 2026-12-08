@@ -37,6 +37,9 @@ export const companyPackages = {
     edit: 'Sửa kiện',
   },
   form: {
+    ruleUnset: 'Chưa cấu hình',
+    ruleYes: 'Có',
+    ruleNo: 'Không',
     newTitle: 'Thêm kiện',
     editTitle: 'Sửa kiện {code}',
     sections: { identity: 'Kiện', size: 'Kích thước và khối lượng', cargo: 'Hàng và điểm đến', rules: 'Luật xếp' },

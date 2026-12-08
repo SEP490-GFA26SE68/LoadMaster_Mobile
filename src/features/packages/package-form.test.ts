@@ -33,7 +33,7 @@ test('thêm một kiện: cắt khoảng trắng, đọc số có dấu phẩy, 
     handlingClass: 'STANDARD',
     destination: 'KCN Amata, Biên Hoà',
     note: null,
-    rules: { uprightOnly: false, stackable: false, mustLoad: false, maxTopLoadKg: null },
+    rules: { uprightOnly: null, stackable: null, mustLoad: null, maxTopLoadKg: null },
   })
 })
 
@@ -93,9 +93,10 @@ test('sửa kiện không hỏi yêu cầu giao và số lượng', () => {
   expect(errorsOf({ ...FILLED, requirementId: null, quantity: '' }, { ...CREATE, mode: 'edit' })).toEqual({})
 })
 
-test('tải trên đã lưu không xoá được; chưa lưu thì để trống được', () => {
+test('tải trên đã lưu có thể để trống; numeric zero vẫn là giới hạn', () => {
   const edit = { ...CREATE, mode: 'edit', savedTopLoadKg: 40 } as const
-  expect(errorsOf({ ...FILLED, maxTopLoad: ' ' }, edit)).toEqual({ maxTopLoad: 'topLoadKept' })
+  expect(errorsOf({ ...FILLED, maxTopLoad: ' ' }, edit)).toEqual({})
+  expect(packageFormSchema(edit).parse({ ...FILLED, maxTopLoad: ' ' }).rules).toMatchObject({ maxTopLoadKg: null })
   expect(packageFormSchema(edit).parse({ ...FILLED, maxTopLoad: '0' }).rules).toMatchObject({ maxTopLoadKg: 0 })
 })
 

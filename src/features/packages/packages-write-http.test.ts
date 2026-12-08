@@ -49,7 +49,7 @@ test('chi tiết kèm loại kiện và luật xếp đang lưu', async () => {
   const { api } = packages({ 'GET /api/packages/7001': () => ok(PACKAGE) })
   expect(await api.fetchPackage('7001')).toMatchObject({
     typeId: '5',
-    rules: { uprightOnly: true, stackable: false, mustLoad: true, maxTopLoadKg: 40.5 },
+    rules: { uprightOnly: true, stackable: null, mustLoad: true, maxTopLoadKg: 40.5 },
   })
 })
 
@@ -178,4 +178,16 @@ describe('nhãn', () => {
     expect([...(await api.fetchTripLabels('41'))]).toEqual([37])
     expect(await failure(() => api.fetchTripLabels('42'))).toMatchObject({ code: 'TRIP_HAS_NO_PACKAGES' })
   })
+})
+
+test.each([null, false, true])('update HTTP preserves stackable %s and sends clear only on explicit request', async value => {
+  const { calls, api } = packages({ 'GET /api/packages/7001': () => ok(PACKAGE),
+    'PUT /api/packages/7001': () => ok({ ...PACKAGE, stackable: value }) })
+  await api.updatePackage('7001', { ...FIELDS,
+    ...(value === null ? { clearFields: ['stackable'] as const } : {}),
+    rules: { uprightOnly: true, stackable: value, mustLoad: true, maxTopLoadKg: 0 } })
+  expect(calls.map(call => call.method)).toEqual(['GET', 'PUT'])
+  expect(calls[1]?.body).toMatchObject({ stackable: value, maxTopLoadKg: 0, orderId: 12 })
+  if (value === null) expect(calls[1]?.body).toHaveProperty('clearFields', ['stackable'])
+  else expect(calls[1]?.body).not.toHaveProperty('clearFields')
 })

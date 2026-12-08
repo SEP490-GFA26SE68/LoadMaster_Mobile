@@ -36,6 +36,9 @@ export const companyPackages = {
     edit: 'Edit package',
   },
   form: {
+    ruleUnset: 'Not configured',
+    ruleYes: 'Yes',
+    ruleNo: 'No',
     newTitle: 'Add packages',
     editTitle: 'Edit package {code}',
     sections: { identity: 'Package', size: 'Size and weight', cargo: 'Cargo and destination', rules: 'Loading rules' },
