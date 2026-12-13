@@ -15,4 +15,5 @@ export const warehouseStaging = {
   stopStaged: 'Đã soạn {count} kiện của điểm {stop}. Còn {leftover} kiện chưa soạn ở điểm khác.',
   stopStagedDone: 'Đã soạn hết {count} kiện của điểm {stop} — hết hàng chưa soạn.',
   stopAlreadyDone: 'Điểm {stop} đã soạn đủ. Còn {leftover} kiện chưa soạn ở điểm khác.',
+  missingLabel: 'Kiện {id} chưa có mã hệ thống hoặc QR để đối chiếu hộ. Chưa ghi hết điểm.',
 } as const

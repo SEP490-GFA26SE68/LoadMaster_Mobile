@@ -6,7 +6,7 @@ import { lookupKeys } from '@/features/lookup/useLookupQueries'
 import type { ViewerSceneModel } from '@/features/viewer3d/scene-input'
 import { dataErrorMessage, useT, type TFunction } from '@/lib/i18n'
 import { resolveVerifyCode, type LabelVerifyMethod, type TripLabel } from '@/lib/mock-db'
-import { consecutiveOfStop, sendCodeOf } from '@/lib/scan-stop'
+import { codeForStopPeer, consecutiveOfStop } from '@/lib/scan-stop'
 
 import { confirmLoadingByQr, fetchTripLabels } from '../warehouse-api'
 import { useConfirmLoadingByQrMutation, useWarehouseLabels, warehouseKeys } from '../useWarehouseQueries'
