@@ -28,6 +28,7 @@ import { useLiveTripQuery, useMonitoringCapabilities, useReportExceptionMutation
 import { useBellSync } from './useMonitoringSync'
 import { useSheetTurn } from './useSheetTurn'
 
+/** Polyline of the active RoutePlan from GET monitoring — refreshes after dispatcher confirms a reroute. */
 function liveRoutePath(live: LiveMonitoring) {
   const legs = live.routeLegs
   if (!legs?.length) return undefined

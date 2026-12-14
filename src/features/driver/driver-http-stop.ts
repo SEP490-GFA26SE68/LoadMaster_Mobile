@@ -28,16 +28,16 @@ export function remainingAtStop(dto: CurrentStopDto): StopPackage[] {
 /** Mã so được: bỏ khoảng trắng hai đầu, không phân biệt hoa thường. */
 const normalized = (value: string | null | undefined) => value?.trim().toUpperCase() ?? ''
 
-/** Mã của bên gửi của kiện, khi chỉ kiện đó của điểm mang nó (nhập file không cấm hai kiện trùng mã của bên gửi). */
-function uniqueSenderCode(pkg: StopPackage, packages: readonly StopPackage[]): string | undefined {
+/** Mã kiện hệ thống khi chỉ kiện đó của điểm mang nó. */
+function uniqueSystemCode(pkg: StopPackage, packages: readonly StopPackage[]): string | undefined {
   const code = normalized(pkg.packageCode)
   if (code === '') return undefined
   return packages.filter((other) => normalized(other.packageCode) === code).length === 1 ? pkg.packageCode?.trim() : undefined
 }
 
-/** Mã đứng đầu dòng kiện: mã của bên gửi khi nó duy nhất trong điểm; không thì mã vạch; không có mã vạch thì mã của kho kiện. */
+/** Mã đứng đầu dòng kiện: mã kiện hệ thống khi nó duy nhất trong điểm; không thì mã vạch; không có mã vạch thì mã số kiện. */
 const labelOf = (pkg: StopPackage, packages: readonly StopPackage[]) =>
-  uniqueSenderCode(pkg, packages) ?? (pkg.trackingBarcode?.trim() || String(pkg.packageId))
+  uniqueSystemCode(pkg, packages) ?? (pkg.trackingBarcode?.trim() || String(pkg.packageId))
 
 /** Kiện của điểm ứng với mã tài xế quét hoặc gõ. `ambiguous`: mã khớp `count` kiện của điểm — không biết là kiện nào. */
 export type StopCodeMatch =
@@ -53,16 +53,16 @@ function matchOf(found: readonly StopPackage[], packages: readonly StopPackage[]
 }
 
 /**
- * Kiện của điểm ứng với mã quét hoặc gõ (bỏ khoảng trắng hai đầu, không phân biệt hoa thường), như web: trước hết các mã riêng của một
- * kiện — mã QR, mã vạch, mã của kho kiện —; không khớp thì mã của bên gửi, chỉ nhận khi đúng một kiện của điểm mang nó.
+ * Kiện của điểm ứng với mã quét hoặc gõ, như web: trước hết mã riêng của một kiện — QR, mã vạch, mã số kiện —; không khớp thì mã kiện
+ * hệ thống, chỉ nhận khi đúng một kiện của điểm mang nó. Không khớp mã kiện khách.
  */
 export function packageOfCode(dto: CurrentStopDto, code: string): StopCodeMatch {
   const wanted = normalized(code)
   if (wanted === '') return { kind: 'unknown' }
   const packages = stopPackagesOf(dto)
   const byOwnCode = packages.filter((pkg) => [pkg.qrToken, pkg.trackingBarcode, String(pkg.packageId)].some((value) => normalized(value) === wanted))
-  const bySenderCode = packages.filter((pkg) => normalized(pkg.packageCode) === wanted)
-  return matchOf(byOwnCode, packages) ?? matchOf(bySenderCode, packages) ?? { kind: 'unknown' }
+  const bySystemCode = packages.filter((pkg) => normalized(pkg.packageCode) === wanted)
+  return matchOf(byOwnCode, packages) ?? matchOf(bySystemCode, packages) ?? { kind: 'unknown' }
 }
 
 /** Kiện cần dỡ `itemId` của điểm (mã nguồn trên màn), kèm mã in trên nhãn; vắng khi kiện không còn ở điểm theo lần đọc gần nhất. */

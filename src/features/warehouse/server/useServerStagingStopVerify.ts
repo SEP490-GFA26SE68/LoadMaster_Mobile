@@ -5,7 +5,7 @@ import type { VerifyCandidate, VerifyController, VerifyOutcome } from '@/compone
 import { lookupKeys } from '@/features/lookup/useLookupQueries'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 import type { LabelVerifyMethod } from '@/lib/mock-db'
-import { remainingOfStop, sendCodeOf } from '@/lib/scan-stop'
+import { codeForStopPeer, remainingOfStop } from '@/lib/scan-stop'
 
 import { placementLabel, type ServerStagingView } from '../server-loading'
 import { stageServerPackage } from '../warehouse-server-api'

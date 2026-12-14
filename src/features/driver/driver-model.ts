@@ -136,7 +136,7 @@ export type DriverPayrollStatement =
  * Câu của một thông báo ở chuông tài xế: việc của chuyến mình, xác nhận tay của mình bị từ chối, trả lời yêu cầu hỗ trợ (máy chủ còn báo
  * yêu cầu chỉ đổi trạng thái: `ticketUpdated`).
  */
-export type DriverNotificationKind = DriverNotice | 'manualRejected' | 'ticketReplied' | 'ticketUpdated'
+export type DriverNotificationKind = DriverNotice | 'claimRejected' | 'manualRejected' | 'ticketReplied' | 'ticketUpdated'
 
 export type DriverNotification = {
   readonly id: string

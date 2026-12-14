@@ -13,4 +13,5 @@ export const warehouseStaging = {
   stopStaged: 'Staged {count} packages of stop {stop}. {leftover} packages remain at other stops.',
   stopStagedDone: 'Staged every {count} packages of stop {stop} — none left to stage.',
   stopAlreadyDone: 'Stop {stop} is already fully staged. {leftover} packages remain at other stops.',
+  missingLabel: 'Package {id} has no system code or QR to verify the rest of the stop. Nothing further was recorded.',
 } satisfies Dictionary<typeof source>

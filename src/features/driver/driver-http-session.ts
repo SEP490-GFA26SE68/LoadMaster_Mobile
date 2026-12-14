@@ -187,6 +187,10 @@ export function driverSession({ client = api, userId = currentUserId, desk = off
     if (dto?.status !== 'IN_TRANSIT') throw notInTransit(tripId)
     const cached = mine().plans.get(tripId)
     const withinWindow = cached !== undefined && Date.now() - cached.at < ROUTE_REUSE_MS
+    const listedVersion = dto.planVersion
+    const cachedVersion = cached?.plan.planVersion
+    const versionChanged =
+      listedVersion != null && cachedVersion != null && listedVersion !== cachedVersion
     const trafficOpen = openRerouteException(tripId)
     // Chưa chắc reusable (TRAFFIC / đổi điểm): bắt đầu đọc tuyến song song với điểm hiện tại khi cache đã hết hạn.
     const started = withinWindow ? null : activePlan(tripId)
@@ -206,10 +210,10 @@ export function driverSession({ client = api, userId = currentUserId, desk = off
     const pending = [...new Map([...before, ...pendingOf(tripId)].map((item) => [item.id, item])).values()]
     if (completing(pending, String(stop.value.stopId))) return { kind: 'queuedStop', trip, stopName: stop.value.stopName ?? '' }
     const shown = overlaid(stop.value, pending)
-    const forceFresh = await trafficOpen
+    const forceFresh = (await trafficOpen) || versionChanged
     const reusable =
       !forceFresh && cached !== undefined && cached.stopId === stop.value.stopId && withinWindow
-    // TRAFFIC/ACCIDENT/ROAD_CONSTRUCTION mở, đổi điểm, hoặc hết hạn: GET lại để polyline khớp planVersion dispatcher vừa confirm.
+    // TRAFFIC/ACCIDENT/ROAD_CONSTRUCTION mở, planVersion trên danh sách chuyến tăng, đổi điểm, hoặc hết hạn: GET lại polyline mới.
     const early = reusable ? null : (started ?? activePlan(tripId))
     const plan = await routeOf(tripId, stop.value, early)
     const screen = stopScreenOf(shown.dto, dto.stopCount ?? 0, plan, await times, shown.queued)
