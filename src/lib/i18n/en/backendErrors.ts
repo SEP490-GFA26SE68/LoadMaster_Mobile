@@ -83,6 +83,7 @@ export const backendErrors = {
   PAYROLL_RATE_NOT_CONFIGURED: 'Payroll rates have not been configured for this period.',
   TRIP_CLAIM_NOT_FOUND: 'Trip claim not found.',
   TRIP_CLAIM_DUPLICATE: 'You have already claimed this trip.',
+  DRIVER_TRIP_UNFINISHED: 'You still have an unfinished trip.',
   TRIP_CLAIM_TRIP_TAKEN: 'This trip has already been assigned to a driver.',
   TRIP_CLAIM_TRIP_NOT_OPEN: 'This trip is no longer open for claims.',
   TRIP_CLAIM_ALREADY_DECIDED: 'This trip claim has already been decided.',

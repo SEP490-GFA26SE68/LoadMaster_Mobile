@@ -133,7 +133,13 @@ export function useTripExceptionsQuery(tripId: string, enabled: boolean) {
 
 /** Chuông: mở màn là đọc lại; `enabled` tắt khi nguồn chưa có thông báo. */
 export function useNotificationsQuery(enabled: boolean) {
-  return useQuery({ queryKey: driverKeys.notifications, queryFn: fetchNotifications, enabled, staleTime: 0 })
+  return useQuery({
+    queryKey: driverKeys.notifications,
+    queryFn: fetchNotifications,
+    enabled,
+    staleTime: 0,
+    refetchInterval: (query) => pollInterval(query, 10_000),
+  })
 }
 
 /** Đánh dấu đã đọc ở máy chủ: danh sách máy chủ trả lại thay cho danh sách đang hiện, không đọc lại. */
@@ -188,6 +194,7 @@ export function useOpenTripsQuery() {
   return useQuery({
     queryKey: driverKeys.openTrips,
     queryFn: fetchOpenTrips,
+    refetchInterval: (query) => pollInterval(query, 10_000),
     staleTime: 0,
   })
 }

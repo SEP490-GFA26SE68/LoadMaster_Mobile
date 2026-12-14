@@ -66,6 +66,7 @@ function targetLabel(entry: Entry, t: TFunction): string {
 
 /** Câu của tài xế theo loại: việc của chuyến mình, xác nhận tay bị từ chối, trả lời yêu cầu hỗ trợ. */
 function driverSentence(entry: DriverNotification, t: TFunction): string {
+  if (entry.kind === 'claimRejected') return t('notifications.claimRejected')
   if (entry.kind === 'manualRejected') return t('notifications.manualRejected')
   if (entry.kind === 'ticketReplied') return t('notifications.ticketReplied')
   if (entry.kind === 'ticketUpdated') return t('notifications.ticketUpdated')

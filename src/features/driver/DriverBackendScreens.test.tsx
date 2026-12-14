@@ -388,14 +388,17 @@ describe('Chuyến đang mở trên máy chủ (OpenTripsScreen)', () => {
     expect(screen.getByRole('button', { name: openTrips.actions.claim })).toBeOnTheScreen()
   })
 
-  test('ca lỗi TRIP_CLAIM_TRIP_TAKEN: hiện câu lỗi đúng và đọc lại danh sách', async () => {
+  test.each([
+    ['TRIP_CLAIM_TRIP_TAKEN', 'Chuyến này đã có tài xế nhận.'],
+    ['DRIVER_TRIP_UNFINISHED', 'Bạn còn chuyến chưa hoàn thành.'],
+  ])('hiện câu lỗi %s và đọc lại danh sách', async (code, message) => {
     let getCalls = 0
     serve({
       'GET /api/driver/open-trips': () => {
         getCalls++
         return ok([openTrip])
       },
-      'POST /api/driver/trips/101/claim': () => fail(409, 'TRIP_CLAIM_TRIP_TAKEN'),
+      'POST /api/driver/trips/101/claim': () => fail(409, code),
     })
 
     await renderApp(<OpenTripsScreen />, { auth: createMockAuth() })
@@ -403,8 +406,7 @@ describe('Chuyến đang mở trên máy chủ (OpenTripsScreen)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: driverVi.myTrips.actionsMenu }))
     await fireEvent.press(await screen.findByRole('button', { name: 'Xin nhận chuyến' }))
 
-    // Hiện câu lỗi đúng của TRIP_CLAIM_TRIP_TAKEN
-    expect(await screen.findByText('Chuyến này đã có tài xế nhận.')).toBeOnTheScreen()
+    expect(await screen.findByText(message)).toBeOnTheScreen()
     // Đã gọi đọc lại danh sách
     expect(getCalls).toBeGreaterThanOrEqual(2)
   })

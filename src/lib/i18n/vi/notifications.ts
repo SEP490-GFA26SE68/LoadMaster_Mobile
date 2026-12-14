@@ -61,6 +61,7 @@ export const notifications = {
     /** Dòng dưới câu khi chuyến bị huỷ lúc kho còn soạn hàng: chưa kiện nào lên xe. */
     nothingLoaded: 'Chưa có kiện nào lên xe, không phải dỡ.',
   },
+  claimRejected: 'Phiếu xin chuyến của bạn đã bị từ chối',
   manualRejected: 'Điều phối viên từ chối xác nhận tay của bạn — kiểm lại kiện',
   ticketReplied: 'Bộ phận hỗ trợ đã trả lời yêu cầu của bạn',
   /** Máy chủ báo cả lần yêu cầu chỉ đổi trạng thái (không kèm trả lời). */
