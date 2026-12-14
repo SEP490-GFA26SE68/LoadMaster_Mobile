@@ -42,6 +42,7 @@ export const notifications = {
     cancelledUnload: warehouseScreen.cancelledUnload,
     nothingLoaded: 'No package is on the truck yet, nothing to unload.',
   },
+  claimRejected: 'Your trip request was declined',
   manualRejected: 'The dispatcher rejected your manual confirmation — check the package again',
   ticketReplied: 'Support replied to your request',
   ticketUpdated: 'Support updated your request',

@@ -1,6 +1,6 @@
 import type { OpenTripDto, TripClaimDto } from './driver-http-dto'
 import { vnInstant } from './driver-http-mapping'
-import type { DriverTripClaim, OpenTrip, TripClaimStatus } from './driver-model'
+import type { DriverTripClaim, OpenTrip, OpenTripStatus, TripClaimStatus } from './driver-model'
 
 export function openTripOf(dto: OpenTripDto): OpenTrip {
   const tripId = String(dto.tripId ?? dto.id)
@@ -14,6 +14,7 @@ export function openTripOf(dto: OpenTripDto): OpenTrip {
     stopCount: dto.stopCount ?? 0,
     myClaimStatus: (dto.myClaimStatus as TripClaimStatus) ?? null,
     myRejectReason: dto.myRejectReason ?? null,
+    status: (dto.status as OpenTripStatus | undefined) ?? null,
   }
 }
 

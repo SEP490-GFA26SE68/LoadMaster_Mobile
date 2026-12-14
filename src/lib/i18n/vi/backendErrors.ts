@@ -100,6 +100,7 @@ export const backendErrors = {
   // Phiếu xin chuyến của tài xế
   TRIP_CLAIM_NOT_FOUND: 'Không tìm thấy phiếu xin chuyến.',
   TRIP_CLAIM_DUPLICATE: 'Bạn đã gửi phiếu xin chuyến này rồi.',
+  DRIVER_TRIP_UNFINISHED: 'Bạn còn chuyến chưa hoàn thành.',
   TRIP_CLAIM_TRIP_TAKEN: 'Chuyến này đã có tài xế nhận.',
   TRIP_CLAIM_TRIP_NOT_OPEN: 'Chuyến không còn ở trạng thái cho phép nhận.',
   TRIP_CLAIM_ALREADY_DECIDED: 'Phiếu xin chuyến này đã có quyết định.',

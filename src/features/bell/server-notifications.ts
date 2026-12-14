@@ -165,6 +165,9 @@ export function driverNotificationsOf(items: readonly ServerNotification[], view
     const base = { id: item.id, at: item.at, read: item.read }
     if (item.actionType === 'SUPPORT_TICKET_UPDATED') return [{ ...base, ...ticketNotification(item) }]
     const tripId = item.tripId !== null && !released.has(item.tripId) ? item.tripId : undefined
+    if (item.actionType === 'TRIP_CLAIM_REJECTED') {
+      return [{ ...base, kind: 'claimRejected', target: tripTarget(item), tripId: undefined, details: details({ reason: textOf(item.after.reason) }) }]
+    }
     if (item.actionType === 'MANUAL_CONFIRM_REJECTED') {
       return [{ ...base, kind: 'manualRejected', target: tripTarget(item), tripId, details: details({ reason: textOf(item.after.reason) }) }]
     }

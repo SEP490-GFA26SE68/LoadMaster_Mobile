@@ -139,3 +139,12 @@ describe('chuông máy chủ của kho', () => {
   })
 
 })
+
+test('từ chối phiếu vẫn có lý do khi chuyến đã giao cho người khác', async () => {
+  const { items } = await serverItems({
+    'GET /api/notifications': () => list(item(9, 'TRIP_CLAIM_REJECTED', { new: { driverId: 15, reason: 'Thiếu giấy tờ' } })),
+  })
+  expect(driverNotificationsOf(items, '15')).toMatchObject([
+    { kind: 'claimRejected', tripId: undefined, details: { reason: 'Thiếu giấy tờ' } },
+  ])
+})

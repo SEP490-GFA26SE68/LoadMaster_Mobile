@@ -77,9 +77,9 @@ export function packageItemOf(dto: PackageDto): PackageItem | null {
 }
 
 const rulesOf = (dto: PackageDto): PackageRules => ({
-  uprightOnly: dto.uprightOnly ?? false,
-  stackable: dto.stackable ?? false,
-  mustLoad: dto.mustLoad ?? false,
+  uprightOnly: dto.uprightOnly ?? null,
+  stackable: dto.stackable ?? null,
+  mustLoad: dto.mustLoad ?? null,
   maxTopLoadKg: decimalOf(dto.maxTopLoadKg),
 })
 

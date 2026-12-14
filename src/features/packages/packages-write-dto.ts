@@ -76,4 +76,5 @@ export const createRequest = ({ quantity, requirementId, ...fields }: NewPackage
 })
 
 /** Máy chủ bỏ đơn hàng khỏi kiện khi nhận `orderId: null` nên luôn gửi lại đơn đang giữ kiện. */
-export const updateRequest = (fields: PackageFields, orderId: number | null) => ({ ...packageRequest(fields), orderId, quantity: 1 })
+export const updateRequest = (fields: PackageFields, orderId: number | null) => ({ ...packageRequest(fields),
+  ...(fields.clearFields?.length ? { clearFields: fields.clearFields } : {}), orderId, quantity: 1 })

@@ -15,7 +15,7 @@ function notificationKind(event: AuditEvent, driverId: string): DriverNotificati
 /** Chỉ tham số câu cần: mã kiện và lý do của xác nhận tay bị từ chối; chi tiết riêng của từng câu về chuyến (`driverNoticeEvent`). */
 function detailsOf(event: AuditEvent, kind: DriverNotificationKind): Readonly<Record<string, string | number>> {
   if (kind === 'ticketReplied' || kind === 'ticketUpdated') return {}
-  if (kind === 'manualRejected') {
+  if (kind === 'manualRejected' || kind === 'claimRejected') {
     const { packageInstanceId, reason } = event.params
     return { ...(packageInstanceId === undefined ? {} : { packageInstanceId }), ...(reason === undefined ? {} : { reason }) }
   }

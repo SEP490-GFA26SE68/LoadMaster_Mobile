@@ -352,14 +352,53 @@ describe('Chuyến đang mở trên máy chủ (OpenTripsScreen)', () => {
     expect(screen.queryByRole('button', { name: openTrips.actions.cancel })).toBeNull()
   })
 
-  test('ca lỗi TRIP_CLAIM_TRIP_TAKEN: hiện câu lỗi đúng và đọc lại danh sách', async () => {
+  test('chuyến đang xếp hàng chưa có tài xế hiện trong danh sách và xin nhận được', async () => {
+    serve({
+      'GET /api/driver/open-trips': () =>
+        ok([
+          {
+            ...openTrip,
+            tripCode: 'TRIP-LOADING',
+            tripName: 'Chuyến đang xếp tại kho',
+            status: 'LOADING',
+          },
+        ]),
+      'POST /api/driver/trips/101/claim': () =>
+        ok({
+          id: 301,
+          tripId: 101,
+          driverUserId: 15,
+          driverName: 'Nguyễn Văn Tài',
+          driverPhone: '0901234567',
+          status: 'PENDING',
+          note: null,
+          createdAt: '2026-10-18T10:00:00',
+          decidedById: null,
+          decidedByName: null,
+          decidedAt: null,
+          rejectReason: null,
+        }),
+    })
+
+    await renderApp(<OpenTripsScreen />, { auth: createMockAuth() })
+
+    expect(await screen.findByText('Chuyến đang xếp tại kho')).toBeOnTheScreen()
+    expect(screen.getByText('Đang xếp hàng')).toBeOnTheScreen()
+    await fireEvent.press(await screen.findByRole('button', { name: driverVi.myTrips.actionsMenu }))
+    expect(screen.getByRole('button', { name: openTrips.actions.claim })).toBeOnTheScreen()
+  })
+
+  test.each([
+    ['TRIP_CLAIM_TRIP_TAKEN', 'Chuyến này đã có tài xế nhận.'],
+    ['DRIVER_TRIP_UNFINISHED', 'Bạn còn chuyến chưa hoàn thành.'],
+  ])('hiện câu lỗi %s và đọc lại danh sách', async (code, message) => {
     let getCalls = 0
     serve({
       'GET /api/driver/open-trips': () => {
         getCalls++
         return ok([openTrip])
       },
-      'POST /api/driver/trips/101/claim': () => fail(409, 'TRIP_CLAIM_TRIP_TAKEN'),
+      'POST /api/driver/trips/101/claim': () => fail(409, code),
     })
 
     await renderApp(<OpenTripsScreen />, { auth: createMockAuth() })
@@ -367,8 +406,7 @@ describe('Chuyến đang mở trên máy chủ (OpenTripsScreen)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: driverVi.myTrips.actionsMenu }))
     await fireEvent.press(await screen.findByRole('button', { name: 'Xin nhận chuyến' }))
 
-    // Hiện câu lỗi đúng của TRIP_CLAIM_TRIP_TAKEN
-    expect(await screen.findByText('Chuyến này đã có tài xế nhận.')).toBeOnTheScreen()
+    expect(await screen.findByText(message)).toBeOnTheScreen()
     // Đã gọi đọc lại danh sách
     expect(getCalls).toBeGreaterThanOrEqual(2)
   })

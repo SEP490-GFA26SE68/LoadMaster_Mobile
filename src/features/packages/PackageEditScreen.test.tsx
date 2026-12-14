@@ -1,4 +1,4 @@
-import { configure, fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 
 import { ApiError } from '@/data/http'
 import { getMockDb, resetMockDb } from '@/data/mock-db'
@@ -69,7 +69,7 @@ test('kho từ chối thì nói lý do và giữ chữ đang nhập', async () =
   expect(router.back).not.toHaveBeenCalled()
 })
 
-test('máy chủ: kiện có loại thì không có ô kích thước; tải đè lên đã lưu không xoá được', async () => {
+test('máy chủ: kiện có loại thì không có ô kích thước; tải đè lên đã lưu có thể clear rõ ràng', async () => {
   const detail: PackageDetail = {
     id: '7001',
     packageCode: 'DMX-01',
@@ -105,12 +105,13 @@ test('máy chủ: kiện có loại thì không có ô kích thước; tải đ�
   jest.mocked(updatePackage).mockResolvedValueOnce(detail)
   await show('7001')
   expect(await screen.findByLabelText('Tên hàng')).toHaveDisplayValue('Tủ lạnh 180L')
-  expect(screen.getByRole('switch', { name: 'Luôn giữ thẳng đứng' })).toBeChecked()
+  expect(within(screen.getByLabelText('Luôn giữ thẳng đứng')).getByRole('radio', { name: 'Có' })).toBeChecked()
   expect(screen.queryByRole('button', { name: /^Yêu cầu giao/ })).toBeNull()
   await fireEvent.changeText(screen.getByLabelText('Tải đè lên tối đa (kg)'), '')
   await save()
-  expect(await screen.findByText('Số đã lưu không xoá được, chỉ đổi sang số khác.')).toBeOnTheScreen()
-  expect(updatePackage).not.toHaveBeenCalled()
+  await waitFor(() => expect(updatePackage).toHaveBeenCalledTimes(1))
+  expect(jest.mocked(updatePackage).mock.calls[0]).toMatchObject(['7001', { clearFields: ['maxTopLoadKg'], rules: { maxTopLoadKg: null, uprightOnly: true, stackable: false } }])
+  jest.mocked(updatePackage).mockClear()
   await fireEvent.changeText(screen.getByLabelText('Tải đè lên tối đa (kg)'), '25')
   await save()
   await waitFor(() => expect(updatePackage).toHaveBeenCalledTimes(1))

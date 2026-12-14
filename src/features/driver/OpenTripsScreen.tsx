@@ -19,9 +19,9 @@ import { driverTripDetailPath } from './trip-paths'
 import { useCancelClaimMutation, useClaimTripMutation, useOpenTripsQuery } from './useDriverQueries'
 
 /**
- * Tab "Chuyến đang mở": chuyến của công ty chưa có tài xế. Thẻ giống thẻ ở "Chuyến của tôi": nút "..." ở góc có "Xem chi tiết" và việc
- * xin nhận chuyến ("Xin nhận chuyến", hoặc "Rút phiếu" khi phiếu đang chờ). Phiếu đang chờ / bị từ chối hiện thành chip ngay trên thẻ.
- * Phiếu bị từ chối thì chỉ xem lý do, không xin lại.
+ * Tab "Chuyến đang mở": chuyến của công ty chưa có tài xế (Nháp, Đã lập kế hoạch, Đang xếp hàng). Thẻ giống thẻ ở "Chuyến của tôi": nút
+ * "..." ở góc có "Xem chi tiết" và việc xin nhận chuyến ("Xin nhận chuyến", hoặc "Rút phiếu" khi phiếu đang chờ). Phiếu đang chờ / bị từ
+ * chối hiện thành chip ngay trên thẻ. Phiếu bị từ chối thì chỉ xem lý do, không xin lại.
  */
 export function OpenTripsScreen() {
   const { colors } = useTheme()
@@ -108,6 +108,9 @@ export function OpenTripsScreen() {
             <AppText variant="label" font="mono" style={styles.code}>
               {item.tripCode}
             </AppText>
+            {item.status === 'LOADING' ? <Chip tone="azure" label={t('trips.list.status.LOADING')} /> : null}
+            {item.status === 'PLANNED' ? <Chip tone="neutral" label={t('trips.list.status.PLANNED')} /> : null}
+            {item.status === 'DRAFT' ? <Chip tone="neutral" label={t('trips.list.status.DRAFT')} /> : null}
             {item.myClaimStatus === 'PENDING' ? <Chip tone="warning" label={t('openTrips.status.pending')} /> : null}
             {item.myClaimStatus === 'REJECTED' ? <Chip tone="danger" label={t('openTrips.status.rejected')} /> : null}
           </View>

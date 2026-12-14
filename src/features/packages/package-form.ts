@@ -41,9 +41,9 @@ const inputSchema = z.object({
   handlingClass: z.enum(HANDLING_CLASSES),
   destination: z.string(),
   note: z.string(),
-  uprightOnly: z.boolean(),
-  stackable: z.boolean(),
-  mustLoad: z.boolean(),
+  uprightOnly: z.boolean().nullable(),
+  stackable: z.boolean().nullable(),
+  mustLoad: z.boolean().nullable(),
   maxTopLoad: z.string(),
 })
 
@@ -53,7 +53,7 @@ export type PackageFormOptions = {
   readonly mode: 'create' | 'edit'
   readonly requiresRequirement: boolean
   readonly cargoNotes: boolean
-  /** Tải trên đang lưu của kiện: máy chủ không xoá được số này. */
+  /** Tải trên đang lưu của kiện (tương thích caller cũ). */
   readonly savedTopLoadKg: number | null
 }
 
@@ -65,7 +65,7 @@ const positive = (text: string): number | null => {
 const orNull = (text: string) => (text.trim() === '' ? null : text.trim())
 
 /** Form thêm, sửa kiện (như form của Kho kiện ở web, bớt các luật xếp ít dùng); mã lỗi là message. */
-export function packageFormSchema({ mode, requiresRequirement, cargoNotes, savedTopLoadKg }: PackageFormOptions) {
+export function packageFormSchema({ mode, requiresRequirement, cargoNotes }: PackageFormOptions) {
   return inputSchema.transform((input, ctx): NewPackages => {
     const issue: AddIssue = (path, message) => ctx.addIssue({ code: 'custom', path: [path], message })
     const creating = mode === 'create'
@@ -95,7 +95,7 @@ export function packageFormSchema({ mode, requiresRequirement, cargoNotes, saved
       handlingClass: input.handlingClass,
       destination,
       note: cargoNotes ? orNull(input.note) : null,
-      rules: cargoNotes ? readRules(input, savedTopLoadKg, issue) : null,
+      rules: cargoNotes ? readRules(input, issue) : null,
     }
   })
 }
@@ -111,11 +111,10 @@ function readSize(input: PackageFormInput, issue: AddIssue): PackageSize {
   return { lengthCm: read('length'), widthCm: read('width'), heightCm: read('height') }
 }
 
-function readRules(input: PackageFormInput, savedTopLoadKg: number | null, issue: AddIssue): PackageRules {
+function readRules(input: PackageFormInput, issue: AddIssue): PackageRules {
   const { uprightOnly, stackable, mustLoad } = input
   const empty = input.maxTopLoad.trim() === ''
   const maxTopLoadKg = empty ? null : parseDecimal(input.maxTopLoad, DECIMAL)
-  if (empty && savedTopLoadKg !== null) issue('maxTopLoad', 'topLoadKept')
   if (!empty && maxTopLoadKg === null) issue('maxTopLoad', 'topLoadInvalid')
   return { uprightOnly, stackable, mustLoad, maxTopLoadKg }
 }
@@ -136,9 +135,9 @@ export function emptyPackageForm(): PackageFormInput {
     handlingClass: 'STANDARD',
     destination: '',
     note: '',
-    uprightOnly: false,
-    stackable: false,
-    mustLoad: false,
+    uprightOnly: null,
+    stackable: null,
+    mustLoad: null,
     maxTopLoad: '',
   }
 }
@@ -158,9 +157,20 @@ export function packageFormValues(detail: PackageDetail): PackageFormInput {
     handlingClass: detail.handlingClass,
     destination: detail.destination,
     note: detail.note ?? '',
-    uprightOnly: detail.rules?.uprightOnly ?? false,
-    stackable: detail.rules?.stackable ?? false,
-    mustLoad: detail.rules?.mustLoad ?? false,
+    uprightOnly: detail.rules?.uprightOnly ?? null,
+    stackable: detail.rules?.stackable ?? null,
+    mustLoad: detail.rules?.mustLoad ?? null,
     maxTopLoad: decimalText(detail.rules?.maxTopLoadKg),
   }
+}
+
+/** Only a deliberate edit from a saved value to unset requests clearing. */
+export function packageClearFields(input: PackageFormInput, saved: PackageFormInput,
+  dirty: Partial<Record<keyof PackageFormInput, boolean>>) {
+  const fields: ('uprightOnly' | 'stackable' | 'mustLoad' | 'maxTopLoadKg')[] = []
+  for (const field of ['uprightOnly', 'stackable', 'mustLoad'] as const) {
+    if (dirty[field] && saved[field] !== null && input[field] === null) fields.push(field)
+  }
+  if (dirty.maxTopLoad && saved.maxTopLoad.trim() !== '' && input.maxTopLoad.trim() === '') fields.push('maxTopLoadKg')
+  return fields
 }

@@ -56,6 +56,9 @@ export type DriverSupport = {
 
 export type TripClaimStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 
+/** Trạng thái chuyến máy chủ trả trên danh sách đang mở (xin nhận được: Nháp, Đã lập kế hoạch, Đang xếp hàng). */
+export type OpenTripStatus = 'DRAFT' | 'PLANNED' | 'LOADING' | 'IN_TRANSIT' | 'DELIVERED' | 'CANCELLED'
+
 /** Chuyến chưa có tài xế tài xế có thể xin nhận. */
 export type OpenTrip = {
   readonly id: string
@@ -67,6 +70,7 @@ export type OpenTrip = {
   readonly stopCount: number
   readonly myClaimStatus: TripClaimStatus | null
   readonly myRejectReason: string | null
+  readonly status: OpenTripStatus | null
 }
 
 /** Phiếu xin chuyến của tài xế. */
@@ -132,7 +136,7 @@ export type DriverPayrollStatement =
  * Câu của một thông báo ở chuông tài xế: việc của chuyến mình, xác nhận tay của mình bị từ chối, trả lời yêu cầu hỗ trợ (máy chủ còn báo
  * yêu cầu chỉ đổi trạng thái: `ticketUpdated`).
  */
-export type DriverNotificationKind = DriverNotice | 'manualRejected' | 'ticketReplied' | 'ticketUpdated'
+export type DriverNotificationKind = DriverNotice | 'claimRejected' | 'manualRejected' | 'ticketReplied' | 'ticketUpdated'
 
 export type DriverNotification = {
   readonly id: string

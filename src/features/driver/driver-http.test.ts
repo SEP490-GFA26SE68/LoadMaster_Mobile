@@ -394,7 +394,7 @@ describe('httpDriverApi: phiếu xin chuyến (open-trips, claim, cancel)', () =
 
   test('fetchOpenTrips: GET /api/driver/open-trips, đổi DTO sang OpenTrip của app', async () => {
     const { driver, calls } = backend({
-      'GET /api/driver/open-trips': () => ok([OPEN_TRIP_DTO]),
+      'GET /api/driver/open-trips': () => ok([{ ...OPEN_TRIP_DTO, status: 'LOADING' }]),
     })
     const list = await (driver as any).fetchOpenTrips()
     expect(calls[0]).toMatchObject({ method: 'GET', path: '/api/driver/open-trips' })
@@ -409,6 +409,7 @@ describe('httpDriverApi: phiếu xin chuyến (open-trips, claim, cancel)', () =
         stopCount: 4,
         myClaimStatus: null,
         myRejectReason: null,
+        status: 'LOADING',
       },
     ])
   })

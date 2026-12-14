@@ -50,10 +50,10 @@ export type PackageTrip = {
 
 /** Luật xếp của riêng kiện mà app sửa được; các luật khác (số tầng, tỷ lệ đỡ…) sửa ở web. */
 export type PackageRules = {
-  readonly uprightOnly: boolean
-  readonly stackable: boolean
-  readonly mustLoad: boolean
-  /** `null`: chưa khai. Máy chủ không xoá được số đã lưu. */
+  readonly uprightOnly: boolean | null
+  readonly stackable: boolean | null
+  readonly mustLoad: boolean | null
+  /** `null`: chưa khai. Clear qua clearFields khi sửa. */
   readonly maxTopLoadKg: number | null
 }
 
@@ -86,6 +86,7 @@ export type PendingRequirement = {
 
 /** Trường của kiện form nhập; `size` `null` khi đã chọn loại kiện. */
 export type PackageFields = {
+  readonly clearFields?: readonly ('uprightOnly' | 'stackable' | 'mustLoad' | 'maxTopLoadKg')[]
   readonly packageCode: string
   readonly name: string | null
   readonly typeId: string | null

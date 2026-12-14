@@ -1,4 +1,4 @@
-import { configure, fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 
 import { ApiError } from '@/data/http'
 import { getMockDb, resetMockDb } from '@/data/mock-db'
@@ -179,7 +179,7 @@ describe('máy chủ', () => {
     await fill()
     await type('Tên hàng', 'Tủ lạnh 180L')
     await type('Ghi chú', 'Để đứng')
-    await fireEvent.press(screen.getByRole('switch', { name: 'Luôn giữ thẳng đứng' }))
+    await fireEvent.press(within(screen.getByLabelText('Luôn giữ thẳng đứng')).getByRole('radio', { name: 'Có' }))
     await type('Tải đè lên tối đa (kg)', '30')
     await submit()
     await waitFor(() => expect(createPackages).toHaveBeenCalledTimes(1))
@@ -187,7 +187,7 @@ describe('máy chủ', () => {
       requirementId: '31',
       name: 'Tủ lạnh 180L',
       note: 'Để đứng',
-      rules: { uprightOnly: true, stackable: false, mustLoad: false, maxTopLoadKg: 30 },
+      rules: { uprightOnly: true, stackable: null, mustLoad: null, maxTopLoadKg: 30 },
     })
   })
 

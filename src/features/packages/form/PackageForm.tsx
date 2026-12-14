@@ -9,7 +9,7 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
-import { packageFormSchema, type PackageFormInput } from '../package-form'
+import { packageClearFields, packageFormSchema, type PackageFormInput } from '../package-form'
 import type { NewPackages } from '../packages-model'
 import { usePackagesCapabilities } from '../usePackagesQueries'
 
@@ -37,7 +37,12 @@ export function PackageForm({ mode, title, submitLabel, defaults, savedTopLoadKg
     resolver: zodResolver(packageFormSchema({ mode, requiresRequirement, cargoNotes, savedTopLoadKg })),
     defaultValues: defaults,
   })
-  const submit = form.handleSubmit((values) => onSubmit(values, form.getValues()))
+  const { dirtyFields } = form.formState
+  const submit = form.handleSubmit((values) => {
+    const input = form.getValues()
+    onSubmit(mode === 'edit' && cargoNotes
+      ? { ...values, clearFields: packageClearFields(input, defaults, dirtyFields) } : values, input)
+  })
   const invalid = Object.keys(form.formState.errors).length > 0
   const message = invalid ? t('companyPackages.form.invalid') : error === null ? null : dataErrorMessage(error, t)
 
