@@ -74,6 +74,12 @@ test('thêm: không cho xoay chỉ còn hướng gốc, tải trên theo form', 
   })
 })
 
+test('loại dễ vỡ: không đặt gì lên trên, dù form còn số tải trên', async () => {
+  const made = await api.createType({ ...FIELDS, fragile: true })
+  expect(made).toMatchObject({ fragile: true, maxStackWeightKg: 0 })
+  expect(await getMockDb().getPackageType(made.id)).toMatchObject({ stackable: false, maxTopLoadKg: 0, fragilityLevel: 'HIGH' })
+})
+
 test('không giới hạn tải trên đi một vòng vẫn là không giới hạn', async () => {
   const open = await api.createType({ ...FIELDS, maxStackWeightKg: null })
   expect(open.maxStackWeightKg).toBeNull()

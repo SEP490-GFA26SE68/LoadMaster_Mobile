@@ -1,4 +1,5 @@
 import { getMockDb } from '@/data/mock-db'
+import { UNLIMITED_TOP_LOAD_KG } from '@/domain/cargo'
 import { matchesQuery } from '@/lib/list-filter'
 import { MockDbError, specFieldsOf, type MockDb, type PackageType, type PackageTypeInput } from '@/lib/mock-db'
 import { slicePage } from '@/lib/paged'
@@ -13,9 +14,6 @@ function sessionDb(): MockDb {
   if (!db.sessionUser()) throw new MockDbError('NOT_SIGNED_IN', {})
   return db
 }
-
-/** Tải trên từ mức này trở lên, kho mẫu coi là không giới hạn. */
-const UNLIMITED_TOP_LOAD_KG = 50_000
 
 const itemOf = (type: PackageType): PackageTypeItem => ({
   id: type.id,

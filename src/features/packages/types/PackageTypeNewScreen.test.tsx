@@ -54,7 +54,7 @@ test('thêm xong thì nói tên vừa ghi, thêm tiếp được', async () => {
     widthCm: 40,
     heightCm: 30,
     weightKg: 12.5,
-    maxStackWeightKg: 36,
+    maxStackWeightKg: 0,
     fragile: true,
     rotationAllowed: true,
   })
