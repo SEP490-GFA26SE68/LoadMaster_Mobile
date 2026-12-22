@@ -152,7 +152,7 @@ test('thêm nhiều kiện thì mã đánh số; thêm kiện khác giữ các �
 test('kho mẫu: không có ô yêu cầu giao, tên hàng, ghi chú, luật xếp', async () => {
   await show()
   expect(screen.queryByRole('button', { name: /^Yêu cầu giao/ })).toBeNull()
-  for (const label of ['Tên hàng', 'Ghi chú', 'Tải đè lên tối đa (kg)']) expect(screen.queryByLabelText(label)).toBeNull()
+  for (const label of ['Tên hàng', 'Ghi chú', 'Tải trên tối đa (kg)']) expect(screen.queryByLabelText(label)).toBeNull()
   expect(screen.queryByRole('switch')).toBeNull()
 })
 
@@ -180,7 +180,7 @@ describe('máy chủ', () => {
     await type('Tên hàng', 'Tủ lạnh 180L')
     await type('Ghi chú', 'Để đứng')
     await fireEvent.press(within(screen.getByLabelText('Luôn giữ thẳng đứng')).getByRole('radio', { name: 'Có' }))
-    await type('Tải đè lên tối đa (kg)', '30')
+    await type('Tải trên tối đa (kg)', '30')
     await submit()
     await waitFor(() => expect(createPackages).toHaveBeenCalledTimes(1))
     expect(jest.mocked(createPackages).mock.calls[0]?.[0]).toMatchObject({

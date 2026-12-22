@@ -19,7 +19,7 @@ jest.mock('./package-types-api', () => {
 
 configure({ asyncUtilTimeout: 5000 })
 
-const SERVER: PackageTypesCapabilities = { codes: true, rotationAxes: true, topLoadCapacity: true, wholeCentimetres: true }
+const SERVER: PackageTypesCapabilities = { codes: true, rotationAxes: true, wholeCentimetres: true }
 
 beforeEach(() => {
   resetMockDb()
@@ -40,13 +40,13 @@ async function fill() {
   await type('Rộng (cm)', '40')
   await type('Cao (cm)', '30')
   await type('Khối lượng một kiện (kg)', '12,5')
-  await type('Tải đè lên tối đa (kg)', '36')
+  await type('Tải trên tối đa (kg)', '36')
 }
 
 test('thêm xong thì nói tên vừa ghi, thêm tiếp được', async () => {
   await show()
   await fill()
-  await fireEvent.press(screen.getByRole('switch', { name: 'Kiện dễ vỡ' }))
+  await fireEvent.press(screen.getByRole('switch', { name: 'Hàng dễ vỡ' }))
   await add()
   expect(await screen.findByText('Đã thêm loại kiện Thùng thử')).toBeOnTheScreen()
   expect((await getMockDb().listPackageTypes()).find((item) => item.name === 'Thùng thử')).toMatchObject({
@@ -70,6 +70,16 @@ test('sau khi thêm, về danh mục loại kiện', async () => {
   expect(router.back).toHaveBeenCalledTimes(1)
 })
 
+test('ô tải trên để trống thì thêm được, loại không giới hạn tải trên', async () => {
+  await show()
+  await fill()
+  await type('Tải trên tối đa (kg)', '')
+  expect(screen.getByText('Để trống là không giới hạn; 0 là không đặt gì lên trên.')).toBeOnTheScreen()
+  await add()
+  expect(await screen.findByText('Đã thêm loại kiện Thùng thử')).toBeOnTheScreen()
+  expect(jest.mocked(createType).mock.lastCall?.[0]).toMatchObject({ maxStackWeightKg: null })
+})
+
 test('ô sai báo ngay dưới ô, chân màn nói còn ô chưa đúng, không gửi gì', async () => {
   await show()
   await add()
@@ -78,19 +88,19 @@ test('ô sai báo ngay dưới ô, chân màn nói còn ô chưa đúng, không 
   expect(createType).not.toHaveBeenCalled()
 })
 
-test('kho mẫu không có mã loại, sức chịu nén, từng trục xoay', async () => {
+test('kho mẫu không có mã loại, từng trục xoay', async () => {
   await show()
-  for (const label of ['Mã loại kiện', 'Sức chịu nén mặt trên (kg/m²)']) expect(screen.queryByLabelText(label)).toBeNull()
+  expect(screen.queryByLabelText('Mã loại kiện')).toBeNull()
   expect(screen.queryByRole('switch', { name: 'Cho phép xoay trục X' })).toBeNull()
 })
 
-test('máy chủ có mã loại, sức chịu nén; từng trục xoay chỉ khi cho xoay', async () => {
+test('máy chủ có mã loại; từng trục xoay chỉ khi cho xoay', async () => {
   jest.mocked(packageTypesCapabilities).mockReturnValue(SERVER)
   jest.mocked(createType).mockImplementation((fields) => Promise.resolve({ ...fields, id: '9' }))
   await show()
   await fill()
   await type('Mã loại kiện', 'BOX-T')
-  await type('Sức chịu nén mặt trên (kg/m²)', '300')
+  expect(screen.queryByLabelText(/Sức chịu nén/)).toBeNull()
   await fireEvent.press(screen.getByRole('switch', { name: 'Cho phép xoay trục X' }))
   await fireEvent.press(screen.getByRole('switch', { name: 'Cho phép xoay kiện' }))
   expect(screen.queryByRole('switch', { name: 'Cho phép xoay trục X' })).toBeNull()
@@ -101,7 +111,6 @@ test('máy chủ có mã loại, sức chịu nén; từng trục xoay chỉ khi
   expect(await screen.findByText('Đã thêm loại kiện Thùng thử')).toBeOnTheScreen()
   expect(jest.mocked(createType).mock.calls[0]?.[0]).toMatchObject({
     code: 'BOX-T',
-    topLoadCapacityKgM2: 300,
     rotationAllowed: true,
     axes: { x: false, y: true, z: true },
   })

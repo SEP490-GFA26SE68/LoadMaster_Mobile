@@ -33,7 +33,7 @@ export function PackageTypeEditScreen({ typeId }: { typeId: string }) {
           title={t('companyPackages.types.editTitle', { name: data.name })}
           submitLabel={t('companyPackages.form.submitEdit')}
           defaults={packageTypeFormValues(data)}
-          savedTopLoadCapacity={data.topLoadCapacityKgM2}
+          savedMaxStackWeightKg={data.maxStackWeightKg}
           pending={update.isPending}
           error={update.error}
           onSubmit={(values) => update.mutate(values, { onSuccess: back })}

@@ -19,8 +19,7 @@ const FIELDS: PackageTypeFields = {
   heightCm: 30.5,
   weightKg: 12,
   maxStackWeightKg: 36,
-  topLoadCapacityKgM2: null,
-  fragile: true,
+  fragile: false,
   rotationAllowed: false,
   axes: null,
 }
@@ -40,8 +39,8 @@ beforeEach(async () => {
   await signInAs(WAREHOUSE_EMAIL)
 })
 
-test('kho mẫu không có mã loại, trục xoay, sức chịu nén; nhận số cm lẻ', () => {
-  expect(api.capabilities).toEqual({ codes: false, rotationAxes: false, topLoadCapacity: false, wholeCentimetres: false })
+test('kho mẫu không có mã loại, trục xoay; nhận số cm lẻ', () => {
+  expect(api.capabilities).toEqual({ codes: false, rotationAxes: false, wholeCentimetres: false })
 })
 
 test('danh sách theo tên, tìm bỏ dấu', async () => {
@@ -63,16 +62,23 @@ test('chỉ thấy loại kiện của công ty mình', async () => {
   expect(items.every((item) => item.id.startsWith('PT-PN-'))).toBe(true)
 })
 
-test('thêm: không cho xoay chỉ còn hướng gốc, dễ vỡ và tải đè lên theo form', async () => {
+test('thêm: không cho xoay chỉ còn hướng gốc, tải trên theo form', async () => {
   const made = await api.createType(FIELDS)
-  expect(made).toMatchObject({ code: null, heightCm: 30.5, maxStackWeightKg: 36, fragile: true, rotationAllowed: false, axes: null })
+  expect(made).toMatchObject({ code: null, heightCm: 30.5, maxStackWeightKg: 36, fragile: false, rotationAllowed: false, axes: null })
   expect(await getMockDb().getPackageType(made.id)).toMatchObject({
     allowedOrientations: ['LWH'],
     keepUpright: false,
     stackable: true,
     maxTopLoadKg: 36,
-    fragilityLevel: 'HIGH',
+    fragilityLevel: 'NONE',
   })
+})
+
+test('không giới hạn tải trên đi một vòng vẫn là không giới hạn', async () => {
+  const open = await api.createType({ ...FIELDS, maxStackWeightKg: null })
+  expect(open.maxStackWeightKg).toBeNull()
+  expect(await getMockDb().getPackageType(open.id)).toMatchObject({ stackable: true, maxTopLoadKg: 50_000 })
+  expect((await api.updateType(open.id, { ...open, name: 'Thùng thử 2' })).maxStackWeightKg).toBeNull()
 })
 
 test('sửa tên không đụng tới luật xếp đang lưu; đổi luật nào thì chỉ luật đó đổi', async () => {
