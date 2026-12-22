@@ -53,7 +53,7 @@ const SERVER: PackageDetail = {
   customerName: 'Điện máy Xanh',
   requirementId: '31',
   typeId: '5',
-  rules: { uprightOnly: true, stackable: false, mustLoad: false, maxTopLoadKg: null },
+  rules: { uprightOnly: true, stackable: false, fragilityLevel: null, maxTopLoadKg: null },
   qrToken: '0f8fad5b-d9cb-469f-a165-70867728950e',
   barcode: '8938505970017',
   note: 'Để đứng',

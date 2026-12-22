@@ -11,7 +11,7 @@ import { useFormat, useT } from '@/lib/i18n'
 import { createStyles, useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
 
-import { measureStep, nearestObstacle, stepNote, zonePlace, type StepMeasurements } from '../describe-step'
+import { measureStep, nearestObstacle, stepNote, type StepMeasurements } from '../describe-step'
 import type { EmbedCommand } from '../viewer3d/embed-bridge'
 import { HoldView } from '../viewer3d/HoldView'
 import { HoldSketch } from './HoldSketch'
@@ -21,7 +21,7 @@ type InstructionCardProps = {
   readonly tripId: string
   /** Kiện của bước đang hỏi. */
   readonly placement: ScenePlacement
-  readonly model: Pick<ViewerSceneModel, 'vehicle' | 'placements' | 'stops' | 'zones'>
+  readonly model: Pick<ViewerSceneModel, 'vehicle' | 'placements' | 'stops'>
   /** Kiện kho đã ghi "đã xếp" — sơ đồ thùng vẽ chúng nhạt. */
   readonly loadedIds: ReadonlySet<string>
   /** Lệnh vẽ khung 3D của bước (`mockLoadingCommand`). */
@@ -30,8 +30,7 @@ type InstructionCardProps = {
 
 /**
  * Thẻ hướng dẫn xếp một kiện (như `PackageInstructionCard` của web, bố cục điện thoại một cột): mã kiện thật lớn (JetBrains Mono), tên,
- * vùng của kiện trong thùng ("Vùng <điểm giao> — sát cửa"; phương án không chia vùng thì không có dòng này), điểm giao (số trên màu điểm
- * kèm tên); khung 3D của cả xe (mặc định) hoặc sơ đồ thùng nhìn từ trên (`HoldView`); vị trí và khối lượng trên một hàng kẻ mảnh; hướng
+ * điểm giao (số trên màu điểm kèm tên); khung 3D của cả xe (mặc định) hoặc sơ đồ thùng nhìn từ trên (`HoldView`); vị trí và khối lượng trên một hàng kẻ mảnh; hướng
  * đặt kèm hình; ghi chú; khoảng cách tới vách, sàn, kiện phía dưới và vật cản gần nhất (trong `ADJACENT_OBSTACLE_CM`). Các phần ngăn nhau
  * bằng đường mảnh, không khung con trong thẻ; chỉ ghi chú cảnh báo (dễ vỡ) có nền hổ phách. Mọi số cm, kg theo ngôn ngữ đang chọn.
  */
@@ -41,7 +40,6 @@ export function InstructionCard({ tripId, placement, model, loadedIds, command }
   const t = useT()
   const format = useFormat()
   const stopName = model.stops.find((stop) => stop.number === placement.stop)?.name ?? ''
-  const zone = zonePlace(model.zones, placement.zoneId)
   const measured = measureStep(placement, model.placements, model.vehicle)
   const position = t('warehouse.layer', { layer: format.integer(measured.layer), rear: format.length(measured.rearCm) })
   const weight = format.weight(placement.weightKg)
@@ -56,9 +54,6 @@ export function InstructionCard({ tripId, placement, model, loadedIds, command }
           {placement.id}
         </AppText>
         <AppText color={colors.text2}>{placement.name}</AppText>
-        {zone === undefined ? null : (
-          <AppText variant="label">{t('warehouse.card.zone', { name: zone.name, place: t(`warehouse.card.zonePlace.${zone.place}`) })}</AppText>
-        )}
         {/* Một lượt đọc: số trên chấm màu đã có trong câu */}
         <View accessible accessibilityLabel={stop} style={styles.stop}>
           <StopDot number={placement.stop} />

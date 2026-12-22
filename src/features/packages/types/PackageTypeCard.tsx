@@ -21,15 +21,16 @@ export function PackageTypeCard({ item }: { item: PackageTypeItem }) {
   const format = useFormat()
   const router = useRouter()
   const size = `${format.dimensions(item.lengthCm, item.widthCm, item.heightCm)} · ${format.weight(item.weightKg)}`
+  /** Hàng dễ vỡ thì không đặt gì lên trên, dù ô tải trên ghi gì. */
+  const topLoad = item.fragile ? 0 : item.maxStackWeightKg
   const rules = [
-    item.maxStackWeightKg > 0
-      ? t('companyPackages.types.stack', { weight: format.weight(item.maxStackWeightKg) })
-      : t('companyPackages.types.noStack'),
+    topLoad === null
+      ? t('companyPackages.types.stackUnlimited')
+      : topLoad > 0
+        ? t('companyPackages.types.stack', { weight: format.weight(topLoad) })
+        : t('companyPackages.types.noStack'),
     rotates(item) ? t('companyPackages.types.rotates') : t('companyPackages.types.noRotation'),
     ...(item.fragile ? [t('companyPackages.types.fragile')] : []),
-    ...(item.topLoadCapacityKgM2 === null
-      ? []
-      : [t('companyPackages.types.topLoadValue', { weight: format.weight(item.topLoadCapacityKgM2) })]),
   ]
   const spoken = [item.name, item.code, size, ...rules].filter((part) => part !== null).join(', ')
 

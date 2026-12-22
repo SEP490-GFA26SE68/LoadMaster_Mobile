@@ -1,4 +1,5 @@
 import { getMockDb } from '@/data/mock-db'
+import { UNLIMITED_TOP_LOAD_KG } from '@/domain/cargo'
 import { matchesQuery } from '@/lib/list-filter'
 import { MockDbError, specFieldsOf, type MockDb, type PackageType, type PackageTypeInput } from '@/lib/mock-db'
 import { slicePage } from '@/lib/paged'
@@ -22,8 +23,7 @@ const itemOf = (type: PackageType): PackageTypeItem => ({
   widthCm: type.widthCm,
   heightCm: type.heightCm,
   weightKg: type.weightKg,
-  maxStackWeightKg: type.maxStackWeightKg,
-  topLoadCapacityKgM2: null,
+  maxStackWeightKg: type.maxStackWeightKg >= UNLIMITED_TOP_LOAD_KG ? null : type.maxStackWeightKg,
   fragile: type.fragile,
   rotationAllowed: type.rotationAllowed,
   axes: null,
@@ -34,14 +34,15 @@ const itemOf = (type: PackageType): PackageTypeItem => ({
  * đang lưu, để lưu lại một loại không làm nghèo dữ liệu của nó.
  */
 function inputOf(fields: PackageTypeFields, saved: PackageType | null): PackageTypeInput {
-  const { name, lengthCm, widthCm, heightCm, weightKg, maxStackWeightKg, rotationAllowed, fragile } = fields
+  const { name, lengthCm, widthCm, heightCm, weightKg, rotationAllowed, fragile } = fields
+  const maxStackWeightKg = fields.maxStackWeightKg ?? UNLIMITED_TOP_LOAD_KG
   const keepUpright = saved?.keepUpright ?? false
   const spec = specFieldsOf({ maxStackWeightKg, rotationAllowed, fragile }, { keepUpright })
   const rules =
     saved === null
       ? spec
       : {
-          ...(saved.maxStackWeightKg === maxStackWeightKg
+          ...(saved.maxStackWeightKg === maxStackWeightKg && saved.fragile === fragile
             ? { maxTopLoadKg: saved.maxTopLoadKg, stackable: saved.stackable }
             : { maxTopLoadKg: spec.maxTopLoadKg, stackable: spec.stackable }),
           allowedOrientations: saved.rotationAllowed === rotationAllowed ? saved.allowedOrientations : spec.allowedOrientations,
@@ -61,7 +62,7 @@ function inputOf(fields: PackageTypeFields, saved: PackageType | null): PackageT
 
 export function mockPackageTypesApi(): PackageTypesApi {
   return {
-    capabilities: { codes: false, rotationAxes: false, topLoadCapacity: false, wholeCentimetres: false },
+    capabilities: { codes: false, rotationAxes: false, wholeCentimetres: false },
 
     async fetchTypes({ search }, page) {
       const types = (await sessionDb().listPackageTypes())

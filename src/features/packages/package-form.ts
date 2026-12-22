@@ -3,7 +3,16 @@ import { z } from 'zod'
 import { HANDLING_CLASSES } from '@/domain/models'
 import { decimalText, parseDecimal } from '@/lib/decimal-input'
 
-import { MAX_NEW_PACKAGES, type NewPackages, type PackageDetail, type PackageRules, type PackageSize } from './packages-model'
+import {
+  FRAGILE_LEVEL_MIN,
+  MAX_NEW_PACKAGES,
+  type ClearableRule,
+  type NewPackages,
+  type PackageDetail,
+  type PackageRuleFields,
+  type PackageRules,
+  type PackageSize,
+} from './packages-model'
 
 export const PACKAGE_FORM_ERRORS = [
   'requirementRequired',
@@ -16,7 +25,6 @@ export const PACKAGE_FORM_ERRORS = [
   'destinationRequired',
   'destinationTooLong',
   'topLoadInvalid',
-  'topLoadKept',
 ] as const
 export type PackageFormError = (typeof PACKAGE_FORM_ERRORS)[number]
 
@@ -42,8 +50,7 @@ const inputSchema = z.object({
   destination: z.string(),
   note: z.string(),
   uprightOnly: z.boolean().nullable(),
-  stackable: z.boolean().nullable(),
-  mustLoad: z.boolean().nullable(),
+  fragile: z.boolean(),
   maxTopLoad: z.string(),
 })
 
@@ -53,8 +60,6 @@ export type PackageFormOptions = {
   readonly mode: 'create' | 'edit'
   readonly requiresRequirement: boolean
   readonly cargoNotes: boolean
-  /** Tải trên đang lưu của kiện (tương thích caller cũ). */
-  readonly savedTopLoadKg: number | null
 }
 
 const positive = (text: string): number | null => {
@@ -111,12 +116,12 @@ function readSize(input: PackageFormInput, issue: AddIssue): PackageSize {
   return { lengthCm: read('length'), widthCm: read('width'), heightCm: read('height') }
 }
 
-function readRules(input: PackageFormInput, issue: AddIssue): PackageRules {
-  const { uprightOnly, stackable, mustLoad } = input
+function readRules(input: PackageFormInput, issue: AddIssue): PackageRuleFields {
+  const { uprightOnly, fragile } = input
   const empty = input.maxTopLoad.trim() === ''
   const maxTopLoadKg = empty ? null : parseDecimal(input.maxTopLoad, DECIMAL)
   if (!empty && maxTopLoadKg === null) issue('maxTopLoad', 'topLoadInvalid')
-  return { uprightOnly, stackable, mustLoad, maxTopLoadKg }
+  return { uprightOnly, fragile, maxTopLoadKg }
 }
 
 export const isPackageFormError = (code: string | undefined): code is PackageFormError => PACKAGE_FORM_ERRORS.some((item) => item === code)
@@ -136,8 +141,7 @@ export function emptyPackageForm(): PackageFormInput {
     destination: '',
     note: '',
     uprightOnly: null,
-    stackable: null,
-    mustLoad: null,
+    fragile: false,
     maxTopLoad: '',
   }
 }
@@ -158,19 +162,30 @@ export function packageFormValues(detail: PackageDetail): PackageFormInput {
     destination: detail.destination,
     note: detail.note ?? '',
     uprightOnly: detail.rules?.uprightOnly ?? null,
-    stackable: detail.rules?.stackable ?? null,
-    mustLoad: detail.rules?.mustLoad ?? null,
-    maxTopLoad: decimalText(detail.rules?.maxTopLoadKg),
+    fragile: (detail.rules?.fragilityLevel ?? 0) >= FRAGILE_LEVEL_MIN,
+    // Kiện cũ lưu "không cho đè lên": máy chủ đọc là không đặt gì lên trên, dù còn lưu tải trên
+    maxTopLoad: decimalText(detail.rules?.stackable === false ? 0 : detail.rules?.maxTopLoadKg),
   }
 }
 
-/** Only a deliberate edit from a saved value to unset requests clearing. */
-export function packageClearFields(input: PackageFormInput, saved: PackageFormInput,
-  dirty: Partial<Record<keyof PackageFormInput, boolean>>) {
-  const fields: ('uprightOnly' | 'stackable' | 'mustLoad' | 'maxTopLoadKg')[] = []
-  for (const field of ['uprightOnly', 'stackable', 'mustLoad'] as const) {
-    if (dirty[field] && saved[field] !== null && input[field] === null) fields.push(field)
+/**
+ * Phần gửi đi khi sửa: "Hàng dễ vỡ" và tải trên chỉ gửi khi vừa đổi (vắng là máy chủ giữ giá trị đang lưu); ô đã lưu nay để trống thì xin
+ * máy chủ xoá. Đổi tải trên của kiện cũ "không cho đè lên" thì xoá luôn luật cũ đó, nếu không tải trên mới không có tác dụng.
+ */
+export function packageEditOf(
+  values: NewPackages,
+  saved: PackageRules | null,
+  dirty: Partial<Record<keyof PackageFormInput, boolean>>,
+): NewPackages {
+  if (values.rules === null || saved === null) return values
+  const { uprightOnly, fragile, maxTopLoadKg } = values.rules
+  const clearFields: ClearableRule[] = []
+  if (dirty.uprightOnly && saved.uprightOnly !== null && uprightOnly === null) clearFields.push('uprightOnly')
+  if (dirty.maxTopLoad && saved.maxTopLoadKg !== null && maxTopLoadKg === null) clearFields.push('maxTopLoadKg')
+  if (dirty.maxTopLoad && saved.stackable === false && maxTopLoadKg !== 0) clearFields.push('stackable')
+  return {
+    ...values,
+    rules: { uprightOnly, ...(dirty.fragile ? { fragile } : {}), ...(dirty.maxTopLoad ? { maxTopLoadKg } : {}) },
+    clearFields,
   }
-  if (dirty.maxTopLoad && saved.maxTopLoad.trim() !== '' && input.maxTopLoad.trim() === '') fields.push('maxTopLoadKg')
-  return fields
 }

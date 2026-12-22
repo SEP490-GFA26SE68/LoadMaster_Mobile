@@ -56,11 +56,16 @@ Các màn **chỉ xem của quản lý công ty**, mở từ lưới lối tắt
 (`/company-packages/edit/[packageId]`, `PUT /api/packages/{id}`) và in nhãn (mục 7 "In nhãn"). Nút ghi cần `packages.manage` **và**
 nguồn sửa được trạng thái của kiện (`capabilities.editableStatuses`), nên quản lý công ty vẫn chỉ xem. App không xoá kiện (như web: việc
 của điều phối viên), không nhập file, không gỡ cờ.
+**Luật xếp của kiện** ở form (chỉ nguồn máy chủ) còn ba ô: Luôn giữ thẳng đứng, Hàng dễ vỡ có / không (gửi `fragilityLevel` 3 / 0, đọc từ
+`FRAGILE_LEVEL_MIN` là có — không đặt gì lên trên) và Tải trên tối đa: **để trống là không giới hạn, 0 là không đặt gì lên trên**, không bao giờ
+đổi trống thành 0. Kiện có loại thì để trống là theo loại, và loại dễ vỡ thì công tắc của kiện không gỡ được — gợi ý dưới ô nói vậy. Lúc sửa
+chỉ gửi luật vừa đổi (`packageEditOf`), xoá số đã lưu bằng `clearFields`. Không gửi xếp chồng, bắt buộc xếp, ưu tiên, số lớp, nhóm kiện, sức
+chịu nén: vắng là máy chủ giữ.
 **Loại kiện** (`features/packages/types`, `/company-packages/types`, quyền `packages.manage` nên chỉ nhân viên kho) mở bằng nút "Loại kiện" ở
 đầu Kho kiện (đang chọn kiện để in nhãn thì không có nút): danh mục có ô tìm, thêm (`…/types/new`), sửa và xoá (`…/types/[typeId]`) —
-`/api/package-types`. Trường nguồn không có thì ẩn (`packageTypesCapabilities`): mã loại, từng trục xoay và sức chịu nén mặt trên là của máy
-chủ. Máy chủ chỉ nhận số cm nguyên và không xoá được sức chịu nén đã lưu (form chặn, `topLoadKept`). Form sửa đọc lại loại trước khi dựng.
-Mọi lần ghi làm mới `['packages']`. Không có phần ước tính McKee của web.
+`/api/package-types`. Trường nguồn không có thì ẩn (`packageTypesCapabilities`): mã loại và từng trục xoay là của máy
+chủ. Máy chủ chỉ nhận số cm nguyên. Tải trên theo cùng luật với kiện (`null` là không giới hạn, xoá số đã lưu bằng `clearFields`); không hỏi,
+không gửi sức chịu nén. Form sửa đọc lại loại trước khi dựng. Mọi lần ghi làm mới `['packages']`.
 **Khách gửi hàng** (`features/warehouse/customers`, `/warehouse-customers`, quyền `warehouse.operate`, chỉ nguồn máy chủ —
 `shippingCustomersCapabilities`) mở bằng nút "Khách gửi hàng" ở đầu Kho kiện (đang chọn kiện thì không có nút). Chỉ đọc: yêu cầu giao của
 công ty (`GET /api/delivery-requirements`) gom theo khách, hạn gần nhất trước; yêu cầu không ghi khách đứng riêng một thẻ. Trạng thái đọc bằng
@@ -293,7 +298,7 @@ src/
     paged.ts           một trang của danh sách dài; `useInfiniteList` đọc trang kế khi cuộn tới cuối (`components/PagedList`), `useManualRefresh` kéo để
                        đọc lại, `useDebouncedValue` cho ô tìm
     mock-db/           ← chép từ web
-  domain/              ← chép từ web: logic nghiệp vụ thuần (hình học, ràng buộc, tuyến, vùng…)
+  domain/              ← chép từ web: logic nghiệp vụ thuần (hình học, ràng buộc, tuyến…)
   services/optimization/ ← chép từ web (trừ phần Web Worker)
   types/               ← chép từ web
   providers/           Providers.tsx: mọi provider của app
@@ -321,7 +326,7 @@ hai lần. Bản web là nguồn chuẩn.
 - Danh sách file nằm ở `src/web-mirror.json`: `src/domain`, `src/types`, `src/services/optimization`, `src/lib/mock-db`, cùng các file
   lẻ khai ở `MIRRORED_FILES` của `scripts/sync-from-web.mjs` — quyền và hồ sơ backend (`features/auth/permissions.ts`,
   `backend-user.ts`), phần thuần của màn tài xế (`features/driver/`: tiến độ giao, giờ đến, hoàn tất điểm, form sự cố…), của màn kho
-  (`features/warehouse/`: nhóm chuyến của kho, bước và tiến độ của phiên soạn → xếp, chỉ dẫn đặt từng kiện — vùng, vật cản gần,
+  (`features/warehouse/`: nhóm chuyến của kho, bước và tiến độ của phiên soạn → xếp, chỉ dẫn đặt từng kiện — vật cản gần,
   lưu ý, hướng đặt; tiến độ của phiên máy chủ `server-loading.ts`, nó import kiểu từ `./warehouse-server-api` của mobile), của viewer
   3D và chuông,
   `lib/stops.ts`, `lib/calendar-date.ts`, `lib/isometric.ts` + `lib/tokens.ts` (phép chiếu đẳng cự của hình hướng đặt; ngoài trình

@@ -3,12 +3,12 @@ import { emptyPackageTypeForm, packageTypeFormSchema, packageTypeFormValues, typ
 /* Luật form loại kiện. */
 
 const SERVER: PackageTypeFormOptions = {
-  capabilities: { codes: true, rotationAxes: true, topLoadCapacity: true, wholeCentimetres: true },
-  savedTopLoadCapacity: null,
+  capabilities: { codes: true, rotationAxes: true, wholeCentimetres: true },
+  savedMaxStackWeightKg: null,
 }
 const MOCK: PackageTypeFormOptions = {
-  capabilities: { codes: false, rotationAxes: false, topLoadCapacity: false, wholeCentimetres: false },
-  savedTopLoadCapacity: null,
+  capabilities: { codes: false, rotationAxes: false, wholeCentimetres: false },
+  savedMaxStackWeightKg: null,
 }
 
 const INPUT: PackageTypeFormInput = {
@@ -20,7 +20,6 @@ const INPUT: PackageTypeFormInput = {
   height: '50',
   weight: '18,5',
   maxStackWeight: '40',
-  topLoadCapacity: '300',
 }
 
 const errorsOf = (input: PackageTypeFormInput, options = SERVER) => {
@@ -37,20 +36,32 @@ test('form đủ thành trường của loại kiện: bỏ khoảng trắng, d�
     heightCm: 50,
     weightKg: 18.5,
     maxStackWeightKg: 40,
-    topLoadCapacityKgM2: 300,
     fragile: false,
     rotationAllowed: true,
     axes: { x: true, y: true, z: true },
   })
 })
 
-test('mã loại và sức chịu nén để trống được', () => {
-  expect(packageTypeFormSchema(SERVER).parse({ ...INPUT, code: ' ', topLoadCapacity: '' })).toMatchObject({ code: null, topLoadCapacityKgM2: null })
+test('mã loại để trống được', () => {
+  expect(packageTypeFormSchema(SERVER).parse({ ...INPUT, code: ' ' })).toMatchObject({ code: null })
 })
 
-test('nguồn không có mã loại, trục xoay, sức chịu nén thì ba trường đó là null dù form còn chữ', () => {
-  expect(packageTypeFormSchema(MOCK).parse(INPUT)).toMatchObject({ code: null, topLoadCapacityKgM2: null, axes: null })
-  expect(errorsOf({ ...INPUT, code: 'x'.repeat(60), topLoadCapacity: 'abc' }, MOCK)).toEqual({})
+test('tải trên để trống là không giới hạn (null), 0 là không đặt gì lên trên', () => {
+  expect(packageTypeFormSchema(SERVER).parse({ ...INPUT, maxStackWeight: ' ' })).toMatchObject({ maxStackWeightKg: null })
+  expect(packageTypeFormSchema(SERVER).parse({ ...INPUT, maxStackWeight: '0' })).toMatchObject({ maxStackWeightKg: 0 })
+})
+
+test('bỏ trống tải trên đã lưu thì xoá số đó; đổi số, giữ số, chưa có số thì không xoá gì', () => {
+  const saved = { ...SERVER, savedMaxStackWeightKg: 40 }
+  expect(packageTypeFormSchema(saved).parse({ ...INPUT, maxStackWeight: '' })).toMatchObject({ maxStackWeightKg: null, clearFields: ['maxStackingWeightKg'] })
+  expect(packageTypeFormSchema({ ...SERVER, savedMaxStackWeightKg: 0 }).parse({ ...INPUT, maxStackWeight: '' })).toHaveProperty('clearFields')
+  for (const [options, maxStackWeight] of [[saved, '40'], [saved, '0'], [SERVER, '']] as const)
+    expect(packageTypeFormSchema(options).parse({ ...INPUT, maxStackWeight })).not.toHaveProperty('clearFields')
+})
+
+test('nguồn không có mã loại, trục xoay thì hai trường đó là null dù form còn chữ', () => {
+  expect(packageTypeFormSchema(MOCK).parse(INPUT)).toMatchObject({ code: null, axes: null })
+  expect(errorsOf({ ...INPUT, code: 'x'.repeat(60) }, MOCK)).toEqual({})
 })
 
 test('từng trục xoay đi theo form, kể cả khi đang không cho xoay', () => {
@@ -59,17 +70,16 @@ test('từng trục xoay đi theo form, kể cả khi đang không cho xoay', ()
 })
 
 test('ô bắt buộc để trống thì báo đúng ô', () => {
-  expect(errorsOf({ ...emptyPackageTypeForm(), maxStackWeight: '' })).toEqual({
+  expect(errorsOf(emptyPackageTypeForm())).toEqual({
     name: 'nameRequired',
     length: 'dimensionInvalid',
     width: 'dimensionInvalid',
     height: 'dimensionInvalid',
     weight: 'weightInvalid',
-    maxStackWeight: 'stackWeightInvalid',
   })
 })
 
-test('kích thước và khối lượng phải lớn hơn 0; tải đè lên 0 là không xếp chồng', () => {
+test('kích thước và khối lượng phải lớn hơn 0; tải trên 0 là số hợp lệ', () => {
   expect(errorsOf({ ...INPUT, length: '0', weight: '0', maxStackWeight: '0' })).toEqual({ length: 'dimensionInvalid', weight: 'weightInvalid' })
 })
 
@@ -79,21 +89,15 @@ test('máy chủ chỉ nhận số cm nguyên; kho mẫu nhận số lẻ', () =
   expect(packageTypeFormSchema(MOCK).parse({ ...INPUT, height: '50,5' }).heightCm).toBe(50.5)
 })
 
-test('tên, mã quá dài và sức chịu nén không phải số thì báo', () => {
-  expect(errorsOf({ ...INPUT, name: 'a'.repeat(151), code: 'a'.repeat(51), topLoadCapacity: '-1' })).toEqual({
+test('tên, mã quá dài và tải trên không phải số thì báo', () => {
+  expect(errorsOf({ ...INPUT, name: 'a'.repeat(151), code: 'a'.repeat(51), maxStackWeight: '-1' })).toEqual({
     name: 'nameTooLong',
     code: 'codeTooLong',
-    topLoadCapacity: 'topLoadInvalid',
+    maxStackWeight: 'stackWeightInvalid',
   })
 })
 
-test('sức chịu nén đã lưu không xoá được, đổi số thì được', () => {
-  const options = { ...SERVER, savedTopLoadCapacity: 300 }
-  expect(errorsOf({ ...INPUT, topLoadCapacity: ' ' }, options)).toEqual({ topLoadCapacity: 'topLoadKept' })
-  expect(packageTypeFormSchema(options).parse({ ...INPUT, topLoadCapacity: '250' }).topLoadCapacityKgM2).toBe(250)
-})
-
-test('form sửa mở với dữ liệu đang lưu và lưu lại đúng như cũ', () => {
+test.each([null, 0, 40])('form sửa mở với dữ liệu đang lưu (tải trên %p) và lưu lại đúng như cũ', (maxStackWeightKg) => {
   const item = {
     id: '5',
     code: 'BOX-L',
@@ -102,13 +106,12 @@ test('form sửa mở với dữ liệu đang lưu và lưu lại đúng như c�
     widthCm: 40,
     heightCm: 50,
     weightKg: 18.5,
-    maxStackWeightKg: 0,
-    topLoadCapacityKgM2: 300,
+    maxStackWeightKg,
     fragile: true,
     rotationAllowed: true,
     axes: { x: false, y: false, z: true },
   }
   const { id, ...fields } = item
   expect(id).toBe('5')
-  expect(packageTypeFormSchema({ ...SERVER, savedTopLoadCapacity: 300 }).parse(packageTypeFormValues(item))).toEqual(fields)
+  expect(packageTypeFormSchema({ ...SERVER, savedMaxStackWeightKg: maxStackWeightKg }).parse(packageTypeFormValues(item))).toEqual(fields)
 })

@@ -33,7 +33,6 @@ const ITEM = {
   heightCm: 50,
   weightKg: 18.5,
   maxStackWeightKg: 40,
-  topLoadCapacityKgM2: 300,
   fragile: false,
   rotationAllowed: true,
   axes: { x: false, y: false, z: true },
@@ -47,7 +46,6 @@ const FIELDS: PackageTypeFields = {
   heightCm: 50,
   weightKg: 18.5,
   maxStackWeightKg: 40,
-  topLoadCapacityKgM2: 300,
   fragile: false,
   rotationAllowed: true,
   axes: { x: false, y: false, z: true },
@@ -61,7 +59,6 @@ const BODY = {
   height: 50,
   weightKg: 18.5,
   maxStackingWeightKg: 40,
-  topLoadCapacityKgM2: 300,
   isFragile: false,
   rotationAllowed: true,
   allowRotateX: false,
@@ -74,8 +71,8 @@ function types(routes: Routes) {
   return { calls, api: httpPackageTypesApi({ client: () => client }) }
 }
 
-test('máy chủ có mã loại, trục xoay, sức chịu nén và chỉ nhận số cm nguyên', () => {
-  expect(types({}).api.capabilities).toEqual({ codes: true, rotationAxes: true, topLoadCapacity: true, wholeCentimetres: true })
+test('máy chủ có mã loại, trục xoay và chỉ nhận số cm nguyên', () => {
+  expect(types({}).api.capabilities).toEqual({ codes: true, rotationAxes: true, wholeCentimetres: true })
 })
 
 test('danh sách: từ khoá gửi máy chủ, sắp theo tên, đọc từng trang', async () => {
@@ -89,8 +86,8 @@ test('danh sách: từ khoá gửi máy chủ, sắp theo tên, đọc từng tr
   expect(calls[1]?.query).toEqual({ sortBy: 'name', sortDir: 'ASC', page: '0', size: '20' })
 })
 
-test('máy chủ không trả thì là chưa có: mã loại, sức chịu nén; cờ vắng lấy mặc định của máy chủ', async () => {
-  const bare = { id: 6, name: 'Pallet', length: 120, width: 100, height: 100, weightKg: 450, maxStackingWeightKg: 0 }
+test('máy chủ không trả thì là chưa có: mã loại, tải trên (không giới hạn); cờ vắng lấy mặc định của máy chủ', async () => {
+  const bare = { id: 6, name: 'Pallet', length: 120, width: 100, height: 100, weightKg: 450 }
   const { api } = types({ 'GET /api/package-types/6': () => ok(bare) })
   expect(await api.fetchType('6')).toEqual({
     id: '6',
@@ -100,12 +97,20 @@ test('máy chủ không trả thì là chưa có: mã loại, sức chịu nén;
     widthCm: 100,
     heightCm: 100,
     weightKg: 450,
-    maxStackWeightKg: 0,
-    topLoadCapacityKgM2: null,
+    maxStackWeightKg: null,
     fragile: false,
     rotationAllowed: true,
     axes: { x: true, y: true, z: true },
   })
+})
+
+test('tải trên 0 của máy chủ vẫn là 0, null vẫn là null', async () => {
+  const { api } = types({
+    'GET /api/package-types/5': () => ok({ ...TYPE, maxStackingWeightKg: '0.00' }),
+    'GET /api/package-types/6': () => ok({ ...TYPE, maxStackingWeightKg: null }),
+  })
+  expect((await api.fetchType('5')).maxStackWeightKg).toBe(0)
+  expect((await api.fetchType('6')).maxStackWeightKg).toBeNull()
 })
 
 test('loại kiện không có là NOT_FOUND', async () => {
@@ -113,19 +118,26 @@ test('loại kiện không có là NOT_FOUND', async () => {
   expect((await failure(() => api.fetchType('9'))).code).toBe('NOT_FOUND')
 })
 
-test('thêm gửi đủ trường; ô để trống gửi null', async () => {
+test('thêm gửi đủ trường, không gửi sức chịu nén; ô để trống gửi null', async () => {
   const { calls, api } = types({ 'POST /api/package-types': () => ok(TYPE) })
   expect(await api.createType(FIELDS)).toEqual(ITEM)
   expect(calls[0]?.body).toEqual(BODY)
 
-  await api.createType({ ...FIELDS, code: null, topLoadCapacityKgM2: null })
-  expect(calls[1]?.body).toEqual({ ...BODY, typeCode: null, topLoadCapacityKgM2: null })
+  await api.createType({ ...FIELDS, code: null, maxStackWeightKg: null })
+  expect(calls[1]?.body).toEqual({ ...BODY, typeCode: null, maxStackingWeightKg: null })
 })
 
 test('sửa gửi đúng loại đó, giữ mã loại và từng trục xoay', async () => {
   const { calls, api } = types({ 'PUT /api/package-types/5': () => ok({ ...TYPE, name: 'Thùng lớn 2' }) })
   expect((await api.updateType('5', { ...FIELDS, name: 'Thùng lớn 2' })).name).toBe('Thùng lớn 2')
   expect(calls[0]?.body).toEqual({ ...BODY, name: 'Thùng lớn 2' })
+})
+
+test('bỏ trống tải trên đã lưu thì gửi trường cần xoá', async () => {
+  const { calls, api } = types({ 'PUT /api/package-types/5': () => ok({ ...TYPE, maxStackingWeightKg: null }) })
+  const saved = await api.updateType('5', { ...FIELDS, maxStackWeightKg: null, clearFields: ['maxStackingWeightKg'] })
+  expect(saved.maxStackWeightKg).toBeNull()
+  expect(calls[0]?.body).toEqual({ ...BODY, maxStackingWeightKg: null, clearFields: ['maxStackingWeightKg'] })
 })
 
 test('mã loại đã có giữ mã lỗi của máy chủ', async () => {

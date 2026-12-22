@@ -9,6 +9,7 @@ import { usePackagesCapabilities } from '../usePackagesQueries'
 
 import { FormSection } from './FormSection'
 import { FormTextField } from './FormTextField'
+import { PackageRuleFields } from './PackageRuleFields'
 
 /** Loại hàng, điểm đến và — khi nguồn có — ghi chú cùng luật xếp riêng của kiện. */
 export function PackageCargoFields() {
@@ -27,32 +28,7 @@ export function PackageCargoFields() {
         />
         {cargoNotes ? <FormTextField name="note" label={t('companyPackages.detail.note')} multiline /> : null}
       </FormSection>
-      {cargoNotes ? (
-        <FormSection title={t('companyPackages.form.sections.rules')}>
-          <RuleChoice name="uprightOnly" />
-          <RuleChoice name="stackable" />
-          <RuleChoice name="mustLoad" />
-          <FormTextField
-            name="maxTopLoad"
-            label={t('companyPackages.form.maxTopLoad')}
-            hint={t('companyPackages.form.maxTopLoadHint')}
-            keyboardType="decimal-pad"
-          />
-        </FormSection>
-      ) : null}
+      {cargoNotes ? <PackageRuleFields /> : null}
     </>
   )
-}
-
-function RuleChoice({ name }: { name: 'uprightOnly' | 'stackable' | 'mustLoad' }) {
-  const t = useT()
-  const { field } = useController<PackageFormInput, typeof name>({ name })
-  return <ChoiceGroup label={t(`companyPackages.form.${name}`)}
-    choices={[
-      { value: 'unset', label: t('companyPackages.form.ruleUnset') },
-      { value: 'true', label: t('companyPackages.form.ruleYes') },
-      { value: 'false', label: t('companyPackages.form.ruleNo') },
-    ]}
-    value={field.value === null ? 'unset' : String(field.value)}
-    onChange={(value) => field.onChange(value === 'unset' ? null : value === 'true')} />
 }

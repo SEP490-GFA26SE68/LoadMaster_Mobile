@@ -17,7 +17,7 @@ const GONE = { 404: 'NOT_FOUND' } as const
 
 export function httpPackageTypesApi({ client = api }: { readonly client?: () => ApiClient } = {}): PackageTypesApi {
   return {
-    capabilities: { codes: true, rotationAxes: true, topLoadCapacity: true, wholeCentimetres: true },
+    capabilities: { codes: true, rotationAxes: true, wholeCentimetres: true },
 
     fetchTypes: ({ search }, page) =>
       readListPage<PackageTypeDto, PackageTypeItem>(

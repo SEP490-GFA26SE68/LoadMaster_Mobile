@@ -42,6 +42,7 @@ export const dataErrors = {
   PACKAGE_TYPE_IN_USE: 'Loại kiện {packageTypeId} còn {count} kiện dùng nên không xoá được.',
   QUANTITY_INVALID: 'Số lượng phải là số nguyên từ {min} đến {max}.',
   COMPANY_REQUIRED: 'Tài khoản này không thuộc công ty nào nên không xem hay sửa được dữ liệu vận hành.',
+  WORK_REGION_REQUIRED: 'Vui lòng chọn vùng làm việc.',
   FORBIDDEN_COMPANY: '{id} thuộc công ty khác nên không dùng được.',
   PACKAGE_UNAVAILABLE: 'Kiện {packageId} không dùng được ở bước này.',
   PACKAGES_REQUIRED: 'Cần chọn ít nhất một kiện.',
@@ -70,6 +71,7 @@ export const dataErrors = {
   MISSING_STOP_COORDINATES: 'Điểm giao số {stopNumbers} chưa có toạ độ nên chưa tối ưu tuyến được.',
   // Luật duyệt và đổi xe (FE-5b-08)
   APPROVAL_BLOCKED: 'Phương án {revisionId} còn {count} lỗi phải xử lý nên chưa duyệt được.',
+  PLAN_INCOMPLETE: 'Phương án {revisionId} còn {count} kiện chưa xếp nên chưa duyệt được.',
   LATE_STOPS_UNCONFIRMED: 'Điểm giao số {stopNumbers} trễ hạn dự kiến: cần xác nhận trước khi duyệt.',
   PINNED_SET_INVALID: 'Các kiện đã ghim của chuyến {tripId} có {count} lỗi nên không giữ nguyên được: bỏ giữ ghim hoặc sửa lại ghim.',
   TRIP_NOT_PLANNED: 'Chuyến {tripId} chưa ở trạng thái Đã lập kế hoạch nên chưa đổi xe ở đây được.',

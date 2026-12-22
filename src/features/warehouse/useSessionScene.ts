@@ -5,7 +5,7 @@ import type { Revision, Trip } from '@/lib/mock-db'
 
 /**
  * Scene cm của phương án kho đang xếp (như `useSessionModel` của web): kiện theo thứ tự xếp (`placement.step` = `loadingOrder`, `stop`
- * là số điểm giao hiện tại), vùng điểm giao, xe, và hai cờ `isMockResult` / `ordersRecomputed` cho `PlanNotices`. Dựng lại chỉ khi phương
+ * là số điểm giao hiện tại), xe, và hai cờ `isMockResult` / `ordersRecomputed` cho `PlanNotices`. Dựng lại chỉ khi phương
  * án hoặc điểm giao đổi: mỗi bước ghi làm đổi `trip.loading` rồi đọc lại chuyến, còn `stops` và `plan` giữ nguyên tham chiếu nhờ
  * structural sharing của TanStack Query.
  *

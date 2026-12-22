@@ -33,7 +33,7 @@ export type PackageDto = {
   readonly customerName?: string | null
   readonly uprightOnly?: boolean | null
   readonly stackable?: boolean | null
-  readonly mustLoad?: boolean | null
+  readonly fragilityLevel?: number | string | null
   readonly maxTopLoadKg?: number | string | null
 }
 
@@ -79,7 +79,7 @@ export function packageItemOf(dto: PackageDto): PackageItem | null {
 const rulesOf = (dto: PackageDto): PackageRules => ({
   uprightOnly: dto.uprightOnly ?? null,
   stackable: dto.stackable ?? null,
-  mustLoad: dto.mustLoad ?? null,
+  fragilityLevel: decimalOf(dto.fragilityLevel),
   maxTopLoadKg: decimalOf(dto.maxTopLoadKg),
 })
 

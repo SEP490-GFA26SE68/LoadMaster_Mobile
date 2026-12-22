@@ -1,4 +1,5 @@
 import { getMockDb } from '@/data/mock-db'
+import { UNLIMITED_TOP_LOAD_KG } from '@/domain/cargo'
 import { matchesQuery } from '@/lib/list-filter'
 import { MockDbError, PACKAGE_FLAGS, PACKAGE_STATUSES, type MockDb, type Package, type PackageInput, type PackageType } from '@/lib/mock-db'
 import { notSupported } from '@/lib/office-backend'
@@ -32,13 +33,15 @@ async function tripOf(db: MockDb, pkg: Package): Promise<PackageTrip | null> {
   return { id: trip.id, name: trip.name, stop: stop === undefined ? null : { number: index + 1, name: stop.name } }
 }
 
-const typeOptionOf = ({ id, name, lengthCm, widthCm, heightCm, weightKg }: PackageType): PackageTypeOption => ({
+const typeOptionOf = ({ id, name, lengthCm, widthCm, heightCm, weightKg, fragile, maxStackWeightKg }: PackageType): PackageTypeOption => ({
   id,
   name,
   lengthCm,
   widthCm,
   heightCm,
   weightKg,
+  fragile,
+  maxStackWeightKg: maxStackWeightKg >= UNLIMITED_TOP_LOAD_KG ? null : maxStackWeightKg,
 })
 
 /** Dòng kiện của kho mẫu: có loại thì lấy kích thước của loại, như máy chủ. Kho mẫu không có tên hàng, ghi chú, luật xếp theo kiện. */
