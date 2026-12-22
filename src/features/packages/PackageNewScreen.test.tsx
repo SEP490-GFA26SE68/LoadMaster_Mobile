@@ -180,15 +180,34 @@ describe('máy chủ', () => {
     await type('Tên hàng', 'Tủ lạnh 180L')
     await type('Ghi chú', 'Để đứng')
     await fireEvent.press(within(screen.getByLabelText('Luôn giữ thẳng đứng')).getByRole('radio', { name: 'Có' }))
+    await fireEvent.press(screen.getByRole('switch', { name: 'Hàng dễ vỡ' }))
     await type('Tải trên tối đa (kg)', '30')
+    expect(screen.queryByLabelText('Cho kiện khác đè lên')).toBeNull()
+    expect(screen.queryByLabelText('Bắt buộc xếp')).toBeNull()
     await submit()
     await waitFor(() => expect(createPackages).toHaveBeenCalledTimes(1))
     expect(jest.mocked(createPackages).mock.calls[0]?.[0]).toMatchObject({
       requirementId: '31',
       name: 'Tủ lạnh 180L',
       note: 'Để đứng',
-      rules: { uprightOnly: true, stackable: null, mustLoad: null, maxTopLoadKg: 30 },
+      rules: { uprightOnly: true, fragile: true, maxTopLoadKg: 30 },
     })
+  })
+
+  test('chọn loại kiện thì tải trên để trống là theo loại; loại dễ vỡ thì nói công tắc không gỡ được', async () => {
+    const base = { lengthCm: 50, widthCm: 40, heightCm: 30, weightKg: 5, allowedOrientations: ['LWH' as const], keepUpright: false }
+    const db = getMockDb()
+    await db.createPackageType({ ...base, name: 'Thùng chịu tải', fragilityLevel: 'NONE', stackable: true, maxTopLoadKg: 20 })
+    await db.createPackageType({ ...base, name: 'Thùng ly', fragilityLevel: 'HIGH', stackable: false, maxTopLoadKg: 0 })
+    fromServer()
+    await show()
+    expect(screen.getByText('Để trống là không giới hạn; 0 là không đặt gì lên trên.')).toBeOnTheScreen()
+    expect(screen.getByText('Bật thì không đặt gì lên trên kiện này.')).toBeOnTheScreen()
+    await pick('Loại kiện: Không chọn loại', /^Thùng chịu tải/)
+    expect(screen.getByText(`Để trống là theo loại kiện (${createFormatter('vi-VN').weight(20)}); 0 là không đặt gì lên trên.`)).toBeOnTheScreen()
+    await pick(/^Loại kiện: Thùng chịu tải/, /^Thùng ly/)
+    expect(screen.getByText('Để trống là theo loại kiện (Không đặt gì lên trên); 0 là không đặt gì lên trên.')).toBeOnTheScreen()
+    expect(screen.getByText(/^Loại kiện đang chọn là hàng dễ vỡ/)).toBeOnTheScreen()
   })
 
   test('không có yêu cầu giao nào chờ thì nói ai tạo', async () => {

@@ -29,7 +29,7 @@ export function PackageEditScreen({ packageId }: { packageId: string }) {
         title={t('companyPackages.form.editTitle', { code: data.packageCode })}
         submitLabel={t('companyPackages.form.submitEdit')}
         defaults={packageFormValues(data)}
-        savedTopLoadKg={data.rules?.maxTopLoadKg ?? null}
+        savedRules={data.rules}
         pending={update.isPending}
         error={update.error}
         onSubmit={(values) => update.mutate(values, { onSuccess: back })}
