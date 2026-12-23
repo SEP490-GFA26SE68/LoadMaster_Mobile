@@ -9,8 +9,8 @@ import { IconButton } from '@/components/IconButton'
 import { Screen } from '@/components/Screen'
 import { dataErrorMessage, useT } from '@/lib/i18n'
 
-import { packageClearFields, packageFormSchema, type PackageFormInput } from '../package-form'
-import type { NewPackages } from '../packages-model'
+import { packageEditOf, packageFormSchema, type PackageFormInput } from '../package-form'
+import type { NewPackages, PackageRules } from '../packages-model'
 import { usePackagesCapabilities } from '../usePackagesQueries'
 
 import { PackageCargoFields } from './PackageCargoFields'
@@ -22,7 +22,8 @@ type PackageFormProps = {
   title: string
   submitLabel: string
   defaults: PackageFormInput
-  savedTopLoadKg?: number | null
+  /** Luật xếp đang lưu của kiện đang sửa. */
+  savedRules?: PackageRules | null
   pending: boolean
   error: unknown
   onSubmit: (values: NewPackages, input: PackageFormInput) => void
@@ -30,19 +31,15 @@ type PackageFormProps = {
 }
 
 /** Form một kiện, dùng cho thêm và sửa. Lỗi nằm ở từng ô; chân màn nói còn ô sai hoặc vì sao nguồn từ chối. */
-export function PackageForm({ mode, title, submitLabel, defaults, savedTopLoadKg = null, pending, error, onSubmit, back }: PackageFormProps) {
+export function PackageForm({ mode, title, submitLabel, defaults, savedRules = null, pending, error, onSubmit, back }: PackageFormProps) {
   const t = useT()
   const { requiresRequirement, cargoNotes } = usePackagesCapabilities()
   const form = useForm<PackageFormInput, unknown, NewPackages>({
-    resolver: zodResolver(packageFormSchema({ mode, requiresRequirement, cargoNotes, savedTopLoadKg })),
+    resolver: zodResolver(packageFormSchema({ mode, requiresRequirement, cargoNotes })),
     defaultValues: defaults,
   })
   const { dirtyFields } = form.formState
-  const submit = form.handleSubmit((values) => {
-    const input = form.getValues()
-    onSubmit(mode === 'edit' && cargoNotes
-      ? { ...values, clearFields: packageClearFields(input, defaults, dirtyFields) } : values, input)
-  })
+  const submit = form.handleSubmit((values) => onSubmit(mode === 'edit' ? packageEditOf(values, savedRules, dirtyFields) : values, form.getValues()))
   const invalid = Object.keys(form.formState.errors).length > 0
   const message = invalid ? t('companyPackages.form.invalid') : error === null ? null : dataErrorMessage(error, t)
 

@@ -162,7 +162,7 @@ describe('bước Xếp của phiên kho', () => {
     ])
   })
 
-  test('mở lại chuyến đồng nghiệp đang xếp: tiếp tục ở kiện chưa có kết quả đầu tiên, kèm vùng của kiện trong thùng', async () => {
+  test('mở lại chuyến đồng nghiệp đang xếp: tiếp tục ở kiện chưa có kết quả đầu tiên; thẻ nói điểm giao, không nói vùng của kiện', async () => {
     const trip = await getMockDb().getTrip(LOADING_TRIP)
     const recorded = new Set(trip.loading?.steps.map((step) => step.packageInstanceId))
     const order = await labelsInLoadingOrder(LOADING_TRIP)
@@ -173,7 +173,8 @@ describe('bước Xếp của phiên kho', () => {
     expect(screen.getByRole('header', { name: order[index]?.packageInstanceId ?? '' })).toBeOnTheScreen()
     expect(screen.getByText(`Bước ${index + 1} / ${order.length}`)).toBeOnTheScreen()
     expect(screen.getByText(`Đã có kết quả ${recorded.size} / ${order.length} kiện`)).toBeOnTheScreen()
-    expect(screen.getByText(/^Vùng .+ — (sát cửa|giữa thùng|sát vách trước|cả thùng)$/)).toBeOnTheScreen()
+    expect(screen.getByLabelText(/^Điểm \d+ · .+/)).toBeOnTheScreen()
+    expect(screen.queryByText(/^Vùng /)).toBeNull()
   })
 
   test('xác nhận tay: ghi để làm tiếp, chờ điều phối viên duyệt; còn chờ thì chưa hoàn tất được; bị từ chối thì kiện quay lại, duyệt thì hoàn tất', async () => {
