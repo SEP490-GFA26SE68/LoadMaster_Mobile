@@ -15,9 +15,9 @@ export type Routes = Record<string, (call: Call) => Reply>
 
 /** Phong bì của backend: lỗi có handler riêng (và mọi lỗi trước khi backend gắn mã) không kèm mã; lỗi `AppException` kèm tên `ErrorCode`. */
 export const ok = (data: unknown): Reply => ({ status: 200, body: { success: true, code: null, message: 'ok', data, errors: null } })
-export const fail = (status: number, code: string | null = null): Reply => ({
+export const fail = (status: number, code: string | null = null, errors: Readonly<Record<string, unknown>> | null = null): Reply => ({
   status,
-  body: { success: false, code, message: 'thông điệp thô', data: null, errors: null },
+  body: { success: false, code, message: 'thông điệp thô', data: null, errors },
 })
 
 export const TRIP = {

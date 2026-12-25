@@ -1,4 +1,4 @@
-import { fail, failure, fakeDriverBackend, ok, type Routes } from '@/test/driver-backend'
+import { fail, failure, fakeDriverBackend, ok, type Reply, type Routes } from '@/test/driver-backend'
 
 import { httpMonitoringApi } from './monitoring-http'
 
@@ -205,6 +205,26 @@ describe('httpMonitoringApi', () => {
   test('tìm tuyến khi không còn điểm chờ giao (404 không mã) là NO_PENDING_DELIVERY_STOP', async () => {
     const { api } = monitoring({ 'POST /api/trips/TRIP-0041/reroute': () => fail(404) })
     expect((await failure(() => api.requestReroute('TRIP-0041'))).code).toBe('NO_PENDING_DELIVERY_STOP')
+  })
+
+  test('tìm tuyến khi điểm kế tiếp chưa có toạ độ: đổi mã điểm sang số điểm; không đổi được thì mã không kèm số', async () => {
+    const live = { ...LIVE, stops: [{ stopId: '903', number: 2, arrived: false }] }
+    const refused = async (errors: Record<string, unknown> | null, reply: () => Reply = () => ok(live)) => {
+      const { api } = monitoring({
+        'POST /api/trips/TRIP-0041/reroute': () => fail(400, 'MISSING_STOP_COORDINATES', errors),
+        'GET /api/trips/TRIP-0041/monitoring': reply,
+      })
+      return failure(() => api.requestReroute('TRIP-0041'))
+    }
+    expect(await refused({ stopIds: [903] })).toMatchObject({ code: 'REROUTE_STOPS_UNLOCATED', status: 400, params: { stopNumbers: [2] } })
+    for (const error of [
+      await refused(null),
+      await refused({ stopIds: [] }),
+      await refused({ stopIds: [903, 999] }),
+      await refused({ stopIds: [903] }, () => fail(500)),
+    ]) {
+      expect(error).toMatchObject({ code: 'REROUTE_NEXT_STOP_UNLOCATED', status: 400, params: {} })
+    }
   })
 
   test('yêu cầu giao còn gia hạn được: chỉ của chuyến, còn điểm chưa hoàn tất, theo thứ tự điểm', async () => {

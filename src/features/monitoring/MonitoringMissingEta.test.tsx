@@ -3,7 +3,7 @@ import { configure, fireEvent, screen } from '@testing-library/react-native'
 import type { ApiClient } from '@/data/http'
 import { resetMockDb } from '@/data/mock-db'
 import { resetReadNotifications } from '@/features/bell/notification-read'
-import { fakeDriverBackend, ok, type Routes } from '@/test/driver-backend'
+import { fail, fakeDriverBackend, ok, type Routes } from '@/test/driver-backend'
 import { MANAGER_EMAIL, renderOfficeScreen } from '@/test/office-flow'
 import { clearStored } from '@/test/render'
 
@@ -159,4 +159,25 @@ test('sự cố của quản lý công ty: điểm chưa có giờ đến vẫn 
   expect(await screen.findByText('Kẹt xe cầu Đồng Nai')).toBeOnTheScreen()
   expect(screen.getByText('Hạn giao 11:00 16/10')).toBeOnTheScreen()
   expect(screen.getByText('Dự kiến đến 12:00 16/10 · Hạn giao 13:00 16/10')).toBeOnTheScreen()
+})
+
+describe('tìm tuyến khác khi điểm kế tiếp chưa có toạ độ', () => {
+  const refuse = async (errors: Record<string, unknown> | null) => {
+    serve({ ...LIVE, exceptions: [{ ...ESCALATED, status: 'OPEN', escalation: null }] })
+    mockRoutes['POST /api/trips/TRIP-0041/reroute'] = () => fail(400, 'MISSING_STOP_COORDINATES', errors)
+    await renderOfficeScreen(<LiveTripScreen tripId="TRIP-0041" />)
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tìm tuyến khác' }))
+  }
+
+  test('nói đúng số điểm, không nói về tối ưu tuyến', async () => {
+    await refuse({ stopIds: [903] })
+    expect(await screen.findByText('Điểm giao số 2 chưa có toạ độ nên chưa tìm được tuyến khác.')).toBeOnTheScreen()
+    expect(screen.queryByText(/tối ưu tuyến|\{/)).toBeNull()
+  })
+
+  test('máy chủ không nói điểm nào: câu không có số, không in dấu ngoặc của tham số', async () => {
+    await refuse(null)
+    expect(await screen.findByText('Điểm giao kế tiếp chưa có toạ độ nên chưa tìm được tuyến khác.')).toBeOnTheScreen()
+    expect(screen.queryByText(/\{/)).toBeNull()
+  })
 })

@@ -29,6 +29,8 @@ export const backendErrors = {
   ROUTE_PLAN_ALREADY_APPROVED: 'This route plan is already approved.',
   ROUTE_OPTIMIZATION_JOB_NOT_FOUND: 'This route optimization was not found. Optimize again.',
   ROUTE_STOPS_UNLOCATED: 'Some delivery stops have no coordinates, so the route can’t be optimized yet. You can still confirm the stop order.',
+  REROUTE_STOPS_UNLOCATED: 'Stop {stopNumbers} has no coordinates, so no other route can be found yet.',
+  REROUTE_NEXT_STOP_UNLOCATED: 'The next stop has no coordinates, so no other route can be found yet.',
   ROUTE_OPTIMIZATION_FAILED: 'The route could not be optimized. The stop order is unchanged; try again later.',
   TRIP_NOT_FOUND: 'This trip was not found, or it does not belong to your company.',
   TRIP_REPORT_NOT_AVAILABLE: 'No report for this trip yet: only delivered trips or trips cancelled while in transit have one.',

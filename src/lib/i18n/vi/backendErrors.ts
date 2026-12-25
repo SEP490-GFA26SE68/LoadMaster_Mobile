@@ -37,6 +37,9 @@ export const backendErrors = {
   ROUTE_OPTIMIZATION_JOB_NOT_FOUND: 'Không tìm thấy lần tối ưu tuyến này. Bấm tối ưu lại.',
   /** Mã của app: máy chủ trả `MISSING_STOP_COORDINATES` không kèm số điểm. */
   ROUTE_STOPS_UNLOCATED: 'Còn điểm giao chưa có toạ độ nên chưa tối ưu tuyến được. Vẫn chốt thứ tự giao được.',
+  /** Hai mã của app cho cùng mã đó khi tìm tuyến khác lúc có sự cố: đổi được mã điểm sang số điểm, và không đổi được. */
+  REROUTE_STOPS_UNLOCATED: 'Điểm giao số {stopNumbers} chưa có toạ độ nên chưa tìm được tuyến khác.',
+  REROUTE_NEXT_STOP_UNLOCATED: 'Điểm giao kế tiếp chưa có toạ độ nên chưa tìm được tuyến khác.',
   /** Mã của app: lần tối ưu tuyến máy chủ đã bỏ. */
   ROUTE_OPTIMIZATION_FAILED: 'Chưa tối ưu được tuyến. Thứ tự giao không đổi; thử lại sau.',
   TRIP_NOT_FOUND: 'Không tìm thấy chuyến này, hoặc chuyến không thuộc công ty của bạn.',
