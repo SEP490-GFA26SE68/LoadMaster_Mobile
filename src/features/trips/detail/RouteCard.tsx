@@ -68,22 +68,23 @@ export function RouteCard({ detail }: { detail: FullTripDetail }) {
   )
 }
 
-/** Thanh tuyến khi xe chưa rời kho: tuyến đã tối ưu (số của mock), hoặc một câu nói vì sao chưa có giờ đến. */
+/** Thanh tuyến khi xe chưa rời kho: quãng đường và thời gian của tuyến (số của mock), hoặc một câu nói chuyến chưa có tuyến. */
 function PlanBar({ eta, stopCount }: { eta: TripEta | null; stopCount: number }) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
   if (!eta) {
-    return <AppText color={colors.text3}>{t(stopCount === 0 ? 'trips.routePlan.noStops' : 'companyTrips.detail.routeNotOptimized')}</AppText>
+    return <AppText color={colors.text3}>{t(stopCount === 0 ? 'stopOrder.noStops' : 'stopOrder.noRoute.title')}</AppText>
   }
   const late = eta.missedStopIds.length
   return (
     <View style={styles.plan}>
-      <View style={styles.line}>
-        <AppText variant="label">{t('trips.routePlan.optimized')}</AppText>
-        {eta.isMockResult ? <MockResultTag /> : null}
-      </View>
+      {eta.isMockResult ? (
+        <View style={styles.line}>
+          <MockResultTag />
+        </View>
+      ) : null}
       <AppText color={colors.text2} style={styles.number}>
         {t('trips.routePlan.summary', { km: format.decimal(eta.totalKm), duration: durationLabel(eta.totalMinutes, t, format) })}
       </AppText>
