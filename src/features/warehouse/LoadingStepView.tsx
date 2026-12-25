@@ -32,7 +32,7 @@ export type LoadingStepViewProps = {
 /**
  * Bước Xếp của phiên kho (như `LoadingSessionView` của web), một thao tác mỗi màn: đối chiếu kiện của bước hiện tại. Bước đi theo
  * `loadingOrder` của bản duyệt chốt lúc bắt đầu, tiến độ ghi vào kho — mở lại là tiếp tục ở kiện chưa ghi đầu tiên.
- * - Còn kiện: thẻ hướng dẫn (mã, điểm giao, vùng, khung 3D hoặc sơ đồ thùng nhìn từ trên, vị trí, hướng đặt, khoảng cách) và chân màn
+ * - Còn kiện: thẻ hướng dẫn (mã, điểm giao, khung 3D hoặc sơ đồ thùng nhìn từ trên, vị trí, hướng đặt, khoảng cách) và chân màn
  *   "Kiện hỏng" (phụ) · "Đối chiếu kiện" (từng kiện) · "Xếp cả điểm" (quét hoặc gõ một mã). Mỗi kiện **phải đối chiếu**: quét / gõ đúng mã là "đã xếp", sai kiện thì tờ nói rõ cả
  *   hai kiện và không ghi gì, nhãn không đọc được thì xác nhận tay chờ điều phối viên duyệt. Ghi xong: thẻ "Đã xếp" tối thiểu 1,2 giây.
  * - Kiện cuối có kết quả: nguồn tự hoàn tất xếp, phiên sang màn Xếp xong. Còn xác nhận tay chờ duyệt (hoặc lần hoàn tất không thành) thì

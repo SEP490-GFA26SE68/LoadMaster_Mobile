@@ -29,7 +29,9 @@ import type {
 
 /** Lớp dữ liệu của màn giám sát (điều phối viên, quản lý công ty), sự cố cấp chuyến và chuông của hai vai trò đó. */
 export type {
+  LiveAlert,
   LiveMonitoring,
+  LiveStop,
   LiveTrip,
   MonitoringBoard,
   MonitoringCapabilities,

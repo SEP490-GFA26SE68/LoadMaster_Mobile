@@ -38,15 +38,17 @@ const MIRRORED_FILES = [
   ...['scene-input', 'scene-types', 'viewer-types', 'operations/unloading'].map((name) => `features/viewer3d/${name}.ts`),
   // Kiểu lý do đặt của chỗ xếp (`ScenePlacement.why`): `scene-types` của web lấy qua `load-plans-backend-api`, mobile có bản chỉ re-export
   // kiểu ở web-overrides — không chép lớp gọi máy chủ của web
-  'features/optimization/plan-score-dto.ts',
+  ...['placement-why-dto', 'decimal-dto'].map((name) => `features/optimization/${name}.ts`),
   // Chuông: sự kiện nào báo cho ai, câu riêng của tài xế
   'features/notifications/notifications.ts',
   // Màn kho: nhóm chuyến của danh sách kho, phiên soạn → xếp theo bản duyệt, số liệu hướng dẫn đặt từng kiện; tiến độ soạn, xếp của phiên
   // máy chủ và số kiện tựa lên kiện hỏng (`server-loading`)
   ...['warehouse-trips', 'loading-session', 'describe-step', 'server-loading'].map((name) => `features/warehouse/${name}.ts`),
   // Điều phối viên, quản lý: dòng của danh sách chuyến, tab trạng thái, "cần bạn xử lý"; điểm giao và hàng, lý do lỗi thời, tiến trình
-  // của chi tiết chuyến
-  ...['trip-list', 'trip-summary', 'trip-packages', 'trip-detail', 'trip-progress', 'trip-dates'].map((name) => `features/trips/${name}.ts`),
+  // của chi tiết chuyến; thứ tự điểm giao đang sắp mà chưa chốt (`stop-order-draft`)
+  ...['trip-list', 'trip-summary', 'trip-packages', 'trip-detail', 'trip-progress', 'trip-dates', 'stop-order-draft'].map(
+    (name) => `features/trips/${name}.ts`,
+  ),
   // Số liệu chính của bảng điều khiển (quản lý công ty)
   ...['dashboard-summary', 'dashboard-period', 'trip-facts'].map((name) => `features/manager/${name}.ts`),
   // Giám sát: tóm tắt chuyến đang chạy (điểm kế tiếp, mức hạn xấu nhất, sự cố), bộ lọc, sự cố đã chuyển quản lý

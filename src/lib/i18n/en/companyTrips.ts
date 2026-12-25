@@ -14,7 +14,6 @@ export const companyTrips = {
   },
   detail: {
     monitor: 'Monitor trip',
-    routeNotOptimized: 'Route not optimized: no stop order, expected arrival times or deadline status yet.',
     liveEta: 'Expected arrival times based on the vehicle position are on the Monitor trip screen.',
   },
   packageCount: { one: '{count} package', other: '{count} packages' },

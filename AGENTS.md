@@ -47,6 +47,23 @@ chuyến, giám sát và Tổng quan của điều phối viên, quản lý (`tr
 chuyến của máy chủ (kho mẫu không có lối vào, mở thẳng đường dẫn thì về tab Chuyến hàng): **Phương án 3D** `/trip-plan/[tripId]` (từ lúc đã
 lập kế hoạch; phương án đã duyệt, vẽ trong đúng xe của phương án; lỗi thời thì không vẽ), **Báo cáo chuyến** `/trip-report/[tripId]` (đã giao,
 hoặc huỷ lúc đang vận chuyển), **Phiếu xin chuyến** `/trip-claims` (tài xế xin, điều phối viên duyệt ở web; app chỉ xem).
+**Thứ tự điểm giao** (Chi tiết chuyến, `trips/stop-order/`): điều phối viên (`trips.edit` và `routes.optimize`) sửa được khi chuyến Nháp hoặc
+Đã lập kế hoạch; ai khác, trạng thái khác chỉ xem. Ba cách, cách nào cũng đưa chuyến Nháp thành Đã lập kế hoạch — **tối ưu tuyến là tuỳ chọn,
+không màn, câu hay nút nào đòi phải có tuyến**: (1) giữ thứ tự đang có; (2) tự sắp lại bằng nút lên / xuống 56 px ở từng điểm (không kéo thả) —
+cả hai chốt bằng **một nút chính ở chân màn**, `POST /api/trips/{id}/confirm-stop-order` gửi mã số của mọi điểm theo thứ tự giao, chờ tối đa 30
+giây, bấm lại an toàn; hết giờ chờ thì đọc lại chuyến: **Đã lập kế hoạch** và đúng thứ tự vừa gửi là đã chốt (đọc lại cả danh sách phương án
+xếp hàng để nói đúng có lỗi thời hay không; chỉ nói khi biết chắc — lúc bấm còn phương án dùng được, hoặc lúc bấm chưa
+đọc được mà đọc lại thấy mọi cái đã lỗi thời), đã huỷ hay đã sang kho thì nói tình trạng đó; (3) "Tối ưu tuyến" (nút phụ): job nền ra ba đề xuất A ·
+B · C (chỉ hiện đề xuất có nhãn của lần tối ưu mới nhất, thêm đề xuất đang dùng), duyệt một đề xuất. Chốt hay duyệt làm **đổi thứ tự** trong
+khi chuyến có phương án xếp hàng chưa lỗi thời thì hỏi lại đúng một lần (`Sheet`, liệt kê thứ tự cũ → mới); duyệt đề xuất cùng thứ tự cũng hỏi
+khi còn phương án đó, vì máy chủ có thể đánh dấu lỗi thời. Chưa đọc được danh sách phương án
+(`unknown` của `LoadPlanState`) thì coi như còn và hỏi trước, kể cả chuyến Nháp, bằng câu "Nếu chuyến đang có…".
+Duyệt hết giờ chờ mà đề xuất đọc lại đã duyệt là duyệt xong, không báo lỗi. `loadPlansMarkedStale` đọc riêng, không suy từ `orderChanged`. **Chuyến không
+có tuyến là bình thường**: 404 `ROUTE_PLAN_NOT_FOUND` và `routeAvailable: false` không phải lỗi; màn nào cũng bỏ giờ đến dự kiến, quãng đường,
+thời gian, mức hạn — không thay bằng 0 hay dấu gạch, không đoán số —, giờ đã đến thật và hạn giao vẫn hiện (tài xế, Giám sát, báo cáo).
+  Tìm tuyến khác bị từ chối `MISSING_STOP_COORDINATES`: `errors.stopIds` đổi sang số điểm (`REROUTE_STOPS_UNLOCATED`), không đổi được thì câu
+  không có số; câu cần tham số mà lỗi không mang thì `dataErrorMessage` dùng câu chung, không bao giờ in `{tham số}`.
+  Điểm có hạn mà chưa có giờ đến thì không có chip mức hạn, không ghi "Không có hạn" (`readDeadline` ở `monitoring-chips.tsx`).
 Các màn **chỉ xem của quản lý công ty**, mở từ lưới lối tắt đầu tab Tổng quan (mục 6): **Yêu cầu giao** `/company-requirements`
 (`requirements`, `GET /api/delivery-requirements`), **Đội xe** `/fleet` (`fleet`, `GET /api/vehicles`), **Kho bãi** `/company-warehouses`
 (`companyWarehouses`, chỉ nguồn máy chủ: kho mẫu không có kho bãi nên không có ô, mở thẳng đường dẫn thì về Tổng quan), **Kho kiện**
@@ -56,11 +73,16 @@ Các màn **chỉ xem của quản lý công ty**, mở từ lưới lối tắt
 (`/company-packages/edit/[packageId]`, `PUT /api/packages/{id}`) và in nhãn (mục 7 "In nhãn"). Nút ghi cần `packages.manage` **và**
 nguồn sửa được trạng thái của kiện (`capabilities.editableStatuses`), nên quản lý công ty vẫn chỉ xem. App không xoá kiện (như web: việc
 của điều phối viên), không nhập file, không gỡ cờ.
+**Luật xếp của kiện** ở form (chỉ nguồn máy chủ) còn ba ô: Luôn giữ thẳng đứng, Hàng dễ vỡ có / không (gửi `fragilityLevel` 3 / 0, đọc từ
+`FRAGILE_LEVEL_MIN` là có — không đặt gì lên trên) và Tải trên tối đa: **để trống là không giới hạn, 0 là không đặt gì lên trên**, không bao giờ
+đổi trống thành 0. Kiện có loại thì để trống là theo loại, và loại dễ vỡ thì công tắc của kiện không gỡ được — gợi ý dưới ô nói vậy. Lúc sửa
+chỉ gửi luật vừa đổi (`packageEditOf`), xoá số đã lưu bằng `clearFields`. Không gửi xếp chồng, bắt buộc xếp, ưu tiên, số lớp, nhóm kiện, sức
+chịu nén: vắng là máy chủ giữ.
 **Loại kiện** (`features/packages/types`, `/company-packages/types`, quyền `packages.manage` nên chỉ nhân viên kho) mở bằng nút "Loại kiện" ở
 đầu Kho kiện (đang chọn kiện để in nhãn thì không có nút): danh mục có ô tìm, thêm (`…/types/new`), sửa và xoá (`…/types/[typeId]`) —
-`/api/package-types`. Trường nguồn không có thì ẩn (`packageTypesCapabilities`): mã loại, từng trục xoay và sức chịu nén mặt trên là của máy
-chủ. Máy chủ chỉ nhận số cm nguyên và không xoá được sức chịu nén đã lưu (form chặn, `topLoadKept`). Form sửa đọc lại loại trước khi dựng.
-Mọi lần ghi làm mới `['packages']`. Không có phần ước tính McKee của web.
+`/api/package-types`. Trường nguồn không có thì ẩn (`packageTypesCapabilities`): mã loại và từng trục xoay là của máy
+chủ. Máy chủ chỉ nhận số cm nguyên. Tải trên theo cùng luật với kiện (`null` là không giới hạn, xoá số đã lưu bằng `clearFields`); không hỏi,
+không gửi sức chịu nén. Form sửa đọc lại loại trước khi dựng. Mọi lần ghi làm mới `['packages']`.
 **Khách gửi hàng** (`features/warehouse/customers`, `/warehouse-customers`, quyền `warehouse.operate`, chỉ nguồn máy chủ —
 `shippingCustomersCapabilities`) mở bằng nút "Khách gửi hàng" ở đầu Kho kiện (đang chọn kiện thì không có nút). Chỉ đọc: yêu cầu giao của
 công ty (`GET /api/delivery-requirements`) gom theo khách, hạn gần nhất trước; yêu cầu không ghi khách đứng riêng một thẻ. Trạng thái đọc bằng
@@ -232,8 +254,10 @@ src/
                        (`ProofCard`); adapter proof-mock.ts, proof-http.ts
     push/              thông báo đẩy (luật 19): thẻ của Cài đặt `PushCard`, đăng ký lại và cú bấm `PushSync`, phiên đăng ký
                        `push-session.ts`, phần của máy `push-device.ts`; adapter push-mock.ts, push-http.ts
-    trips/             Chuyến hàng (điều phối viên, quản lý): danh sách theo ngày chạy (`list/`), chi tiết chuyến chỉ đọc (`detail/`:
+    trips/             Chuyến hàng (điều phối viên, quản lý): danh sách theo ngày chạy (`list/`), chi tiết chuyến (`detail/`:
                        tiến trình, điểm giao, hàng, yêu cầu giao, xe, duyệt xác nhận tay, kiện báo thiếu); adapter trips-mock.ts.
+                       `stop-order/`: thứ tự điểm giao và tuyến của chuyến (đoạn "Thứ tự điểm giao" ở mục 1), adapter riêng
+                       stop-order-mock.ts, stop-order-http.ts.
                        Chỉ nguồn máy chủ: `claims/` (phiếu xin chuyến), `report/` (báo cáo chuyến), `plan/` (phương án 3D, dùng
                        lại khung `Warehouse3D` và thẻ kiện của `warehouse/viewer3d/`)
     manager/           Tổng quan của quản lý (`overview/`: lối tắt, kỳ kèm kỳ tuỳ chọn, ô số liệu kèm nguồn, ba biểu đồ, đội xe, chuyến
@@ -293,7 +317,7 @@ src/
     paged.ts           một trang của danh sách dài; `useInfiniteList` đọc trang kế khi cuộn tới cuối (`components/PagedList`), `useManualRefresh` kéo để
                        đọc lại, `useDebouncedValue` cho ô tìm
     mock-db/           ← chép từ web
-  domain/              ← chép từ web: logic nghiệp vụ thuần (hình học, ràng buộc, tuyến, vùng…)
+  domain/              ← chép từ web: logic nghiệp vụ thuần (hình học, ràng buộc, tuyến…)
   services/optimization/ ← chép từ web (trừ phần Web Worker)
   types/               ← chép từ web
   providers/           Providers.tsx: mọi provider của app
@@ -321,7 +345,7 @@ hai lần. Bản web là nguồn chuẩn.
 - Danh sách file nằm ở `src/web-mirror.json`: `src/domain`, `src/types`, `src/services/optimization`, `src/lib/mock-db`, cùng các file
   lẻ khai ở `MIRRORED_FILES` của `scripts/sync-from-web.mjs` — quyền và hồ sơ backend (`features/auth/permissions.ts`,
   `backend-user.ts`), phần thuần của màn tài xế (`features/driver/`: tiến độ giao, giờ đến, hoàn tất điểm, form sự cố…), của màn kho
-  (`features/warehouse/`: nhóm chuyến của kho, bước và tiến độ của phiên soạn → xếp, chỉ dẫn đặt từng kiện — vùng, vật cản gần,
+  (`features/warehouse/`: nhóm chuyến của kho, bước và tiến độ của phiên soạn → xếp, chỉ dẫn đặt từng kiện — vật cản gần,
   lưu ý, hướng đặt; tiến độ của phiên máy chủ `server-loading.ts`, nó import kiểu từ `./warehouse-server-api` của mobile), của viewer
   3D và chuông,
   `lib/stops.ts`, `lib/calendar-date.ts`, `lib/isometric.ts` + `lib/tokens.ts` (phép chiếu đẳng cự của hình hướng đặt; ngoài trình
@@ -350,7 +374,8 @@ hai lần. Bản web là nguồn chuẩn.
 - Thêm một file logic thuần của web vào app: thêm đường dẫn vào `MIRRORED_FILES` của `scripts/sync-from-web.mjs`, không chép tay.
   Chỉ chép file **không import React, DOM, router hay component** của web.
 - Web dùng thứ Hermes không có (`import.meta`, Web Worker, `BroadcastChannel`): file như vậy bị bỏ qua (`SKIPPED_FILES`), hoặc
-  mobile viết bản riêng ở `scripts/web-overrides/<cùng đường dẫn>`.
+  mobile viết bản riêng ở `scripts/web-overrides/<cùng đường dẫn>`. `features/monitoring/monitoring-view.ts` cũng là bản viết đè:
+  chỉ khác bản web ở kiểu của điểm chưa giao (giờ đến có thể vắng); web đổi file đó thì chép lại phần còn lại.
 - `pnpm sync:web:check` cho biết bản web đã đổi so với bản đang có chưa (cần repo web nằm cạnh: `../LoadMaster`, hoặc biến
   `WEB_SRC`). Sau mỗi lần chép lại: chạy `pnpm check`.
 - Code của mobile **được** import từ các thư mục đó (`@/domain/...`, `@/lib/mock-db`); chiều ngược lại không bao giờ có.
@@ -721,7 +746,7 @@ Token ở `src/theme/tokens.ts`, lấy đúng giá trị của bản web (V2.3 "
   (vẽ phiên của một chuyến, chờ qua lúc đang tải / đang bắt đầu), chuyến mẫu `READY_TRIP`, `LOADING_TRIP`, `LOADED_TRIP`, `STALE_TRIP`,
   `startSession`, `stageAllBut`, `loadUpTo`, `asDispatcher` (làm việc của điều phối viên như duyệt xác nhận tay), `stagedTwoCartonTrip`.
   Kho trên máy chủ giả: `src/test/warehouse-backend.ts` (`warehouseBackend`, `sessionDto`, `loadingDto`, `step`, `TASKS`; dùng chung máy
-  chủ giả của tài xế).
+  chủ giả của tài xế). Chi tiết chuyến trên máy chủ giả: `src/test/trip-server.ts` (`tripServer(patch)`, `TRIP_CODE`).
 - `FlatList` / `SectionList` trong Jest chỉ vẽ mấy ô đầu: test cần ô phía dưới thì bắn `layout` và `contentSizeChange` lên danh sách
   trước (`WarehouseTripsScreen.test.tsx`).
 - Test đi qua router thật (màn lỗi, màn không tìm thấy: `src/features/errors/error-routes.test.tsx`): `jest.unmock('expo-router')` rồi

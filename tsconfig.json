@@ -28,6 +28,7 @@
     "node_modules",
     "scripts/web-overrides",
     "dist",
+    "_to_delete",
     ".expo"
   ]
 }

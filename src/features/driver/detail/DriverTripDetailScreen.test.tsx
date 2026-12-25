@@ -95,7 +95,7 @@ describe('màn hình Chi tiết chuyến đi của tài xế', () => {
     await renderApp(<DriverTripDetailScreen tripId={LOADED_TRIP} />)
 
     const backButton = await screen.findByLabelText('Quay lại')
-    fireEvent.press(backButton)
+    await fireEvent.press(backButton)
 
     expect(router.back).toHaveBeenCalled()
   })
@@ -117,11 +117,13 @@ describe('màn hình Chi tiết chuyến đi của tài xế', () => {
 
     // Quãng đường nằm ở phần đầu trên dải trời: nhãn và số tách thành ô số liệu
     expect(screen.getByText('Quãng đường')).toBeOnTheScreen()
-    expect(screen.getByText('45,2 km')).toBeOnTheScreen()
+    const { routePlan } = await getMockDb().getTrip(LOADED_TRIP)
+    expect(routePlan?.totalKm).toBeGreaterThan(0)
+    expect(screen.getByText(`${String(routePlan?.totalKm).replace('.', ',')} km`)).toBeOnTheScreen()
 
     // Nút chỉ đường tới kho
     const navDepot = screen.getByRole('button', { name: 'Chỉ đường tới kho' })
-    fireEvent.press(navDepot)
+    await fireEvent.press(navDepot)
     expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('google.com/maps/dir/'))
 
     // Nút chỉ đường tới điểm dừng (sau khi mở dropdown điểm dừng)
@@ -135,6 +137,22 @@ describe('màn hình Chi tiết chuyến đi của tài xế', () => {
     if (firstNav === undefined) throw new Error('Không tìm thấy nút chỉ đường')
     await fireEvent.press(firstNav)
     expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('google.com/maps/dir/'))
+  })
+
+  test('chuyến không có tuyến: đủ điểm và nút Xuất phát, không ghi quãng đường hay thời gian', async () => {
+    const database = getMockDb()
+    const getTrip = database.getTrip.bind(database)
+    jest.spyOn(database, 'getTrip').mockImplementation(async (tripId) => {
+      const { routePlan: _routePlan, ...trip } = await getTrip(tripId)
+      return trip
+    })
+    await renderApp(<DriverTripDetailScreen tripId={LOADED_TRIP} />)
+
+    expect(await screen.findByText('Kho Long Bình')).toBeOnTheScreen()
+    expect(screen.getAllByRole('button', { name: /^\d+\s/ }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: `Xuất phát ${LOADED_TRIP}` })).toBeEnabled()
+    expect(screen.queryByText('Quãng đường')).toBeNull()
+    expect(screen.queryByText(/Thời gian dự kiến/)).toBeNull()
   })
 
   test('Xuất phát gọi start rồi mở màn điểm giao', async () => {

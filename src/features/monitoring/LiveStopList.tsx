@@ -5,18 +5,18 @@ import { Card } from '@/components/Card'
 import { MockResultTag } from '@/components/Chip'
 import { StopDot } from '@/components/StopDot'
 import { useFormat, useT } from '@/lib/i18n'
-import type { TripLiveStop } from '@/lib/mock-db'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
-import type { LiveMonitoring, MonitoringStop, MonitoringTrip } from './monitoring-api'
+import type { LiveMonitoring, LiveStop, MonitoringStop, MonitoringTrip } from './monitoring-api'
 import { DeadlineChip } from './monitoring-chips'
 import { useMoment } from './useMoment'
 
 /**
  * "Giờ đến từng điểm" của màn giám sát một chuyến (bảng điểm của `MonitoringTripPanel` web, thành danh sách trên điện thoại): mọi điểm theo
  * thứ tự tuyến, số điểm trên màu của điểm kèm tên; mỗi điểm một dòng giờ — đã giao xong, đã đến,
- * dự kiến đến (tính từ vị trí xe, MOCK RESULT) — và với điểm chưa giao: hạn giao kèm mức hạn bằng chữ. Trình đọc màn hình đọc mỗi điểm một lần.
+ * dự kiến đến (tính từ vị trí xe, MOCK RESULT) — và với điểm chưa giao: hạn giao kèm mức hạn bằng chữ. Điểm chưa có giờ đến (chuyến không có
+ * tuyến, chưa có vị trí xe) nói rõ là chưa có, hạn của nó vẫn hiện. Trình đọc màn hình đọc mỗi điểm một lần.
  */
 export function LiveStopList({ trip, live }: { trip: MonitoringTrip; live: LiveMonitoring }) {
   const styles = useStyles()
@@ -39,7 +39,7 @@ export function LiveStopList({ trip, live }: { trip: MonitoringTrip; live: LiveM
   )
 }
 
-function StopRow({ stop, eta, divider }: { stop: MonitoringStop; eta: TripLiveStop | undefined; divider: boolean }) {
+function StopRow({ stop, eta, divider }: { stop: MonitoringStop; eta: LiveStop | undefined; divider: boolean }) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -50,12 +50,12 @@ function StopRow({ stop, eta, divider }: { stop: MonitoringStop; eta: TripLiveSt
   const time =
     stop.completedAt !== undefined
       ? t('monitoring.panel.stops.completed', { time: format.time(stop.completedAt) })
-      : eta === undefined
+      : eta?.eta === undefined
         ? t('liveTrip.stops.noEta')
         : eta.arrived
           ? t('monitoring.panel.stops.arrived', { time: format.time(eta.eta) })
           : t('monitoring.list.eta', { time: moment(eta.eta) })
-  // Hạn chỉ đọc được từ giờ đến của điểm chưa giao: điểm đã giao xong, hay chưa có giờ đến, thì không có dòng hạn
+  // Hạn đi cùng điểm chưa giao của lần đọc giám sát: điểm đã giao xong, hay lần đọc không có điểm đó, thì không có dòng hạn
   const deadline =
     done || eta === undefined
       ? null

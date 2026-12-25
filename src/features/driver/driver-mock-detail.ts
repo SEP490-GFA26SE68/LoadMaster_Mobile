@@ -54,8 +54,9 @@ export async function fetchTripDetail(tripId: string): Promise<DriverTripDetail>
         phone: dispatcher.phone,
       }
       : undefined,
-    totalDistanceMeters: 45200,
-    totalDurationSeconds: 4800,
+    // Chuyến không có tuyến thì không có số để nói: vắng, màn bỏ hai ô đó
+    totalDistanceMeters: trip.routePlan === undefined ? undefined : Math.round(trip.routePlan.totalKm * 1000),
+    totalDurationSeconds: trip.routePlan === undefined ? undefined : Math.round(trip.routePlan.totalMinutes * 60),
     stops: trip.stops.map((stop, idx) => ({
       id: stop.id,
       number: idx + 1,

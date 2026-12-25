@@ -34,6 +34,7 @@ import { roles } from './vi/roles'
 import { serverWarehouse } from './vi/serverWarehouse'
 import { settings } from './vi/settings'
 import { status } from './vi/status'
+import { stopOrder } from './vi/stopOrder'
 import { support } from './vi/support'
 import { tripException } from './vi/tripException'
 import { tripClaims } from './vi/tripClaims'
@@ -101,6 +102,7 @@ export const vi = {
   serverWarehouse,
   settings,
   status,
+  stopOrder,
   support,
   tripException,
   tripClaims,

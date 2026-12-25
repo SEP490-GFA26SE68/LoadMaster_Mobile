@@ -21,6 +21,12 @@ const BRANCHES = ['apiErrors', 'backendErrors', 'dataErrors'] as const
 
 const branchOf = (code: string) => BRANCHES.find((name) => code in vi[name]) ?? null
 
+/** Tên các tham số trong câu của mã: máy chủ không gửi đủ thì câu đó không dùng được, màn sẽ in cả dấu ngoặc. */
+function placeholdersOf(messages: Readonly<Record<string, unknown>>, code: string): string[] {
+  const message = messages[code]
+  return typeof message === 'string' ? [...message.matchAll(/\{(\w+)\}/g)].map(([, name]) => name as string) : []
+}
+
 const reported = new WeakSet<object>()
 
 /**
@@ -41,7 +47,7 @@ function reportUnexpected(error: unknown): void {
  * không cần biết lỗi đến từ đâu. Thứ tự tìm câu: `apiErrors.<mã>` (lỗi mạng, phiên, máy chủ) → `backendErrors.<mã>` (mã nghiệp vụ chỉ
  * nguồn backend có) → `dataErrors.<mã>` (mã nghiệp vụ, trùng tên giữa kho mẫu và backend) → câu chung. Mã backend chưa có câu thì hiện
  * câu của mã HTTP đó như khi phản hồi không kèm mã (`codeOfStatus` của client: 401, 403, còn lại là lỗi máy chủ), không hiện thông điệp
- * thô của máy chủ.
+ * thô của máy chủ. Câu cần một tham số mà lỗi không mang thì cũng là câu chung: không màn nào in `{tên tham số}`.
  */
 export function dataErrorMessage(error: unknown, t: TFunction): string {
   const known = coded(error)
@@ -59,6 +65,7 @@ export function dataErrorMessage(error: unknown, t: TFunction): string {
   const params = Object.fromEntries(
     Object.entries(known.params).map(([name, value]) => [name, Array.isArray(value) ? value.join(', ') : String(value)]),
   )
+  if (placeholdersOf(vi[branch], code).some((name) => !(name in params))) return t('dataErrors.UNKNOWN')
   // Tham số của từng mã trùng placeholder của câu cùng mã; TFunction không suy được từ mã động.
   const translate = t as unknown as (key: string, values: Record<string, string>) => string
   return translate(`${branch}.${code}`, params)

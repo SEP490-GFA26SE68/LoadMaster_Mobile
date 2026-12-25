@@ -9,7 +9,7 @@ import { createStyles, useTheme } from '@/theme/theme'
 import { radius, shadow, space } from '@/theme/tokens'
 
 import type { LiveMonitoring, MonitoringTrip } from './monitoring-api'
-import { DeadlineChip, SourceTag } from './monitoring-chips'
+import { DeadlineChip, readDeadline, SourceTag } from './monitoring-chips'
 import { tripSummary } from './monitoring-view'
 
 type MonitoringTripCardProps = {
@@ -42,13 +42,16 @@ export const MonitoringTripCard = memo(function MonitoringTripCard({ trip, live,
         : t('monitoring.location.standing', { time: format.time(location.recordedAt) })
   const stopLine =
     next === null
-      ? t('monitoring.list.noStop')
+      ? // Câu của web nói vì xe chưa có vị trí; có vị trí mà vẫn chưa có giờ (điểm chưa có toạ độ) thì chỉ nói chưa có giờ đến
+        t(location === null ? 'monitoring.list.noStop' : 'liveTrip.stops.noEta')
       : [
           t(next.arrived ? 'monitoring.list.atStop' : 'monitoring.list.nextStop', { number: format.integer(next.number), name: next.name }),
-          t(next.arrived ? 'monitoring.list.arrived' : 'monitoring.list.eta', { time: format.time(next.eta) }),
+          // Chưa có giờ đến (chuyến không có tuyến): chỉ còn tên điểm kế tiếp
+          ...(next.eta === undefined ? [] : [t(next.arrived ? 'monitoring.list.arrived' : 'monitoring.list.eta', { time: format.time(next.eta) })]),
         ].join(' · ')
   const incidents = activeExceptions > 0 ? t('monitoring.list.incidents', { count: activeExceptions }) : null
-  const worstLabel = worst === null ? t('monitoring.list.noDeadline') : t(`common.deadlineStatuses.${worst}`)
+  const deadline = readDeadline(worst, live?.stops ?? [])
+  const deadlineLabel = deadline === 'unknown' ? null : deadline === 'none' ? t('monitoring.list.noDeadline') : t(`common.deadlineStatuses.${deadline}`)
   const source = location === null ? null : t(`monitoring.location.sources.${location.source}`)
   const spoken = [
     trip.tripId,
@@ -57,7 +60,7 @@ export const MonitoringTripCard = memo(function MonitoringTripCard({ trip, live,
     ...(source === null ? [] : [source]),
     position,
     stopLine,
-    worstLabel,
+    ...(deadlineLabel === null ? [] : [deadlineLabel]),
     ...(incidents === null ? [] : [incidents]),
   ].join(', ')
 
@@ -82,10 +85,12 @@ export const MonitoringTripCard = memo(function MonitoringTripCard({ trip, live,
         </View>
         {live?.isMockResult === true && location !== null ? <MockResultTag /> : null}
         <AppText>{stopLine}</AppText>
-        <View style={styles.row}>
-          <DeadlineChip status={worst} />
-          {incidents === null ? null : <Chip tone="warning" label={incidents} />}
-        </View>
+        {deadline === 'unknown' && incidents === null ? null : (
+          <View style={styles.row}>
+            <DeadlineChip status={deadline} />
+            {incidents === null ? null : <Chip tone="warning" label={incidents} />}
+          </View>
+        )}
       </View>
       <ChevronRight color={colors.text3} size={24} strokeWidth={1.5} />
     </Pressable>

@@ -66,6 +66,15 @@ describe('dataErrorMessage', () => {
     expect(dataErrorMessage(await refusal(400, 'NOT_SIGNED_IN'), vi)).toBe('Phiên đăng nhập đã hết, hãy đăng nhập lại.')
   })
 
+  test('câu cần tham số mà lỗi không mang tham số đó: câu chung, không in dấu ngoặc của tham số', async () => {
+    for (const [t, common] of [[vi, 'Có lỗi xảy ra. Thử lại sau.'], [en, en('dataErrors.UNKNOWN')]] as const) {
+      expect(dataErrorMessage(await refusal(400, 'MISSING_STOP_COORDINATES'), t)).toBe(common)
+      expect(dataErrorMessage(new ApiError('MISSING_STOP_COORDINATES', { status: 400, params: { stopIds: [102] } }), t)).toBe(common)
+    }
+    // Có đủ tham số thì vẫn là câu của mã, kể cả khi giá trị có dấu ngoặc
+    expect(dataErrorMessage(new ApiError('QR_UNKNOWN', { params: { token: '{abc}' } }), vi)).toBe('Mã {abc} không khớp kiện nào.')
+  })
+
   test('lỗi mạng của backend có câu riêng; mã lạ không kèm phản hồi và lỗi không có mã về câu chung', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     expect(dataErrorMessage(new ApiError('NETWORK_ERROR'), en)).toBe('Could not reach the server. Check your connection and try again.')
