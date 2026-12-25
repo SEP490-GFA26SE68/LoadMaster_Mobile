@@ -125,8 +125,10 @@ function StopRow({ stop, total, last, arranging }: StopRowProps) {
         <Chip tone={STATUS_TONE[stop.status]} label={status} />
       </View>
       {times.map(({ key, icon: Icon, text }) => (
-        <View key={key} style={styles.line}>
-          <Icon color={colors.text3} size={16} strokeWidth={1.75} />
+        <View key={key} style={styles.time}>
+          <View style={styles.timeIcon}>
+            <Icon color={colors.text3} size={16} strokeWidth={1.75} />
+          </View>
           <AppText color={colors.text2} style={styles.number}>
             {text}
           </AppText>
@@ -139,7 +141,10 @@ function StopRow({ stop, total, last, arranging }: StopRowProps) {
 const useStyles = createStyles(() => ({
   header: { gap: space[1] },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
-  number: { fontVariant: ['tabular-nums'] },
+  // Chữ xuống dòng trong phần của nó, icon đứng cạnh dòng đầu: hai nút dời lấy bớt chỗ nên câu giờ đến không còn vừa một dòng ở 360 px
+  time: { flexDirection: 'row', alignItems: 'flex-start', columnGap: space[2] },
+  timeIcon: { height: 24, justifyContent: 'center' },
+  number: { flex: 1, fontVariant: ['tabular-nums'] },
   // Hàng của một điểm: nội dung chiếm phần còn lại, hai nút dời đứng bên phải
   stop: { flexDirection: 'row', columnGap: space[2] },
   node: { flex: 1 },

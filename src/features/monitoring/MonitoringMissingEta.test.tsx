@@ -130,6 +130,25 @@ test('có vị trí xe mà chưa điểm nào có giờ đến: danh sách khôn
   const card = await screen.findByRole('button', { name: /^TRIP-0041/ })
   expect(card).toHaveAccessibleName(/Chưa có giờ đến dự kiến/)
   expect(card).not.toHaveAccessibleName(/xe chưa có vị trí/)
+  // Không đọc được điểm nào thì chưa biết điểm có hạn hay không
+  expect(card).not.toHaveAccessibleName(/Không có hạn/)
+})
+
+test('điểm có hạn mà chưa có giờ đến: không so được mức hạn, và không nói sai là không có hạn', async () => {
+  serve({ ...LIVE, stops: [{ ...MISSING, deadlineStatus: null }], exceptions: [ESCALATED] })
+  await renderOfficeScreen(<MonitoringScreen />, { email: MANAGER_EMAIL })
+  expect(await screen.findByRole('button', { name: /^TRIP-0041/ })).not.toHaveAccessibleName(/Không có hạn/)
+  expect(screen.queryByText('Không có hạn')).toBeNull()
+
+  await fireEvent.press(await screen.findByRole('button', { name: 'Xem sự cố cần xử lý' }))
+  expect(await screen.findByText('Hạn giao 11:00 16/10')).toBeOnTheScreen()
+  expect(screen.queryByText('Không có hạn')).toBeNull()
+})
+
+test('chuyến có điểm mà không điểm nào có hạn: vẫn nói không có hạn', async () => {
+  serve({ ...LIVE, stops: [LIVE.stops[0]] })
+  await renderOfficeScreen(<MonitoringScreen />)
+  expect(await screen.findByRole('button', { name: /^TRIP-0041/ })).toHaveAccessibleName(/Không có hạn/)
 })
 
 test('sự cố của quản lý công ty: điểm chưa có giờ đến vẫn nói hạn giao', async () => {

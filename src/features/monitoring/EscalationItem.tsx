@@ -9,7 +9,7 @@ import { useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
 import { ExceptionFacts } from './ExceptionFacts'
-import { DeadlineChip, ExceptionStatusChip } from './monitoring-chips'
+import { DeadlineChip, readDeadline, ExceptionStatusChip } from './monitoring-chips'
 import type { EscalationRow } from './monitoring-view'
 import { useMoment } from './useMoment'
 
@@ -56,7 +56,7 @@ export function EscalationItem({ row, userNames, onRenegotiate, onOpenTrip }: Es
               <AppText variant="label">{t('monitoring.escalations.stop', { number: format.integer(stop.number), name: stop.name })}</AppText>
               <StopTimes stop={stop} />
               <View style={styles.row}>
-                <DeadlineChip status={stop.deadlineStatus ?? null} />
+                <DeadlineChip status={readDeadline(stop.deadlineStatus, [stop])} />
               </View>
             </View>
           ))}
