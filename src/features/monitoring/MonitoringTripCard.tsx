@@ -42,10 +42,12 @@ export const MonitoringTripCard = memo(function MonitoringTripCard({ trip, live,
         : t('monitoring.location.standing', { time: format.time(location.recordedAt) })
   const stopLine =
     next === null
-      ? t('monitoring.list.noStop')
+      ? // Câu của web nói vì xe chưa có vị trí; có vị trí mà vẫn chưa có giờ (điểm chưa có toạ độ) thì chỉ nói chưa có giờ đến
+        t(location === null ? 'monitoring.list.noStop' : 'liveTrip.stops.noEta')
       : [
           t(next.arrived ? 'monitoring.list.atStop' : 'monitoring.list.nextStop', { number: format.integer(next.number), name: next.name }),
-          t(next.arrived ? 'monitoring.list.arrived' : 'monitoring.list.eta', { time: format.time(next.eta) }),
+          // Chưa có giờ đến (chuyến không có tuyến): chỉ còn tên điểm kế tiếp
+          ...(next.eta === undefined ? [] : [t(next.arrived ? 'monitoring.list.arrived' : 'monitoring.list.eta', { time: format.time(next.eta) })]),
         ].join(' · ')
   const incidents = activeExceptions > 0 ? t('monitoring.list.incidents', { count: activeExceptions }) : null
   const worstLabel = worst === null ? t('monitoring.list.noDeadline') : t(`common.deadlineStatuses.${worst}`)

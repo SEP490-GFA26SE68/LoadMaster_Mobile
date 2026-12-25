@@ -1,4 +1,4 @@
-import type { AuditAction, TripMonitoring } from '@/lib/mock-db'
+import type { AuditAction, EtaRiskAlert, TripLiveStop, TripMonitoring } from '@/lib/mock-db'
 
 /**
  * Kiểu dữ liệu của màn giám sát, cùng hình với bản web (`features/monitoring/monitoring-api.ts`): hàm thuần chép từ web
@@ -6,8 +6,21 @@ import type { AuditAction, TripMonitoring } from '@/lib/mock-db'
  * nó, yêu cầu giao của chuyến, thông báo của văn phòng — nằm cuối file.
  */
 
+/**
+ * Một điểm chưa giao của một lần đọc giám sát. `eta` vắng khi nguồn chưa tính được giờ đến của điểm đó (chuyến không có tuyến, dịch vụ bản
+ * đồ lỗi): hạn và mức hạn của điểm vẫn có, màn chỉ bỏ giờ — không thay bằng 0 hay gạch.
+ */
+export type LiveStop = Omit<TripLiveStop, 'eta'> & { readonly eta?: string }
+
+/** Một cảnh báo nguy cơ trễ; giờ đến và hạn vắng khi máy chủ không gửi. */
+export type LiveAlert = Omit<EtaRiskAlert, 'eta' | 'deadline'> & { readonly eta?: string; readonly deadline?: string }
+
 /** Giám sát một chuyến đang chạy: vị trí xe, giờ đến và mức hạn từng điểm, cảnh báo, sự cố. Kết quả của máy chủ không mang MOCK RESULT. */
-export type LiveMonitoring = Omit<TripMonitoring, 'isMockResult'> & { readonly isMockResult: boolean }
+export type LiveMonitoring = Omit<TripMonitoring, 'isMockResult' | 'stops' | 'alerts'> & {
+  readonly isMockResult: boolean
+  readonly stops: readonly LiveStop[]
+  readonly alerts: readonly LiveAlert[]
+}
 
 export type MonitoringStop = {
   readonly id: string

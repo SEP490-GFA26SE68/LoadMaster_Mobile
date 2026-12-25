@@ -39,7 +39,8 @@ export type MonitoringBoardDto = {
 export type LiveStopDto = {
   readonly stopId: string | number
   readonly number: number
-  readonly eta: string
+  /** Rỗng khi máy chủ chưa tính được giờ đến của điểm này. */
+  readonly eta?: string | null
   readonly deadline?: string | null
   readonly deadlineStatus?: string | null
   readonly arrived?: boolean | null
@@ -52,8 +53,8 @@ export type EtaRiskAlertDto = {
   readonly stopId?: string | number | null
   readonly stopNumber?: number | null
   readonly status?: string | null
-  readonly eta: string
-  readonly deadline: string
+  readonly eta?: string | null
+  readonly deadline?: string | null
 }
 
 export type TripExceptionDto = {

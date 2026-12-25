@@ -88,6 +88,43 @@ describe('httpMonitoringApi', () => {
     ])
   })
 
+  test('giờ đến rỗng ở một điểm giữa các điểm có giờ: bảng vẫn đọc được, điểm đó giữ hạn và mức hạn, chỉ không có giờ', async () => {
+    const stops = [
+      { stopId: 902, number: 1, eta: '2026-10-16T10:00:00', deadline: null, deadlineStatus: null },
+      { stopId: 903, number: 2, eta: null, deadline: '2026-10-16T11:00:00', deadlineStatus: 'AT_RISK' },
+      { stopId: 904, number: 3, eta: '2026-10-16T12:00:00', deadline: '2026-10-16T13:00:00', deadlineStatus: 'OK' },
+    ]
+    const alert = { eventId: 'A-1', at: '2026-10-16T09:41:00', tripId: 'TRIP-0041', stopId: 903, stopNumber: 2, status: 'AT_RISK' }
+    const { api } = monitoring({
+      'GET /api/dispatcher/dashboard': () => ok(BOARD),
+      'GET /api/trips/monitoring': () => ok([{ ...LIVE, stops, alerts: [{ ...alert, eta: null, deadline: null }, { ...alert, eventId: 'A-2', eta: '2026-10-16T10:30:00', deadline: '2026-10-16T11:00:00' }] }]),
+    })
+    expect((await api.fetchMonitoringBoard()).trips).toHaveLength(1)
+    const [live] = await api.listTripMonitoring()
+    expect(live?.stops).toEqual([
+      { stopId: '902', number: 1, eta: '2026-10-16T03:00:00.000Z' },
+      { stopId: '903', number: 2, deadline: '2026-10-16T04:00:00.000Z', deadlineStatus: 'AT_RISK' },
+      { stopId: '904', number: 3, eta: '2026-10-16T05:00:00.000Z', deadline: '2026-10-16T06:00:00.000Z', deadlineStatus: 'OK' },
+    ])
+    expect(live?.stops[1]).not.toHaveProperty('eta')
+    const read = { at: '2026-10-16T02:41:00.000Z', tripId: 'TRIP-0041', stopId: '903', stopNumber: 2, status: 'AT_RISK' }
+    expect(live?.alerts).toEqual([
+      { eventId: 'A-1', ...read },
+      { eventId: 'A-2', ...read, eta: '2026-10-16T03:30:00.000Z', deadline: '2026-10-16T04:00:00.000Z' },
+    ])
+  })
+
+  test('chuyến không có tuyến: không chặng, không giờ đến, không vị trí xe vẫn là một lần đọc hợp lệ', async () => {
+    const { api } = monitoring({
+      'GET /api/dispatcher/dashboard': () => ok(BOARD),
+      'GET /api/trips/TRIP-0041/monitoring': () =>
+        ok({ ...LIVE, location: null, stops: [], alerts: null, exceptions: null, activeRoutePlanId: null, routeLegs: [] }),
+    })
+    const { live, running } = await api.fetchLiveTrip('TRIP-0041')
+    expect(running).toBe(true)
+    expect(live).toMatchObject({ location: null, stops: [], alerts: [], exceptions: [] })
+  })
+
   test('chuyến đã thôi chạy: đầu chuyến đọc từ chi tiết chuyến của máy chủ', async () => {
     const { calls, api } = monitoring({
       'GET /api/dispatcher/dashboard': () => ok({ trips: [], userNames: {} }),

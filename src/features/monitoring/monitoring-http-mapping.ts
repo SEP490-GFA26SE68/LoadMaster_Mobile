@@ -5,16 +5,14 @@ import {
   LOCATION_SOURCES,
   TRIP_EXCEPTION_STATUSES,
   TRIP_EXCEPTION_TYPES,
-  type EtaRiskAlert,
   type LocationPoint,
   type RerouteChoice,
   type RouteLegGeometry,
   type RerouteProposal,
   type TripException,
-  type TripLiveStop,
   type TripReroute,
 } from '@/lib/mock-db'
-import { isoFromBackend, pick, required } from '@/lib/office-backend'
+import { isoFromBackend, optionalIso, pick, required } from '@/lib/office-backend'
 
 import type {
   BoardStopDto,
@@ -32,7 +30,7 @@ import type {
   TripMonitoringDto,
   TripRerouteDto,
 } from './monitoring-http-dto'
-import type { LiveMonitoring, MonitoringBoard, MonitoringStop, MonitoringTrip, RenegotiableRequirement } from './monitoring-model'
+import type { LiveAlert, LiveMonitoring, LiveStop, MonitoringBoard, MonitoringStop, MonitoringTrip, RenegotiableRequirement } from './monitoring-model'
 
 /*
  * Đổi DTO của `MonitoringController` sang kiểu của màn giám sát, như `monitoring-dto.ts` / `monitoring-exception-dto.ts` của web. Mã chuyến
@@ -97,21 +95,27 @@ export function boardOf(dto: MonitoringBoardDto | null): MonitoringBoard {
   return { trips: (dto?.trips ?? []).map(tripOf), userNames: { ...dto?.userNames } }
 }
 
-/** Giờ đến của một điểm chưa hoàn tất; cờ `arrived` của backend không có nghĩa "xe đã tới" nên mọi điểm đọc là giờ đến dự kiến. */
-function liveStopOf(dto: LiveStopDto): TripLiveStop {
+/**
+ * Giờ đến của một điểm chưa hoàn tất; cờ `arrived` của backend không có nghĩa "xe đã tới" nên mọi điểm đọc là giờ đến dự kiến. Điểm chưa có
+ * giờ đến vẫn là một điểm của lần đọc (số điểm, hạn, mức hạn): một ô giờ rỗng không làm hỏng cả bảng.
+ */
+function liveStopOf(dto: LiveStopDto): LiveStop {
   const deadlineStatus = pick(DEADLINE_STATUSES, dto.deadlineStatus)
+  const eta = optionalIso(dto.eta)
   return {
     stopId: String(dto.stopId),
     number: dto.number,
-    eta: isoFromBackend(dto.eta),
+    ...(eta === undefined ? {} : { eta }),
     ...(dto.deadline ? { deadline: isoFromBackend(dto.deadline) } : {}),
     ...(deadlineStatus ? { deadlineStatus } : {}),
   }
 }
 
-function alertsOf(dto: EtaRiskAlertDto): EtaRiskAlert[] {
+function alertsOf(dto: EtaRiskAlertDto): LiveAlert[] {
   const status = dto.status === 'AT_RISK' || dto.status === 'MISSED' ? dto.status : undefined
   if (!status || dto.stopId === null || dto.stopId === undefined || typeof dto.stopNumber !== 'number') return []
+  const eta = optionalIso(dto.eta)
+  const deadline = optionalIso(dto.deadline)
   return [
     {
       eventId: dto.eventId,
@@ -120,8 +124,8 @@ function alertsOf(dto: EtaRiskAlertDto): EtaRiskAlert[] {
       stopId: String(dto.stopId),
       stopNumber: dto.stopNumber,
       status,
-      eta: isoFromBackend(dto.eta),
-      deadline: isoFromBackend(dto.deadline),
+      ...(eta === undefined ? {} : { eta }),
+      ...(deadline === undefined ? {} : { deadline }),
     },
   ]
 }
