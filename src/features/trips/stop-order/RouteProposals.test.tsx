@@ -109,14 +109,16 @@ describe('xem và duyệt đề xuất tuyến', () => {
   })
 
   test('duyệt tuyến xong tự sắp lại: thứ tự cuối cùng là thứ tự tự sắp', async () => {
-    const server = await open({ nextProposals: PROPOSALS })
+    const server = await open({ nextProposals: PROPOSALS, loadPlansStale: [false] })
     await optimize()
     await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt tuyến C' }))
     await screen.findByText('Tuyến C đổi thứ tự điểm giao')
     await fireEvent.press(sheetButton('Duyệt tuyến C'))
     await waitFor(() => expect(shownStops()).toEqual(C_ORDER))
+    // Câu này hiện khi lệnh duyệt xong hẳn, kể cả lần đọc lại: phương án xếp hàng cũ đã lỗi thời nên lần chốt sau không hỏi lại.
+    await screen.findByText('Đã duyệt phương án tuyến C')
+    expect(server.state.loadPlansStale).toEqual([true])
 
-    server.state.loadPlansStale = [false]
     await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(/^Đã chốt thứ tự 3 điểm giao/)).toBeOnTheScreen()
