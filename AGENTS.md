@@ -57,6 +57,7 @@ khi chuyến có phương án xếp hàng chưa lỗi thời thì hỏi lại đ
 khi còn phương án đó, vì máy chủ có thể đánh dấu lỗi thời; `loadPlansMarkedStale` đọc riêng, không suy từ `orderChanged`. **Chuyến không
 có tuyến là bình thường**: 404 `ROUTE_PLAN_NOT_FOUND` và `routeAvailable: false` không phải lỗi; màn nào cũng bỏ giờ đến dự kiến, quãng đường,
 thời gian, mức hạn — không thay bằng 0 hay dấu gạch, không đoán số —, giờ đã đến thật và hạn giao vẫn hiện (tài xế, Giám sát, báo cáo).
+  Điểm có hạn mà chưa có giờ đến thì không có chip mức hạn, không ghi "Không có hạn" (`readDeadline` ở `monitoring-chips.tsx`).
 Các màn **chỉ xem của quản lý công ty**, mở từ lưới lối tắt đầu tab Tổng quan (mục 6): **Yêu cầu giao** `/company-requirements`
 (`requirements`, `GET /api/delivery-requirements`), **Đội xe** `/fleet` (`fleet`, `GET /api/vehicles`), **Kho bãi** `/company-warehouses`
 (`companyWarehouses`, chỉ nguồn máy chủ: kho mẫu không có kho bãi nên không có ô, mở thẳng đường dẫn thì về Tổng quan), **Kho kiện**
