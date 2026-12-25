@@ -21,7 +21,7 @@ const DIGITS = /^[0-9]+$/
  * Mã số của một chuyến theo mã chuyến (không phân biệt hoa thường). Chuyến cũ chưa có mã chuyến mang mã số trên đường dẫn. Không có (hoặc
  * của công ty khác) là `TRIP_NOT_FOUND`.
  */
-async function tripIdOf(client: ApiClient, code: string): Promise<number> {
+export async function tripIdOf(client: ApiClient, code: string): Promise<number> {
   const wanted = code.trim()
   const rows = (await client.get<readonly TripDto[] | null>('/api/trips', { query: { search: wanted, page: 0, size: 100 } })) ?? []
   const found = rows.find((row) => tripCodeOf(row).toLowerCase() === wanted.toLowerCase())

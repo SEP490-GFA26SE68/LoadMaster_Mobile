@@ -31,7 +31,7 @@ function signedIn(db: MockDb): User {
 }
 
 /** Kho mẫu của phiên đang đăng nhập. */
-function sessionDb(): MockDb {
+export function sessionDb(): MockDb {
   const db = getMockDb()
   signedIn(db)
   return db
