@@ -52,10 +52,12 @@ hoặc huỷ lúc đang vận chuyển), **Phiếu xin chuyến** `/trip-claims`
 không màn, câu hay nút nào đòi phải có tuyến**: (1) giữ thứ tự đang có; (2) tự sắp lại bằng nút lên / xuống 56 px ở từng điểm (không kéo thả) —
 cả hai chốt bằng **một nút chính ở chân màn**, `POST /api/trips/{id}/confirm-stop-order` gửi mã số của mọi điểm theo thứ tự giao, chờ tối đa 30
 giây, bấm lại an toàn; hết giờ chờ thì đọc lại chuyến: **Đã lập kế hoạch** và đúng thứ tự vừa gửi là đã chốt (đọc lại cả danh sách phương án
-xếp hàng để nói đúng có lỗi thời hay không; không đọc được thì theo điều đã biết lúc bấm), đã huỷ hay đã sang kho thì nói tình trạng đó; (3) "Tối ưu tuyến" (nút phụ): job nền ra ba đề xuất A ·
+xếp hàng để nói đúng có lỗi thời hay không; chỉ nói khi biết chắc — lúc bấm còn phương án dùng được, hoặc lúc bấm chưa
+đọc được mà đọc lại thấy mọi cái đã lỗi thời), đã huỷ hay đã sang kho thì nói tình trạng đó; (3) "Tối ưu tuyến" (nút phụ): job nền ra ba đề xuất A ·
 B · C (chỉ hiện đề xuất có nhãn của lần tối ưu mới nhất, thêm đề xuất đang dùng), duyệt một đề xuất. Chốt hay duyệt làm **đổi thứ tự** trong
 khi chuyến có phương án xếp hàng chưa lỗi thời thì hỏi lại đúng một lần (`Sheet`, liệt kê thứ tự cũ → mới); duyệt đề xuất cùng thứ tự cũng hỏi
-khi còn phương án đó, vì máy chủ có thể đánh dấu lỗi thời. Chưa đọc được danh sách phương án thì coi như còn và hỏi trước, kể cả chuyến Nháp.
+khi còn phương án đó, vì máy chủ có thể đánh dấu lỗi thời. Chưa đọc được danh sách phương án
+(`unknown` của `LoadPlanState`) thì coi như còn và hỏi trước, kể cả chuyến Nháp, bằng câu "Nếu chuyến đang có…".
 Duyệt hết giờ chờ mà đề xuất đọc lại đã duyệt là duyệt xong, không báo lỗi. `loadPlansMarkedStale` đọc riêng, không suy từ `orderChanged`. **Chuyến không
 có tuyến là bình thường**: 404 `ROUTE_PLAN_NOT_FOUND` và `routeAvailable: false` không phải lỗi; màn nào cũng bỏ giờ đến dự kiến, quãng đường,
 thời gian, mức hạn — không thay bằng 0 hay dấu gạch, không đoán số —, giờ đã đến thật và hạn giao vẫn hiện (tài xế, Giám sát, báo cáo).
