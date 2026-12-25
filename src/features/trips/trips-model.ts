@@ -54,7 +54,7 @@ export type FullTripDetail = {
   /** Nhật ký của chuyến, mới nhất trước. */
   readonly events: readonly AuditEvent[]
   readonly people: readonly TripPerson[]
-  /** Giờ đến dự kiến và mức hạn của tuyến đã tối ưu; `null` khi chưa tối ưu tuyến. */
+  /** Giờ đến dự kiến và mức hạn theo tuyến của chuyến; `null` khi chuyến không có tuyến. */
   readonly eta: TripEta | null
 }
 
