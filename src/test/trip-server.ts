@@ -211,10 +211,13 @@ export function tripServer(patch: Partial<TripServerState> = {}) {
 
 export type TripServer = ReturnType<typeof tripServer>
 
-/** Chờ màn đọc xong danh sách phương án xếp hàng sau khi vừa dời điểm: chưa đọc được thì màn hỏi trước cho chắc. */
-export async function livePlanRead(server: TripServer): Promise<void> {
+/**
+ * Chờ màn đọc xong danh sách phương án xếp hàng (lần thứ `times`) trước khi bấm chốt hay duyệt: chưa đọc được thì màn hỏi trước cho chắc.
+ * Câu trả lời còn đi qua lớp mạng và một lượt hẹn giờ của TanStack Query rồi màn mới vẽ lại, nên chờ thêm vài lượt.
+ */
+export async function livePlanRead(server: TripServer, times = 1): Promise<void> {
   await waitFor(() => {
-    if (!server.calls.some((call) => call.path.endsWith('/load-plans'))) throw new Error('chưa đọc danh sách phương án')
+    if (server.calls.filter((call) => call.path.endsWith('/load-plans')).length < times) throw new Error('chưa đọc danh sách phương án')
   })
-  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)) })
+  for (let turn = 0; turn < 5; turn += 1) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)) })
 }

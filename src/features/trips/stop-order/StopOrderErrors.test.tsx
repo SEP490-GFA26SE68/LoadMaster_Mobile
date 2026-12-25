@@ -101,6 +101,8 @@ describe('mạng hỏng', () => {
     expect(shownStops()).toEqual(SWAPPED)
     expect(server.state).toMatchObject({ status: 'DRAFT', order: [101, 102, 103] })
 
+    // Lần hỏng làm app bỏ điều đang nhớ và đọc lại phương án
+    await livePlanRead(server, 2)
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(/Đã chốt thứ tự 3 điểm giao/)).toBeOnTheScreen()
     expect(server.confirmed()).toEqual([[102, 101, 103], [102, 101, 103]])

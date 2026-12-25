@@ -75,6 +75,7 @@ describe('xem và duyệt đề xuất tuyến', () => {
     expect(screen.getByText('1 điểm trễ hạn')).toBeOnTheScreen()
     expect(server.state.order).toEqual([101, 102, 103])
 
+    await livePlanRead(server)
     await fireEvent.press(button('Duyệt tuyến C'))
     expect(await screen.findByText('Tuyến C đổi thứ tự điểm giao')).toBeOnTheScreen()
     expect(screen.getByText(STALE_WARNING)).toBeOnTheScreen()
@@ -91,7 +92,9 @@ describe('xem và duyệt đề xuất tuyến', () => {
   test('chưa có phương án xếp hàng và đề xuất giữ nguyên thứ tự: duyệt ngay, không hỏi', async () => {
     const server = await open({ nextProposals: PROPOSALS })
     await optimize()
-    await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt tuyến A' }))
+    await screen.findByRole('button', { name: 'Duyệt tuyến A' })
+    await livePlanRead(server)
+    await fireEvent.press(button('Duyệt tuyến A'))
     expect(await screen.findByText('Đã duyệt phương án tuyến A')).toBeOnTheScreen()
     expect(server.posts('/approve')).toBe(1)
     expect(await screen.findByText('Đã lập kế hoạch')).toBeOnTheScreen()
@@ -100,11 +103,24 @@ describe('xem và duyệt đề xuất tuyến', () => {
   test('đề xuất giữ nguyên thứ tự nhưng đang có phương án xếp hàng: vẫn hỏi, và "Chưa duyệt" thì không gửi gì', async () => {
     const server = await open({ status: 'PLANNED', nextProposals: PROPOSALS, loadPlansStale: [false] })
     await optimize()
-    await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt tuyến B' }))
+    await screen.findByRole('button', { name: 'Duyệt tuyến B' })
+    await livePlanRead(server)
+    await fireEvent.press(button('Duyệt tuyến B'))
     expect(await screen.findByText('Duyệt tuyến B?')).toBeOnTheScreen()
     expect(screen.getByText(STALE_WARNING)).toBeOnTheScreen()
     await fireEvent.press(button('Chưa duyệt'))
     await waitFor(() => expect(screen.queryByText('Duyệt tuyến B?')).toBeNull())
+    expect(server.posts('/approve')).toBe(0)
+  })
+
+  test('chưa đọc được danh sách phương án xếp hàng: vẫn hỏi, bằng câu "nếu có"', async () => {
+    const server = await open({ status: 'PLANNED', nextProposals: PROPOSALS })
+    server.routes['GET /api/trips/14/load-plans'] = () => new Promise<never>(() => {})
+    await optimize()
+    await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt tuyến A' }))
+    expect(await screen.findByText('Duyệt tuyến A?')).toBeOnTheScreen()
+    expect(screen.getByText(/Nếu chuyến đang có phương án xếp hàng thì phương án đó sẽ lỗi thời/)).toBeOnTheScreen()
+    expect(screen.queryByText(STALE_WARNING)).toBeNull()
     expect(server.posts('/approve')).toBe(0)
   })
 
@@ -139,9 +155,11 @@ describe('xem và duyệt đề xuất tuyến', () => {
   })
 
   test('lệnh duyệt không tới nơi: nói lỗi, chưa đổi gì, bấm lại thì duyệt được', async () => {
-    await open({ status: 'PLANNED', nextProposals: PROPOSALS, nextApprove: 'lost' })
+    const server = await open({ status: 'PLANNED', nextProposals: PROPOSALS, nextApprove: 'lost' })
     await optimize()
-    await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt tuyến A' }))
+    await screen.findByRole('button', { name: 'Duyệt tuyến A' })
+    await livePlanRead(server)
+    await fireEvent.press(button('Duyệt tuyến A'))
     expect(await screen.findByText('Máy chủ phản hồi quá lâu. Thử lại sau.')).toBeOnTheScreen()
     expect(screen.queryByText(/Đã duyệt phương án tuyến/)).toBeNull()
     await waitFor(() => expect(button('Duyệt tuyến A')).toBeEnabled())

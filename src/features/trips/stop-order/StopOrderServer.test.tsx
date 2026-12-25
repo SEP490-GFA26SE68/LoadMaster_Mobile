@@ -131,6 +131,7 @@ describe('tự sắp lại', () => {
     expect(shownStops()).toEqual(['Điểm 1 / 3: Cửa hàng Biên Hoà', 'Điểm 2 / 3: Siêu thị Thủ Đức', 'Điểm 3 / 3: Kho Dĩ An'])
     expect(server.confirmed()).toEqual([])
 
+    await livePlanRead(server)
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(/Đã chốt thứ tự 3 điểm giao/)).toBeOnTheScreen()
     expect(server.confirmed()).toEqual([[103, 101, 102]])

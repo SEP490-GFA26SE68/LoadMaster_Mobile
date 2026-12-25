@@ -1,4 +1,4 @@
-import { configure, fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { act, configure, fireEvent, screen, waitFor } from '@testing-library/react-native'
 
 import { getMockDb, resetMockDb } from '@/data/mock-db'
 import { resetReadNotifications } from '@/features/bell/notification-read'
@@ -41,6 +41,8 @@ test('chuyến nháp chưa có toạ độ: tự sắp 3, 1, 2 rồi chốt thì
   await open(id)
   await fireEvent.press(button('Đưa Siêu thị Co.opmart Biên Hoà lên trước'))
   await fireEvent.press(button('Đưa Siêu thị Co.opmart Biên Hoà lên trước'))
+  // Kho mẫu đọc xong phương án xếp hàng rồi mới bấm: chưa đọc xong thì màn hỏi trước
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 100)))
   await fireEvent.press(button('Chốt thứ tự'))
   expect(await screen.findByText(/^Đã chốt thứ tự 3 điểm giao/)).toBeOnTheScreen()
   expect(await savedStops(id)).toEqual(['Siêu thị Co.opmart Biên Hoà', 'Cửa hàng Bách Hoá Xanh Thủ Đức', 'Kho Bách Hoá Xanh Dĩ An'])
