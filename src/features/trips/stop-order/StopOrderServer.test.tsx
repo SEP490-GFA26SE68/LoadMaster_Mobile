@@ -1,4 +1,4 @@
-import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
+import { configure, fireEvent, screen, within } from '@testing-library/react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
