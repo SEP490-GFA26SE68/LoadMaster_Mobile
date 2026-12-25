@@ -42,6 +42,11 @@ export const stopOrder = {
     other: 'No route could be calculated for this order. Press "Recalculate arrivals" to try again.',
     saved: 'The stop order is saved, so loading can still be optimized.',
   },
+  goals: {
+    SHORTEST: 'Shortest route',
+    AVOID_CONGESTION: 'Avoids rush-hour traffic',
+    DEADLINE_FIRST: 'Earliest deadlines first',
+  },
   dialog: {
     changeTitle: 'Change the stop order?',
     changeBody: 'This trip has load plans built for the current order. Confirming the new order makes them out of date: optimize loading again, then approve again.',

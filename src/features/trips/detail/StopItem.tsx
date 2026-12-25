@@ -21,8 +21,10 @@ import { RouteNode } from '@/components/RouteNode'
  * đọc, không bấm. Cả điểm là một phần tử đọc: tên đọc nói đủ những gì hiện ra, theo câu của bản web (thêm địa chỉ, số kiện đã dỡ và sự cố).
  * Chấm điểm nối với điểm kế tiếp bằng đường mảnh (`RouteNode`); điểm cuối không có đường nối.
  */
-export function StopItem({ stop, total, last, state, eta, missingCoordinates }: {
+export function StopItem({ stop, was, total, last, state, eta, missingCoordinates }: {
   stop: StopRow
+  /** Số của điểm theo thứ tự đang lưu, khi điểm vừa bị dời mà chưa lưu. */
+  was?: number
   total: number
   last: boolean
   state?: StopState
@@ -37,9 +39,11 @@ export function StopItem({ stop, total, last, state, eta, missingCoordinates }: 
   const packages = t('companyTrips.packageCount', { count: stop.packageCount })
   const weight = format.weight(stop.weightKg)
   const unloaded = state?.kind === 'current' ? t('trips.route.unloaded', { done: format.integer(state.unloaded), total: format.integer(stop.packageCount) }) : null
+  const moved = was === undefined ? null : t('stopOrder.was', { number: was })
   const issues = state && state.issues > 0 ? t('trips.route.issueTag', { count: state.issues }) : null
   const spoken = [
     t('trips.route.stop', { number: stop.number, total, name: stop.name, packages, weight }),
+    ...(moved ? [moved] : []),
     ...(stop.address ? [stop.address] : []),
     ...(stop.deadline ? [t('trips.route.deadlineA11y', { time: format.time(stop.deadline), date: format.date(stop.deadline) })] : []),
     ...(stop.priority ? [t('trips.route.priorityA11y', { priority: t(`companyTrips.priority.${stop.priority}`) })] : []),
@@ -56,6 +60,7 @@ export function StopItem({ stop, total, last, state, eta, missingCoordinates }: 
       accessible
       accessibilityLabel={spoken}
       last={last}
+      style={styles.node}
       mark={
         <View>
           <StopDot number={stop.number} />
@@ -67,6 +72,7 @@ export function StopItem({ stop, total, last, state, eta, missingCoordinates }: 
         </View>
       }>
         <AppText variant="label">{stop.name}</AppText>
+        {moved ? <AppText color={colors.text2}>{moved}</AppText> : null}
         {stop.address ? <AppText color={colors.text3}>{stop.address}</AppText> : null}
         <AppText color={stop.packageCount === 0 ? colors.text3 : colors.text2} style={styles.number}>
           {`${packages} · ${weight}`}
@@ -129,6 +135,8 @@ function StateLine({ state, unloaded, issues }: { state: StopState; unloaded: st
 }
 
 const useStyles = createStyles(({ colors, badgeTones }) => ({
+  // Đứng cạnh hai nút dời khi đang sắp thứ tự nên phải chiếm phần còn lại của hàng
+  node: { flex: 1 },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space[2], rowGap: space[1] },
   number: { fontVariant: ['tabular-nums'] },
   doneMark: {

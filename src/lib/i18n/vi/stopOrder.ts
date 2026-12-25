@@ -47,6 +47,12 @@ export const stopOrder = {
     other: 'Chưa tính được tuyến cho thứ tự này. Bấm "Tính lại giờ đến" để thử lại.',
     saved: 'Thứ tự giao đã lưu nên vẫn tối ưu xếp hàng được.',
   },
+  /** Mỗi đề xuất tuyến theo đuổi điều gì, nói ngắn cho màn điện thoại. */
+  goals: {
+    SHORTEST: 'Đường ngắn nhất',
+    AVOID_CONGESTION: 'Tránh kẹt giờ cao điểm',
+    DEADLINE_FIRST: 'Ưu tiên điểm có hạn sớm',
+  },
   dialog: {
     changeTitle: 'Đổi thứ tự điểm giao?',
     changeBody: 'Chuyến đang có phương án xếp hàng theo thứ tự cũ. Chốt thứ tự mới thì phương án đó lỗi thời: phải tối ưu xếp hàng lại rồi duyệt lại.',

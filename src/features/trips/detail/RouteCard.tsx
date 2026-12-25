@@ -5,17 +5,23 @@ import { View } from 'react-native'
 import { AppText } from '@/components/AppText'
 import { Card } from '@/components/Card'
 import { Chip, MockResultTag } from '@/components/Chip'
+import { DepotMark, RouteNode } from '@/components/RouteNode'
 import { useCan } from '@/features/auth/AuthProvider'
 import { useFormat, useT } from '@/lib/i18n'
 import { vnClock, type TripEta } from '@/lib/mock-db'
 import { createStyles, useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
+import { arrangedStops } from '../stop-order/arranged-stops'
+import { MoveButtons } from '../stop-order/MoveButtons'
+import { NoRouteNotice } from '../stop-order/NoRouteNotice'
+import { StopOrderActions } from '../stop-order/StopOrderActions'
+import { StopOrderChip, StopOrderGuide } from '../stop-order/StopOrderGuide'
+import type { StopOrder } from '../stop-order/useStopOrder'
 import { routeProgress, type RouteProgress } from '../trip-detail'
 import { stopRows } from '../trip-summary'
 import type { FullTripDetail } from '../trips-model'
 import { durationLabel, stopStates } from './route-view'
-import { DepotMark, RouteNode } from '@/components/RouteNode'
 import { StopItem } from './StopItem'
 
 /**
@@ -23,9 +29,10 @@ import { StopItem } from './StopItem'
  * rồi các điểm theo thứ tự đi. Xe chưa rời kho: đầu thẻ là thanh tuyến — tuyến đã tối ưu thì **MOCK RESULT**, quãng đường · thời gian,
  * giờ nghỉ bắt buộc, số điểm trễ hạn và câu nói giờ đến là ước lượng; mỗi điểm có giờ đến dự kiến và mức hạn (`getTripEta`). Xe đã rời
  * kho: đầu thẻ là số tổng hợp của việc giao (điểm đã giao, kiện đã dỡ, sự cố, giờ xuất phát), mỗi điểm có trạng thái giao; giờ đến tính
- * từ vị trí xe nằm ở màn Giám sát chuyến. Không bản đồ, không nút tối ưu tuyến (màn chỉ đọc).
+ * từ vị trí xe nằm ở màn Giám sát chuyến. Không bản đồ. Chuyến còn Nháp hoặc Đã lập kế hoạch thì điều phối viên giữ hoặc sắp lại thứ tự
+ * giao ngay trên các điểm này; đang sắp dở thì ẩn quãng đường và giờ đến vì chúng thuộc thứ tự cũ.
  */
-export function RouteCard({ detail }: { detail: FullTripDetail }) {
+export function RouteCard({ detail, order }: { readonly detail: FullTripDetail; readonly order: StopOrder }) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
@@ -39,44 +46,64 @@ export function RouteCard({ detail }: { detail: FullTripDetail }) {
   // Xe chưa rời kho: giờ đến của tuyến đã tối ưu. Đã rời kho: chỉ còn tiến độ giao thật
   const etas = useMemo(() => new Map((departed ? [] : (eta?.stops ?? [])).map((stop) => [stop.stopId, stop])), [departed, eta])
   const planning = trip.phase === 'planning'
+  const arranged = arrangedStops(stops, order.ids)
+  // Xe đã rời kho thì đầu thẻ là tiến độ giao; chuyến đã huỷ không còn cần tuyến
+  const noRoute = order.confirmed && eta === null && !departed && trip.phase !== 'cancelled'
+  const movable = order.editable && stops.length > 1
 
   return (
     <Card>
       <View style={styles.header}>
         <AppText variant="heading" accessibilityRole="header">
-          {t('trips.route.title')}
+          {t(planning ? 'stopOrder.title' : 'trips.route.title')}
         </AppText>
-        <AppText color={colors.text3}>{t('trips.route.count', { count: stops.length })}</AppText>
+        <View style={styles.line}>
+          <StopOrderChip order={order} />
+          <AppText color={colors.text3}>{t('trips.route.count', { count: stops.length })}</AppText>
+        </View>
       </View>
-      {progress ? <DeliverySummary progress={progress} /> : <PlanBar eta={eta} stopCount={stops.length} />}
+      <StopOrderGuide order={order} />
+      {progress ? <DeliverySummary progress={progress} /> : null}
+      {progress || order.changed || eta === null ? null : <PlanBar eta={eta} />}
+      {noRoute && !order.changed ? <NoRouteNotice order={order} stops={trip.stops} depot={trip.depot} /> : null}
+      {stops.length === 0 ? <AppText color={colors.text3}>{t('stopOrder.noStops')}</AppText> : null}
       {progress && trip.phase === 'delivering' && can('monitoring.view') ? <AppText color={colors.text3}>{t('companyTrips.detail.liveEta')}</AppText> : null}
       <View>
         <DepotRow name={trip.depot.name} departedAt={progress?.departedAt} departure={vnClock(new Date(trip.departureAt))} last={stops.length === 0} />
-        {stops.map((stop, index) => (
-          <StopItem
-            key={stop.id}
-            stop={stop}
-            total={stops.length}
-            last={index === stops.length - 1}
-            state={states?.[index]}
-            eta={etas.get(stop.id)}
-            missingCoordinates={planning && (stop.lat === undefined || stop.lng === undefined)}
-          />
+        {arranged.map((stop, index) => (
+          <View key={stop.id} style={styles.stop}>
+            <StopItem
+              stop={stop}
+              was={stop.was}
+              total={arranged.length}
+              last={index === arranged.length - 1}
+              state={states?.[index]}
+              eta={order.changed ? undefined : etas.get(stop.id)}
+              missingCoordinates={planning && (stop.lat === undefined || stop.lng === undefined)}
+            />
+            {movable ? (
+              <MoveButtons
+                name={stop.name}
+                first={index === 0}
+                last={index === arranged.length - 1}
+                disabled={order.busy}
+                onMove={(delta) => order.move(stop.id, delta)}
+              />
+            ) : null}
+          </View>
         ))}
       </View>
+      <StopOrderActions order={order} noRoute={noRoute} />
     </Card>
   )
 }
 
-/** Thanh tuyến khi xe chưa rời kho: quãng đường và thời gian của tuyến (số của mock), hoặc một câu nói chuyến chưa có tuyến. */
-function PlanBar({ eta, stopCount }: { eta: TripEta | null; stopCount: number }) {
+/** Thanh tuyến khi xe chưa rời kho: quãng đường và thời gian của tuyến (số của mock). Chuyến chưa có tuyến thì không có thanh này. */
+function PlanBar({ eta }: { eta: TripEta }) {
   const { colors } = useTheme()
   const styles = useStyles()
   const t = useT()
   const format = useFormat()
-  if (!eta) {
-    return <AppText color={colors.text3}>{t(stopCount === 0 ? 'stopOrder.noStops' : 'stopOrder.noRoute.title')}</AppText>
-  }
   const late = eta.missedStopIds.length
   return (
     <View style={styles.plan}>
@@ -158,6 +185,8 @@ function DepotRow({ name, departedAt, departure, last }: { name: string; departe
 
 const useStyles = createStyles(({ colors }) => ({
   header: { gap: space[1] },
+  // Hàng của một điểm: nội dung chiếm phần còn lại, hai nút dời đứng bên phải
+  stop: { flexDirection: 'row', columnGap: space[2] },
   plan: { gap: space[1], paddingVertical: space[3], borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSoft },
   summaryItem: {
     flexDirection: 'row',
