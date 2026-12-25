@@ -2,7 +2,7 @@ import { configure, fireEvent, screen, waitFor } from '@testing-library/react-na
 
 import { resetMockDb } from '@/data/mock-db'
 import { resetReadNotifications } from '@/features/bell/notification-read'
-import { fail } from '@/test/driver-backend'
+import { fail, type Reply } from '@/test/driver-backend'
 import { resetNativeMocks } from '@/test/native-mocks'
 import { MANAGER_EMAIL, renderOfficeScreen, type OfficeRenderOptions } from '@/test/office-flow'
 import { clearStored } from '@/test/render'
@@ -121,6 +121,8 @@ describe('mạng hỏng', () => {
 
   describe('chưa đọc được danh sách phương án xếp hàng: coi như còn phương án và hỏi trước, kể cả chuyến Nháp', () => {
     const ASKED = 'Đổi thứ tự điểm giao?'
+    const SURE = /^Chuyến đang có phương án xếp hàng theo thứ tự cũ/
+    const MAYBE = /^Nếu chuyến đang có phương án xếp hàng/
     test.each([
       ['đọc lỗi', () => fail(500)],
       ['chưa đọc xong', () => new Promise<never>(() => {})],
@@ -130,15 +132,39 @@ describe('mạng hỏng', () => {
       await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
       await fireEvent.press(button('Chốt thứ tự'))
       expect(await screen.findByText(ASKED)).toBeOnTheScreen()
+      expect(screen.getByText(MAYBE)).toBeOnTheScreen()
+      expect(screen.queryByText(SURE)).toBeNull()
       expect(server.confirmed()).toHaveLength(0)
+    })
+
+    test('đọc được là còn phương án thì nói chắc', async () => {
+      const server = await open({ loadPlansStale: [false] })
+      await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+      await livePlanRead(server)
+      await fireEvent.press(button('Chốt thứ tự'))
+      expect(await screen.findByText(ASKED)).toBeOnTheScreen()
+      expect(screen.getByText(SURE)).toBeOnTheScreen()
+      expect(screen.queryByText(MAYBE)).toBeNull()
     })
   })
 
   describe('đã lưu mà mất câu trả lời: nói đúng về phương án xếp hàng', () => {
     const DONE = 'Đã chốt thứ tự 3 điểm giao'
-    const change = async (patch: Partial<TripServerState>) => {
+    const PLANS = 'GET /api/trips/14/load-plans'
+    /** `unread`: câu trả lời của lần đọc phương án trước khi bấm, để app chưa biết chuyến có phương án hay không. */
+    const change = async (patch: Partial<TripServerState>, unread?: () => Reply | Promise<Reply>) => {
       const server = await open({ status: 'PLANNED', route: true, loadPlansStale: [false], nextConfirm: 'replyLost', ...patch })
+      const read = server.routes[PLANS]!
+      if (unread) {
+        server.routes[PLANS] = unread
+        const { afterWrite } = server.state
+        server.state.afterWrite = () => {
+          server.routes[PLANS] = read
+          afterWrite?.()
+        }
+      }
       await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+      if (!unread) await livePlanRead(server)
       await fireEvent.press(button('Chốt thứ tự'))
       await fireEvent.press(await screen.findByRole('button', { name: 'Chốt thứ tự mới' }))
       await screen.findByText(new RegExp(DONE))
@@ -161,6 +187,34 @@ describe('mạng hỏng', () => {
       await change({ afterWrite: () => { mockServer!.state.loadPlansStale = [true, false] } })
       expect(screen.getByText(DONE)).toBeOnTheScreen()
       expect(screen.queryByText(STALE)).toBeNull()
+    })
+
+    const never = () => new Promise<never>(() => {})
+    const readAgain = (server: TripServer, before: number) =>
+      waitFor(() => expect(server.calls.filter((call) => call.path.endsWith('/load-plans')).length).toBeGreaterThan(before))
+
+    test.each([
+      ['chưa đọc xong', never],
+      ['đọc lỗi', () => fail(500)],
+    ])('chuyến không có phương án nào, lúc bấm %s: không nói lỗi thời', async (_name, unread) => {
+      const server = await change({ loadPlansStale: [] }, unread)
+      await readAgain(server, 1)
+      await livePlanRead(server)
+      expect(screen.getByText(DONE)).toBeOnTheScreen()
+      expect(screen.queryByText(STALE)).toBeNull()
+    })
+
+    test('lúc bấm chưa đọc được và đọc lại cũng không được: không biết thì không nói', async () => {
+      const server = await change({ afterWrite: () => { mockServer!.routes[PLANS] = () => fail(500) } }, () => fail(500))
+      await readAgain(server, 1)
+      await livePlanRead(server)
+      expect(screen.getByText(DONE)).toBeOnTheScreen()
+      expect(screen.queryByText(STALE)).toBeNull()
+    })
+
+    test('lúc bấm chưa đọc xong, đọc lại thấy phương án đã lỗi thời: nói phải xếp hàng lại', async () => {
+      await change({}, never)
+      expect(await screen.findByText(STALE)).toBeOnTheScreen()
     })
 
     test('chốt đúng thứ tự cũ: không nói gì về phương án xếp hàng', async () => {

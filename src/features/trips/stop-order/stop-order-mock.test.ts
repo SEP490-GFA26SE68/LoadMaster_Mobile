@@ -27,7 +27,7 @@ test('mọi lệnh đòi phiên', async () => {
   await expect(api.confirmStopOrder(READY_TRIP, ['STOP-01'])).rejects.toMatchObject({ code: 'NOT_SIGNED_IN' })
   await expect(api.optimizeRoute(READY_TRIP)).rejects.toMatchObject({ code: 'NOT_SIGNED_IN' })
   await expect(api.fetchActiveRoute(READY_TRIP)).rejects.toMatchObject({ code: 'NOT_SIGNED_IN' })
-  await expect(api.fetchHasLivePlan(READY_TRIP)).rejects.toMatchObject({ code: 'NOT_SIGNED_IN' })
+  await expect(api.fetchLoadPlanState(READY_TRIP)).rejects.toMatchObject({ code: 'NOT_SIGNED_IN' })
 })
 
 test('chuyến nháp chưa có toạ độ: chốt 3, 1, 2 là chuyến đã lập kế hoạch, không giờ đến nào', async () => {
@@ -53,14 +53,14 @@ test('chuyến nháp chưa có toạ độ: chốt 3, 1, 2 là chuyến đã l�
 
 test('đổi thứ tự của chuyến đã có phương án: phương án cũ lỗi thời', async () => {
   await signIn(DISPATCHER_EMAIL)
-  await expect(api.fetchHasLivePlan(READY_TRIP)).resolves.toBe(true)
+  await expect(api.fetchLoadPlanState(READY_TRIP)).resolves.toBe('live')
   await expect(api.fetchActiveRoute(READY_TRIP)).resolves.toEqual({ distanceKm: expect.any(Number), totalMinutes: expect.any(Number) })
 
   const ids = (await storedTrip(READY_TRIP)).stops.map((stop) => stop.id)
   const outcome = await api.confirmStopOrder(READY_TRIP, [...ids].reverse())
   expect(outcome).toMatchObject({ orderChanged: true, loadPlansMarkedStale: true, routeAvailable: true, notices: [] })
   expect(outcome.stops.every((stop) => stop.plannedArrival !== undefined)).toBe(true)
-  await expect(api.fetchHasLivePlan(READY_TRIP)).resolves.toBe(false)
+  await expect(api.fetchLoadPlanState(READY_TRIP)).resolves.toBe('stale')
 })
 
 test('tối ưu tuyến áp thứ tự ngay, không sinh đề xuất chờ duyệt', async () => {

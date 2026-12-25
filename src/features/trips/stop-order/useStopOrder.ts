@@ -7,11 +7,11 @@ import { dataErrorMessage, useT, type TFunction } from '@/lib/i18n'
 
 import { mergeDraft, moveStop, sameOrder } from '../stop-order-draft'
 import type { TripDetail } from '../trips-model'
-import type { StopOrderNotice, StopOrderOutcome } from './stop-order-model'
+import { mayHaveLivePlan, type LoadPlanState, type StopOrderNotice, type StopOrderOutcome } from './stop-order-model'
 import {
   isWritingStopOrder,
   useConfirmStopOrder,
-  useHasLivePlan,
+  useLoadPlanState,
   useOptimizeRoute,
   useWritingStopOrder,
   type ConfirmInput,
@@ -37,7 +37,8 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
   const client = useQueryClient()
   const [draft, setDraft] = useState<readonly string[] | null>(null)
   const [moved, setMoved] = useState<{ readonly id: string; readonly number: number } | null>(null)
-  const [asking, setAsking] = useState(false)
+  // Phương án xếp hàng lúc hỏi: tờ giữ nguyên lời trong lúc chuyến đang được đọc lại; `null` là không hỏi
+  const [asked, setAsked] = useState<LoadPlanState | null>(null)
   const confirm = useConfirmStopOrder(tripId)
   const optimize = useOptimizeRoute(tripId)
   const busy = useWritingStopOrder(tripId)
@@ -53,8 +54,7 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
   // Hết giờ chờ hay mất mạng mà đọc lại thấy chuyến đã lập kế hoạch theo đúng thứ tự vừa gửi: lệnh đã tới máy chủ, không phải lỗi
   const savedAnyway =
     sent !== undefined && !sent.recalculate && detail?.status === 'PLANNED' && isTransientError(confirm.error) && sameOrder(sent.stopIds, savedIds)
-  const livePlan = useHasLivePlan(tripId, editable && (changed || savedAnyway))
-  const losesPlans = changed && livePlan !== false
+  const plans = useLoadPlanState(tripId, editable && (changed || savedAnyway))
 
   // Vừa chốt xong, vừa dời về đúng chỗ cũ, hay chuyến đã sang kho: không còn gì đang sắp dở
   if (draft !== null && (!editable || !changed)) {
@@ -64,7 +64,7 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
 
   const send = (input: ConfirmInput) => {
     if (isWritingStopOrder(client, tripId)) return
-    confirm.mutate(input, { onSettled: () => setAsking(false) })
+    confirm.mutate(input, { onSettled: () => setAsked(null) })
   }
   const forget = () => {
     if (!confirm.isIdle) confirm.reset()
@@ -99,10 +99,11 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
     /** Lần tối ưu tuyến của chuyến, chạy độc lập với việc chốt. */
     optimize,
     moved: moved === null || !changed ? null : { name: nameOf(moved.id), number: moved.number },
-    asking,
-    // Không có câu trả lời nên không có cờ của máy chủ: đọc lại vẫn còn phương án dùng được thì không nói lỗi thời
+    asking: asked !== null,
+    /** Hỏi khi chắc chuyến còn phương án xếp hàng dùng được; `false` là chưa đọc được nên chỉ nói "nếu có". */
+    surelyLosesPlans: asked === 'live',
     result: savedAnyway
-      ? ({ kind: 'saved', count: sent.stopIds.length, plansStale: sent.losesPlans && livePlan !== true } as const)
+      ? ({ kind: 'saved', count: sent.stopIds.length, plansStale: staledUnheard(sent, plans) } as const)
       : resultOf(sent, confirm.data),
     error: confirm.error === null || savedAnyway ? null : confirmError(confirm.error, detail?.status, t),
     /** Lý do chưa có tuyến máy chủ vừa nói; mở lại màn thì không còn. */
@@ -122,10 +123,10 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
     /** Bỏ bản đang sắp vì thứ tự vừa đổi theo cách khác (duyệt tuyến, tối ưu tuyến ở kho mẫu). */
     drop,
     /** Chốt thứ tự đang hiện; thứ tự đổi mà còn phương án xếp hàng dùng được thì hỏi trước. */
-    submit: () => (losesPlans ? setAsking(true) : send({ stopIds: ids, recalculate: false, losesPlans })),
-    confirmChange: () => send({ stopIds: ids, recalculate: false, losesPlans }),
-    cancelChange: () => setAsking(false),
-    recalculate: () => send({ stopIds: savedIds, recalculate: true, losesPlans: false }),
+    submit: () => (changed && mayHaveLivePlan(plans) ? setAsked(plans) : send({ stopIds: ids, recalculate: false, reorders: changed, plans })),
+    confirmChange: () => send({ stopIds: ids, recalculate: false, reorders: changed, plans }),
+    cancelChange: () => setAsked(null),
+    recalculate: () => send({ stopIds: savedIds, recalculate: true, reorders: false, plans }),
     dismiss: forget,
   }
 }
@@ -133,6 +134,15 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
 function savedStops(detail: TripDetail | undefined): readonly { readonly id: string; readonly name: string }[] {
   if (detail === undefined) return []
   return detail.kind === 'full' ? detail.trip.stops : detail.stops
+}
+
+/**
+ * Lệnh đã lưu mà mất câu trả lời nên không có cờ của máy chủ: chỉ nói phương án lỗi thời khi biết chắc. Lúc bấm còn phương án dùng được mà
+ * đọc lại không thấy cái nào dùng được, hoặc lúc bấm chưa đọc được mà đọc lại thấy mọi cái đã lỗi thời. Không biết cả hai lần thì không nói.
+ */
+function staledUnheard(sent: ConfirmInput, now: LoadPlanState): boolean {
+  if (!sent.reorders) return false
+  return sent.plans === 'live' ? now !== 'live' : sent.plans === 'unknown' && now === 'stale'
 }
 
 function resultOf(sent: ConfirmInput | undefined, outcome: StopOrderOutcome | undefined): StopOrderResult | null {

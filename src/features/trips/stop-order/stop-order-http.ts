@@ -5,6 +5,7 @@ import { tripIdOf } from '../trips-http'
 import type { StopOrderApi } from './stop-order-api'
 import type { ActiveRouteDto, ConfirmStopOrderDto, LivePlansDto, RouteJobDto, RoutePlanSummaryDto } from './stop-order-http-dto'
 import {
+  loadPlanStateOf,
   ROUTE_OBJECTIVES,
   STOP_ORDER_WARNINGS,
   type RouteFigures,
@@ -83,11 +84,11 @@ export function httpStopOrderApi({ client = api, wait = pause, now = Date.now }:
     },
 
     // GET /api/trips/{id}/load-plans
-    async fetchHasLivePlan(tripId) {
+    async fetchLoadPlanState(tripId) {
       const http = client()
       const id = await tripIdOf(http, tripId)
       const dto = await http.get<LivePlansDto | null>(`/api/trips/${id}/load-plans`)
-      return (dto?.plans ?? []).some((plan) => plan.stale !== true)
+      return loadPlanStateOf((dto?.plans ?? []).map((plan) => plan.stale === true))
     },
   }
 }

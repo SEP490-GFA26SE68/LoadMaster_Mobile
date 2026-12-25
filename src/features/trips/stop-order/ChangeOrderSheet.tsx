@@ -9,7 +9,7 @@ import { space } from '@/theme/tokens'
 import { OrderCompare } from './OrderCompare'
 import type { StopOrder } from './useStopOrder'
 
-/** Hỏi một lần trước khi chốt thứ tự mới của chuyến đang có phương án xếp hàng dùng được: chốt xong phương án đó lỗi thời. */
+/** Hỏi một lần trước khi chốt thứ tự mới của chuyến đang có, hoặc có thể đang có, phương án xếp hàng dùng được: chốt xong phương án đó lỗi thời. */
 export function ChangeOrderSheet({ order }: { readonly order: StopOrder }) {
   const t = useT()
   const styles = useStyles()
@@ -19,7 +19,7 @@ export function ChangeOrderSheet({ order }: { readonly order: StopOrder }) {
       onClose={order.cancelChange}
       busy={order.confirming}
       title={t('stopOrder.dialog.changeTitle')}
-      description={t('stopOrder.dialog.changeBody')}
+      description={t(order.surelyLosesPlans ? 'stopOrder.dialog.changeBody' : 'stopOrder.dialog.staleIfAny')}
       footer={
         <View style={styles.buttons}>
           <Button write loading={order.confirming} onPress={order.confirmChange}>

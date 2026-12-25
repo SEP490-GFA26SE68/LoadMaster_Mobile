@@ -11,7 +11,8 @@ import { createStyles, useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
 import type { StopOrder } from './useStopOrder'
-import { hasRouteProposals, useHasLivePlan } from './useStopOrderQueries'
+import { mayHaveLivePlan } from './stop-order-model'
+import { hasRouteProposals, useLoadPlanState } from './useStopOrderQueries'
 
 /**
  * "Tối ưu tuyến", việc tuỳ chọn. Máy chủ chỉ tính ra các đề xuất chờ duyệt nên bấm là chạy, kể cả khi đang sắp dở; dịch vụ bản đồ lỗi thì
@@ -25,8 +26,8 @@ export function OptimizeRoute({ order }: { readonly order: StopOrder }) {
   const { optimize } = order
   const [asking, setAsking] = useState(false)
   const proposes = hasRouteProposals()
-  const hasLivePlan = useHasLivePlan(order.tripId, !proposes) !== false
-  const asks = !proposes && (order.changed || hasLivePlan)
+  const plans = useLoadPlanState(order.tripId, !proposes)
+  const asks = !proposes && (order.changed || mayHaveLivePlan(plans))
   const run = () => {
     setAsking(false)
     if (!proposes) order.drop()
@@ -53,7 +54,7 @@ export function OptimizeRoute({ order }: { readonly order: StopOrder }) {
         onClose={() => setAsking(false)}
         title={t('stopOrder.dialog.optimizeTitle')}
         description={[
-          ...(hasLivePlan ? [t('stopOrder.dialog.optimizeBody')] : []),
+          ...(mayHaveLivePlan(plans) ? [t(plans === 'live' ? 'stopOrder.dialog.optimizeBody' : 'stopOrder.dialog.optimizeIfAny')] : []),
           ...(order.changed ? [t('stopOrder.dialog.optimizeDraft')] : []),
         ].join(' ')}
         footer={

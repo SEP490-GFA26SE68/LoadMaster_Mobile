@@ -10,18 +10,18 @@ import {
   approveRouteProposal,
   confirmStopOrder,
   fetchActiveRoute,
-  fetchHasLivePlan,
+  fetchLoadPlanState,
   fetchRouteProposals,
   optimizeRoute,
   routeProposalsSupported,
 } from './stop-order-api'
-import type { RouteJobStatus, StopOrderOutcome } from './stop-order-model'
+import type { KnownLoadPlanState, LoadPlanState, RouteJobStatus, StopOrderOutcome } from './stop-order-model'
 
 /** Mọi khoá nằm dưới khoá của chuyến, nên lệnh ghi nào của chuyến cũng làm mới chúng cùng lượt. */
 const stopOrderKeys = {
   activeRoute: (tripId: string) => [...tripKeys.trip(tripId), 'active-route'] as const,
   proposals: (tripId: string) => [...tripKeys.trip(tripId), 'route-proposals'] as const,
-  livePlan: (tripId: string) => [...tripKeys.trip(tripId), 'live-plan'] as const,
+  loadPlans: (tripId: string) => [...tripKeys.trip(tripId), 'load-plan-state'] as const,
   /** Tiền tố chung của hai lệnh ghi đổi thứ tự (chốt, duyệt đề xuất): mỗi lúc một lệnh. */
   writes: (tripId: string) => [...tripKeys.trip(tripId), 'stop-order'] as const,
   /** Tối ưu tuyến có thể chờ dịch vụ bản đồ rất lâu nên đứng riêng: trong lúc đó vẫn chốt thứ tự được. */
@@ -46,12 +46,9 @@ export function useRouteProposals(tripId: string, enabled: boolean) {
   return useQuery({ queryKey: stopOrderKeys.proposals(tripId), queryFn: () => fetchRouteProposals(tripId), enabled, staleTime: 0 })
 }
 
-/**
- * Chuyến còn phương án xếp hàng chưa lỗi thời, tức đổi thứ tự giao là mất nó. `undefined` là chưa đọc được: nơi hỏi trước coi như có,
- * kể cả chuyến Nháp — thà hỏi thừa một câu còn hơn làm phương án lỗi thời mà không nói trước.
- */
-export function useHasLivePlan(tripId: string, enabled: boolean): boolean | undefined {
-  return useQuery({ queryKey: stopOrderKeys.livePlan(tripId), queryFn: () => fetchHasLivePlan(tripId), enabled, staleTime: 0 }).data
+/** Trạng thái phương án xếp hàng của chuyến; `unknown` là chưa đọc được. */
+export function useLoadPlanState(tripId: string, enabled: boolean): LoadPlanState {
+  return useQuery({ queryKey: stopOrderKeys.loadPlans(tripId), queryFn: () => fetchLoadPlanState(tripId), enabled, staleTime: 0 }).data ?? 'unknown'
 }
 
 /** Đang có lệnh chốt hoặc duyệt chạy, kể cả lệnh bấm từ lần mở màn trước. */
@@ -70,8 +67,10 @@ export type ConfirmInput = {
   readonly stopIds: readonly string[]
   /** Gửi lại đúng thứ tự đang lưu để máy chủ tính lại giờ đến. */
   readonly recalculate: boolean
-  /** Lúc bấm: lệnh này đổi thứ tự và chuyến còn (hoặc chưa biết có còn) phương án xếp hàng dùng được. */
-  readonly losesPlans: boolean
+  /** Lệnh này đổi thứ tự đang lưu. */
+  readonly reorders: boolean
+  /** Phương án xếp hàng của chuyến lúc bấm, theo lần đọc gần nhất. */
+  readonly plans: LoadPlanState
 }
 
 /** Chốt thứ tự điểm giao. Gửi lại cùng thứ tự không đổi gì, nên hết giờ chờ thì bấm lại được. */
@@ -82,7 +81,7 @@ export function useConfirmStopOrder(tripId: string) {
     mutationFn: ({ stopIds }: ConfirmInput) => confirmStopOrder(tripId, stopIds),
     onSettled: (outcome, error) => {
       // Không biết lệnh đã lưu hay chưa: bỏ điều đang nhớ về phương án xếp hàng, chỉ tin lần đọc sau đó
-      if (isTransientError(error)) void client.resetQueries({ queryKey: stopOrderKeys.livePlan(tripId), exact: true })
+      if (isTransientError(error)) void client.resetQueries({ queryKey: stopOrderKeys.loadPlans(tripId), exact: true })
       const written = outcome !== undefined && showOutcome(client, tripId, outcome)
       const shown = refreshTrip(client, tripId)
       // Màn đã hiện thứ tự máy chủ vừa trả: lần đọc lại chạy ngầm. Không thì chờ nó, để màn không hiện thứ tự cũ sau khi báo xong
@@ -103,7 +102,7 @@ function showOutcome(client: QueryClient, tripId: string, outcome: StopOrderOutc
   // Quãng đường đang hiện là của thứ tự cũ, hoặc đang ghi "chưa có tuyến": bỏ đi và đọc số mới
   else if (outcome.orderChanged || client.getQueryData(activeRoute) === null) void client.resetQueries({ queryKey: activeRoute, exact: true })
   // Cờ riêng: phương án có thể lỗi thời dù thứ tự không đổi (lệch xe, lệch tập kiện)
-  if (outcome.loadPlansMarkedStale) client.setQueryData(stopOrderKeys.livePlan(tripId), false)
+  if (outcome.loadPlansMarkedStale) client.setQueryData<KnownLoadPlanState>(stopOrderKeys.loadPlans(tripId), 'stale')
   return true
 }
 

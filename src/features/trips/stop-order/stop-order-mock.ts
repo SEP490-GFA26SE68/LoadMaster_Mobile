@@ -3,6 +3,7 @@ import { notSupported } from '@/lib/office-backend'
 
 import { sessionDb } from '../trips-mock'
 import type { StopOrderApi } from './stop-order-api'
+import { loadPlanStateOf } from './stop-order-model'
 
 /** Nguồn kho mẫu, như bản web: kho tự kiểm vai trò, tập điểm và pha của chuyến; tối ưu tuyến áp thứ tự ngay nên không có đề xuất để duyệt. */
 export function mockStopOrderApi(): StopOrderApi {
@@ -27,10 +28,10 @@ export function mockStopOrderApi(): StopOrderApi {
     },
     fetchRouteProposals: notSupported,
     approveRouteProposal: notSupported,
-    async fetchHasLivePlan(tripId) {
+    async fetchLoadPlanState(tripId) {
       const db = sessionDb()
       const [trip, revisions] = await Promise.all([db.getTrip(tripId), db.listRevisions(tripId)])
-      return revisions.some((revision) => !isStale(revision, trip))
+      return loadPlanStateOf(revisions.map((revision) => isStale(revision, trip)))
     },
   }
 }

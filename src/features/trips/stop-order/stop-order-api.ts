@@ -5,13 +5,13 @@
  *   fetchActiveRoute       GET /api/trips/{id}/route-plans/active
  *   fetchRouteProposals    GET /api/trips/{id}/route-plans
  *   approveRouteProposal   POST /api/route-plans/{id}/approve
- *   fetchHasLivePlan       GET /api/trips/{id}/load-plans
+ *   fetchLoadPlanState     GET /api/trips/{id}/load-plans
  */
 import { createAdapter } from '@/data/adapter'
 
 import { httpStopOrderApi } from './stop-order-http'
 import { mockStopOrderApi } from './stop-order-mock'
-import type { RouteFigures, RouteJobStatus, RouteProposal, StopOrderOutcome } from './stop-order-model'
+import type { KnownLoadPlanState, RouteFigures, RouteJobStatus, RouteProposal, StopOrderOutcome } from './stop-order-model'
 
 /** Thứ tự điểm giao và tuyến của một chuyến. Chuyến không cần có tuyến: chốt thứ tự là đủ để xếp hàng và giao. */
 export type StopOrderApi = {
@@ -29,8 +29,8 @@ export type StopOrderApi = {
   /** Đề xuất của mọi lần tối ưu, lần mới nhất trước. */
   fetchRouteProposals(tripId: string): Promise<RouteProposal[]>
   approveRouteProposal(proposalId: string): Promise<void>
-  /** Chuyến còn phương án xếp hàng chưa lỗi thời: đổi thứ tự giao là phương án đó lỗi thời. */
-  fetchHasLivePlan(tripId: string): Promise<boolean>
+  /** Chuyến chưa có phương án xếp hàng nào, mọi cái đã lỗi thời, hay còn cái dùng được — đổi thứ tự giao là cái đó lỗi thời. */
+  fetchLoadPlanState(tripId: string): Promise<KnownLoadPlanState>
 }
 
 const adapter = createAdapter<StopOrderApi>('trips', { mock: () => mockStopOrderApi(), http: () => httpStopOrderApi() })
@@ -65,6 +65,6 @@ export function approveRouteProposal(proposalId: string): Promise<void> {
 }
 
 // GET /api/trips/{id}/load-plans
-export function fetchHasLivePlan(tripId: string): Promise<boolean> {
-  return adapter().fetchHasLivePlan(tripId)
+export function fetchLoadPlanState(tripId: string): Promise<KnownLoadPlanState> {
+  return adapter().fetchLoadPlanState(tripId)
 }

@@ -205,9 +205,10 @@ describe('đề xuất tuyến', () => {
   })
 })
 
-test('phương án xếp hàng còn hiệu lực: có ít nhất một bản chưa lỗi thời', async () => {
-  const live = (data: unknown) => source({ 'GET /api/trips/14/load-plans': () => ok(data) }).api.fetchHasLivePlan('TRIP-0014')
-  expect(await live({ approvedPlanId: null, plans: [{ id: 1, stale: true }, { id: 2, stale: false }] })).toBe(true)
-  expect(await live({ approvedPlanId: 1, plans: [{ id: 1, stale: true }] })).toBe(false)
-  expect(await live({ approvedPlanId: null, plans: null })).toBe(false)
+test('phương án xếp hàng của chuyến: còn cái dùng được, mọi cái đã lỗi thời, hay chưa có cái nào', async () => {
+  const state = (data: unknown) => source({ 'GET /api/trips/14/load-plans': () => ok(data) }).api.fetchLoadPlanState('TRIP-0014')
+  expect(await state({ approvedPlanId: null, plans: [{ id: 1, stale: true }, { id: 2, stale: false }] })).toBe('live')
+  expect(await state({ approvedPlanId: 1, plans: [{ id: 1, stale: true }] })).toBe('stale')
+  expect(await state({ approvedPlanId: null, plans: [] })).toBe('none')
+  expect(await state({ approvedPlanId: null, plans: null })).toBe('none')
 })

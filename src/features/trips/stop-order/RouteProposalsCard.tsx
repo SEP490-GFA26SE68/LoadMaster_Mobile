@@ -10,9 +10,9 @@ import { useTheme } from '@/theme/theme'
 import { ApproveRouteSheet, type AskedRoute } from './ApproveRouteSheet'
 import { approvalQuestion, isOutdatedRun, proposalRuns } from './route-proposals'
 import { RouteProposalItem } from './RouteProposalItem'
-import type { RouteProposal } from './stop-order-model'
+import { mayHaveLivePlan, type RouteProposal } from './stop-order-model'
 import type { StopOrder } from './useStopOrder'
-import { hasRouteProposals, isWritingStopOrder, useApproveRouteProposal, useHasLivePlan, useRouteProposals } from './useStopOrderQueries'
+import { hasRouteProposals, isWritingStopOrder, useApproveRouteProposal, useLoadPlanState, useRouteProposals } from './useStopOrderQueries'
 
 /**
  * Đề xuất của lần tối ưu tuyến gần nhất, cùng đề xuất đang dùng nếu nó thuộc lần cũ hơn. Chuyến chưa tối ưu tuyến lần nào thì không có thẻ:
@@ -26,7 +26,7 @@ export function RouteProposalsCard({ order }: { readonly order: StopOrder }) {
   const [asked, setAsked] = useState<AskedRoute | null>(null)
   const proposals = useRouteProposals(tripId, order.planning && hasRouteProposals())
   const runs = proposalRuns(proposals.data ?? [])
-  const hasLivePlan = useHasLivePlan(tripId, editable && runs.length > 0) !== false
+  const plans = useLoadPlanState(tripId, editable && runs.length > 0)
   const approve = useApproveRouteProposal(tripId)
   const [latest, ...older] = runs
   if (latest === undefined) return null
@@ -43,9 +43,9 @@ export function RouteProposalsCard({ order }: { readonly order: StopOrder }) {
     })
   }
   const ask = (proposal: RouteProposal) => {
-    const question = approvalQuestion(proposal, savedIds, hasLivePlan)
+    const question = approvalQuestion(proposal, savedIds, mayHaveLivePlan(plans))
     if (question === null) send(proposal)
-    else setAsked({ proposal, before: savedIds, reorders: question === 'order', stalesPlans: hasLivePlan })
+    else setAsked({ proposal, before: savedIds, reorders: question === 'order', plans })
   }
   const inUse = older.flatMap((run) => run.proposals).filter((proposal) => proposal.approved)
   const outdated = isOutdatedRun(latest.proposals, savedIds)

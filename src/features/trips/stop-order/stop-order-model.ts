@@ -42,3 +42,20 @@ export type RouteObjective = (typeof ROUTE_OBJECTIVES)[number]
 
 /** `RETRY`: dịch vụ bản đồ lỗi, máy chủ giữ yêu cầu và tự chạy lại. */
 export type RouteJobStatus = 'WAITING' | 'RETRY'
+
+/** Phương án xếp hàng của một chuyến: chưa có cái nào, mọi cái đã lỗi thời, hay còn cái dùng được. */
+export type KnownLoadPlanState = 'none' | 'stale' | 'live'
+/** `unknown`: chưa đọc được, tức chưa biết có hay không. */
+export type LoadPlanState = 'unknown' | KnownLoadPlanState
+
+/** `stale`: từng phương án của chuyến có lỗi thời không. */
+export function loadPlanStateOf(stale: readonly boolean[]): KnownLoadPlanState {
+  if (stale.length === 0) return 'none'
+  return stale.every(Boolean) ? 'stale' : 'live'
+}
+
+/**
+ * Có phải hỏi trước khi làm phương án lỗi thời không. Chưa đọc được thì coi như có, kể cả chuyến Nháp: thà hỏi thừa một câu còn hơn làm
+ * phương án lỗi thời mà không nói trước.
+ */
+export const mayHaveLivePlan = (plans: LoadPlanState): boolean => plans === 'live' || plans === 'unknown'

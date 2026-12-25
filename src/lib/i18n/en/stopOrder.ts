@@ -53,6 +53,7 @@ export const stopOrder = {
   dialog: {
     changeTitle: 'Change the stop order?',
     changeBody: 'This trip has load plans built for the current order. Confirming the new order makes them out of date: optimize loading again, then approve again.',
+    staleIfAny: 'If this trip has load plans, they will be out of date: optimize loading again, then approve again.',
     approveTitle: 'Route {label} changes the stop order',
     approveBody: 'Approving this route makes the trip deliver in the new order below.',
     approveStale: 'The current load plans will be out of date: optimize loading again, then approve again.',
@@ -61,6 +62,7 @@ export const stopOrder = {
     approveLater: 'Not now',
     optimizeTitle: 'Route optimization may change the stop order',
     optimizeBody: 'This trip has load plans. If the stop order changes, they become out of date: optimize loading again, then approve again.',
+    optimizeIfAny: 'If this trip has load plans and the stop order changes, they become out of date: optimize loading again, then approve again.',
     optimizeDraft: 'The order you are arranging is not confirmed, so it will be lost.',
     compare: 'Current and new order',
     before: 'Current order',

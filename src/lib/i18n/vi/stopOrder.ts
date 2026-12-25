@@ -59,6 +59,8 @@ export const stopOrder = {
   dialog: {
     changeTitle: 'Đổi thứ tự điểm giao?',
     changeBody: 'Chuyến đang có phương án xếp hàng theo thứ tự cũ. Chốt thứ tự mới thì phương án đó lỗi thời: phải tối ưu xếp hàng lại rồi duyệt lại.',
+    /** Chưa đọc được danh sách phương án: hỏi trước nhưng không nói chắc là có. Dùng cả khi chốt lẫn khi duyệt tuyến. */
+    staleIfAny: 'Nếu chuyến đang có phương án xếp hàng thì phương án đó sẽ lỗi thời: phải tối ưu xếp hàng lại rồi duyệt lại.',
     approveTitle: 'Tuyến {label} đổi thứ tự điểm giao',
     approveBody: 'Duyệt tuyến này là chuyến giao theo thứ tự mới bên dưới.',
     approveStale: 'Phương án xếp hàng đang có sẽ lỗi thời: phải tối ưu xếp hàng lại rồi duyệt lại.',
@@ -67,6 +69,7 @@ export const stopOrder = {
     approveLater: 'Chưa duyệt',
     optimizeTitle: 'Tối ưu tuyến có thể đổi thứ tự giao',
     optimizeBody: 'Chuyến đang có phương án xếp hàng. Thứ tự giao đổi thì phương án đó lỗi thời: phải tối ưu xếp hàng lại rồi duyệt lại.',
+    optimizeIfAny: 'Nếu chuyến đang có phương án xếp hàng, thứ tự giao đổi thì phương án đó lỗi thời: phải tối ưu xếp hàng lại rồi duyệt lại.',
     optimizeDraft: 'Thứ tự bạn đang sắp chưa chốt nên sẽ mất.',
     compare: 'So thứ tự cũ và mới',
     before: 'Thứ tự đang có',

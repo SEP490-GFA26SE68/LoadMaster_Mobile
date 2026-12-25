@@ -7,7 +7,7 @@ import { createStyles } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
 import { OrderCompare } from './OrderCompare'
-import type { RouteProposal } from './stop-order-model'
+import { mayHaveLivePlan, type LoadPlanState, type RouteProposal } from './stop-order-model'
 
 /** Câu hỏi chụp lúc bấm duyệt: tờ giữ nguyên lời trong lúc chuyến đang được đọc lại theo thứ tự mới. */
 export type AskedRoute = {
@@ -16,8 +16,8 @@ export type AskedRoute = {
   readonly before: readonly string[]
   /** Duyệt xong thì chuyến giao theo thứ tự khác `before`. */
   readonly reorders: boolean
-  /** Chuyến còn phương án xếp hàng dùng được, duyệt xong là mất. */
-  readonly stalesPlans: boolean
+  /** Phương án xếp hàng của chuyến lúc hỏi: còn cái dùng được thì duyệt xong là mất. */
+  readonly plans: LoadPlanState
 }
 
 type ApproveRouteSheetProps = {
@@ -43,7 +43,7 @@ export function ApproveRouteSheet({ asked, nameOf, pending, onApprove, onClose }
       title={t(reorders ? 'stopOrder.dialog.approveTitle' : 'stopOrder.dialog.approveSameTitle', { label })}
       description={[
         t(reorders ? 'stopOrder.dialog.approveBody' : 'stopOrder.dialog.approveSameBody'),
-        ...(asked?.stalesPlans ? [t('stopOrder.dialog.approveStale')] : []),
+        ...(asked && mayHaveLivePlan(asked.plans) ? [t(asked.plans === 'live' ? 'stopOrder.dialog.approveStale' : 'stopOrder.dialog.staleIfAny')] : []),
       ].join(' ')}
       footer={
         <View style={styles.buttons}>
