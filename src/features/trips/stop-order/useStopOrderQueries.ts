@@ -97,7 +97,8 @@ function showOutcome(client: QueryClient, tripId: string, outcome: StopOrderOutc
   if (!outcome.routeAvailable) client.setQueryData(activeRoute, null)
   // Quãng đường đang hiện là của thứ tự cũ, hoặc đang ghi "chưa có tuyến": bỏ đi và đọc số mới
   else if (outcome.orderChanged || client.getQueryData(activeRoute) === null) void client.resetQueries({ queryKey: activeRoute, exact: true })
-  if (outcome.orderChanged) client.setQueryData(stopOrderKeys.livePlan(tripId), false)
+  // Cờ riêng: phương án có thể lỗi thời dù thứ tự không đổi (lệch xe, lệch tập kiện)
+  if (outcome.loadPlansMarkedStale) client.setQueryData(stopOrderKeys.livePlan(tripId), false)
   return true
 }
 

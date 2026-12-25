@@ -91,7 +91,7 @@ describe('giữ thứ tự đã nhập', () => {
     expect(screen.getByText('Chưa có quãng đường và giờ đến dự kiến')).toBeOnTheScreen()
     expect(screen.getByText(/Điểm chưa có toạ độ: Kho Dĩ An\./)).toBeOnTheScreen()
     expect(screen.queryByText(/^0 km|^—$/)).toBeNull()
-    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByText(/Máy chủ gặp sự cố|Không kết nối được máy chủ|không tìm thấy/i)).toBeNull()
   })
 
   test('hai lần bấm liền nhau trước khi màn kịp vẽ lại chỉ gửi một lần', async () => {

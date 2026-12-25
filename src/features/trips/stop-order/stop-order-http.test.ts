@@ -139,7 +139,20 @@ describe('tối ưu tuyến', () => {
       'POST /api/trips/14/optimize-route': () => ok({ jobUuid: 'job-1' }),
       [JOB]: () => ok({ status: 'FAILED', failureCode: 'MISSING_STOP_COORDINATES' }),
     })
-    expect((await failure(() => api.optimizeRoute('TRIP-0014'))).code).toBe('MISSING_STOP_COORDINATES')
+    expect((await failure(() => api.optimizeRoute('TRIP-0014'))).code).toBe('ROUTE_STOPS_UNLOCATED')
+  })
+
+  test.each(['GOONG_UNAVAILABLE', 'INTERNAL_ERROR', undefined])('lần tối ưu bị bỏ vì %s: một câu chung, không hiện mã thô', async (failureCode) => {
+    const { api } = source({
+      'POST /api/trips/14/optimize-route': () => ok({ jobUuid: 'job-1' }),
+      [JOB]: () => ok({ status: 'FAILED', failureCode }),
+    })
+    expect((await failure(() => api.optimizeRoute('TRIP-0014'))).code).toBe('ROUTE_OPTIMIZATION_FAILED')
+  })
+
+  test('lệnh tối ưu bị từ chối ngay vì thiếu toạ độ: cùng mã với lần chạy bị bỏ', async () => {
+    const { api } = source({ 'POST /api/trips/14/optimize-route': () => fail(400, 'MISSING_STOP_COORDINATES') })
+    expect((await failure(() => api.optimizeRoute('TRIP-0014'))).code).toBe('ROUTE_STOPS_UNLOCATED')
   })
 
   test('mất mạng một lúc giữa chừng không bỏ yêu cầu; quá giờ thì hỏi thêm một lần rồi mới thôi', async () => {

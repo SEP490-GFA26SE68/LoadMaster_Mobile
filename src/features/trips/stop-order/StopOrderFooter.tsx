@@ -46,7 +46,6 @@ export function StopOrderFooter({ order }: { readonly order: StopOrder }) {
 }
 
 function resultText(result: StopOrderResult, t: TFunction): string {
-  if (result.kind !== 'saved') return t(`stopOrder.${result.kind}`)
-  const done = t('stopOrder.done', { count: result.count })
-  return result.plansStale ? `${done}. ${t('stopOrder.plansStale')}` : done
+  const done = result.kind === 'saved' ? t('stopOrder.done', { count: result.count }) : t(`stopOrder.${result.kind}`)
+  return result.plansStale ? `${done.replace(/\.$/, '')}. ${t('stopOrder.plansStale')}` : done
 }

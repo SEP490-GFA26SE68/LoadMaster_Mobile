@@ -11,7 +11,7 @@ const detail = (stops: ServerTripStop[]): ServerTripDetail => ({
   status: 'DRAFT',
   phase: 'planning',
   departureAt: '2026-12-27T01:00:00.000Z',
-  vehicleName: null,
+  vehicleName: 'Xe tải 5 tấn',
   driverName: null,
   depot: null,
   packageCount: 12,

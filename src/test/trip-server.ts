@@ -23,6 +23,8 @@ export type TripServerState = {
   withoutCoordinates: number[]
   /** Phương án xếp hàng của chuyến: `true` là đã lỗi thời. */
   loadPlansStale: boolean[]
+  /** Xe hay tập kiện của chuyến đã khác lúc xếp hàng: lần chốt kế tiếp làm phương án lỗi thời dù thứ tự không đổi. */
+  cargoChanged: boolean
   proposals: FakeProposal[]
   /** Thứ tự của ba đề xuất mà lần tối ưu kế tiếp sinh ra. */
   nextProposals: number[][]
@@ -40,6 +42,7 @@ export function tripServer(patch: Partial<TripServerState> = {}) {
     maps: 'up',
     withoutCoordinates: [],
     loadPlansStale: [],
+    cargoChanged: false,
     proposals: [],
     nextProposals: [],
     nextConfirm: null,
@@ -91,7 +94,7 @@ export function tripServer(patch: Partial<TripServerState> = {}) {
     if (state.status === 'LOADING') return fail(409, 'TRIP_NOT_EDITABLE')
     if (stopIds.length !== state.order.length || !stopIds.every((id) => state.order.includes(id))) return fail(400, 'STOP_ORDER_INVALID')
     const orderChanged = stopIds.some((id, index) => id !== state.order[index])
-    const loadPlansMarkedStale = orderChanged && markStale()
+    const loadPlansMarkedStale = (orderChanged || state.cargoChanged) && markStale()
     state.order = [...stopIds]
     state.status = 'PLANNED'
     state.route = canRoute()

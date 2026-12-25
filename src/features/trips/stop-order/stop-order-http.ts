@@ -21,6 +21,8 @@ export const ROUTE_JOB_POLL_MS = 2_000
 export const ROUTE_JOB_TIMEOUT_MS = 15 * 60_000
 /** Số lần hỏi hỏng liên tiếp (mất mạng, máy chủ quá tải) trước khi thôi chờ. */
 const MAX_POLL_FAILURES = 5
+/** Máy chủ không tối ưu tuyến được khi còn điểm chưa có toạ độ */
+const UNLOCATED = 'MISSING_STOP_COORDINATES'
 
 type Options = {
   readonly client?: () => ApiClient
@@ -52,7 +54,11 @@ export function httpStopOrderApi({ client = api, wait = pause, now = Date.now }:
     async optimizeRoute(tripId, onStatus) {
       const http = client()
       const id = await tripIdOf(http, tripId)
-      const { jobUuid } = await withStatusCode(http.post<{ jobUuid: string }>(`/api/trips/${id}/optimize-route`), { 404: 'TRIP_NOT_FOUND' })
+      const { jobUuid } = await withStatusCode(http.post<{ jobUuid: string }>(`/api/trips/${id}/optimize-route`), { 404: 'TRIP_NOT_FOUND' }).catch(
+        (error: unknown) => {
+          throw isApiError(error) && error.code === UNLOCATED ? new ApiError(failureOf(UNLOCATED), { status: error.status }) : error
+        },
+      )
       await waitForJob(http, jobUuid, { wait, now, onStatus })
     },
 
@@ -107,7 +113,7 @@ async function waitForJob(
     if (job !== null) {
       failures = 0
       if (job.status === 'COMPLETED') return
-      if (job.status === 'FAILED' || job.status === 'CANCELLED') throw new ApiError(job.failureCode ?? 'GOONG_UNAVAILABLE')
+      if (job.status === 'FAILED' || job.status === 'CANCELLED') throw new ApiError(failureOf(job.failureCode))
       const status = job.status === 'RETRY' ? 'RETRY' : 'WAITING'
       if (status !== shown) onStatus?.(status)
       shown = status
@@ -115,6 +121,12 @@ async function waitForJob(
     if (now() >= deadline) throw new ApiError('TIMEOUT')
     await wait(ROUTE_JOB_POLL_MS)
   }
+}
+
+/** Lý do máy chủ bỏ lần tối ưu, đổi sang mã có câu của app. Mã của dịch vụ bản đồ và mã lạ đều là "chưa tối ưu được, thử lại sau". */
+function failureOf(code: string | null | undefined): string {
+  if (code === UNLOCATED) return 'ROUTE_STOPS_UNLOCATED'
+  return code === 'TRIP_NOT_EDITABLE' || code === 'TRIP_HAS_NO_STOPS' ? code : 'ROUTE_OPTIMIZATION_FAILED'
 }
 
 function readJob(http: ApiClient, jobUuid: string): Promise<RouteJobDto> {

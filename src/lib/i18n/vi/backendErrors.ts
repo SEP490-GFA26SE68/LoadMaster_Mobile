@@ -28,6 +28,17 @@ export const backendErrors = {
   /** Máy chủ không nói còn bao nhiêu xác nhận tay chờ (mã `MANUAL_CONFIRM_PENDING` của kho mẫu có số). */
   STOP_MANUAL_CONFIRM_PENDING: 'Còn xác nhận tay chờ điều phối viên duyệt — chưa hoàn tất điểm được.',
   // Màn điều phối viên và quản lý công ty nối backend
+  // Thứ tự điểm giao và tuyến của chuyến (`trips/stop-order/stop-order-http.ts`)
+  TRIP_NOT_EDITABLE: 'Chuyến đã sang pha vận hành, không sửa được nữa.',
+  TRIP_HAS_NO_STOPS: 'Chuyến chưa có điểm giao nào nên chưa tối ưu tuyến được.',
+  ROUTE_PLAN_NOT_FOUND: 'Không tìm thấy phương án tuyến này. Kéo xuống để đọc lại chuyến.',
+  ROUTE_PLAN_NOT_CANDIDATE: 'Chỉ duyệt được phương án tuyến A · B · C của lần tối ưu.',
+  ROUTE_PLAN_ALREADY_APPROVED: 'Phương án tuyến này đã được duyệt.',
+  ROUTE_OPTIMIZATION_JOB_NOT_FOUND: 'Không tìm thấy lần tối ưu tuyến này. Bấm tối ưu lại.',
+  /** Mã của app: máy chủ trả `MISSING_STOP_COORDINATES` không kèm số điểm. */
+  ROUTE_STOPS_UNLOCATED: 'Còn điểm giao chưa có toạ độ nên chưa tối ưu tuyến được. Vẫn chốt thứ tự giao được.',
+  /** Mã của app: lần tối ưu tuyến máy chủ đã bỏ. */
+  ROUTE_OPTIMIZATION_FAILED: 'Chưa tối ưu được tuyến. Thứ tự giao không đổi; thử lại sau.',
   TRIP_NOT_FOUND: 'Không tìm thấy chuyến này, hoặc chuyến không thuộc công ty của bạn.',
   TRIP_REPORT_NOT_AVAILABLE: 'Chuyến chưa có báo cáo: chỉ chuyến đã giao hoặc bị huỷ lúc đang vận chuyển mới có.',
   PAYROLL_RATE_ALREADY_EXISTS: 'Đã có phiên bản mức lương bắt đầu từ tháng này.',

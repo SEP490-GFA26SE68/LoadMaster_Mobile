@@ -20,8 +20,8 @@ import {
 /** Kết quả của lần gửi vừa xong, để màn nói đúng việc đã xảy ra. */
 export type StopOrderResult =
   | { readonly kind: 'saved'; readonly count: number; readonly plansStale: boolean }
-  | { readonly kind: 'recalculated' }
-  | { readonly kind: 'stillNoRoute' }
+  | { readonly kind: 'recalculated'; readonly plansStale: boolean }
+  | { readonly kind: 'stillNoRoute'; readonly plansStale: boolean }
 
 const NO_NOTICES: readonly StopOrderNotice[] = []
 
@@ -132,8 +132,10 @@ function savedStops(detail: TripDetail | undefined): readonly { readonly id: str
 
 function resultOf(sent: ConfirmInput | undefined, outcome: StopOrderOutcome | undefined): StopOrderResult | null {
   if (sent === undefined || outcome === undefined) return null
-  if (sent.recalculate) return { kind: outcome.routeAvailable ? 'recalculated' : 'stillNoRoute' }
-  return { kind: 'saved', count: sent.stopIds.length, plansStale: outcome.loadPlansMarkedStale }
+  // Đọc riêng cờ này: gửi lại đúng thứ tự cũ vẫn có thể làm phương án lỗi thời khi xe hay tập kiện đã khác
+  const plansStale = outcome.loadPlansMarkedStale
+  if (sent.recalculate) return { kind: outcome.routeAvailable ? 'recalculated' : 'stillNoRoute', plansStale }
+  return { kind: 'saved', count: sent.stopIds.length, plansStale }
 }
 
 /** Điểm giao của chuyến đổi trong lúc đang sắp thì nói rõ việc cần làm; lỗi khác dùng câu chung của mã lỗi. */
