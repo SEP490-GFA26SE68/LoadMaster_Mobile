@@ -1,3 +1,5 @@
+import { act, waitFor } from '@testing-library/react-native'
+
 import { ApiError, type ApiClient } from '@/data/http'
 
 import { fail, fakeDriverBackend, ok, type Reply, type Routes } from './driver-backend'
@@ -13,7 +15,7 @@ export const STOP_NAMES: Readonly<Record<number, string>> = { 101: 'Siêu thị 
 type FakeProposal = { id: number; label: string; objective: string; order: number[]; approved: boolean; runId: string }
 
 export type TripServerState = {
-  status: 'DRAFT' | 'PLANNED' | 'LOADING'
+  status: 'DRAFT' | 'PLANNED' | 'LOADING' | 'CANCELLED'
   order: number[]
   /** Chuyến có tuyến đang dùng: có quãng đường và giờ đến từng điểm. */
   route: boolean
@@ -30,6 +32,10 @@ export type TripServerState = {
   nextProposals: number[][]
   /** Trả lời thay cho lần chốt kế tiếp: từ chối kèm mã, hết giờ chờ (`lost`), hay đã lưu mà câu trả lời không về (`replyLost`). */
   nextConfirm: { status: number; code: string } | 'lost' | 'replyLost' | null
+  /** Như trên cho lần duyệt tuyến kế tiếp. */
+  nextApprove: 'lost' | 'replyLost' | null
+  /** Việc người khác làm ngay sau lần ghi kế tiếp, trước khi máy đọc lại chuyến (huỷ chuyến, kho bắt đầu soạn, xếp hàng lại). */
+  afterWrite: (() => void) | null
 }
 
 const ARRIVALS = ['2026-12-26T08:30:00', '2026-12-26T09:45:00', '2026-12-26T11:05:00', '2026-12-26T12:20:00']
@@ -46,6 +52,8 @@ export function tripServer(patch: Partial<TripServerState> = {}) {
     proposals: [],
     nextProposals: [],
     nextConfirm: null,
+    nextApprove: null,
+    afterWrite: null,
     ...patch,
   }
   const canRoute = () => state.maps === 'up' && state.withoutCoordinates.length === 0
@@ -91,7 +99,7 @@ export function tripServer(patch: Partial<TripServerState> = {}) {
   }
 
   function confirm(stopIds: readonly number[]): Reply {
-    if (state.status === 'LOADING') return fail(409, 'TRIP_NOT_EDITABLE')
+    if (state.status === 'LOADING' || state.status === 'CANCELLED') return fail(409, 'TRIP_NOT_EDITABLE')
     if (stopIds.length !== state.order.length || !stopIds.every((id) => state.order.includes(id))) return fail(400, 'STOP_ORDER_INVALID')
     const orderChanged = stopIds.some((id, index) => id !== state.order[index])
     const loadPlansMarkedStale = (orderChanged || state.cargoChanged) && markStale()
@@ -169,15 +177,24 @@ export function tripServer(patch: Partial<TripServerState> = {}) {
   for (const id of [501, 502, 503, 504, 505, 506]) routes[`POST /api/route-plans/${id}/approve`] = () => approve(id)
 
   const { calls, client } = fakeDriverBackend(routes)
+  const settled = () => {
+    const after = state.afterWrite
+    state.afterWrite = null
+    after?.()
+  }
   /** Hết giờ chờ xảy ra ở máy chứ không ở máy chủ: lệnh không tới nơi, hoặc tới rồi mà câu trả lời không về kịp. */
   const timedClient: ApiClient = {
     ...client,
     post: async <T>(path: string, options?: Parameters<ApiClient['post']>[1]): Promise<T> => {
-      const lost = path.endsWith('/confirm-stop-order') ? state.nextConfirm : null
-      if (lost !== 'lost' && lost !== 'replyLost') return client.post<T>(path, options)
-      state.nextConfirm = null
+      const confirming = path.endsWith('/confirm-stop-order')
+      if (!confirming && !path.endsWith('/approve')) return client.post<T>(path, options)
+      const lost = confirming ? state.nextConfirm : state.nextApprove
+      if (lost !== 'lost' && lost !== 'replyLost') return client.post<T>(path, options).finally(settled)
+      if (confirming) state.nextConfirm = null
+      else state.nextApprove = null
       if (lost === 'replyLost') await client.post<T>(path, options)
       else calls.push({ method: 'POST', path, query: {}, body: options?.body, headers: {} })
+      settled()
       throw new ApiError('TIMEOUT')
     },
   }
@@ -193,3 +210,11 @@ export function tripServer(patch: Partial<TripServerState> = {}) {
 }
 
 export type TripServer = ReturnType<typeof tripServer>
+
+/** Chờ màn đọc xong danh sách phương án xếp hàng sau khi vừa dời điểm: chưa đọc được thì màn hỏi trước cho chắc. */
+export async function livePlanRead(server: TripServer): Promise<void> {
+  await waitFor(() => {
+    if (!server.calls.some((call) => call.path.endsWith('/load-plans'))) throw new Error('chưa đọc danh sách phương án')
+  })
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)) })
+}

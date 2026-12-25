@@ -1,4 +1,4 @@
-import { act, configure, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react-native'
 
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -7,7 +7,7 @@ import { resetReadNotifications } from '@/features/bell/notification-read'
 import { resetNativeMocks } from '@/test/native-mocks'
 import { renderOfficeScreen, type OfficeRenderOptions } from '@/test/office-flow'
 import { clearStored } from '@/test/render'
-import { TRIP_CODE, tripServer, type TripServer, type TripServerState } from '@/test/trip-server'
+import { livePlanRead, TRIP_CODE, tripServer, type TripServer, type TripServerState } from '@/test/trip-server'
 
 import { TripDetailScreen } from '../TripDetailScreen'
 import { useTripDetail } from '../useTripsQueries'
@@ -172,9 +172,7 @@ describe('tự sắp lại', () => {
   test('mọi phương án đã lỗi thời thì không hỏi', async () => {
     const server = await open({ status: 'PLANNED', route: true, loadPlansStale: [true] })
     await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
-    await waitFor(() => expect(server.calls.some((call) => call.path.endsWith('/load-plans'))).toBe(true))
-    // Câu trả lời vừa về phải vào màn trước khi bấm; chưa đọc được thì màn hỏi cho chắc
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)) })
+    await livePlanRead(server)
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(/Đã chốt thứ tự 3 điểm giao/)).toBeOnTheScreen()
     expect(server.confirmed()).toHaveLength(1)

@@ -29,6 +29,9 @@ export const stopOrder = {
   recalculated: 'Estimated arrivals recalculated',
   stillNoRoute: 'Arrivals are still not available. The stop order is unchanged.',
   invalid: 'The stops of this trip just changed, so the order was not confirmed. The trip has been reloaded: check the order, then confirm again.',
+  /** Chốt không xong vì chuyến vừa đổi tình trạng. */
+  cancelled: 'This trip was cancelled, so its stop order can no longer be confirmed.',
+  locked: 'The warehouse has started on this trip, so its stop order can no longer change. The trip follows the order shown.',
   noRoute: {
     title: 'No distance or estimated arrivals yet',
     missing: {

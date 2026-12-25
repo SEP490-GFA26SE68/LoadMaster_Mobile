@@ -1,6 +1,8 @@
 import { useIsMutating, useMutation, useMutationState, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { isTransientError } from '@/data/http'
+
 import type { TripDetail } from '../trips-model'
 import { refreshTrip, tripKeys, useTripMutation } from '../useTripsQueries'
 import { applyConfirmedOrder } from './confirmed-order'
@@ -45,12 +47,11 @@ export function useRouteProposals(tripId: string, enabled: boolean) {
 }
 
 /**
- * Chuyến còn phương án xếp hàng chưa lỗi thời, tức đổi thứ tự giao là mất nó. Chưa đọc được thì chuyến đã lập kế hoạch coi như có: thà
- * hỏi thừa một câu còn hơn làm phương án lỗi thời mà không nói trước.
+ * Chuyến còn phương án xếp hàng chưa lỗi thời, tức đổi thứ tự giao là mất nó. `undefined` là chưa đọc được: nơi hỏi trước coi như có,
+ * kể cả chuyến Nháp — thà hỏi thừa một câu còn hơn làm phương án lỗi thời mà không nói trước.
  */
-export function useHasLivePlan(tripId: string, { enabled, planned }: { readonly enabled: boolean; readonly planned: boolean }): boolean {
-  const query = useQuery({ queryKey: stopOrderKeys.livePlan(tripId), queryFn: () => fetchHasLivePlan(tripId), enabled, staleTime: 0 })
-  return query.data ?? planned
+export function useHasLivePlan(tripId: string, enabled: boolean): boolean | undefined {
+  return useQuery({ queryKey: stopOrderKeys.livePlan(tripId), queryFn: () => fetchHasLivePlan(tripId), enabled, staleTime: 0 }).data
 }
 
 /** Đang có lệnh chốt hoặc duyệt chạy, kể cả lệnh bấm từ lần mở màn trước. */
@@ -69,6 +70,8 @@ export type ConfirmInput = {
   readonly stopIds: readonly string[]
   /** Gửi lại đúng thứ tự đang lưu để máy chủ tính lại giờ đến. */
   readonly recalculate: boolean
+  /** Lúc bấm: lệnh này đổi thứ tự và chuyến còn (hoặc chưa biết có còn) phương án xếp hàng dùng được. */
+  readonly losesPlans: boolean
 }
 
 /** Chốt thứ tự điểm giao. Gửi lại cùng thứ tự không đổi gì, nên hết giờ chờ thì bấm lại được. */
@@ -77,7 +80,9 @@ export function useConfirmStopOrder(tripId: string) {
   return useMutation({
     mutationKey: [...stopOrderKeys.writes(tripId), 'confirm'],
     mutationFn: ({ stopIds }: ConfirmInput) => confirmStopOrder(tripId, stopIds),
-    onSettled: (outcome) => {
+    onSettled: (outcome, error) => {
+      // Không biết lệnh đã lưu hay chưa: bỏ điều đang nhớ về phương án xếp hàng, chỉ tin lần đọc sau đó
+      if (isTransientError(error)) void client.resetQueries({ queryKey: stopOrderKeys.livePlan(tripId), exact: true })
       const written = outcome !== undefined && showOutcome(client, tripId, outcome)
       const shown = refreshTrip(client, tripId)
       // Màn đã hiện thứ tự máy chủ vừa trả: lần đọc lại chạy ngầm. Không thì chờ nó, để màn không hiện thứ tự cũ sau khi báo xong
@@ -133,5 +138,16 @@ export function useOptimizeRoute(tripId: string) {
 
 /** Duyệt một đề xuất tuyến: thứ tự điểm giao của chuyến theo đề xuất đó. Chờ đọc lại chuyến rồi mới xong. */
 export function useApproveRouteProposal(tripId: string) {
-  return useTripMutation(tripId, (proposalId: string) => approveRouteProposal(proposalId), [...stopOrderKeys.writes(tripId), 'approve'])
+  return useTripMutation(tripId, (proposalId: string) => approveOrFindApproved(tripId, proposalId), [...stopOrderKeys.writes(tripId), 'approve'])
+}
+
+/** Mất câu trả lời thì đọc lại đề xuất: đã duyệt là lệnh đã tới máy chủ, tức duyệt xong; không thì vẫn là lỗi đó. */
+async function approveOrFindApproved(tripId: string, proposalId: string): Promise<void> {
+  try {
+    await approveRouteProposal(proposalId)
+  } catch (error) {
+    if (!isTransientError(error)) throw error
+    const proposals = await fetchRouteProposals(tripId).catch(() => [])
+    if (!proposals.some((proposal) => proposal.id === proposalId && proposal.approved)) throw error
+  }
 }

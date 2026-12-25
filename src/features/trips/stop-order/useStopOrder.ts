@@ -49,7 +49,12 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
   const planning = detail?.status === 'DRAFT' || detail?.status === 'PLANNED'
   const confirmed = detail !== undefined && detail.status !== 'DRAFT'
   const editable = planning && can('trips.edit') && can('routes.optimize')
-  const hasLivePlan = useHasLivePlan(tripId, { enabled: editable && changed, planned: confirmed })
+  const sent = confirm.variables
+  // Hết giờ chờ hay mất mạng mà đọc lại thấy chuyến đã lập kế hoạch theo đúng thứ tự vừa gửi: lệnh đã tới máy chủ, không phải lỗi
+  const savedAnyway =
+    sent !== undefined && !sent.recalculate && detail?.status === 'PLANNED' && isTransientError(confirm.error) && sameOrder(sent.stopIds, savedIds)
+  const livePlan = useHasLivePlan(tripId, editable && (changed || savedAnyway))
+  const losesPlans = changed && livePlan !== false
 
   // Vừa chốt xong, vừa dời về đúng chỗ cũ, hay chuyến đã sang kho: không còn gì đang sắp dở
   if (draft !== null && (!editable || !changed)) {
@@ -69,10 +74,7 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
     setMoved(null)
   }
   const nameOf = (id: string) => stops.find((stop) => stop.id === id)?.name ?? id
-  const sent = confirm.variables
   const confirming = confirm.isPending && sent?.recalculate !== true
-  // Hết giờ chờ hay mất mạng mà đọc lại thấy đúng thứ tự vừa gửi: lệnh đã tới máy chủ, không phải lỗi
-  const savedAnyway = sent !== undefined && !sent.recalculate && confirmed && isTransientError(confirm.error) && sameOrder(sent.stopIds, savedIds)
 
   return {
     tripId,
@@ -98,8 +100,11 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
     optimize,
     moved: moved === null || !changed ? null : { name: nameOf(moved.id), number: moved.number },
     asking,
-    result: savedAnyway ? ({ kind: 'saved', count: sent.stopIds.length, plansStale: false } as const) : resultOf(sent, confirm.data),
-    error: confirm.error === null || savedAnyway ? null : confirmError(confirm.error, t),
+    // Không có câu trả lời nên không có cờ của máy chủ: đọc lại vẫn còn phương án dùng được thì không nói lỗi thời
+    result: savedAnyway
+      ? ({ kind: 'saved', count: sent.stopIds.length, plansStale: sent.losesPlans && livePlan !== true } as const)
+      : resultOf(sent, confirm.data),
+    error: confirm.error === null || savedAnyway ? null : confirmError(confirm.error, detail?.status, t),
     /** Lý do chưa có tuyến máy chủ vừa nói; mở lại màn thì không còn. */
     notices: confirm.data?.notices ?? NO_NOTICES,
     move: (id: string, delta: -1 | 1) => {
@@ -117,10 +122,10 @@ export function useStopOrder(tripId: string, detail: TripDetail | undefined) {
     /** Bỏ bản đang sắp vì thứ tự vừa đổi theo cách khác (duyệt tuyến, tối ưu tuyến ở kho mẫu). */
     drop,
     /** Chốt thứ tự đang hiện; thứ tự đổi mà còn phương án xếp hàng dùng được thì hỏi trước. */
-    submit: () => (changed && hasLivePlan ? setAsking(true) : send({ stopIds: ids, recalculate: false })),
-    confirmChange: () => send({ stopIds: ids, recalculate: false }),
+    submit: () => (losesPlans ? setAsking(true) : send({ stopIds: ids, recalculate: false, losesPlans })),
+    confirmChange: () => send({ stopIds: ids, recalculate: false, losesPlans }),
     cancelChange: () => setAsking(false),
-    recalculate: () => send({ stopIds: savedIds, recalculate: true }),
+    recalculate: () => send({ stopIds: savedIds, recalculate: true, losesPlans: false }),
     dismiss: forget,
   }
 }
@@ -138,8 +143,13 @@ function resultOf(sent: ConfirmInput | undefined, outcome: StopOrderOutcome | un
   return { kind: 'saved', count: sent.stopIds.length, plansStale }
 }
 
-/** Điểm giao của chuyến đổi trong lúc đang sắp thì nói rõ việc cần làm; lỗi khác dùng câu chung của mã lỗi. */
-function confirmError(error: unknown, t: TFunction): string {
+/**
+ * Chuyến đọc lại đã huỷ hay đã sang kho thì nói tình trạng đó, không mời thử lại. Điểm giao của chuyến đổi trong lúc đang sắp thì nói rõ
+ * việc cần làm; lỗi khác dùng câu chung của mã lỗi.
+ */
+function confirmError(error: unknown, status: TripDetail['status'] | undefined, t: TFunction): string {
+  if (status === 'CANCELLED') return t('stopOrder.cancelled')
+  if (status !== undefined && status !== 'DRAFT' && status !== 'PLANNED' && isTransientError(error)) return t('stopOrder.locked')
   const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null
   return code === 'STOP_ORDER_INVALID' ? t('stopOrder.invalid') : dataErrorMessage(error, t)
 }

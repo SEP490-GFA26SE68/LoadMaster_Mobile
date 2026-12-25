@@ -6,7 +6,7 @@ import { resetNativeMocks } from '@/test/native-mocks'
 import { MANAGER_EMAIL, renderOfficeScreen, type OfficeRenderOptions } from '@/test/office-flow'
 import { ok } from '@/test/driver-backend'
 import { clearStored } from '@/test/render'
-import { TRIP_CODE, tripServer, type TripServer, type TripServerState } from '@/test/trip-server'
+import { livePlanRead, TRIP_CODE, tripServer, type TripServer, type TripServerState } from '@/test/trip-server'
 
 import { TripDetailScreen } from '../TripDetailScreen'
 
@@ -127,6 +127,29 @@ describe('xem và duyệt đề xuất tuyến', () => {
     expect(server.state.loadPlansStale).toEqual([true])
   })
 
+  test('duyệt đã lưu mà mất câu trả lời: đọc lại thấy đã duyệt thì báo như duyệt xong, không có câu lỗi', async () => {
+    const server = await open({ status: 'PLANNED', nextProposals: PROPOSALS, nextApprove: 'replyLost' })
+    await optimize()
+    await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt tuyến C' }))
+    await fireEvent.press(sheetButton('Duyệt tuyến C'))
+    expect(await screen.findByText('Đã duyệt phương án tuyến C')).toBeOnTheScreen()
+    await waitFor(() => expect(shownStops()).toEqual(C_ORDER))
+    expect(screen.queryByText('Máy chủ phản hồi quá lâu. Thử lại sau.')).toBeNull()
+    expect(server.posts('/approve')).toBe(1)
+  })
+
+  test('lệnh duyệt không tới nơi: nói lỗi, chưa đổi gì, bấm lại thì duyệt được', async () => {
+    await open({ status: 'PLANNED', nextProposals: PROPOSALS, nextApprove: 'lost' })
+    await optimize()
+    await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt tuyến A' }))
+    expect(await screen.findByText('Máy chủ phản hồi quá lâu. Thử lại sau.')).toBeOnTheScreen()
+    expect(screen.queryByText(/Đã duyệt phương án tuyến/)).toBeNull()
+    await waitFor(() => expect(button('Duyệt tuyến A')).toBeEnabled())
+    await fireEvent.press(button('Duyệt tuyến A'))
+    expect(await screen.findByText('Đã duyệt phương án tuyến A')).toBeOnTheScreen()
+    expect(screen.queryByText('Máy chủ phản hồi quá lâu. Thử lại sau.')).toBeNull()
+  })
+
   test('đề xuất của tập điểm cũ chỉ còn để xem: nút mờ kèm lý do', async () => {
     const server = await open({
       order: [101, 102, 103, 104],
@@ -163,6 +186,7 @@ describe('tối ưu tuyến không xong', () => {
     await optimize()
     expect(await screen.findByText(/^Dịch vụ bản đồ đang lỗi/)).toBeOnTheScreen()
     await fireEvent.press(button('Đưa Cửa hàng Biên Hoà lên trước'))
+    await livePlanRead(server)
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(/^Đã chốt thứ tự 3 điểm giao/)).toBeOnTheScreen()
     expect(server.confirmed()).toEqual([[101, 103, 102]])

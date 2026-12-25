@@ -2,10 +2,11 @@ import { configure, fireEvent, screen, waitFor } from '@testing-library/react-na
 
 import { resetMockDb } from '@/data/mock-db'
 import { resetReadNotifications } from '@/features/bell/notification-read'
+import { fail } from '@/test/driver-backend'
 import { resetNativeMocks } from '@/test/native-mocks'
 import { MANAGER_EMAIL, renderOfficeScreen, type OfficeRenderOptions } from '@/test/office-flow'
 import { clearStored } from '@/test/render'
-import { TRIP_CODE, tripServer, type TripServer, type TripServerState } from '@/test/trip-server'
+import { livePlanRead, TRIP_CODE, tripServer, type TripServer, type TripServerState } from '@/test/trip-server'
 
 import { TripDetailScreen } from '../TripDetailScreen'
 
@@ -52,6 +53,7 @@ async function open(patch: Partial<TripServerState> = {}, options: OfficeRenderO
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const noButton = (name: string | RegExp) => expect(screen.queryByRole('button', { name })).toBeNull()
 const shownStops = () => screen.getAllByLabelText(/^Điểm \d+ \/ \d+: /).map((row) => String(row.props.accessibilityLabel).split(',')[0])
+const STALE = /Phương án xếp hàng cũ đã lỗi thời/
 const TIMEOUT = 'Máy chủ phản hồi quá lâu. Thử lại sau.'
 const SWAPPED = ['Điểm 1 / 3: Kho Dĩ An', 'Điểm 2 / 3: Siêu thị Thủ Đức', 'Điểm 3 / 3: Cửa hàng Biên Hoà']
 
@@ -59,6 +61,7 @@ describe('máy chủ từ chối', () => {
   test('điểm giao vừa đổi (STOP_ORDER_INVALID): nói rõ, đọc lại chuyến, giữ thứ tự đang sắp và gộp điểm mới', async () => {
     const server = await open({ nextConfirm: { status: 400, code: 'STOP_ORDER_INVALID' } })
     await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+    await livePlanRead(server)
     server.state.order = [101, 102, 103, 104]
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(/^Danh sách điểm giao của chuyến vừa thay đổi/)).toBeOnTheScreen()
@@ -75,6 +78,7 @@ describe('máy chủ từ chối', () => {
   test('chuyến vừa sang kho (TRIP_NOT_EDITABLE): nói vì sao, bỏ bản đang sắp, không còn nút nào đổi thứ tự', async () => {
     const server = await open()
     await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+    await livePlanRead(server)
     server.state.status = 'LOADING'
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText('Chuyến đã sang pha vận hành, không sửa được nữa.')).toBeOnTheScreen()
@@ -90,6 +94,7 @@ describe('mạng hỏng', () => {
   test('hết giờ chờ mà lệnh chưa tới nơi: giữ bản đang sắp, bấm lại thì gửi đúng thứ tự đó', async () => {
     const server = await open({ nextConfirm: 'lost' })
     await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+    await livePlanRead(server)
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(TIMEOUT)).toBeOnTheScreen()
     expect(screen.queryByText(/Đã chốt thứ tự/)).toBeNull()
@@ -105,12 +110,95 @@ describe('mạng hỏng', () => {
   test('câu trả lời không về nhưng máy chủ đã lưu: đọc lại chuyến và báo đã chốt, không báo lỗi', async () => {
     const server = await open({ nextConfirm: 'replyLost' })
     await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+    await livePlanRead(server)
     await fireEvent.press(button('Chốt thứ tự'))
     expect(await screen.findByText(/Đã chốt thứ tự 3 điểm giao/)).toBeOnTheScreen()
     expect(screen.queryByText(TIMEOUT)).toBeNull()
     expect(shownStops()).toEqual(SWAPPED)
     expect(server.state).toMatchObject({ status: 'PLANNED', order: [102, 101, 103] })
     noButton('Chốt thứ tự')
+  })
+
+  describe('chưa đọc được danh sách phương án xếp hàng: coi như còn phương án và hỏi trước, kể cả chuyến Nháp', () => {
+    const ASKED = 'Đổi thứ tự điểm giao?'
+    test.each([
+      ['đọc lỗi', () => fail(500)],
+      ['chưa đọc xong', () => new Promise<never>(() => {})],
+    ])('%s', async (_name, reply) => {
+      const server = await open({ loadPlansStale: [false] })
+      server.routes['GET /api/trips/14/load-plans'] = reply
+      await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+      await fireEvent.press(button('Chốt thứ tự'))
+      expect(await screen.findByText(ASKED)).toBeOnTheScreen()
+      expect(server.confirmed()).toHaveLength(0)
+    })
+  })
+
+  describe('đã lưu mà mất câu trả lời: nói đúng về phương án xếp hàng', () => {
+    const DONE = 'Đã chốt thứ tự 3 điểm giao'
+    const change = async (patch: Partial<TripServerState>) => {
+      const server = await open({ status: 'PLANNED', route: true, loadPlansStale: [false], nextConfirm: 'replyLost', ...patch })
+      await fireEvent.press(button('Đưa Kho Dĩ An lên trước'))
+      await fireEvent.press(button('Chốt thứ tự'))
+      await fireEvent.press(await screen.findByRole('button', { name: 'Chốt thứ tự mới' }))
+      await screen.findByText(new RegExp(DONE))
+      expect(screen.queryByText(TIMEOUT)).toBeNull()
+      expect(server.confirmed()).toHaveLength(1)
+      return server
+    }
+
+    test('đọc lại không còn phương án dùng được: nói phải xếp hàng lại', async () => {
+      await change({})
+      expect(screen.getByText(STALE)).toBeOnTheScreen()
+    })
+
+    test('không đọc lại được danh sách phương án: thứ tự đã đổi và lúc bấm còn phương án, nên vẫn nói', async () => {
+      await change({ afterWrite: () => { mockServer!.routes['GET /api/trips/14/load-plans'] = () => fail(500) } })
+      expect(screen.getByText(STALE)).toBeOnTheScreen()
+    })
+
+    test('đọc lại vẫn còn phương án dùng được (đã xếp hàng lại): không nói lỗi thời', async () => {
+      await change({ afterWrite: () => { mockServer!.state.loadPlansStale = [true, false] } })
+      expect(screen.getByText(DONE)).toBeOnTheScreen()
+      expect(screen.queryByText(STALE)).toBeNull()
+    })
+
+    test('chốt đúng thứ tự cũ: không nói gì về phương án xếp hàng', async () => {
+      await open({ loadPlansStale: [false], nextConfirm: 'replyLost' })
+      await fireEvent.press(button('Chốt thứ tự'))
+      expect(await screen.findByText(DONE)).toBeOnTheScreen()
+      expect(screen.queryByText(STALE)).toBeNull()
+    })
+  })
+
+  describe('mất câu trả lời và chuyến không còn sắp được', () => {
+    const lose = async (nextConfirm: TripServerState['nextConfirm'], status: TripServerState['status']) => {
+      await open({ nextConfirm, afterWrite: () => { mockServer!.state.status = status } })
+      await fireEvent.press(button('Chốt thứ tự'))
+      await waitFor(() => noButton('Chốt thứ tự'))
+    }
+
+    test('chuyến vừa bị huỷ: nói chuyến đã huỷ, không báo đã chốt, không mời thử lại', async () => {
+      await lose('replyLost', 'CANCELLED')
+      expect(await screen.findByText('Chuyến đã bị huỷ nên không chốt thứ tự giao được nữa.')).toBeOnTheScreen()
+      expect(screen.queryByText(/Đã chốt thứ tự/)).toBeNull()
+      expect(screen.queryByText(TIMEOUT)).toBeNull()
+    })
+
+    test('kho vừa bắt đầu xếp: nói thứ tự đang hiện là thứ tự của chuyến', async () => {
+      await lose('replyLost', 'LOADING')
+      expect(await screen.findByText('Kho đã bắt đầu soạn hàng nên không đổi thứ tự giao được nữa. Chuyến giao theo thứ tự đang hiện.')).toBeOnTheScreen()
+      expect(screen.queryByText(/Đã chốt thứ tự/)).toBeNull()
+      expect(screen.queryByText(TIMEOUT)).toBeNull()
+    })
+
+    test('máy chủ từ chối vì chuyến đã huỷ: không nói là chuyến đang vận hành', async () => {
+      await open()
+      mockServer!.state.status = 'CANCELLED'
+      await fireEvent.press(button('Chốt thứ tự'))
+      expect(await screen.findByText('Chuyến đã bị huỷ nên không chốt thứ tự giao được nữa.')).toBeOnTheScreen()
+      expect(screen.queryByText(/pha vận hành/)).toBeNull()
+    })
   })
 
   test('dịch vụ bản đồ hỏng: vẫn chốt được thứ tự, nói vì sao chưa có giờ đến', async () => {
@@ -125,8 +213,6 @@ describe('mạng hỏng', () => {
 })
 
 describe('phương án xếp hàng lỗi thời dù thứ tự không đổi', () => {
-  const STALE = /Phương án xếp hàng cũ đã lỗi thời/
-
   test('chuyến về Nháp, xe hay hàng đã khác: chốt lại đúng thứ tự cũ vẫn nói phải xếp hàng lại', async () => {
     const server = await open({ loadPlansStale: [false], cargoChanged: true })
     await fireEvent.press(button('Chốt thứ tự'))

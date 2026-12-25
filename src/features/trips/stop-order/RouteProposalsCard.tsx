@@ -26,7 +26,7 @@ export function RouteProposalsCard({ order }: { readonly order: StopOrder }) {
   const [asked, setAsked] = useState<AskedRoute | null>(null)
   const proposals = useRouteProposals(tripId, order.planning && hasRouteProposals())
   const runs = proposalRuns(proposals.data ?? [])
-  const hasLivePlan = useHasLivePlan(tripId, { enabled: editable && runs.length > 0, planned: order.confirmed })
+  const hasLivePlan = useHasLivePlan(tripId, editable && runs.length > 0) !== false
   const approve = useApproveRouteProposal(tripId)
   const [latest, ...older] = runs
   if (latest === undefined) return null
@@ -49,7 +49,9 @@ export function RouteProposalsCard({ order }: { readonly order: StopOrder }) {
   }
   const inUse = older.flatMap((run) => run.proposals).filter((proposal) => proposal.approved)
   const outdated = isOutdatedRun(latest.proposals, savedIds)
-  const approvedLabel = approve.isSuccess ? [...latest.proposals, ...inUse].find((proposal) => proposal.id === approve.variables)?.label : undefined
+  const sent = [...latest.proposals, ...inUse].find((proposal) => proposal.id === approve.variables)
+  // Lỗi mà đề xuất đọc lại đã duyệt: việc đã xong, không còn là lỗi
+  const approvedLabel = approve.isSuccess || (approve.isError && sent?.approved) ? sent?.label : undefined
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
@@ -60,7 +62,7 @@ export function RouteProposalsCard({ order }: { readonly order: StopOrder }) {
           {t('trips.routePlans.approvedToast', { label: approvedLabel })}
         </Banner>
       )}
-      {approve.error ? <Banner tone="danger">{dataErrorMessage(approve.error, t)}</Banner> : null}
+      {approve.error && approvedLabel === undefined ? <Banner tone="danger">{dataErrorMessage(approve.error, t)}</Banner> : null}
       {editable && outdated ? <AppText color={colors.text2}>{t('trips.routePlans.outdated')}</AppText> : null}
       {[...latest.proposals, ...inUse].map((proposal) => (
         <RouteProposalItem key={proposal.id} proposal={proposal} nameOf={nameOf} editable={editable} disabled={outdated || order.busy} onApprove={() => ask(proposal)} />

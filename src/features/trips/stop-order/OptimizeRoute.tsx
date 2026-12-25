@@ -25,7 +25,7 @@ export function OptimizeRoute({ order }: { readonly order: StopOrder }) {
   const { optimize } = order
   const [asking, setAsking] = useState(false)
   const proposes = hasRouteProposals()
-  const hasLivePlan = useHasLivePlan(order.tripId, { enabled: !proposes, planned: order.confirmed })
+  const hasLivePlan = useHasLivePlan(order.tripId, !proposes) !== false
   const asks = !proposes && (order.changed || hasLivePlan)
   const run = () => {
     setAsking(false)

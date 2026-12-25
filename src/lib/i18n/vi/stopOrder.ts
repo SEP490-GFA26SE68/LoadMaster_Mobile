@@ -34,6 +34,9 @@ export const stopOrder = {
   stillNoRoute: 'Chưa tính được giờ đến. Thứ tự giao vẫn giữ nguyên.',
   /** Điểm giao của chuyến đổi trong lúc đang sắp (người khác thêm hoặc bớt). */
   invalid: 'Danh sách điểm giao của chuyến vừa thay đổi nên chưa chốt được. Màn đã đọc lại chuyến: xem lại thứ tự rồi chốt lại.',
+  /** Chốt không xong vì chuyến vừa đổi tình trạng. */
+  cancelled: 'Chuyến đã bị huỷ nên không chốt thứ tự giao được nữa.',
+  locked: 'Kho đã bắt đầu soạn hàng nên không đổi thứ tự giao được nữa. Chuyến giao theo thứ tự đang hiện.',
   noRoute: {
     title: 'Chưa có quãng đường và giờ đến dự kiến',
     missing: {
