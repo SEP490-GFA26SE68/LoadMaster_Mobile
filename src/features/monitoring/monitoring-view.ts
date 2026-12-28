@@ -1,10 +1,13 @@
 import type { DeadlineStatus } from '@/domain/routing'
-import { isActiveException, type TripException, type TripLiveStop } from '@/lib/mock-db'
-import type { LiveMonitoring, MonitoringBoard, MonitoringStop, MonitoringTrip } from './monitoring-api'
+import { isActiveException, type TripException } from '@/lib/mock-db'
+import type { LiveMonitoring, LiveStop, MonitoringBoard, MonitoringStop, MonitoringTrip } from './monitoring-api'
 
 /**
  * Phần thuần của màn Giám sát (FE-6-10, FE-6-12): ghép phần ít đổi của chuyến (`MonitoringBoard`) với lần đọc giám sát mới nhất, lọc
  * danh sách, và dựng dòng của tab "Sự cố cần xử lý". Tham số URL là slug tiếng Việt không dấu (D-52).
+ *
+ * Bản của app (`scripts/web-overrides`): chỉ khác bản web ở kiểu của điểm chưa giao — giờ đến có thể vắng (`LiveStop`) khi chuyến không có
+ * tuyến hay máy chủ chưa tính được giờ của riêng điểm đó. Bản web đổi thì chép lại phần còn lại.
  */
 export const TAB_PARAM = 'tab'
 export const ESCALATION_TAB = 'su-co-can-xu-ly'
@@ -32,7 +35,7 @@ export function doneWithoutTime(stop: MonitoringStop, live: LiveMonitoring | und
 }
 
 /** Mức hạn xấu nhất trong các điểm chưa hoàn tất có hạn; `null` khi không điểm nào có hạn. */
-export function worstDeadline(stops: readonly Pick<TripLiveStop, 'deadlineStatus'>[]): DeadlineStatus | null {
+export function worstDeadline(stops: readonly Pick<LiveStop, 'deadlineStatus'>[]): DeadlineStatus | null {
   return stops.reduce<DeadlineStatus | null>((worst, { deadlineStatus }) => {
     if (deadlineStatus === undefined) return worst
     return worst === null || RANK[deadlineStatus] > RANK[worst] ? deadlineStatus : worst
@@ -40,9 +43,9 @@ export function worstDeadline(stops: readonly Pick<TripLiveStop, 'deadlineStatus
 }
 
 /** Một điểm chưa hoàn tất kèm tên của nó. */
-export type NamedLiveStop = TripLiveStop & { readonly name: string }
+export type NamedLiveStop = LiveStop & { readonly name: string }
 
-const named = (trip: MonitoringTrip, stop: TripLiveStop): NamedLiveStop => ({ ...stop, name: trip.stops.find((item) => item.id === stop.stopId)?.name ?? '' })
+const named = (trip: MonitoringTrip, stop: LiveStop): NamedLiveStop => ({ ...stop, name: trip.stops.find((item) => item.id === stop.stopId)?.name ?? '' })
 
 /** Những gì một dòng của danh sách cần biết về chuyến, suy từ lần đọc giám sát mới nhất (`undefined`: chưa đọc xong). */
 export type TripSummary = {

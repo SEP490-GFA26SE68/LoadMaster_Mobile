@@ -1,4 +1,12 @@
-import { useMutation, useQuery, useQueryClient, type InvalidateQueryFilters, type Query, type QueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InvalidateQueryFilters,
+  type MutationKey,
+  type Query,
+  type QueryClient,
+} from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 
 import { OFFICE_QUERY_ROOTS } from '@/data/query-roots'
@@ -80,20 +88,20 @@ export function useRefreshTrip(tripId: string): { refreshing: boolean; onRefresh
 }
 
 /**
- * Sau một lệnh ghi: chờ đọc lại mọi khoá của chuyến đang mở — màn không bao giờ hiện trạng thái cũ sau khi ghi xong, kể cả khi lỗi —, còn
- * danh sách chuyến, các chuyến khác và hai gốc kia của `OFFICE_QUERY_ROOTS` (giám sát, số liệu) làm mới ngầm, không chờ. Khoá của chuyến
- * đang mở bị loại khỏi lượt ngầm: đánh dấu lại một khoá đang đọc là huỷ lượt đọc đang chạy.
+ * Làm mới sau một lệnh ghi. Lời hứa trả về xong khi mọi khoá của chuyến đang mở đã đọc lại; danh sách chuyến, các chuyến khác và hai gốc
+ * kia của `OFFICE_QUERY_ROOTS` (giám sát, số liệu) làm mới ngầm, không chờ. Khoá của chuyến đang mở bị loại khỏi lượt ngầm: đánh dấu lại
+ * một khoá đang đọc là huỷ lượt đọc đang chạy.
  */
-function useTripMutation<Input, Result>(tripId: string, mutationFn: (input: Input) => Promise<Result>) {
+export function refreshTrip(client: QueryClient, tripId: string): Promise<void> {
+  const shown = client.invalidateQueries({ queryKey: tripKeys.trip(tripId) })
+  refreshInBackground(client, tripId)
+  return shown
+}
+
+/** Lệnh ghi chờ chuyến đang mở đọc lại xong: màn không bao giờ hiện trạng thái cũ sau khi ghi xong, kể cả khi lỗi. */
+export function useTripMutation<Input, Result>(tripId: string, mutationFn: (input: Input) => Promise<Result>, mutationKey?: MutationKey) {
   const client = useQueryClient()
-  return useMutation({
-    mutationFn,
-    onSettled: () => {
-      const shown = client.invalidateQueries({ queryKey: tripKeys.trip(tripId) })
-      refreshInBackground(client, tripId)
-      return shown
-    },
-  })
+  return useMutation({ mutationFn, ...(mutationKey === undefined ? {} : { mutationKey }), onSettled: () => refreshTrip(client, tripId) })
 }
 
 function refreshInBackground(client: QueryClient, tripId: string): void {

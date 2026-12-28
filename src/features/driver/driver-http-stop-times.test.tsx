@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react-native'
 
-import { backend, ok, onTrip, TRIP } from '@/test/driver-backend'
+import { backend, fail, ok, onTrip, TRIP } from '@/test/driver-backend'
 import { renderApp } from '@/test/render'
 
 import { serverStopTiming, tripStopsOf, type DriverTripStopsDto } from './driver-http-stop-times'
@@ -81,6 +81,23 @@ describe('giờ đến và hạn giao theo máy chủ', () => {
     expect(result.screen.timing).toBeUndefined()
     expect(result.screen.etaFromServer).toBeUndefined()
     expect(result.screen.completion.nextKnown).toBe(false)
+  })
+
+  test('chuyến không có tuyến: điểm giao vẫn mở, giờ đã đến là giờ thật, điểm chưa đến chỉ còn hạn', async () => {
+    const unplanned = STOPS.stops?.map((stop) => ({ ...stop, plannedArrival: null, plannedStatus: null, eta: null, etaStatus: null }))
+    const { driver } = backend(
+      onTrip({
+        'GET /api/trips/41/route-plans/active': () => fail(404, 'ROUTE_PLAN_NOT_FOUND'),
+        'GET /api/driver/trips/41/stops': () => ok({ ...STOPS, stops: unplanned }),
+      }),
+    )
+    const result = await driver.fetchTripScreen('41')
+    if (result.kind !== 'stop') throw new Error('phải mở điểm giao')
+    const view = result.screen
+    expect(view.routeMap).toBeUndefined()
+    expect(view.timing?.arrival).toEqual({ at: '2026-10-16T09:15:00+07:00', onTime: false })
+    expect(view.stops.map(({ number, timing }) => [number, timing?.expected])).toEqual([[1, undefined], [2, undefined], [3, undefined]])
+    expect(view.completion).toMatchObject({ next: { number: 3, name: 'Co.op Dĩ An' }, nextKnown: true })
   })
 
   test('Chuyến của tôi: thẻ chuyến đang chạy có các điểm và giờ của máy chủ; chuyến đã giao thì không đọc giờ', async () => {

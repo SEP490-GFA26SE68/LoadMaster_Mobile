@@ -1,6 +1,6 @@
 {
-  "syncedOn": "2026-12-23",
-  "digest": "afee94763c7fffbb112faf15b34d2055db0c0dfac7354fa94a85140eb4412c03",
+  "syncedOn": "2026-12-25",
+  "digest": "667d480d31d2e81a5a77ec74684dbd1fb489eca4e5ec2f3a80bafd4928e30db7",
   "files": [
     "components/map/coordinates.ts",
     "components/map/place-search.ts",
@@ -92,6 +92,7 @@
     "features/optimization/decimal-dto.ts",
     "features/optimization/load-plans-backend-api.ts",
     "features/optimization/placement-why-dto.ts",
+    "features/trips/stop-order-draft.ts",
     "features/trips/trip-dates.ts",
     "features/trips/trip-detail.ts",
     "features/trips/trip-list.ts",

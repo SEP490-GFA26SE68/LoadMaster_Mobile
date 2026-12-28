@@ -9,7 +9,7 @@ import { useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 
 import { ExceptionFacts } from './ExceptionFacts'
-import { DeadlineChip, ExceptionStatusChip } from './monitoring-chips'
+import { DeadlineChip, readDeadline, ExceptionStatusChip } from './monitoring-chips'
 import type { EscalationRow } from './monitoring-view'
 import { useMoment } from './useMoment'
 
@@ -29,7 +29,6 @@ export function EscalationItem({ row, userNames, onRenegotiate, onOpenTrip }: Es
   const { colors } = useTheme()
   const t = useT()
   const format = useFormat()
-  const moment = useMoment()
   const { exception, trip, stops } = row
   return (
     <Card>
@@ -55,14 +54,9 @@ export function EscalationItem({ row, userNames, onRenegotiate, onOpenTrip }: Es
           {stops.map((stop) => (
             <View key={stop.stopId} style={styles.stop}>
               <AppText variant="label">{t('monitoring.escalations.stop', { number: format.integer(stop.number), name: stop.name })}</AppText>
-              <AppText color={colors.text2}>
-                {[
-                  t(stop.arrived ? 'monitoring.list.arrived' : 'monitoring.escalations.eta', { time: moment(stop.eta) }),
-                  ...(stop.deadline === undefined ? [] : [t('monitoring.escalations.deadline', { time: moment(stop.deadline) })]),
-                ].join(' · ')}
-              </AppText>
+              <StopTimes stop={stop} />
               <View style={styles.row}>
-                <DeadlineChip status={stop.deadlineStatus ?? null} />
+                <DeadlineChip status={readDeadline(stop.deadlineStatus, [stop])} />
               </View>
             </View>
           ))}
@@ -74,6 +68,18 @@ export function EscalationItem({ row, userNames, onRenegotiate, onOpenTrip }: Es
       {exception.renegotiation === undefined ? null : <AppText color={colors.text2}>{t('monitoring.escalations.waiting')}</AppText>}
     </Card>
   )
+}
+
+/** Giờ đến dự kiến (hay giờ đã đến) và hạn của một điểm chưa giao. Phần nào nguồn không có thì bỏ; không có cả hai thì không có dòng. */
+function StopTimes({ stop }: { stop: EscalationRow['stops'][number] }) {
+  const { colors } = useTheme()
+  const t = useT()
+  const moment = useMoment()
+  const parts = [
+    ...(stop.eta === undefined ? [] : [t(stop.arrived ? 'monitoring.list.arrived' : 'monitoring.escalations.eta', { time: moment(stop.eta) })]),
+    ...(stop.deadline === undefined ? [] : [t('monitoring.escalations.deadline', { time: moment(stop.deadline) })]),
+  ]
+  return parts.length === 0 ? null : <AppText color={colors.text2}>{parts.join(' · ')}</AppText>
 }
 
 const styles = StyleSheet.create({

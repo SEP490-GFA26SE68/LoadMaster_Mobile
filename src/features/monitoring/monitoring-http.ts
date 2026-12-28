@@ -1,4 +1,4 @@
-import { api, ApiError, type ApiClient } from '@/data/http'
+import { api, ApiError, isApiError, type ApiClient } from '@/data/http'
 import { officeNotificationsOf } from '@/features/bell/office-server-notifications'
 import { fetchServerNotifications, markServerNotificationsRead } from '@/features/bell/server-notifications'
 import { readTripDetail } from '@/features/trips/trips-http'
@@ -49,6 +49,18 @@ function headOf(detail: ServerTripDetail): MonitoringTrip {
   }
 }
 
+/**
+ * Máy chủ chỉ nói **mã số** của điểm chưa có toạ độ, người dùng biết điểm theo số thứ tự: đọc giám sát của chuyến để đổi. Không đổi được đủ
+ * mọi mã thì lỗi không mang số nào — câu của nó nói chung là điểm kế tiếp.
+ */
+async function unlocatedError(client: ApiClient, tripId: string, { status, params }: ApiError): Promise<ApiError> {
+  const ids = Array.isArray(params.stopIds) ? params.stopIds.map(String) : []
+  const live = ids.length === 0 ? null : await client.get<TripMonitoringDto | null>(`${tripPath(tripId)}/monitoring`).catch(() => null)
+  const stopNumbers = ids.flatMap((id) => live?.stops?.find((stop) => String(stop.stopId) === id)?.number ?? [])
+  if (ids.length === 0 || stopNumbers.length < ids.length) return new ApiError('REROUTE_NEXT_STOP_UNLOCATED', { status })
+  return new ApiError('REROUTE_STOPS_UNLOCATED', { status, params: { stopNumbers } })
+}
+
 export function httpMonitoringApi({ client = api }: { readonly client?: () => ApiClient } = {}): MonitoringApi {
   const fetchMonitoringBoard = async () => boardOf(await client().get<MonitoringBoardDto | null>('/api/dispatcher/dashboard'))
   return {
@@ -81,8 +93,11 @@ export function httpMonitoringApi({ client = api }: { readonly client?: () => Ap
       await withStatusCode(client().post<TripExceptionDto>(`${exceptionPath(tripId, exceptionId)}/resolve`, { body }), { 404: 'TRIP_EXCEPTION_NOT_FOUND' })
     },
     async requestReroute(tripId) {
-      // 400 có hai nghĩa (chuyến không còn chạy, xe chưa có vị trí): giữ lỗi chung
-      return proposalOf(await withStatusCode(client().post<RerouteProposalDto>(`${tripPath(tripId)}/reroute`), { 404: 'NO_PENDING_DELIVERY_STOP' }))
+      // 400 không mã có hai nghĩa (chuyến không còn chạy, xe chưa có vị trí): giữ lỗi chung
+      const request = withStatusCode(client().post<RerouteProposalDto>(`${tripPath(tripId)}/reroute`), { 404: 'NO_PENDING_DELIVERY_STOP' })
+      return proposalOf(await request.catch(async (error: unknown) => {
+        throw isApiError(error) && error.code === 'MISSING_STOP_COORDINATES' ? await unlocatedError(client(), tripId, error) : error
+      }))
     },
     async confirmReroute(tripId, routeIndex) {
       const request = client().post<TripRerouteDto>(`${tripPath(tripId)}/reroute/${routeIndex}/confirm`)

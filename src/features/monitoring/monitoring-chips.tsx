@@ -7,10 +7,22 @@ import type { BadgeTone } from '@/theme/tokens'
 /** Tông của mức hạn, như màn điểm giao của tài xế: kịp hạn xanh lá, sát hạn hổ phách, trễ hạn dự kiến đỏ — luôn kèm chữ. */
 export const DEADLINE_TONE: Readonly<Record<DeadlineStatus, BadgeTone>> = { OK: 'success', AT_RISK: 'warning', MISSED: 'danger' }
 
-/** Mức hạn xấu nhất của chuyến hoặc mức hạn một điểm; `null` (không điểm nào có hạn) là chip xám "Không có hạn". */
-export function DeadlineChip({ status }: { status: DeadlineStatus | null }) {
+/**
+ * Mức hạn đọc được của chuyến hoặc của một điểm: `none` là không có hạn, `unknown` là có hạn mà chưa so được vì chưa có giờ đến
+ * (chuyến không có tuyến), hoặc chưa đọc được điểm nào.
+ */
+export type DeadlineReading = DeadlineStatus | 'none' | 'unknown'
+
+export function readDeadline(status: DeadlineStatus | null | undefined, stops: readonly { readonly deadline?: string }[]): DeadlineReading {
+  if (status) return status
+  return stops.length > 0 && stops.every((stop) => stop.deadline === undefined) ? 'none' : 'unknown'
+}
+
+/** Chip mức hạn; chưa biết thì không có chip, vì "Không có hạn" lúc đó là sai. */
+export function DeadlineChip({ status }: { status: DeadlineReading }) {
   const t = useT()
-  if (status === null) return <Chip tone="neutral" label={t('monitoring.list.noDeadline')} />
+  if (status === 'unknown') return null
+  if (status === 'none') return <Chip tone="neutral" label={t('monitoring.list.noDeadline')} />
   return <Chip tone={DEADLINE_TONE[status]} label={t(`common.deadlineStatuses.${status}`)} />
 }
 

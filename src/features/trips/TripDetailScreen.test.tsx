@@ -58,10 +58,10 @@ async function routedTrip(): Promise<string> {
   return trip.id
 }
 
-test('tuyến đã tối ưu: điểm theo thứ tự đi, giờ đến dự kiến, MOCK RESULT; chưa đang chạy thì không có nút chính', async () => {
+test('chuyến có tuyến: điểm theo thứ tự đi, giờ đến dự kiến, MOCK RESULT; chưa đang chạy thì không có nút chính', async () => {
   const tripId = await routedTrip()
   await renderDetail(tripId)
-  expect(await screen.findByText('Tuyến đã tối ưu')).toBeOnTheScreen()
+  expect(await screen.findByText('Đã chốt')).toBeOnTheScreen()
   expect(screen.getByText('MOCK RESULT')).toBeOnTheScreen()
   expect(screen.getByText('42,6 km · 1 giờ 36 phút')).toBeOnTheScreen()
   expect(screen.getByLabelText(/^Điểm 1 \/ 3: Kho Dĩ An, 0 kiện, 0 kg, /)).toBeOnTheScreen()
@@ -69,6 +69,7 @@ test('tuyến đã tối ưu: điểm theo thứ tự đi, giờ đến dự ki�
   expect(screen.getByLabelText(/^Điểm 3 \/ 3: Kho Đức Hoà, /)).toBeOnTheScreen()
   expect(screen.getAllByText(ETA)).toHaveLength(3)
   expect(screen.queryByRole('button', { name: 'Giám sát chuyến' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Chốt thứ tự' })).toBeNull()
   await settle()
 })
 

@@ -45,8 +45,10 @@ const MIRRORED_FILES = [
   // máy chủ và số kiện tựa lên kiện hỏng (`server-loading`)
   ...['warehouse-trips', 'loading-session', 'describe-step', 'server-loading'].map((name) => `features/warehouse/${name}.ts`),
   // Điều phối viên, quản lý: dòng của danh sách chuyến, tab trạng thái, "cần bạn xử lý"; điểm giao và hàng, lý do lỗi thời, tiến trình
-  // của chi tiết chuyến
-  ...['trip-list', 'trip-summary', 'trip-packages', 'trip-detail', 'trip-progress', 'trip-dates'].map((name) => `features/trips/${name}.ts`),
+  // của chi tiết chuyến; thứ tự điểm giao đang sắp mà chưa chốt (`stop-order-draft`)
+  ...['trip-list', 'trip-summary', 'trip-packages', 'trip-detail', 'trip-progress', 'trip-dates', 'stop-order-draft'].map(
+    (name) => `features/trips/${name}.ts`,
+  ),
   // Số liệu chính của bảng điều khiển (quản lý công ty)
   ...['dashboard-summary', 'dashboard-period', 'trip-facts'].map((name) => `features/manager/${name}.ts`),
   // Giám sát: tóm tắt chuyến đang chạy (điểm kế tiếp, mức hạn xấu nhất, sự cố), bộ lọc, sự cố đã chuyển quản lý

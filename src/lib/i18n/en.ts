@@ -34,6 +34,7 @@ import { roles } from './en/roles'
 import { serverWarehouse } from './en/serverWarehouse'
 import { settings } from './en/settings'
 import { status } from './en/status'
+import { stopOrder } from './en/stopOrder'
 import { support } from './en/support'
 import { tripException } from './en/tripException'
 import { tripClaims } from './en/tripClaims'
@@ -91,6 +92,7 @@ export const en = {
   serverWarehouse,
   settings,
   status,
+  stopOrder,
   support,
   tripException,
   tripClaims,

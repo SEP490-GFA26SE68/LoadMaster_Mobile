@@ -11,13 +11,13 @@ import { createDesk } from '@/features/driver/offline/desk'
 
 export type Call = { method: string; path: string; query: Record<string, string>; body: unknown; headers: Record<string, string> }
 export type Reply = { status: number; body?: unknown; bytes?: readonly number[] }
-export type Routes = Record<string, (call: Call) => Reply>
+export type Routes = Record<string, (call: Call) => Reply | Promise<Reply>>
 
 /** Phong bì của backend: lỗi có handler riêng (và mọi lỗi trước khi backend gắn mã) không kèm mã; lỗi `AppException` kèm tên `ErrorCode`. */
 export const ok = (data: unknown): Reply => ({ status: 200, body: { success: true, code: null, message: 'ok', data, errors: null } })
-export const fail = (status: number, code: string | null = null): Reply => ({
+export const fail = (status: number, code: string | null = null, errors: Readonly<Record<string, unknown>> | null = null): Reply => ({
   status,
-  body: { success: false, code, message: 'thông điệp thô', data: null, errors: null },
+  body: { success: false, code, message: 'thông điệp thô', data: null, errors },
 })
 
 export const TRIP = {
@@ -67,7 +67,7 @@ export function fakeDriverBackend(routes: Routes) {
       headers: { ...(init.headers as Record<string, string> | undefined) },
     }
     calls.push(call)
-    const reply = routes[`${call.method} ${call.path}`]?.(call) ?? fail(404)
+    const reply = (await routes[`${call.method} ${call.path}`]?.(call)) ?? fail(404)
     return {
       ok: reply.status >= 200 && reply.status < 300,
       status: reply.status,

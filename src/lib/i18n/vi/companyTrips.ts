@@ -18,7 +18,6 @@ export const companyTrips = {
   /** Chi tiết chuyến: lối sang màn Giám sát, câu thay thanh tuyến khi chưa có giờ đến. */
   detail: {
     monitor: 'Giám sát chuyến',
-    routeNotOptimized: 'Chưa tối ưu tuyến: chưa có thứ tự đi, giờ đến dự kiến và mức hạn của từng điểm.',
     liveEta: 'Giờ đến dự kiến theo vị trí xe nằm ở màn Giám sát chuyến.',
   },
   packageCount: { one: '{count} kiện', other: '{count} kiện' },
