@@ -48,14 +48,28 @@ export type PackageTrip = {
   readonly stop: { readonly number: number; readonly name: string } | null
 }
 
-/** Luật xếp của riêng kiện mà app sửa được; các luật khác (số tầng, tỷ lệ đỡ…) sửa ở web. */
+/** Máy chủ giữ mức dễ vỡ 0–5: từ mức này là hàng dễ vỡ, không đặt gì lên trên (như web). Form chỉ hỏi có / không và gửi 3 hoặc 0. */
+export const FRAGILE_LEVEL_MIN = 3
+
+/** Luật xếp đang lưu của riêng kiện, đúng như máy chủ giữ; `null` là chưa khai. Form đọc và sửa qua `package-form.ts`. */
 export type PackageRules = {
   readonly uprightOnly: boolean | null
+  /** Luật cũ, form không còn hỏi: `false` nghĩa là không đặt gì lên trên, dù còn lưu tải trên. */
   readonly stackable: boolean | null
-  readonly mustLoad: boolean | null
-  /** `null`: chưa khai. Clear qua clearFields khi sửa. */
+  readonly fragilityLevel: number | null
   readonly maxTopLoadKg: number | null
 }
+
+/** Luật xếp form gửi đi. Lúc sửa, `fragile` và `maxTopLoadKg` vắng là máy chủ giữ giá trị đang lưu. */
+export type PackageRuleFields = {
+  readonly uprightOnly: boolean | null
+  readonly fragile?: boolean
+  /** `null`: không giới hạn (có loại kiện thì theo loại); 0: không đặt gì lên trên. */
+  readonly maxTopLoadKg?: number | null
+}
+
+/** Giá trị đã lưu cần xoá: máy chủ coi trường vắng hay `null` là giữ nguyên. */
+export type ClearableRule = 'uprightOnly' | 'stackable' | 'maxTopLoadKg'
 
 export type PackageDetail = PackageItem & {
   readonly typeId: string | null
@@ -71,7 +85,14 @@ export type PackageDetail = PackageItem & {
 export type PackageSize = { readonly lengthCm: number; readonly widthCm: number; readonly heightCm: number }
 
 /** Loại kiện trong ô chọn của form; kiện có loại thì lấy kích thước của loại. */
-export type PackageTypeOption = PackageSize & { readonly id: string; readonly name: string; readonly weightKg: number }
+export type PackageTypeOption = PackageSize & {
+  readonly id: string
+  readonly name: string
+  readonly weightKg: number
+  readonly fragile: boolean
+  /** `null`: không giới hạn. */
+  readonly maxStackWeightKg: number | null
+}
 
 /** Yêu cầu giao còn chờ và chưa vào chuyến: nơi kiện mới của máy chủ thuộc về. */
 export type PendingRequirement = {
@@ -86,7 +107,7 @@ export type PendingRequirement = {
 
 /** Trường của kiện form nhập; `size` `null` khi đã chọn loại kiện. */
 export type PackageFields = {
-  readonly clearFields?: readonly ('uprightOnly' | 'stackable' | 'mustLoad' | 'maxTopLoadKg')[]
+  readonly clearFields?: readonly ClearableRule[]
   readonly packageCode: string
   readonly name: string | null
   readonly typeId: string | null
@@ -95,7 +116,7 @@ export type PackageFields = {
   readonly handlingClass: HandlingClass
   readonly destination: string
   readonly note: string | null
-  readonly rules: PackageRules | null
+  readonly rules: PackageRuleFields | null
 }
 
 /** Một lần thêm: nhiều hơn một kiện thì mã là `<mã>-001`, `<mã>-002`… */

@@ -23,6 +23,7 @@ const PACKAGE = {
   uprightOnly: true,
   stackable: null,
   mustLoad: true,
+  fragilityLevel: 3,
   maxTopLoadKg: '40.50',
 }
 
@@ -35,7 +36,7 @@ const FIELDS: PackageFields = {
   handlingClass: 'FRAGILE',
   destination: 'KCN Amata, Biên Hoà',
   note: 'Để đứng',
-  rules: { uprightOnly: true, stackable: false, mustLoad: true, maxTopLoadKg: 40.5 },
+  rules: { uprightOnly: true, fragile: true, maxTopLoadKg: 40.5 },
 }
 
 const NEW: NewPackages = { ...FIELDS, quantity: 3, requirementId: '31' }
@@ -49,17 +50,18 @@ test('chi tiết kèm loại kiện và luật xếp đang lưu', async () => {
   const { api } = packages({ 'GET /api/packages/7001': () => ok(PACKAGE) })
   expect(await api.fetchPackage('7001')).toMatchObject({
     typeId: '5',
-    rules: { uprightOnly: true, stackable: null, mustLoad: true, maxTopLoadKg: 40.5 },
+    rules: { uprightOnly: true, stackable: null, fragilityLevel: 3, maxTopLoadKg: 40.5 },
   })
 })
 
 test('loại kiện để chọn đọc đủ mọi trang, kích thước cm', async () => {
-  const type = (id: number) => ({ id, name: `Thùng ${id}`, typeCode: null, length: 60, width: 40, height: 40, weightKg: '18.00' })
+  const type = (id: number) => ({ id, name: `Thùng ${id}`, typeCode: null, length: 60, width: 40, height: 40, weightKg: '18.00', ...(id === 2 ? { isFragile: true, maxStackingWeightKg: '40.00' } : {}) })
   const pages = [Array.from({ length: 100 }, (_, index) => type(index + 1)), [type(101)]]
   const { calls, api } = packages({ 'GET /api/package-types': ({ query }) => ok(pages[Number(query.page)]) })
   const types = await api.fetchTypeOptions()
   expect(types).toHaveLength(101)
-  expect(types[0]).toEqual({ id: '1', name: 'Thùng 1', lengthCm: 60, widthCm: 40, heightCm: 40, weightKg: 18 })
+  expect(types[0]).toEqual({ id: '1', name: 'Thùng 1', lengthCm: 60, widthCm: 40, heightCm: 40, weightKg: 18, fragile: false, maxStackWeightKg: null })
+  expect(types[1]).toMatchObject({ fragile: true, maxStackWeightKg: 40 })
   expect(calls.map((call) => call.query.page)).toEqual(['0', '1'])
 })
 
@@ -118,8 +120,7 @@ describe('thêm kiện', () => {
       destination: 'KCN Amata, Biên Hoà',
       note: 'Để đứng',
       uprightOnly: true,
-      stackable: false,
-      mustLoad: true,
+      fragilityLevel: 3,
       maxTopLoadKg: 40.5,
     })
   })
@@ -180,14 +181,10 @@ describe('nhãn', () => {
   })
 })
 
-test.each([null, false, true])('update HTTP preserves stackable %s and sends clear only on explicit request', async value => {
-  const { calls, api } = packages({ 'GET /api/packages/7001': () => ok(PACKAGE),
-    'PUT /api/packages/7001': () => ok({ ...PACKAGE, stackable: value }) })
-  await api.updatePackage('7001', { ...FIELDS,
-    ...(value === null ? { clearFields: ['stackable'] as const } : {}),
-    rules: { uprightOnly: true, stackable: value, mustLoad: true, maxTopLoadKg: 0 } })
-  expect(calls.map(call => call.method)).toEqual(['GET', 'PUT'])
-  expect(calls[1]?.body).toMatchObject({ stackable: value, maxTopLoadKg: 0, orderId: 12 })
-  if (value === null) expect(calls[1]?.body).toHaveProperty('clearFields', ['stackable'])
-  else expect(calls[1]?.body).not.toHaveProperty('clearFields')
+test('sửa kiện chỉ gửi luật vừa đổi, xoá giá trị đã lưu qua clearFields', async () => {
+  const { calls, api } = packages({ 'GET /api/packages/7001': () => ok(PACKAGE), 'PUT /api/packages/7001': () => ok(PACKAGE) })
+  await api.updatePackage('7001', { ...FIELDS, rules: { uprightOnly: true, maxTopLoadKg: null }, clearFields: ['maxTopLoadKg'] })
+  expect(calls.map((call) => call.method)).toEqual(['GET', 'PUT'])
+  expect(calls[1]?.body).toMatchObject({ uprightOnly: true, maxTopLoadKg: null, clearFields: ['maxTopLoadKg'], orderId: 12 })
+  expect(calls[1]?.body).not.toHaveProperty('fragilityLevel')
 })

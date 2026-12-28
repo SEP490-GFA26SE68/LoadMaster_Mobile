@@ -14,7 +14,7 @@ const FILLED: PackageFormInput = {
   destination: ' KCN Amata, Biên Hoà ',
 }
 
-const CREATE = { mode: 'create', requiresRequirement: true, cargoNotes: true, savedTopLoadKg: null } as const
+const CREATE = { mode: 'create', requiresRequirement: true, cargoNotes: true } as const
 
 function errorsOf(input: PackageFormInput, options: Parameters<typeof packageFormSchema>[0] = CREATE) {
   const result = packageFormSchema(options).safeParse(input)
@@ -33,7 +33,7 @@ test('thêm một kiện: cắt khoảng trắng, đọc số có dấu phẩy, 
     handlingClass: 'STANDARD',
     destination: 'KCN Amata, Biên Hoà',
     note: null,
-    rules: { uprightOnly: null, stackable: null, mustLoad: null, maxTopLoadKg: null },
+    rules: { uprightOnly: null, fragile: false, maxTopLoadKg: null },
   })
 })
 
@@ -93,8 +93,8 @@ test('sửa kiện không hỏi yêu cầu giao và số lượng', () => {
   expect(errorsOf({ ...FILLED, requirementId: null, quantity: '' }, { ...CREATE, mode: 'edit' })).toEqual({})
 })
 
-test('tải trên đã lưu có thể để trống; numeric zero vẫn là giới hạn', () => {
-  const edit = { ...CREATE, mode: 'edit', savedTopLoadKg: 40 } as const
+test('tải trên để trống là không giới hạn; 0 là không đặt gì lên trên', () => {
+  const edit = { ...CREATE, mode: 'edit' } as const
   expect(errorsOf({ ...FILLED, maxTopLoad: ' ' }, edit)).toEqual({})
   expect(packageFormSchema(edit).parse({ ...FILLED, maxTopLoad: ' ' }).rules).toMatchObject({ maxTopLoadKg: null })
   expect(packageFormSchema(edit).parse({ ...FILLED, maxTopLoad: '0' }).rules).toMatchObject({ maxTopLoadKg: 0 })
@@ -117,7 +117,7 @@ test('form sửa mở với số đang lưu; có loại kiện thì ô kích th�
     customerName: null,
     requirementId: '31',
     typeId: '5',
-    rules: { uprightOnly: true, stackable: false, mustLoad: true, maxTopLoadKg: 40.5 },
+    rules: { uprightOnly: true, stackable: null, fragilityLevel: 3, maxTopLoadKg: 40.5 },
     qrToken: null,
     barcode: null,
     note: null,
@@ -136,8 +136,7 @@ test('form sửa mở với số đang lưu; có loại kiện thì ô kích th�
     destination: 'Biên Hoà',
     note: '',
     uprightOnly: true,
-    stackable: false,
-    mustLoad: true,
+    fragile: true,
     maxTopLoad: '40.5',
   })
 })

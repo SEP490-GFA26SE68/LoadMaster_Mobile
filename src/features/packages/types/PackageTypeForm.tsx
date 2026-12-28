@@ -15,7 +15,7 @@ import { useTheme } from '@/theme/theme'
 import { FormSection } from '../form/FormSection'
 
 import { packageTypeFormSchema, type PackageTypeFormInput } from './package-type-form'
-import type { PackageTypeFields } from './package-types-model'
+import type { PackageTypeChange } from './package-types-model'
 import { TypeSwitch, TypeTextField } from './TypeFields'
 import { usePackageTypesCapabilities } from './usePackageTypesQueries'
 
@@ -23,10 +23,10 @@ type PackageTypeFormProps = {
   title: string
   submitLabel: string
   defaults: PackageTypeFormInput
-  savedTopLoadCapacity?: number | null
+  savedMaxStackWeightKg?: number | null
   pending: boolean
   error: unknown
-  onSubmit: (values: PackageTypeFields) => void
+  onSubmit: (values: PackageTypeChange) => void
   back: () => void
   /** Việc khác của màn (xoá), đứng sau các ô. */
   children?: ReactNode
@@ -37,7 +37,7 @@ export function PackageTypeForm({
   title,
   submitLabel,
   defaults,
-  savedTopLoadCapacity = null,
+  savedMaxStackWeightKg = null,
   pending,
   error,
   onSubmit,
@@ -47,8 +47,8 @@ export function PackageTypeForm({
   const { colors } = useTheme()
   const t = useT()
   const capabilities = usePackageTypesCapabilities()
-  const form = useForm<PackageTypeFormInput, unknown, PackageTypeFields>({
-    resolver: zodResolver(packageTypeFormSchema({ capabilities, savedTopLoadCapacity })),
+  const form = useForm<PackageTypeFormInput, unknown, PackageTypeChange>({
+    resolver: zodResolver(packageTypeFormSchema({ capabilities, savedMaxStackWeightKg })),
     defaultValues: defaults,
   })
   const submit = form.handleSubmit((values) => onSubmit(values))
@@ -93,18 +93,10 @@ export function PackageTypeForm({
             <TypeTextField
               name="maxStackWeight"
               label={t('companyPackages.form.maxTopLoad')}
-              hint={t('companyPackages.types.stackHint')}
+              hint={t('companyPackages.form.maxTopLoadHint')}
               keyboardType="decimal-pad"
             />
-            {capabilities.topLoadCapacity ? (
-              <TypeTextField
-                name="topLoadCapacity"
-                label={t('companyPackages.types.topLoad')}
-                hint={t('companyPackages.form.maxTopLoadHint')}
-                keyboardType="decimal-pad"
-              />
-            ) : null}
-            <TypeSwitch name="fragile" label={t('companyPackages.types.fragileSwitch')} />
+            <TypeSwitch name="fragile" label={t('companyPackages.form.fragile')} />
             <RotationSwitches />
           </FormSection>
         </FormProvider>

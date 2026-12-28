@@ -69,7 +69,7 @@ test('kho từ chối thì nói lý do và giữ chữ đang nhập', async () =
   expect(router.back).not.toHaveBeenCalled()
 })
 
-test('máy chủ: kiện có loại thì không có ô kích thước; tải đè lên đã lưu có thể clear rõ ràng', async () => {
+test('máy chủ: kiện có loại thì không có ô kích thước; chỉ gửi luật vừa đổi', async () => {
   const detail: PackageDetail = {
     id: '7001',
     packageCode: 'DMX-01',
@@ -86,7 +86,7 @@ test('máy chủ: kiện có loại thì không có ô kích thước; tải đ�
     customerName: null,
     requirementId: '31',
     typeId: null,
-    rules: { uprightOnly: true, stackable: false, mustLoad: false, maxTopLoadKg: 20 },
+    rules: { uprightOnly: true, stackable: null, fragilityLevel: 4, maxTopLoadKg: 20 },
     qrToken: null,
     barcode: null,
     note: null,
@@ -106,13 +106,15 @@ test('máy chủ: kiện có loại thì không có ô kích thước; tải đ�
   await show('7001')
   expect(await screen.findByLabelText('Tên hàng')).toHaveDisplayValue('Tủ lạnh 180L')
   expect(within(screen.getByLabelText('Luôn giữ thẳng đứng')).getByRole('radio', { name: 'Có' })).toBeChecked()
+  expect(screen.getByRole('switch', { name: 'Hàng dễ vỡ' })).toBeChecked()
   expect(screen.queryByRole('button', { name: /^Yêu cầu giao/ })).toBeNull()
-  await fireEvent.changeText(screen.getByLabelText('Tải đè lên tối đa (kg)'), '')
+  await fireEvent.changeText(screen.getByLabelText('Tải trên tối đa (kg)'), '')
   await save()
   await waitFor(() => expect(updatePackage).toHaveBeenCalledTimes(1))
-  expect(jest.mocked(updatePackage).mock.calls[0]).toMatchObject(['7001', { clearFields: ['maxTopLoadKg'], rules: { maxTopLoadKg: null, uprightOnly: true, stackable: false } }])
+  expect(jest.mocked(updatePackage).mock.calls[0]?.[1]).toMatchObject({ clearFields: ['maxTopLoadKg'], rules: { maxTopLoadKg: null, uprightOnly: true } })
+  expect(jest.mocked(updatePackage).mock.calls[0]?.[1].rules).not.toHaveProperty('fragile')
   jest.mocked(updatePackage).mockClear()
-  await fireEvent.changeText(screen.getByLabelText('Tải đè lên tối đa (kg)'), '25')
+  await fireEvent.changeText(screen.getByLabelText('Tải trên tối đa (kg)'), '25')
   await save()
   await waitFor(() => expect(updatePackage).toHaveBeenCalledTimes(1))
   expect(jest.mocked(updatePackage).mock.calls[0]).toMatchObject(['7001', { name: 'Tủ lạnh 180L', rules: { maxTopLoadKg: 25, uprightOnly: true } }])

@@ -3,13 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useInfiniteList } from '@/lib/useInfiniteList'
 
 import { createType, deleteType, fetchType, fetchTypes, packageTypesCapabilities, updateType } from './package-types-api'
-import type { PackageTypeFields, PackageTypeFilters, PackageTypesCapabilities } from './package-types-model'
+import type { PackageTypeChange, PackageTypeFilters, PackageTypesCapabilities } from './package-types-model'
 
 /** Dưới gốc khoá của kiện: ô chọn loại ở form kiện và chi tiết kiện đọc lại theo danh mục. */
 const ROOT = 'packages'
 const KEY = [ROOT, 'types'] as const
 
-const NO_CAPABILITIES: PackageTypesCapabilities = { codes: false, rotationAxes: false, topLoadCapacity: false, wholeCentimetres: false }
+const NO_CAPABILITIES: PackageTypesCapabilities = { codes: false, rotationAxes: false, wholeCentimetres: false }
 
 /** Trường nguồn đang dùng có; nguồn chưa nối (`HTTP_NOT_WIRED`) là không có trường riêng nào. */
 export function usePackageTypesCapabilities(): PackageTypesCapabilities {
@@ -30,12 +30,12 @@ export function usePackageType(typeId: string) {
 
 export function useCreatePackageType() {
   const onSettled = useRefresh()
-  return useMutation({ mutationFn: (fields: PackageTypeFields) => createType(fields), onSettled })
+  return useMutation({ mutationFn: (fields: PackageTypeChange) => createType(fields), onSettled })
 }
 
 export function useUpdatePackageType(typeId: string) {
   const onSettled = useRefresh()
-  return useMutation({ mutationFn: (fields: PackageTypeFields) => updateType(typeId, fields), onSettled })
+  return useMutation({ mutationFn: (fields: PackageTypeChange) => updateType(typeId, fields), onSettled })
 }
 
 export function useDeletePackageType(typeId: string) {

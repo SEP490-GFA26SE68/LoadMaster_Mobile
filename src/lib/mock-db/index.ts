@@ -66,6 +66,7 @@ export {
   latestApproved,
   leftOutIds,
   loadingRemaining,
+  openingRevision,
   plannedStops,
   stagingRemaining,
   stopItemIds,

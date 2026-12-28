@@ -12,16 +12,16 @@ import type { ListPage } from '@/lib/paged'
 
 import { httpPackageTypesApi } from './package-types-http'
 import { mockPackageTypesApi } from './package-types-mock'
-import type { PackageTypeFields, PackageTypeFilters, PackageTypeItem, PackageTypesCapabilities } from './package-types-model'
+import type { PackageTypeChange, PackageTypeFilters, PackageTypeItem, PackageTypesCapabilities } from './package-types-model'
 
 /** Hợp đồng dữ liệu của màn Loại kiện: danh mục của công ty người đang đăng nhập, theo tên. */
 export type PackageTypesApi = {
   readonly capabilities: PackageTypesCapabilities
   fetchTypes(filters: PackageTypeFilters, page: number): Promise<ListPage<PackageTypeItem>>
   fetchType(typeId: string): Promise<PackageTypeItem>
-  createType(fields: PackageTypeFields): Promise<PackageTypeItem>
-  /** `topLoadCapacityKgM2: null` giữ số đang lưu. */
-  updateType(typeId: string, fields: PackageTypeFields): Promise<PackageTypeItem>
+  createType(fields: PackageTypeChange): Promise<PackageTypeItem>
+  /** `maxStackWeightKg: null` mà không nêu ở `clearFields` thì máy chủ giữ số đang lưu. */
+  updateType(typeId: string, fields: PackageTypeChange): Promise<PackageTypeItem>
   deleteType(typeId: string): Promise<void>
 }
 
@@ -43,12 +43,12 @@ export function fetchType(typeId: string): Promise<PackageTypeItem> {
 }
 
 // POST /api/package-types
-export function createType(fields: PackageTypeFields): Promise<PackageTypeItem> {
+export function createType(fields: PackageTypeChange): Promise<PackageTypeItem> {
   return adapter().createType(fields)
 }
 
 // PUT /api/package-types/{id}
-export function updateType(typeId: string, fields: PackageTypeFields): Promise<PackageTypeItem> {
+export function updateType(typeId: string, fields: PackageTypeChange): Promise<PackageTypeItem> {
   return adapter().updateType(typeId, fields)
 }
 

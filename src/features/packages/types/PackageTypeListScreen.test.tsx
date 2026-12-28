@@ -25,39 +25,45 @@ beforeEach(() => {
   resetNativeMocks()
 })
 
+const SERVER_TYPE: PackageTypeItem = {
+  id: '5',
+  code: 'BOX-L',
+  name: 'Thùng lớn',
+  lengthCm: 60,
+  widthCm: 40,
+  heightCm: 50,
+  weightKg: 18.5,
+  maxStackWeightKg: 0,
+  fragile: true,
+  rotationAllowed: true,
+  axes: { x: false, y: false, z: false },
+}
+
 const show = () => renderWarehouseScreen(<PackageTypeListScreen />)
 const search = (text: string) => fireEvent.changeText(screen.getByLabelText('Tìm loại kiện'), text)
 
 test('mỗi loại đọc đủ tên, kích thước, khối lượng, luật xếp; chạm mở form sửa', async () => {
   await show()
   expect(screen.getByRole('header', { name: 'Loại kiện' })).toBeOnTheScreen()
-  const card = await screen.findByRole('button', { name: 'Thùng nước suối 24 chai, 50 × 35 × 25 cm · 13 kg, Chịu 60 kg phía trên, Cho xoay' })
+  const card = await screen.findByRole('button', { name: 'Thùng nước suối 24 chai, 50 × 35 × 25 cm · 13 kg, Tải trên tối đa 60 kg, Cho xoay' })
   await fireEvent.press(card)
   expect(router.push).toHaveBeenCalledWith({ pathname: '/company-packages/types/[typeId]', params: { typeId: 'PT-001' } })
 })
 
-test('loại của máy chủ đọc thêm mã, sức chịu nén, không xếp chồng, không xoay, dễ vỡ', async () => {
-  const item: PackageTypeItem = {
-    id: '5',
-    code: 'BOX-L',
-    name: 'Thùng lớn',
-    lengthCm: 60,
-    widthCm: 40,
-    heightCm: 50,
-    weightKg: 18.5,
-    maxStackWeightKg: 0,
-    topLoadCapacityKgM2: 300,
-    fragile: true,
-    rotationAllowed: true,
-    axes: { x: false, y: false, z: false },
-  }
-  jest.mocked(fetchTypes).mockResolvedValueOnce({ items: [item], nextPage: null })
+test('loại của máy chủ đọc thêm mã, không đặt gì lên trên, không xoay, dễ vỡ', async () => {
+  jest.mocked(fetchTypes).mockResolvedValueOnce({ items: [SERVER_TYPE], nextPage: null })
   await show()
   expect(
     await screen.findByRole('button', {
-      name: 'Thùng lớn, BOX-L, 60 × 40 × 50 cm · 18,5 kg, Không xếp chồng, Không cho xoay, Dễ vỡ, Sức chịu nén mặt trên 300 kg/m²',
+      name: 'Thùng lớn, BOX-L, 60 × 40 × 50 cm · 18,5 kg, Không đặt gì lên trên, Không cho xoay, Dễ vỡ',
     }),
   ).toBeOnTheScreen()
+})
+
+test('loại chưa có tải trên tối đa thì thẻ nói không giới hạn, không nói 0 kg', async () => {
+  jest.mocked(fetchTypes).mockResolvedValueOnce({ items: [{ ...SERVER_TYPE, fragile: false, maxStackWeightKg: null }], nextPage: null })
+  await show()
+  expect(await screen.findByRole('button', { name: /, Không giới hạn tải trên, Không cho xoay$/ })).toBeOnTheScreen()
 })
 
 test('tìm bỏ dấu; không khớp thì nói rõ, Xoá lọc đưa danh sách về', async () => {

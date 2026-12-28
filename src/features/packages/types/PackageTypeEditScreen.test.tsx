@@ -44,7 +44,7 @@ test('mở với dữ liệu đang lưu; lưu xong thì về danh mục', async 
   await show()
   expect(await screen.findByRole('header', { name: 'Sửa Thùng nước suối 24 chai' })).toBeOnTheScreen()
   expect(screen.getByLabelText('Tên loại kiện')).toHaveDisplayValue('Thùng nước suối 24 chai')
-  expect(screen.getByLabelText('Tải đè lên tối đa (kg)')).toHaveDisplayValue('60')
+  expect(screen.getByLabelText('Tải trên tối đa (kg)')).toHaveDisplayValue('60')
   await fireEvent.changeText(screen.getByLabelText('Tên loại kiện'), 'Thùng nước suối 12 chai')
   await save()
   await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1))
@@ -101,7 +101,7 @@ test('không đọc được loại thì có nút thử lại', async () => {
   expect(await screen.findByLabelText('Tên loại kiện')).toBeOnTheScreen()
 })
 
-test('máy chủ: sức chịu nén đã lưu không xoá được', async () => {
+test('máy chủ: bỏ trống tải trên đã lưu thì xoá số đó, loại thành không giới hạn', async () => {
   const item: PackageTypeItem = {
     id: '5',
     code: 'BOX-L',
@@ -111,18 +111,18 @@ test('máy chủ: sức chịu nén đã lưu không xoá được', async () =>
     heightCm: 50,
     weightKg: 18.5,
     maxStackWeightKg: 40,
-    topLoadCapacityKgM2: 300,
     fragile: false,
     rotationAllowed: false,
     axes: { x: false, y: true, z: true },
   }
-  jest.mocked(packageTypesCapabilities).mockReturnValue({ codes: true, rotationAxes: true, topLoadCapacity: true, wholeCentimetres: true })
+  jest.mocked(packageTypesCapabilities).mockReturnValue({ codes: true, rotationAxes: true, wholeCentimetres: true })
   jest.mocked(fetchType).mockResolvedValue(item)
+  jest.mocked(updateType).mockResolvedValueOnce({ ...item, maxStackWeightKg: null })
   await show('5')
   expect(await screen.findByLabelText('Mã loại kiện')).toHaveDisplayValue('BOX-L')
   expect(screen.getByRole('switch', { name: 'Cho phép xoay kiện' })).not.toBeChecked()
-  await fireEvent.changeText(screen.getByLabelText('Sức chịu nén mặt trên (kg/m²)'), '')
+  await fireEvent.changeText(screen.getByLabelText('Tải trên tối đa (kg)'), '')
   await save()
-  expect(await screen.findByText('Số đã lưu không xoá được, chỉ đổi sang số khác.')).toBeOnTheScreen()
-  expect(updateType).not.toHaveBeenCalled()
+  await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1))
+  expect(jest.mocked(updateType).mock.lastCall).toEqual(['5', expect.objectContaining({ maxStackWeightKg: null, clearFields: ['maxStackingWeightKg'] })])
 })
