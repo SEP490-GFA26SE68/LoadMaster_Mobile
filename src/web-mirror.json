@@ -1,6 +1,6 @@
 {
   "syncedOn": "2026-12-25",
-  "digest": "af2aaae248ec67516691bbeea2cde867521dd75684b82b9273085d3b817db195",
+  "digest": "667d480d31d2e81a5a77ec74684dbd1fb489eca4e5ec2f3a80bafd4928e30db7",
   "files": [
     "components/map/coordinates.ts",
     "components/map/place-search.ts",
