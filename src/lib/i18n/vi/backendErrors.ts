@@ -42,6 +42,9 @@ export const backendErrors = {
   REROUTE_NEXT_STOP_UNLOCATED: 'Điểm giao kế tiếp chưa có toạ độ nên chưa tìm được tuyến khác.',
   /** Mã của app: lần tối ưu tuyến máy chủ đã bỏ. */
   ROUTE_OPTIMIZATION_FAILED: 'Chưa tối ưu được tuyến. Thứ tự giao không đổi; thử lại sau.',
+  // Lần chạy xếp hàng máy chủ dừng giữa chừng vì dữ liệu của chuyến vừa đổi (không trừ credit); cùng câu với bản web
+  TRIP_INPUT_CHANGED: 'Đã dừng vì hàng hoặc xe của chuyến vừa đổi. Lần chạy này không trừ credit. Chạy lại để xếp theo dữ liệu mới.',
+  STOP_ORDER_CHANGED: 'Đã dừng vì thứ tự điểm giao vừa đổi. Lần chạy này không trừ credit. Chạy lại để xếp theo thứ tự mới.',
   TRIP_NOT_FOUND: 'Không tìm thấy chuyến này, hoặc chuyến không thuộc công ty của bạn.',
   TRIP_REPORT_NOT_AVAILABLE: 'Chuyến chưa có báo cáo: chỉ chuyến đã giao hoặc bị huỷ lúc đang vận chuyển mới có.',
   PAYROLL_RATE_ALREADY_EXISTS: 'Đã có phiên bản mức lương bắt đầu từ tháng này.',

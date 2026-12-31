@@ -32,6 +32,8 @@ export const backendErrors = {
   REROUTE_STOPS_UNLOCATED: 'Stop {stopNumbers} has no coordinates, so no other route can be found yet.',
   REROUTE_NEXT_STOP_UNLOCATED: 'The next stop has no coordinates, so no other route can be found yet.',
   ROUTE_OPTIMIZATION_FAILED: 'The route could not be optimized. The stop order is unchanged; try again later.',
+  TRIP_INPUT_CHANGED: 'Stopped because the trip’s cargo or vehicle changed. This run costs no credits. Run again to pack with the new data.',
+  STOP_ORDER_CHANGED: 'Stopped because the stop order changed. This run costs no credits. Run again to pack for the new order.',
   TRIP_NOT_FOUND: 'This trip was not found, or it does not belong to your company.',
   TRIP_REPORT_NOT_AVAILABLE: 'No report for this trip yet: only delivered trips or trips cancelled while in transit have one.',
   PAYROLL_RATE_ALREADY_EXISTS: 'A pay rate version already starts in this month.',
