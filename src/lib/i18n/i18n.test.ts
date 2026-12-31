@@ -66,6 +66,15 @@ describe('dataErrorMessage', () => {
     expect(dataErrorMessage(await refusal(400, 'NOT_SIGNED_IN'), vi)).toBe('Phiên đăng nhập đã hết, hãy đăng nhập lại.')
   })
 
+  test('lần chạy xếp hàng bị máy chủ dừng: câu nói vì sao và không trừ credit, không phải câu chung', async () => {
+    for (const code of ['TRIP_INPUT_CHANGED', 'STOP_ORDER_CHANGED']) {
+      expect(dataErrorMessage(await refusal(409, code), vi)).toContain('không trừ credit')
+      expect(dataErrorMessage(await refusal(409, code), en)).toContain('costs no credits')
+    }
+    expect(dataErrorMessage(await refusal(409, 'TRIP_INPUT_CHANGED'), vi)).toContain('hàng hoặc xe')
+    expect(dataErrorMessage(await refusal(409, 'STOP_ORDER_CHANGED'), vi)).toContain('thứ tự điểm giao')
+  })
+
   test('câu cần tham số mà lỗi không mang tham số đó: câu chung, không in dấu ngoặc của tham số', async () => {
     for (const [t, common] of [[vi, 'Có lỗi xảy ra. Thử lại sau.'], [en, en('dataErrors.UNKNOWN')]] as const) {
       expect(dataErrorMessage(await refusal(400, 'MISSING_STOP_COORDINATES'), t)).toBe(common)
